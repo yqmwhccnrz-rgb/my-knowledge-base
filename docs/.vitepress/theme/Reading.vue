@@ -59,6 +59,15 @@ function pick(n) {
 }
 function next() { pick(idx.value + 1) }
 function prev() { pick(idx.value - 1) }
+// 随机换题：从当前板块 + 当前难度过滤后的题库里随机抽一题；
+// 题库多于 1 题时避免抽到当前这一题，抽到后沿用 pick 的重置逻辑清空作答。
+function randomPick() {
+  const len = list.value.length
+  if (len < 2) { pick(0); return }
+  let n = idx.value
+  while (n === idx.value) n = Math.floor(Math.random() * len)
+  pick(n)
+}
 
 function switchMode(m) {
   if (mode.value === m) return
@@ -160,6 +169,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         </select>
       </label>
       <div class="rd-nav">
+        <button class="rd-btn random" type="button" :disabled="list.length < 2" title="从当前板块随机抽一题" @click="randomPick">随机换题</button>
         <button class="rd-btn" type="button" :disabled="list.length < 2" @click="prev">‹ 上一组</button>
         <span class="rd-pos">{{ list.length ? idx + 1 : 0 }} / {{ list.length }}</span>
         <button class="rd-btn" type="button" :disabled="list.length < 2" @click="next">下一组 ›</button>
@@ -486,6 +496,13 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
   transition: background .15s, color .15s, border-color .15s, opacity .15s;
 }
 .rd-btn:hover:not(:disabled) { color: #fff; background: var(--vp-c-brand-1, #3f403f); }
+/* 随机换题：强调但不过分抢眼，和顺序翻页按钮区分开 */
+.rd-btn.random {
+  color: var(--vp-c-brand-1, #3f403f);
+  background: var(--vp-c-bg-soft, #f4f4f2);
+  border-style: dashed;
+}
+.rd-btn.random:hover:not(:disabled) { background: var(--vp-c-brand-1, #3f403f); border-style: solid; color: #fff; }
 .rd-btn.primary { color: #fff; background: var(--vp-c-brand-1, #3f403f); padding: 10px 20px; }
 .rd-btn.primary:hover:not(:disabled) { background: var(--vp-c-brand-2, #5d5f5e); border-color: var(--vp-c-brand-2, #5d5f5e); }
 .rd-btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -662,7 +679,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
 @media (max-width: 640px) {
   .rd-card { padding: 16px 14px; }
-  .rd-nav { margin-left: 0; width: 100%; justify-content: space-between; }
+  .rd-nav { margin-left: 0; width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   .rd-passage, .rd-article { font-size: 14px; padding: 12px 13px; }
   .rd-blank { min-width: 76px; }
   .rd-pb-item { padding: 10px 12px; }
