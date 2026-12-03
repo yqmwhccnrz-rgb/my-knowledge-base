@@ -1441,10 +1441,10 @@ try { /* 访问受限资源 */ } finally { sem.release(); }
 | JVM 内部引用 | 系统类加载器、常驻异常对象、JMX Bean 等 |
 
 ```text
-新对象 \to Eden
-└─ Eden 满 \to Minor GC ：存活对象复制到 Survivor （ S0/S1 来回倒），年龄 +1
-└─ 年龄达到阈值（默认 15 ）或 Survivor 放不下 \to 晋升老年代
-└─ 老年代满 \to Full GC （标记 - 整理 / 清除， STW 时间更长）
+新对象 → Eden
+└─ Eden 满 → Minor GC ：存活对象复制到 Survivor （ S0/S1 来回倒），年龄 +1
+└─ 年龄达到阈值（默认 15 ）或 Survivor 放不下 → 晋升老年代
+└─ 老年代满 → Full GC （标记 - 整理 / 清除， STW 时间更长）
 ```
 
 > 大对象可能**直接进老年代**（避免新生代反复复制）；`Minor GC` 频繁但快，`Full GC` 少但停顿长，调优目标就是减少 Full GC 次数与时长。

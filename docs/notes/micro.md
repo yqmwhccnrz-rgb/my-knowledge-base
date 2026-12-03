@@ -164,7 +164,7 @@ $50- 2P=- 10+ 3P \Rightarrow 5P= 60 \Rightarrow P*= 12$，$Q^*=26$。
 - 影响**供给弹性**的因素：调整期长短（最重要）、要素替代难易、库存与产能余地、成本上升速度（MC 随 Q 上升越快弹性越小）。
 - **常弹性需求函数** $Q=AP^{-\varepsilon}$：任意点弹性恒为 $\varepsilon=\lvert E_d\rvert$，是计量的标准设定（$\ln Q=\ln A-\varepsilon\ln P$）。
 
-**弹性与总收益 TR = P·Q**：$\dfrac{dTR}{dP}= Q(1-\lvert E_d\rvert)$。
+**弹性与总收益 $TR=P\cdot Q$**：$\dfrac{dTR}{dP}=Q(1-\lvert E_d\rvert)$。
 
 | 弹性 | 涨价 | 降价 | 典型商品 |
 | --- | --- | --- | --- |

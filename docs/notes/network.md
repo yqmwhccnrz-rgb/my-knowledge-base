@@ -1092,8 +1092,8 @@ $$
 **三次握手**（建立连接，`SYN` 报文段**不携带数据但消耗一个序号**）：
 
 ```text
-客户端 CLOSED \to SYN-SENT ── SYN=1, seq=x ──▶
-服务端 LISTEN \to SYN-RCVD ◀── SYN=1, ACK=1, seq=y, ack=x+1 ──
+客户端 CLOSED → SYN-SENT ── SYN=1, seq=x ──▶
+服务端 LISTEN → SYN-RCVD ◀── SYN=1, ACK=1, seq=y, ack=x+1 ──
 客户端 ESTAB ── ACK=1, seq=x+1, ack=y+1 ──▶ 服务端 ESTAB
 ```
 
@@ -1655,7 +1655,7 @@ $$
 | 性质 | 含义 |
 | --- | --- |
 | 单向性 | 由哈希值反推输入在计算上不可行 |
-| 抗弱碰撞 | 给定 M，找不到 M′ 使 H(M′) = H(M) |
+| 抗弱碰撞 | 给定 $M$，找不到 $M\prime$ 使 $H(M\prime)=H(M)$ |
 | 抗强碰撞 | 找不到任意一对不同消息 $M\ne M'$ 使哈希相同 |
 
 **生日攻击**：$n$ bit 哈希大约 $2^{n/2}$ 次尝试即可找到碰撞，故 MD5（128 bit → 约 $2^{64}$）、SHA-1（160 bit → 约 $2^{80}$，已有实际碰撞构造）不再安全；应使用 **SHA-256 / SHA-3 / SM3**。

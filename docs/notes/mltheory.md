@@ -1483,11 +1483,11 @@ $$
 | 函数逼近 | DQN、$\hat{V}(s,w)=x(s)^{T}w$ | 不需要 | 处理大规模/连续状态 |
 | 策略优化 | REINFORCE、Actor-Critic、DDPG/PPO | 不需要 | 直接优化策略、支持连续动作 |
 
-```text
-Q-learning （ off-policy ）：
-Q(s,a) \leftarrow Q(s,a)+ \alpha[ r+ \gamma \cdot \max_{a}′ Q(s′,a′)- Q(s,a)]
-└────── TD 目标 ──────┘ └── TD 误差 \delta ──┘
-```
+**Q-learning（off-policy）**：
+
+$$Q(s,a) \leftarrow Q(s,a)+ \alpha\left[\, \underbrace{r+ \gamma \cdot \max_{a'} Q(s',a')}_{\text{TD 目标}}- Q(s,a)\,\right]$$
+
+其中方括号内整体为 **TD 误差** $\delta$（TD 目标减去当前估计）。
 
 ::: tip 工作例题 · 一次 Q-learning 更新
 `Q(s,a)=0.5`、`r=1`、$\gamma=0.9$、$\max_{a}'Q(s', \cdot)=0.8$、$\alpha=0.1$：
@@ -1674,10 +1674,7 @@ print('更新量 ∝', G * dlog)         # 0.8，正回报强化该动作
 
 概率编码器 $q_\phi(z|x)$ + 解码器 $p_\theta(x|z)$，隐变量 `z` 与样本同维或更低维。因 $\log p_\theta(x)=\log \int p_\theta(x|z)p(z)dz$ 不可解析，改最大化 **ELBO（证据下界）**：
 
-```text
-\log p_\theta(x) \ge E_{q_\phi(z|x)}[\log p_\theta(x|z)]- D_{KL}(q_\phi(z|x) \| p(z))
-└──── 重构项（越准越好） ────┘ └─ 正则项（后验贴近先验） ─┘
-```
+$$\log p_\theta(x) \ge \underbrace{E_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{重构项（越准越好）}}- \underbrace{D_{KL}(q_\phi(z|x) \| p(z))}_{\text{正则项（后验贴近先验）}}$$
 
 **重参数技巧**：$z= \mu_\phi(x)+ \sigma_\phi(x)⊙\epsilon$，$\epsilon \sim N(0,I)$，把随机性转移到无参数噪声，使梯度可经 μ、σ 回传（课件示例取 `M=100, L=1` 蒙特卡罗估计）。
 
@@ -1689,11 +1686,9 @@ print('更新量 ∝', G * dlog)         # 0.8，正回报强化该动作
 
 ### 12.2 GAN：极小极大博弈
 
-```text
-min_G max_D V(D,G) = E_{x~p_data}[log D(x)] + E_{z~p_z}[log(1 − D(G(z)))]
-判别器 D：梯度上升（区分真假）；生成器 G：梯度下降（骗过 D）
-理论均衡：p_g = p_data 且 D(x) = 0.5
-```
+$$\min_{G}\max_{D} V(D,G)=\mathbb{E}_{x\sim p_{data}}\!\left[\log D(x)\right]+\mathbb{E}_{z\sim p_{z}}\!\left[\log\!\left(1-D(G(z))\right)\right]$$
+
+判别器 $D$ 梯度上升（区分真假），生成器 $G$ 梯度下降（骗过 $D$）；理论均衡为 $p_{g}=p_{data}$ 且 $D(x)=0.5$。
 
 ::: tip 补充 · 训练难点与改进
 难点：**模式崩塌**（只生成少数几种样本）、训练震荡、生成器梯度消失。改进：WGAN（Wasserstein 距离提供平滑梯度）、DCGAN（卷积结构约束）、条件 GAN（cGAN）、StyleGAN、谱归一化。评估用 FID / IS 而非「看起来像不像」。
@@ -1940,12 +1935,12 @@ $$
 
 ### 综 5 决策树准则与 AdaBoost 权重（第 7 章）
 
-**题**：14 个样本（9 正 5 负），按 A 分为 $D_{1}$(7正1负)、$D_{2}$(2正4负)。①求信息增益、基尼指数、增益率；②若 AdaBoost 某轮 $\epsilon=0.3$，求 α 与样本权重乘数。
+**题**：14 个样本（9 正 5 负），按 A 分为 $D_{1}$（7 正 1 负）、$D_{2}$（2 正 4 负）。①求信息增益、基尼指数、增益率；②若 AdaBoost 某轮 $\epsilon=0.3$，求 $\alpha$ 与样本权重乘数。
 
 **解**：
-① `H(D)=0.9403`；$H(D_{1})=0.5436$、$H(D_{2})=0.9183$ → 条件熵 `0.7042` → **Gain=0.2361**；
-$Gini(D_{1})=0.2188$、$Gini(D_{2})=0.4444$ → **Gini_index=0.3155**；
-`SplitInfo=0.9852` → $GR \approx 0.2397$。
+① $H(D)=0.9403$；$H(D_{1})=0.5436$、$H(D_{2})=0.9183$ → 条件熵 $0.7042$ → $\mathrm{Gain}=0.2361$；
+$Gini(D_{1})=0.2188$、$Gini(D_{2})=0.4444$ → $\mathrm{Gini}_{\text{index}}=0.3155$；
+$\mathrm{SplitInfo}=0.9852$ → $GR\approx 0.2397$。
 ② $\alpha= \dfrac{1}{2} \ln\left(\dfrac{0.7}{0.3}\right) \approx 0.4236$；错分样本权重乘 $e^\alpha \approx 1.5275$、正确样本乘 $e^{- \alpha} \approx 0.6547$。
 
 ::: danger 答题要点
