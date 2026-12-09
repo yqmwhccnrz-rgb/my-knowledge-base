@@ -4,6 +4,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
+
+// 站点域名与规范化链接：用于 canonical / og:url，避免搜索结果重复收录
+const SITE_URL = 'https://my-knowledge-base-e0h.pages.dev'
+function canonicalUrl(relativePath) {
+  if (!relativePath || relativePath === 'index.md') return SITE_URL + '/'
+  return SITE_URL + '/' + relativePath.replace(/\.md$/, '.html')
+}
+
 // KaTeX 公式渲染插件（CommonJS）
 const katexPluginModule = require('@vscode/markdown-it-katex')
 const katexPlugin = katexPluginModule.default || katexPluginModule
@@ -184,9 +192,18 @@ export default defineConfig({
     return html.replace(/<link rel="preload"[^>]*inter-roman[^>]*>/g, '')
   },
   // 社交分享卡片（Open Graph / Twitter）
-  transformHead({ title, description }) {
+  transformHead({ title, description, page }) {
     const desc = cleanDescription(description || '笔记与习题测试')
+    // VitePress 的 transformHead 中 page 是字符串路径（如 notes/math.md），
+    // 不是 PageData 对象；pageData.relativePath 才是对象形式，勿混用。
+    const canonical = canonicalUrl(typeof page === 'string' ? page : '')
     return [
+      ['link', { rel: 'canonical', href: canonical }],
+      ['meta', { property: 'og:url', content: canonical }],
+      // 分享图暂复用站点 512 图标，非 1200×630 标准尺寸
+      ['meta', { property: 'og:image', content: SITE_URL + '/icon-512.png' }],
+      ['meta', { property: 'og:locale', content: 'zh_CN' }],
+      ['meta', { name: 'robots', content: 'index,follow' }],
       ['meta', { property: 'og:type', content: 'website' }],
       ['meta', { property: 'og:site_name', content: '我的知识库' }],
       ['meta', { property: 'og:title', content: title }],
@@ -203,7 +220,7 @@ export default defineConfig({
       { text: '学习地图', link: '/notes/study-map.html' },
       { text: '习题测试', link: '/quiz.html' },
       { text: '英语练习', link: '/reading.html' },
-      { text: '听力训练', link: '/dictation.html' }
+      { text: '英语听力', link: '/listening.html' }
     ],
     sidebar: [
       // 英语听力已归入笔记板块；链接统一带 .html，和 nav 保持一致
@@ -240,7 +257,8 @@ export default defineConfig({
         items: [
           { text: '习题测试', link: '/quiz.html' },
           { text: '英语练习', link: '/reading.html' },
-          { text: '听力训练', link: '/dictation.html' }
+          { text: '英语听力', link: '/listening.html' },
+          { text: '听写训练', link: '/dictation.html' }
         ]
       }
     ],

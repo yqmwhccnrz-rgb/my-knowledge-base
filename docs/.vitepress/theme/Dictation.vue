@@ -135,6 +135,8 @@ function toggle(it) {
 }
 function replay(it) {
   const a = audioFor(it)
+  // 先停掉其他音频，避免重听时两段声音叠加、播放状态错乱
+  audios.forEach((x) => x.pause())
   a.currentTime = 0
   playingId.value = it.id
   a.play().catch(() => {})

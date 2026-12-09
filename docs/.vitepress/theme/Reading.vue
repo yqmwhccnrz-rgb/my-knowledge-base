@@ -84,12 +84,14 @@ function reset() {
   for (const k of Object.keys(answers)) delete answers[k]
 }
 
-// 主观题（写作/翻译）字数统计：英文按单词、中文按字
+// 主观题（写作/翻译）字数统计：写作按英文单词数，翻译按中文字符数加英文单词数
 function draftWords() {
   const t = draft.value.trim()
   if (!t) return 0
-  const en = t.match(/[A-Za-z']+/g)
-  return en ? en.length : 0
+  const en = t.match(/[A-Za-z']+/g)?.length || 0
+  if (mode.value !== 'translation') return en
+  const zh = t.match(/[\u4e00-\u9fff]/g)?.length || 0
+  return zh + en
 }
 const MODE_NAME = { phrase: '词组填空', reading: '短篇阅读', writing: '写作练习', translation: '翻译练习', phrasebook: '词组短语' }
 
@@ -153,12 +155,13 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
   <div class="rd">
     <!-- 筛选栏 -->
     <div class="rd-bar">
-      <div class="rd-tabs" role="tablist">
-        <button type="button" :class="{ on: mode === 'phrase' }" @click="switchMode('phrase')">词组填空</button>
-        <button type="button" :class="{ on: mode === 'phrasebook' }" @click="switchMode('phrasebook')">词组短语</button>
-        <button type="button" :class="{ on: mode === 'reading' }" @click="switchMode('reading')">短篇阅读</button>
-        <button type="button" :class="{ on: mode === 'writing' }" @click="switchMode('writing')">写作练习</button>
-        <button type="button" :class="{ on: mode === 'translation' }" @click="switchMode('translation')">翻译练习</button>
+      <!-- 普通按钮组：当前选择用 aria-pressed 表达，避免不完整的 tab 语义 -->
+      <div class="rd-tabs">
+        <button type="button" :class="{ on: mode === 'phrase' }" :aria-pressed="mode === 'phrase'" @click="switchMode('phrase')">词组填空</button>
+        <button type="button" :class="{ on: mode === 'phrasebook' }" :aria-pressed="mode === 'phrasebook'" @click="switchMode('phrasebook')">词组短语</button>
+        <button type="button" :class="{ on: mode === 'reading' }" :aria-pressed="mode === 'reading'" @click="switchMode('reading')">短篇阅读</button>
+        <button type="button" :class="{ on: mode === 'writing' }" :aria-pressed="mode === 'writing'" @click="switchMode('writing')">写作练习</button>
+        <button type="button" :class="{ on: mode === 'translation' }" :aria-pressed="mode === 'translation'" @click="switchMode('translation')">翻译练习</button>
       </div>
       <label class="rd-level">
         难度
@@ -429,7 +432,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <div class="rd-write">
           <div class="rd-write-head">
             <span>我的译文</span>
-            <span class="rd-count">已写约 {{ draftWords() }} 词</span>
+            <span class="rd-count">已写约 {{ draftWords() }} 字</span>
           </div>
           <textarea
             v-model="draft"

@@ -4,3 +4,11 @@
   Cache-Control: no-cache
 /*.html
   Cache-Control: no-cache
+
+# 全站基础安全响应头：防 MIME 嗅探、点击劫持、信息泄露与权限滥用。
+# 放在具体路径规则之后：全局块不含 Cache-Control，不会覆盖上面的 no-cache。
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

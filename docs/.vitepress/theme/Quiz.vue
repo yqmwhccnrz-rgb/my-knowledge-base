@@ -262,7 +262,8 @@ async function saveRecord() {
   saving.value = true
   savedMsg.value = ''
   try {
-    const res = await fetch('/api/records', {
+    // 走统一封装：识别 Access 会话过期，避免把登录失效误报成后端未配置
+    await fetchJson('/api/records', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-visitor-id': visitorId() },
       body: JSON.stringify({
@@ -272,14 +273,16 @@ async function saveRecord() {
         total: gradableCount.value
       })
     })
-    if (res.ok) {
-      savedMsg.value = '已保存本次成绩'
-      await loadRecords()
-    } else {
-      savedMsg.value = '保存失败（请确认后端 KV 已绑定）'
-    }
+    savedMsg.value = '已保存本次成绩'
+    await loadRecords()
   } catch (e) {
-    savedMsg.value = '保存失败（离线或后端未配置）'
+    if (e instanceof LoginExpiredError) {
+      notifyAuthExpired()
+      authExpired.value = true
+      savedMsg.value = '登录已过期，请重新登录'
+    } else {
+      savedMsg.value = '保存失败（离线或后端未配置）'
+    }
   } finally {
     saving.value = false
   }

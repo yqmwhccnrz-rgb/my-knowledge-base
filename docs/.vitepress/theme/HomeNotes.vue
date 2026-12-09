@@ -1,7 +1,17 @@
 <template>
   <section class="hn" @mouseenter="onEnter" @mouseleave="onLeave">
     <div class="hn-head">
-      <h2 class="hn-title">课程笔记</h2>
+      <div class="hn-head-row">
+        <h2 class="hn-title">课程笔记</h2>
+        <!-- 持续自动轮播需提供可见的暂停机制（WCAG 2.2.2） -->
+        <button
+          class="hn-pause"
+          type="button"
+          :aria-pressed="autoPaused"
+          :aria-label="autoPaused ? '继续自动轮播' : '暂停自动轮播'"
+          @click="toggleAuto"
+        >{{ autoPaused ? '继续轮播' : '暂停轮播' }}</button>
+      </div>
       <p class="hn-sub">左右滑动浏览，或点箭头 / 圆点切换（首尾相接循环）</p>
     </div>
 
@@ -25,7 +35,7 @@
       >
         <!-- 首尾各放一张克隆卡片，实现无缝循环；真实卡片在中间 -->
         <div v-for="(c, i) in extended" :key="i" class="hn-slide">
-          <a class="hn-card" :href="c.link" @click="onClickCard">
+          <a class="hn-card" :href="c.link" @click="onClickCard($event, c.link)">
             <span class="hn-no">{{ String((i === 0 ? cards.length : (i === cards.length + 1 ? 1 : i))).padStart(2, '0') }}</span>
             <h3 class="hn-card-title">{{ c.title }}</h3>
             <p class="hn-card-details">{{ c.details }}</p>
@@ -59,14 +69,17 @@
 
 <script setup>
 import { ref, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vitepress'
 
 const props = defineProps({
   cards: { type: Array, default: () => [] }
 })
 
+const router = useRouter()
 const track = ref(null)
 const index = ref(0)        // 真实卡片下标 0..n-1（圆点 / 判断用）
 const extPos = ref(1)       // 扩展序列位置：1..n 为真实卡片，0=克隆末张，n+1=克隆首张
+const autoPaused = ref(false) // 用户显式暂停轮播（WCAG 2.2.2）
 let settleTimer = null
 
 const realCount = computed(() => props.cards.length)
@@ -81,11 +94,19 @@ function prefersReduced() {
 }
 function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null } }
 function scheduleAuto() {
+  if (autoPaused.value) return
   stopAuto()
   autoTimer = setInterval(() => {
+    // 暂停状态下不再切换，避免残留定时器触发
+    if (autoPaused.value) return
     if (hovering.value || dragged.value || prefersReduced()) return
     scrollToPos(extPos.value + 1, true)
   }, AUTO_MS)
+}
+function toggleAuto() {
+  autoPaused.value = !autoPaused.value
+  if (autoPaused.value) stopAuto()
+  else scheduleAuto()
 }
 function onEnter() { hovering.value = true }
 function onLeave() { hovering.value = false; scheduleAuto() }
@@ -177,7 +198,13 @@ const dragged = ref(false)
 function onDown(e) { startX = e.clientX; isDown = true; dragged.value = false }
 function onMove(e) { if (isDown && Math.abs(e.clientX - startX) > 8) dragged.value = true }
 function onUp() { isDown = false; setTimeout(() => { dragged.value = false }, 0) }
-function onClickCard(e) { if (dragged.value) { e.preventDefault(); e.stopPropagation() } }
+function onClickCard(e, link) {
+  // 保留新窗口 / 中键等浏览器默认行为
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
+  if (dragged.value) { e.preventDefault(); e.stopPropagation(); return }
+  e.preventDefault()
+  router.go(link)
+}
 
 onMounted(() => {
   nextTick(() => {
@@ -215,6 +242,26 @@ onBeforeUnmount(() => {
   text-align: center;
   padding: 0 16px;
   margin-bottom: 16px;
+}
+.hn-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.hn-pause {
+  flex: none;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--vp-c-text-2);
+  background: var(--vp-c-bg-soft);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.hn-pause:hover {
+  color: var(--vp-c-text-1);
 }
 .hn-title {
   margin: 0;

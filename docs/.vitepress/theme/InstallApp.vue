@@ -1,9 +1,12 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { ref, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 const deferredPrompt = ref(null)
 const canInstall = ref(false)
 const showHelp = ref(false)
+const triggerBtn = ref(null) // 安装入口按钮，关闭弹窗后恢复焦点
+const closeBtn = ref(null)   // 弹窗内关闭按钮，打开时首先聚焦
+const modal = ref(null)      // 弹窗容器，用于 focus trap
 // 已以独立 App 形式运行（已安装）时隐藏安装入口
 const isStandalone = ref(false)
 
@@ -24,15 +27,40 @@ function install() {
   } else {
     // 浏览器未提供安装提示（如 iOS Safari、已安装、或策略限制）→ 弹出图文指引
     showHelp.value = true
+    nextTick(() => closeBtn.value?.focus())
   }
 }
 
 function closeHelp() {
   showHelp.value = false
+  nextTick(() => triggerBtn.value?.focus())
 }
 
 function onKeydown(e) {
-  if (e.key === 'Escape' && showHelp.value) closeHelp()
+  if (!showHelp.value) return
+  if (e.key === 'Escape') { closeHelp(); return }
+  if (e.key !== 'Tab' || !modal.value) return
+
+  // 弹窗内 Tab 循环，焦点不逸出（focus trap）
+  const focusables = Array.from(
+    modal.value.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+  )
+  if (!focusables.length) return
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  const active = document.activeElement
+  if (!modal.value.contains(active)) { // 焦点意外落在弹窗外时拉回
+    e.preventDefault()
+    first.focus()
+    return
+  }
+  if (e.shiftKey && active === first) {
+    e.preventDefault()
+    last.focus()
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault()
+    first.focus()
+  }
 }
 
 onMounted(() => {
@@ -54,7 +82,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="install-app">
-    <button v-if="!isStandalone" class="install-btn" type="button" @click="install" title="将本站安装到手机或电脑桌面">
+    <button v-if="!isStandalone" ref="triggerBtn" class="install-btn" type="button" @click="install" title="将本站安装到手机或电脑桌面">
       <svg class="install-ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
         <path
           fill="currentColor"
@@ -65,8 +93,8 @@ onBeforeUnmount(() => {
     </button>
 
     <div v-if="showHelp" class="install-mask" @click="closeHelp">
-      <div class="install-modal" role="dialog" aria-modal="true" aria-label="将本站安装到设备" @click.stop>
-        <h3 class="install-title">将本站安装到设备</h3>
+      <div ref="modal" class="install-modal" role="dialog" aria-modal="true" aria-label="将本站安装到设备" :aria-labelledby="'install-title'" @click.stop>
+        <h3 id="install-title" class="install-title">将本站安装到设备</h3>
         <p class="install-desc">
           本站是 PWA 应用，<strong>无需从应用商店下载</strong>。按下列方式即可像 App 一样使用：
         </p>
@@ -89,7 +117,7 @@ onBeforeUnmount(() => {
           <p>点右上角菜单 → <strong>「安装应用」</strong> 或「添加到主屏幕」。</p>
         </div>
 
-        <button class="install-close" type="button" @click="closeHelp">知道了</button>
+        <button ref="closeBtn" class="install-close" type="button" @click="closeHelp">知道了</button>
       </div>
     </div>
   </div>
@@ -201,6 +229,13 @@ onBeforeUnmount(() => {
 
 .install-close:hover {
   background: var(--vp-c-brand-2, #5d5f5e);
+}
+
+/* 键盘焦点可见 */
+.install-btn:focus-visible,
+.install-close:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1, #3f403f);
+  outline-offset: 2px;
 }
 
 /* 窄屏：按钮文字隐藏，仅留图标，避免挤压导航 */

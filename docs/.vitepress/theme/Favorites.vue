@@ -19,15 +19,18 @@ function onAuthExpired() {
 const noteMap = computed(() => {
   const map = {}
   const sb = theme.value && theme.value.sidebar
-  if (Array.isArray(sb)) {
-    for (const group of sb) {
-      const items = group.items || []
-      for (const it of items) {
-        const m = String(it.link || '').match(/\/notes\/([^/]+)\.html$/)
-        if (m) map[m[1]] = { id: m[1], title: it.text, link: it.link }
-      }
+  if (!Array.isArray(sb)) return map
+
+  // 递归遍历 sidebar 树，兼容任意深度的嵌套子分组
+  function walk(items) {
+    if (!Array.isArray(items)) return
+    for (const it of items) {
+      const m = String(it.link || '').match(/\/notes\/([^/]+)\.html$/)
+      if (m) map[m[1]] = { id: m[1], title: it.text, link: it.link }
+      if (Array.isArray(it.items)) walk(it.items)
     }
   }
+  walk(sb)
   return map
 })
 
