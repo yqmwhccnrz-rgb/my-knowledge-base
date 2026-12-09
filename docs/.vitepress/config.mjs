@@ -225,12 +225,10 @@ export default defineConfig({
       { text: '英语听力', link: '/listening.html' }
     ],
     sidebar: [
-      // 英语听力已归入笔记板块；链接统一带 .html，和 nav 保持一致
       {
         text: '笔记',
         items: [
           ...otherNotes,
-          { text: '英语听力', link: '/listening.html' },
           // 「408」折叠分组：计算机统考四门，点击展开/收起，默认收起
           {
             text: '<i class="kb-408-dot"></i>408',

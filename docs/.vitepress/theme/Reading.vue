@@ -375,32 +375,18 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
       <!-- ============ 长难句测试 ============ -->
       <div v-else-if="mode === 'longsentence'" class="rd-card">
         <h2 class="rd-title">{{ current.title || current.topic }}</h2>
-        <p class="rd-hint">先圈出主干、标出各类从句与修饰成分，再写出中文译文；写完后对照结构拆解与参考译文自查。</p>
+        <p class="rd-hint">先自己圈出主干、判断从句与修饰成分并口译全句，想好后再点「显示答案」对照。</p>
 
         <div class="rd-source ls-sentence">{{ current.sentence }}</div>
 
-        <div class="rd-write">
-          <div class="rd-write-head">
-            <span>我的结构分析与译文</span>
-            <span class="rd-count">已写约 {{ draftWords() }} 字/词</span>
-          </div>
-          <textarea
-            v-model="draft"
-            class="rd-textarea"
-            rows="10"
-            placeholder="示例：主干 ___；定语从句 ___；状语 ___。译文：___"
-          ></textarea>
-        </div>
-
         <div class="rd-footer">
-          <button v-if="!revealed" class="rd-btn primary" type="button" :disabled="!draft.trim()" @click="revealed = true">
-            写完，对照解析
+          <button v-if="!revealed" class="rd-btn primary" type="button" @click="revealed = true">
+            显示答案
           </button>
           <template v-else>
-            <button class="rd-btn" type="button" @click="revealed = false">收起解析</button>
+            <button class="rd-btn" type="button" @click="revealed = false">收起答案</button>
             <button class="rd-btn primary" type="button" @click="next">下一句 ›</button>
           </template>
-          <span v-if="!revealed && !draft.trim()" class="rd-foot-hint">先写下你的分析再对照</span>
         </div>
 
         <div v-if="revealed" class="rd-ref">
