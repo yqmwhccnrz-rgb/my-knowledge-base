@@ -210,7 +210,7 @@ print(y.mean(axis=1))
 ## 2.4 视图与拷贝（极易踩坑）
 
 ::: danger 易错点 · 切片返回「视图」
-numpy 里**切片返回的是原数组的视图（view），共享同一块内存**；而**花式索引（整数数组）和布尔索引返回的是拷贝（copy），相互独立**。改了视图，原数组也会跟着变——这常常让人困惑。
+numpy 里切片返回的是原数组的视图（view），共享同一块内存；而花式索引（整数数组）和布尔索引返回的是拷贝（copy），相互独立。改了视图，原数组也会跟着变——这常常让人困惑。
 
 ```python
 import numpy as np
@@ -444,7 +444,7 @@ with open('文件.json', encoding='utf-8') as f:
 ```
 
 ::: danger 易错点 · dropna / fillna 默认不改原表
-`dropna()`、`fillna()` 等**默认返回新对象，不会修改原 DataFrame**。如果想像「就地修改」一样，要么把结果赋回原变量 `df = df.dropna()`，要么加 `inplace=True`（如 `df.dropna(inplace=True)`）。
+`dropna()`、`fillna()` 等默认返回新对象，不会修改原 DataFrame。如果想像「就地修改」一样，要么把结果赋回原变量 `df = df.dropna()`，要么加 `inplace=True`（如 `df.dropna(inplace=True)`）。
 :::
 
 ### 6.2 缺失值与重复值
@@ -505,7 +505,7 @@ df.groupby('类别')['销售额'].agg(['sum', 'mean', 'count'])
 
 > `pd.to_numeric()` 是把字符串转数值，`pd.to_datetime()` 才是转时间，两者别混。
 
-**综合小例：分组汇总 → 合并目标 → 透视表**。同一门店同一月份可能有多笔销售，因此先按月求和；`validate='many_to_one'` 检查目标表没有重复门店。
+综合小例：分组汇总 → 合并目标 → 透视表。同一门店同一月份可能有多笔销售，因此先按月求和；`validate='many_to_one'` 检查目标表没有重复门店。
 
 ```python
 import pandas as pd

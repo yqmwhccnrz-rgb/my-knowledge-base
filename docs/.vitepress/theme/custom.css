@@ -476,6 +476,19 @@ body.kb-resizing .VPDoc.has-aside .main {
   .vp-doc table:has(th:nth-child(5)) td { min-width: 120px; }
   .vp-doc table:has(th:nth-child(6)) th,
   .vp-doc table:has(th:nth-child(6)) td { min-width: 110px; }
+  /* 两列表格在窄屏下每格仅约 130px，长句会被挤成每行 8 个字。
+     改为上下堆叠、每格占满行宽，显著减少行数与页面高度。 */
+  .vp-doc table:has(tr > th:nth-child(2):last-child) thead,
+  .vp-doc table:has(tr > th:nth-child(2):last-child) tbody,
+  .vp-doc table:has(tr > th:nth-child(2):last-child) tfoot { display: block; width: 100%; }
+  .vp-doc table:has(tr > th:nth-child(2):last-child) tr { display: block; }
+  .vp-doc table:has(tr > th:nth-child(2):last-child) th,
+  .vp-doc table:has(tr > th:nth-child(2):last-child) td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
   /* 内容区矢量结构图保留可读宽度，交给段落横向滚动，避免缩到 390px 后文字不可读 */
   .vp-doc p:has(> img[src$=".svg"]) {
     overflow-x: auto;
