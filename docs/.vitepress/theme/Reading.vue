@@ -12,6 +12,7 @@ const readings = ref([])
 const writings = ref([])
 const translations = ref([])
 const phrasebook = ref([])
+const longsentences = ref([])
 const ready = ref(false)
 
 // 题型：phrase=词组填空，reading=短篇阅读，writing=写作练习，translation=翻译练习，phrasebook=词组短语（背诵）；难度：all / CET-4 / CET-6
@@ -37,11 +38,12 @@ onMounted(async () => {
   if (d && Array.isArray(d.writing)) writings.value = d.writing
   if (d && Array.isArray(d.translation)) translations.value = d.translation
   if (d && Array.isArray(d.phrasebook)) phrasebook.value = d.phrasebook
+  if (d && Array.isArray(d.longsentence)) longsentences.value = d.longsentence
   ready.value = true
   pick(0)
 })
 
-const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook }
+const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook, longsentence: longsentences }
 const list = computed(() => {
   if (mode.value === 'dictation') return []
   const src = (SRC[mode.value] || phrases).value
@@ -95,7 +97,7 @@ function draftWords() {
   const zh = t.match(/[\u4e00-\u9fff]/g)?.length || 0
   return zh + en
 }
-const MODE_NAME = { phrase: '词组填空', reading: '短篇阅读', writing: '写作练习', translation: '翻译练习', phrasebook: '词组短语', dictation: '听写训练' }
+const MODE_NAME = { phrase: '词组填空', reading: '短篇阅读', writing: '写作练习', translation: '翻译练习', phrasebook: '词组短语', longsentence: '长难句测试', dictation: '听写训练' }
 
 // ---------- 词组短语（背诵） ----------
 // 背诵模式下遮住中文释义与例句；某条揭晓后（pbRevealed[i]）则显示该条完整内容
@@ -162,6 +164,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <button type="button" :class="{ on: mode === 'phrase' }" :aria-pressed="mode === 'phrase'" @click="switchMode('phrase')">词组填空</button>
         <button type="button" :class="{ on: mode === 'phrasebook' }" :aria-pressed="mode === 'phrasebook'" @click="switchMode('phrasebook')">词组短语</button>
         <button type="button" :class="{ on: mode === 'reading' }" :aria-pressed="mode === 'reading'" @click="switchMode('reading')">短篇阅读</button>
+        <button type="button" :class="{ on: mode === 'longsentence' }" :aria-pressed="mode === 'longsentence'" @click="switchMode('longsentence')">长难句测试</button>
         <button type="button" :class="{ on: mode === 'writing' }" :aria-pressed="mode === 'writing'" @click="switchMode('writing')">写作练习</button>
         <button type="button" :class="{ on: mode === 'translation' }" :aria-pressed="mode === 'translation'" @click="switchMode('translation')">翻译练习</button>
         <button type="button" :class="{ on: mode === 'dictation' }" :aria-pressed="mode === 'dictation'" @click="switchMode('dictation')">听写训练</button>
@@ -366,6 +369,51 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
             <button class="rd-btn primary" type="button" @click="next">下一篇 ›</button>
           </template>
           <span v-if="!submitted && !readingAnswered(current)" class="rd-foot-hint">请完成所有题目</span>
+        </div>
+      </div>
+
+      <!-- ============ 长难句测试 ============ -->
+      <div v-else-if="mode === 'longsentence'" class="rd-card">
+        <h2 class="rd-title">{{ current.title || current.topic }}</h2>
+        <p class="rd-hint">先圈出主干、标出各类从句与修饰成分，再写出中文译文；写完后对照结构拆解与参考译文自查。</p>
+
+        <div class="rd-source ls-sentence">{{ current.sentence }}</div>
+
+        <div class="rd-write">
+          <div class="rd-write-head">
+            <span>我的结构分析与译文</span>
+            <span class="rd-count">已写约 {{ draftWords() }} 字/词</span>
+          </div>
+          <textarea
+            v-model="draft"
+            class="rd-textarea"
+            rows="10"
+            placeholder="示例：主干 ___；定语从句 ___；状语 ___。译文：___"
+          ></textarea>
+        </div>
+
+        <div class="rd-footer">
+          <button v-if="!revealed" class="rd-btn primary" type="button" :disabled="!draft.trim()" @click="revealed = true">
+            写完，对照解析
+          </button>
+          <template v-else>
+            <button class="rd-btn" type="button" @click="revealed = false">收起解析</button>
+            <button class="rd-btn primary" type="button" @click="next">下一句 ›</button>
+          </template>
+          <span v-if="!revealed && !draft.trim()" class="rd-foot-hint">先写下你的分析再对照</span>
+        </div>
+
+        <div v-if="revealed" class="rd-ref">
+          <div class="rd-ref-t">结构拆解 Structure</div>
+          <ol class="rd-outline">
+            <li v-for="(s, si) in current.structure" :key="si">{{ s }}</li>
+          </ol>
+          <div class="rd-ref-t" style="margin-top:12px">语法难点 Key Points</div>
+          <ol class="rd-outline">
+            <li v-for="(pt, pi) in current.points" :key="pi">{{ pt }}</li>
+          </ol>
+          <div class="rd-ref-t" style="margin-top:12px">参考译文 Translation</div>
+          <div class="rd-article">{{ current.translation }}</div>
         </div>
       </div>
 
@@ -581,6 +629,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
   border: 1px solid var(--vp-c-divider); border-left: 3px solid var(--vp-c-brand-1, #3f403f);
   border-radius: 10px;
 }
+.ls-sentence { font-size: 16px; line-height: 2.2; letter-spacing: .01em; }
 .rd-outline { margin: 10px 4px 4px; padding-left: 20px; font-size: 13px; line-height: 1.9; color: var(--vp-c-text-1); }
 .rd-write { margin-top: 16px; }
 .rd-write-head {
