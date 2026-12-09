@@ -438,10 +438,10 @@ onBeforeUnmount(() => {
       </div>
 
       <section v-if="currentChapter" class="listen-group">
-        <h3 class="listen-chapter">
+        <h2 class="listen-chapter">
           {{ currentChapter.chapter }}
           <span v-if="currentPart" class="listen-range">· {{ currentPart.label }}</span>
-        </h3>
+        </h2>
 
         <article v-for="(it, i) in currentItems" :key="it.id" class="listen-card">
           <div class="listen-head">

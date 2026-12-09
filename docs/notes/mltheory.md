@@ -2181,7 +2181,7 @@ $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t \to \infty$ 时�
 | 23 | 分层 K 折 | 时序切分 | 保持类别比例 vs 按时间前向（防泄露） |
 | 24 | 归一化 min-max | 标准化 z-score | 压到 [0,1] vs 0 均值 1 方差（受异常值影响不同） |
 | 25 | 硬间隔 SVM | 软间隔 SVM | 要求完全可分 vs 引入 $\xi$ 与 $C$ 容许错分 |
-| 26 | 原问题 | 对偶问题 | $\min \frac12\lVert w\rVert^2$ vs $\max\left(\sum_i \alpha_i- \frac12 \sum_{i,j}\alpha_i\alpha_j y_i y_j K(x_i,x_j)\right)$；对偶才能用核 |
+| 26 | 原问题 | 对偶问题 | $\min \dfrac12\lVert w\rVert^2$ vs $\max\left(\sum_i \alpha_i- \dfrac12 \sum_{i,j}\alpha_i\alpha_j y_i y_j K(x_i,x_j)\right)$；对偶才能用核 |
 | 27 | 支持向量 | 全部训练样本 | 只有 $\alpha>0$ 的点决定解（稀疏性） |
 | 28 | 核函数 | 特征映射 | 只算 k(x,z) vs 显式构造高维 $\phi(x)$ |
 | 29 | 信息增益 | 增益率 | 偏袒多值特征 vs 除以 SplitInfo 作惩罚 |

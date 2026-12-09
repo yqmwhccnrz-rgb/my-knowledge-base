@@ -422,8 +422,6 @@ df.sample(n)          # 随机抽样 n 条；不填参数默认只取 1 条
 | `df.sort_values(by='列', ascending=...)` | 按值排序，可传多列列表做多条件排序 |
 | `df.nlargest(n, columns=['列'])` / `df.nsmallest(n, columns=['列'])` | 返回最大 / 最小的 n 行 |
 
-
-
 ---
 
 ## 第6章 数据分析实战

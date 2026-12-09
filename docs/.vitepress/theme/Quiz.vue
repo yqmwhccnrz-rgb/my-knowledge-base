@@ -520,7 +520,7 @@ function fmtDate(iso) {
     </div>
 
     <div v-if="showRecords" class="quiz-records">
-      <h4 class="quiz-records-title">我的答题记录</h4>
+      <h2 class="quiz-records-title">我的答题记录</h2>
       <p v-if="!recordsList.length" class="quiz-records-empty">暂无记录</p>
       <ul v-else class="quiz-records-list">
         <li v-for="(r, idx) in recordsList" :key="idx">

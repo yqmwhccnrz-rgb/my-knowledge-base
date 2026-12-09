@@ -1489,7 +1489,7 @@ $$=(n- 1) \int \sin^{n- 2}x(1- \sin^{2}x)dx=(n- 1)(I_{n-2}- I_{n})$$
 ⇒ $n I_{n}=(n- 1)I_{n-2}$ ⇒ $I_{n}= \dfrac{n- 1}{n} \cdot I_{n-2}$。
 由 $I_{0}=\dfrac{\pi}{2}$、$I_{1}=1$ 递推得偶/奇两套结果；令 $n=2$ 得 $I_{2}= \dfrac{1}{2}\cdot\dfrac{\pi}{2}= \dfrac{\pi}{4}$ ✓。
 
-### 推 2 · $\Gamma\left(\dfrac{1}{2}\right)$ 与泊松积分
+### 推 2 · Γ(1/2) 与泊松积分
 
 由「综 3」的极坐标结果 $I^{2}=\pi/4$，得 $I=\sqrt{\pi}/2$。
 换元 $t=x^{2}$：$\Gamma\left(\dfrac{1}{2}\right)= \int_{0}^\infty t^{- \dfrac{1}{2}}e^{- t}dt= 2 \int_{0}^\infty e^{- x^{2}}dx= \sqrt{\pi}$；
@@ -1538,7 +1538,7 @@ $\int_{- \pi}^{\pi} \cos mx \cos nx dx= \pi \delta_{mn}$（$m,n \ge 1$），$\in
 $\Delta f=\dfrac{1}{2}(A h^{2}+2B hk+C k^{2})+o(h^{2}+k^{2})$，主项是关于 $(h,k)$ 的二次型。
 其正定 $\Leftrightarrow$ $A>0$ 且 $AC- B^{2}>0$ ⇒ $\Delta f>0$ 恒成立 ⇒ 极小；负定 $\Leftrightarrow$ $A<0$ 且 $\Delta>0$ ⇒ 极大；$\Delta<0$ 时二次型不定 ⇒ 沿不同方向符号相反 ⇒ 鞍点。$\Delta=0$ 时二次项不足以判定，需更高阶。
 
-### 推 8 · 欧拉公式 $e^{ix}= \cos x+ i \sin x$
+### 推 8 · 欧拉公式
 
 在 $e^z=\sum\dfrac{z^{n}}{n!}$ 中令 $z=ix$，按偶次/奇次分组：
 

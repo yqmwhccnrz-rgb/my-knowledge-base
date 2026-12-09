@@ -204,7 +204,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
       <!-- ============ 词组填空 ============ -->
       <div v-if="mode === 'phrase'" class="rd-card">
-        <h3 class="rd-title">{{ current.title }}</h3>
+        <h2 class="rd-title">{{ current.title }}</h2>
         <p class="rd-hint">从下方词组库中选择合适的词组填入空格（填字母即可，部分词组可重复使用）。</p>
 
         <div class="rd-passage">
@@ -270,7 +270,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
       <div v-else-if="mode === 'phrasebook'" class="rd-card">
         <div class="rd-pb-head">
           <div>
-            <h3 class="rd-title">{{ current.title }}</h3>
+            <h2 class="rd-title">{{ current.title }}</h2>
             <p class="rd-hint">看英文 → 想中文与用法 → 点开核对。开启「背诵模式」会遮住中文释义与例句，逐条回想后再揭晓。</p>
           </div>
           <label class="rd-pb-switch">
@@ -308,7 +308,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
       <!-- ============ 短篇阅读 ============ -->
       <div v-else-if="mode === 'reading'" class="rd-card">
-        <h3 class="rd-title">{{ current.title }}</h3>
+        <h2 class="rd-title">{{ current.title }}</h2>
         <p class="rd-hint">先通读短文，再回答后面的选择题。</p>
 
         <div class="rd-article">{{ current.passage }}</div>
@@ -371,7 +371,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
       <!-- ============ 写作练习 ============ -->
       <div v-else-if="mode === 'writing'" class="rd-card">
-        <h3 class="rd-title">{{ current.title }}</h3>
+        <h2 class="rd-title">{{ current.title }}</h2>
         <p class="rd-hint">先审题列提纲，再在下方写 2–3 段短文；写完可对照思路提纲与参考范文自查。</p>
 
         <div class="rd-prompt">{{ current.prompt }}</div>
@@ -424,7 +424,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
       <!-- ============ 翻译练习 ============ -->
       <div v-else class="rd-card">
-        <h3 class="rd-title">{{ current.title }}</h3>
+        <h2 class="rd-title">{{ current.title }}</h2>
         <p class="rd-hint">将下面的中文段落译成英文（2–3 句）；可先查看关键词组提示，再对照参考译文与考点。</p>
 
         <div class="rd-source">{{ current.source }}</div>

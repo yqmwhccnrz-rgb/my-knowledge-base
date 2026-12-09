@@ -1103,7 +1103,7 @@ $$
 
 **四次挥手**（释放连接，`FIN` 报文段即使不携带数据也**消耗一个序号**）：
 
-```
+```text
 A: ESTAB ── FIN=1, seq=u ──▶ FIN-WAIT-1
 B:        ◀── ACK=1, ack=u+1 ── CLOSE-WAIT        （A→B 方向关闭，B 仍可发数据：半关闭）
 B:        ◀── FIN=1, seq=w, ack=u+1 ── LAST-ACK    （B 数据发完）
