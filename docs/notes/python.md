@@ -227,6 +227,20 @@ print(a)                  # 不受影响，仍是 [0 999 2 3 4 5]
 如果确实想要一份独立副本，用 `a.copy()`。
 :::
 
+::: tip 工作例题 · 视图与拷贝的赋值陷阱
+```python
+import numpy as np
+a = np.array([1, 2, 3])
+v = a.view()      # 视图：共享数据
+c = a.copy()      # 副本：独立数据
+v[0] = 99
+print(a)          # [99  2  3]  视图修改会影响原数组
+print(c)          # [1 2 3]      副本不受影响
+```
+Pandas 同理：`df2 = df` 是同一对象，`df2 = df.copy()` 才是独立副本；链式赋值 `df[df.a>0]['b']=1` 可能作用于临时视图而**不生效**，应改用 `df.loc[df.a>0, 'b']=1`。判断是否为视图可用 `df._is_view` 或 `np.shares_memory(a, v)`。
+:::
+
+
 ---
 
 ## 第3章 numpy 常用函数
