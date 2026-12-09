@@ -10,7 +10,7 @@
   - 小优化：若例题与终点之间出现「独立粗体小标题 + 紧随表格」，则在该小标题前截断
     （如利息理论例2 后面的「计息天数规则」表，属于独立知识点，不应算进例题）
   - HTML 块前后各留一个空行，保证 markdown-it 正确解析块内内容
-  - 只处理源笔记 scripts/notes_source/*.md；重新运行 render_formulas.py 会同步到 docs/notes
+  - 只处理源笔记 scripts/notes_source/*.md；同步到 docs/notes 需手动复制
 """
 import re
 import sys

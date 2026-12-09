@@ -119,7 +119,6 @@ npm run preview
 
 ```bash
 npm run sync       # 检查 docs/public 下的 PDF 与图片资源
-npm run formulas   # 可选的公式图片渲染脚本
 ```
 
 > 本地 `vitepress preview` 只提供静态页面，不运行 Cloudflare Pages Functions，因此 `/api/favorites` 和 `/api/records` 在本地预览中返回 404 属于预期现象。
@@ -163,10 +162,10 @@ my-knowledge-base/
 │   ├── notes/                  # 课程笔记与学习地图
 │   ├── public/
 │   │   ├── data/               # 习题、听力、听写和英语练习数据
-│   │   ├── formulas/           # 公式图片资源
 │   │   ├── math/ 等学科目录     # 课程插图
 │   │   ├── listening/          # 听力音频
 │   │   ├── dictation/          # 听写音频
+│   │   ├── og-image.png          # 1200×630 社交分享图
 │   │   ├── sw.js               # Service Worker
 │   │   └── manifest.webmanifest
 │   └── .vitepress/
@@ -175,8 +174,7 @@ my-knowledge-base/
 ├── functions/                  # Cloudflare Pages Functions
 ├── scripts/
 │   ├── notes_source/           # 笔记镜像源，供维护脚本使用
-│   ├── sync-originals.mjs
-│   └── render_formulas.py
+│   └── sync-originals.mjs
 ├── package.json
 └── README.md
 ```

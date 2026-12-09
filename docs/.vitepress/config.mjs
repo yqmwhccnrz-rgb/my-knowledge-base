@@ -200,8 +200,8 @@ export default defineConfig({
     return [
       ['link', { rel: 'canonical', href: canonical }],
       ['meta', { property: 'og:url', content: canonical }],
-      // 分享图暂复用站点 512 图标，非 1200×630 标准尺寸
-      ['meta', { property: 'og:image', content: SITE_URL + '/icon-512.png' }],
+      // 1200×630 社交分享图（2x 高清渲染）
+      ['meta', { property: 'og:image', content: SITE_URL + '/og-image.png' }],
       ['meta', { property: 'og:locale', content: 'zh_CN' }],
       ['meta', { name: 'robots', content: 'index,follow' }],
       ['meta', { property: 'og:type', content: 'website' }],
