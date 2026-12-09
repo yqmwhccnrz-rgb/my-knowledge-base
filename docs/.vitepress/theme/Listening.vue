@@ -47,6 +47,7 @@ const playingId = ref(null) // 当前聚焦的音频（暂停时也保留，便�
 const isPlaying = ref(false)
 const audios = new Map()
 const states = reactive({}) // id -> { time, dur }
+const paraCache = new Map() // id -> 段落/句子结构，播放中避免反复重算
 
 const parts = computed(() => {
   const g = groups.value[activeChapter.value]
@@ -104,6 +105,8 @@ function audioFor(it) {
   if (!states[it.id]) states[it.id] = { time: 0, dur: 0 }
   a.addEventListener('loadedmetadata', () => {
     states[it.id].dur = a.duration || 0
+    // 无转写时间时按句长估算，依赖真实总时长，故需让缓存失效重新计算
+    paraCache.delete(it.id)
   })
   a.addEventListener('timeupdate', () => {
     states[it.id].time = a.currentTime || 0
@@ -214,16 +217,19 @@ function itemById(id) {
   return bank.value.find((x) => x.id === id)
 }
 
-// 把一段英文拆成「段落 -> 句子」结构，并给每句时间区间
-// 优先用转写 segs（句级精确时间）；否则用 en 文本按句长比例估算
+// 把一段英文拆成「段落 -> 句子」结构，并给每句时间区间与全局序号 gi。
+// 优先用转写 segs（句级精确时间）；否则用 en 文本按句长比例估算。
+// 结果按 id 缓存：播放中每秒多次重渲染，避免长音频（第5章单段 180+ 句）反复重算。
 function paragraphsOf(id) {
+  if (paraCache.has(id)) return paraCache.get(id)
   const it = itemById(id)
   if (!it) return []
+  let out = []
   if (it.segs && it.segs.length) {
     // 已有精确句时间：按段落分组，句首时间来自转写真实时间
-    const out = []
     let curP = null
     let cur = null
+    let gi = 0
     for (const s of it.segs) {
       const p = s.p === undefined ? 0 : s.p
       if (curP !== p) {
@@ -231,39 +237,90 @@ function paragraphsOf(id) {
         out.push(cur)
         curP = p
       }
-      cur.push({ text: s.text + ' ', t0: s.t0, t1: s.t1 })
+      cur.push({ text: s.text + ' ', t0: s.t0, t1: s.t1, gi: gi++ })
     }
-    return out
+  } else {
+    const en = it.en || ''
+    const paras = en.split(/\n+/).map((p) => p.trim()).filter(Boolean)
+    if (paras.length) {
+      const totalChars = paras.reduce(
+        (a, p) => a + (p.replace(/\s/g, '').length || 1),
+        0
+      )
+      const dur = (states[id] && states[id].dur) || 0
+      let cum = 0
+      let gi = 0
+      out = paras.map((p) => {
+        const raw = p.match(/[^.!?]+[.!?]*/g) || [p]
+        return raw.map((r) => {
+          const clean = r.trim()
+          const chars = clean.replace(/\s/g, '').length || 1
+          const t0 = (dur * cum) / totalChars
+          cum += chars
+          const t1 = (dur * cum) / totalChars
+          return { text: clean + ' ', t0, t1, gi: gi++ }
+        })
+      })
+    }
   }
-  const en = it.en || ''
-  const paras = en.split(/\n+/).map((p) => p.trim()).filter(Boolean)
-  if (!paras.length) return []
-  const totalChars = paras.reduce(
-    (a, p) => a + (p.replace(/\s/g, '').length || 1),
-    0
-  )
-  const dur = (states[id] && states[id].dur) || 0
-  let cum = 0
-  return paras.map((p) => {
-    const raw = p.match(/[^.!?]+[.!?]*/g) || [p]
-    return raw.map((r) => {
-      const clean = r.trim()
-      const chars = clean.replace(/\s/g, '').length || 1
-      const t0 = (dur * cum) / totalChars
-      cum += chars
-      const t1 = (dur * cum) / totalChars
-      return { text: clean + ' ', t0, t1 }
-    })
-  })
+  paraCache.set(id, out)
+  return out
+}
+
+// 当前播放时间对应哪一句：取第一个结束时间不早于 t 的句子。
+// 首句开始前、句间停顿、末句结束后也都能命中，保证全程都有高亮提示，
+// 而不是只在严格落在 [t0,t1] 内时才亮（第5章首句 56s 之前会整段不亮）。
+function activeGi(id) {
+  if (id !== playingId.value) return -1
+  const st = states[id]
+  if (!st) return -1
+  const flat = paragraphsOf(id).flat()
+  if (!flat.length) return -1
+  let last = 0
+  for (const s of flat) {
+    if (st.time <= s.t1) return s.gi
+    last = s.gi
+  }
+  return last
 }
 
 function sentenceCls(id, s) {
-  if (id !== playingId.value) return ''
-  const st = states[id]
-  if (!st) return ''
-  const t = st.time
-  if (t >= s.t0 && t <= s.t1) return 'sentence-active'
-  if (t > s.t1) return 'sentence-done'
+  const a = activeGi(id)
+  if (a < 0) return ''
+  if (s.gi === a) return 'sentence-active'
+  if (s.gi < a) return 'sentence-done'
+  return ''
+}
+
+// 中文翻译按句切分，并按英文转写顺序映射到对应时间；
+// 让英文原文与中文翻译两块字幕都随播放逐句高亮（原来只有英文有）。
+const zhCache = new Map()
+function zhLinesOf(id) {
+  if (zhCache.has(id)) return zhCache.get(id)
+  const it = itemById(id)
+  let out = []
+  if (it && it.zh) {
+    for (const para of it.zh.split(/\n+/).filter((x) => x.trim())) {
+      const ss = para.match(/[^。！？!?；;]+[。！？!?；;]?/g) || [para]
+      ss.forEach((s, i) => {
+        const text = s.trim()
+        if (text) out.push({ text: text + (i === ss.length - 1 ? '\n' : ''), gi: out.length })
+      })
+    }
+  }
+  zhCache.set(id, out)
+  return out
+}
+
+function zhCls(id, s) {
+  const a = activeGi(id)
+  if (a < 0) return ''
+  const enCount = paragraphsOf(id).reduce((n, p) => n + p.length, 0)
+  const zhCount = zhLinesOf(id).length
+  if (!enCount || !zhCount) return ''
+  const zi = Math.min(zhCount - 1, Math.floor((a * zhCount) / enCount))
+  if (s.gi === zi) return 'sentence-active'
+  if (s.gi < zi) return 'sentence-done'
   return ''
 }
 
@@ -290,24 +347,29 @@ function updateScrollHint(el) {
   const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
   el.classList.toggle('is-bottom', noScroll || atBottom)
 }
-function followActive(id) {
-  if (playingId.value !== id || !isPlaying.value) return
-  if (Date.now() - (manualScrollAt[id] || 0) < 6000) return
-  const box = textBoxes.get(id)
+function followOne(id, key) {
+  if (Date.now() - (manualScrollAt[key] || 0) < 6000) return
+  const box = textBoxes.get(key)
   if (!box || box.scrollHeight <= box.clientHeight + 4) return
   const cur = box.querySelector('.sentence-active')
   if (!cur) return
   const text = cur.textContent
-  if (lastFollowed[id] === text) return // 同一句只跟随一次，避免抖动
+  if (lastFollowed[key] === text) return // 同一句只跟随一次，避免抖动
   const br = box.getBoundingClientRect()
   const cr = cur.getBoundingClientRect()
   if (cr.top >= br.top + 6 && cr.bottom <= br.bottom - 6) {
-    lastFollowed[id] = text
+    lastFollowed[key] = text
     return // 已在可视区内
   }
-  lastFollowed[id] = text
+  lastFollowed[key] = text
   const target = box.scrollTop + (cr.top - br.top) - box.clientHeight / 3
   box.scrollTop = Math.max(0, target)
+}
+
+function followActive(id) {
+  if (playingId.value !== id || !isPlaying.value) return
+  followOne(id, id)          // 英文原文
+  followOne(id, 'zh:' + id)  // 中文翻译
 }
 
 function toggleZh(id) {
@@ -432,7 +494,12 @@ onBeforeUnmount(() => {
             <div class="q-label">Questions</div>
             <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}</p>
           </div>
-          <p v-show="zhOpen[it.id]" class="zh listen-scroll" :ref="el => setTextBox('zh:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('zh:' + it.id)" @touchmove="markManual('zh:' + it.id)">{{ it.zh }}</p>
+          <p v-show="zhOpen[it.id]" class="zh listen-scroll" :ref="el => setTextBox('zh:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('zh:' + it.id)" @touchmove="markManual('zh:' + it.id)">
+            <template v-if="zhLinesOf(it.id).length">
+              <span v-for="(s, si) in zhLinesOf(it.id)" :key="'z' + si" class="sentence" :class="zhCls(it.id, s)">{{ s.text }}</span>
+            </template>
+            <template v-else>{{ it.zh }}</template>
+          </p>
           <p v-if="enOpen[it.id]" class="en listen-scroll" :ref="el => setTextBox(it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual(it.id)" @touchmove="markManual(it.id)">
             <template v-if="paragraphsOf(it.id).length">
               <template v-for="(para, pi) in paragraphsOf(it.id)" :key="'p' + pi">
@@ -660,6 +727,20 @@ onBeforeUnmount(() => {
   color: var(--vp-c-text-3);
 }
 .en .sentence-active {
+  font-weight: 700;
+  color: var(--vp-c-brand-1);
+  background: rgba(76, 110, 245, 0.16);
+}
+/* 中文翻译与英文原文同一套逐句高亮 */
+.zh .sentence {
+  transition: color 0.18s ease, background-color 0.18s ease;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.zh .sentence-done {
+  color: var(--vp-c-text-3);
+}
+.zh .sentence-active {
   font-weight: 700;
   color: var(--vp-c-brand-1);
   background: rgba(76, 110, 245, 0.16);
