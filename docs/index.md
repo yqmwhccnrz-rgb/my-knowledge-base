@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 我的知识库
-  text: 笔记 · 习题测试 · 英语练习 · 听力训练
+  text: 笔记 · 习题测试 · 英语练习 · 英语听力
   tagline: 把散落的资料排成能读、能查、能练的样子
   actions:
     - theme: brand
@@ -15,9 +15,6 @@ hero:
     - theme: alt
       text: 英语练习
       link: /reading.html
-    - theme: alt
-      text: 听力训练
-      link: /dictation.html
 
 # 首页笔记卡片由 config.mjs 自动生成（noteCards），以左右滑动轮播展示，无需手改
 ---

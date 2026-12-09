@@ -86,8 +86,7 @@ const PAGE_DESCRIPTIONS = {
   'index.md': '个人知识库：25 门课程精要笔记、4220 道习题、四六级英语阅读、75 段英语听力与 200 题听写训练，能读、能查、能练。',
   'quiz.md': '按 25 门科目随机抽题，覆盖单选、多选、判断、填空、程序设计与计算分析题，提交后即时判分并查看解析。',
   'listening.md': '75 段英语听力真题，按章节与分段筛选，支持逐句高亮对照英文原文与中文翻译。',
-  'dictation.md': '200 个听写片段，盲听打字后逐词比对，可逐题查看英文原文与中文翻译。',
-  'reading.md': '英语练习：四六级词组填空、词组短语背诵、短篇阅读、写作练习与翻译练习五大功能，词组短语按主题分组、含释义与例句并支持遮盖自测背诵；写作与翻译附思路提纲、参考范文/译文与考点点拨，可按 CET-4 / CET-6 难度切换。'
+  'reading.md': '英语练习：词组填空、词组短语背诵、短篇阅读、写作练习、翻译练习与听写训练六大板块，可按 CET-4 / CET-6 难度切换；词组短语支持遮盖自测，写作与翻译附参考范文与考点点拨，听写含 200 段盲听打字与逐词核对。'
 }
 
 function readNoteDescription(file) {
@@ -256,8 +255,7 @@ export default defineConfig({
         items: [
           { text: '习题测试', link: '/quiz.html' },
           { text: '英语练习', link: '/reading.html' },
-          { text: '英语听力', link: '/listening.html' },
-          { text: '听写训练', link: '/dictation.html' }
+          { text: '英语听力', link: '/listening.html' }
         ]
       }
     ],

@@ -1,5 +1,6 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import Dictation from './Dictation.vue'
 
 // 题库放在 /data/ 下由浏览器原生 fetch 加载，不打进 JS chunk；仅本页会实例化。
 const dataPromise = import.meta.env.SSR
@@ -42,6 +43,7 @@ onMounted(async () => {
 
 const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook }
 const list = computed(() => {
+  if (mode.value === 'dictation') return []
   const src = (SRC[mode.value] || phrases).value
   return level.value === 'all' ? src : src.filter((x) => x.level === level.value)
 })
@@ -93,7 +95,7 @@ function draftWords() {
   const zh = t.match(/[\u4e00-\u9fff]/g)?.length || 0
   return zh + en
 }
-const MODE_NAME = { phrase: '词组填空', reading: '短篇阅读', writing: '写作练习', translation: '翻译练习', phrasebook: '词组短语' }
+const MODE_NAME = { phrase: '词组填空', reading: '短篇阅读', writing: '写作练习', translation: '翻译练习', phrasebook: '词组短语', dictation: '听写训练' }
 
 // ---------- 词组短语（背诵） ----------
 // 背诵模式下遮住中文释义与例句；某条揭晓后（pbRevealed[i]）则显示该条完整内容
@@ -162,7 +164,9 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <button type="button" :class="{ on: mode === 'reading' }" :aria-pressed="mode === 'reading'" @click="switchMode('reading')">短篇阅读</button>
         <button type="button" :class="{ on: mode === 'writing' }" :aria-pressed="mode === 'writing'" @click="switchMode('writing')">写作练习</button>
         <button type="button" :class="{ on: mode === 'translation' }" :aria-pressed="mode === 'translation'" @click="switchMode('translation')">翻译练习</button>
+        <button type="button" :class="{ on: mode === 'dictation' }" :aria-pressed="mode === 'dictation'" @click="switchMode('dictation')">听写训练</button>
       </div>
+      <template v-if="mode !== 'dictation'">
       <label class="rd-level">
         难度
         <select v-model="level" @change="onLevel">
@@ -177,8 +181,11 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <span class="rd-pos">{{ list.length ? idx + 1 : 0 }} / {{ list.length }}</span>
         <button class="rd-btn" type="button" :disabled="list.length < 2" @click="next">下一组 ›</button>
       </div>
+      </template>
     </div>
 
+    <Dictation v-if="mode === 'dictation'" />
+    <template v-else>
     <p v-if="!ready" class="rd-tip">题库加载中，请稍候…</p>
     <p v-else-if="!current" class="rd-tip">该难度下暂无题目，请切换难度或题型。</p>
 
@@ -464,6 +471,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
           </div>
         </div>
       </div>
+    </template>
     </template>
   </div>
 </template>
