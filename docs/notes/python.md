@@ -400,6 +400,20 @@ df = pd.DataFrame({'a': [1, 2], 'b': [3, 4]},
                   columns=['a', 'b'])
 ```
 
+::: tip 工作例题 · DataFrame 的创建与基本操作
+```python
+import pandas as pd
+df = pd.DataFrame({'name': ['A', 'B', 'C'], 'score': [85, 92, 78]})
+print(df.shape)        # (3, 2)
+print(df['score'].mean())  # 85.0
+print(df[df.score > 80])   # 筛选：A、B 两行
+df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
+```
+要点：①`DataFrame` 由列字典构建，每列是一个 `Series`；②布尔索引 `df[条件]` 筛选行；③`apply` 对列逐元素变换；④新增列直接赋值即可。
+易错：①`df['score']` 返回 Series，`df[['score']]` 返回 DataFrame；②筛选时多个条件需用 `&`/`|` 并加括号，**不能用** `and`/`or`；③`apply` 默认按列（axis=0），按行需指定 `axis=1`。
+:::
+
+
 ## 5.2 属性与访问数据
 
 | 属性 / 方法 | 含义 | 示例 |
