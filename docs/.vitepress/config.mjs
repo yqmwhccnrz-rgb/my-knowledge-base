@@ -13,6 +13,10 @@ function canonicalUrl(relativePath) {
 }
 
 // KaTeX 公式渲染插件（CommonJS）
+// 插件内置的是 KaTeX 0.16，而主题样式来自顶层 KaTeX 0.19；
+// 这里显式传入顶层实例，让「渲染 HTML」与「CSS 样式」版本一致，
+// 否则 \ne 等叠字会错位（斜线浮在等号旁边而不是叠成 ≠）。
+const katex = require('katex')
 const katexPluginModule = require('@vscode/markdown-it-katex')
 const katexPlugin = katexPluginModule.default || katexPluginModule
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -170,7 +174,7 @@ export default defineConfig({
   // KaTeX：笔记里的 $...$ / $$...$$ 由 markdown-it-katex 插件在页面渲染。
   markdown: {
     config(md) {
-      md.use(katexPlugin, { throwOnError: false, strict: false })
+      md.use(katexPlugin, { katex, throwOnError: false, strict: false })
     }
   },
   // 首页笔记卡片由 docs/notes 自动生成，新增笔记后无需手改首页；

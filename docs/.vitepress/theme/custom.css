@@ -434,6 +434,15 @@ body.kb-resizing .VPDoc.has-aside .main {
   max-width: 100%;
   overflow-x: auto;
 }
+/* VitePress 在表格外生成一层无 class 的 div。表内含长公式（KaTeX 的
+   .katex-base 强制 nowrap）时，表格最小宽度会超出正文列并撑破页面；
+   让这层容器接管横向滚动，桌面端也不会出现整页横向溢出。 */
+.vp-doc div:has(> table) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
 .vp-doc th,
 .vp-doc td {
   white-space: normal;
