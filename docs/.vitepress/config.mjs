@@ -30,8 +30,8 @@ function readTitle(file) {
 
 function noteLinks() {
   if (!fs.existsSync(notesDir)) return []
-  // 导读排最前，其余按文件名顺序；「原件下载」页已移除，不进导航
-  const rank = (f) => (f === 'welcome.md' ? 0 : 1)
+  // 全站导览（overview.md）排最前，其余按文件名顺序；「原件下载」页已移除，不进导航
+  const rank = (f) => (f === 'overview.md' ? 0 : 1)
   return fs.readdirSync(notesDir)
     .filter((f) => f.endsWith('.md') && f !== 'library.md')
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
@@ -67,14 +67,14 @@ function readSummary(file) {
 }
 
 // 首页卡片覆盖全部笔记，避免只有按字母序的前三篇能被首页直达。
-// 顺序与侧栏一致（welcome.md 导读排最前，其余按文件名）。生成的卡片由
+// 顺序与侧栏一致（overview.md 全站导览排最前，其余按文件名）。生成的卡片由
 // HomeNotes 组件以左右滑动轮播展示（一次一张），不再走 VitePress 默认网格。
 function featureCards() {
   if (!fs.existsSync(notesDir)) return []
   const files = fs.readdirSync(notesDir)
     .filter((f) => f.endsWith('.md') && f !== 'library.md')
     .sort((a, b) => {
-      const rank = (x) => (x === 'welcome.md' ? 0 : 1)
+      const rank = (x) => (x === 'overview.md' ? 0 : 1)
       return rank(a) - rank(b) || a.localeCompare(b)
     })
   return files.map((f) => ({
@@ -135,7 +135,7 @@ const isProg = (n) => slugsProg.some((s) => n.link === `/notes/${s}.html`)
 const notesProg = slugsProg
   .map((slug) => notes.find((n) => n.link === `/notes/${slug}.html`))
   .filter(Boolean)
-const otherNotes = notes.filter((n) => !isCPA(n) && !is408(n) && !isProg(n))
+const otherNotes = notes.filter((n) => !isCPA(n) && !is408(n) && !isProg(n) && n.link !== '/notes/overview.html')
 // 按 CPA 考试试卷顺序整理，便于查阅
 const cpaOrder = ['会计', '审计', '税法', '经济法', '财务成本管理', '公司战略']
 cpaNotes.sort((a, b) => {
@@ -228,6 +228,7 @@ export default defineConfig({
       {
         text: '笔记',
         items: [
+          { text: '<i class="kb-guide-dot"></i>全站导览', link: '/notes/overview.html' },
           ...otherNotes,
           // 「408」折叠分组：计算机统考四门，点击展开/收起，默认收起
           {

@@ -8,7 +8,7 @@ hero:
   actions:
     - theme: brand
       text: 开始阅读
-      link: /notes/welcome.html
+      link: /notes/overview.html
     - theme: alt
       text: 习题测试
       link: /quiz.html
