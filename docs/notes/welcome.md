@@ -1121,6 +1121,40 @@ void *realloc(void *p, size_t newsize); /* 扩大/缩小已分配空间，返回
 3. 地址变过了，直接去 `free`（传入的不是当初返回的首地址）
 :::
 
+### 6.9 GDB 调试与内存泄漏排查实操
+
+编译带调试信息：`gcc -g -O0 main.c -o main`（`-g` 写符号表，`-O0` 关优化以免源码与机器码对不上）。
+
+**GDB 常用命令**（进入 `gdb ./main`）：
+
+| 命令 | 作用 |
+| --- | --- |
+| `break b.c:20` / `b func` | 在第 20 行 / 函数入口设断点 |
+| `run [args]` | 运行（可带命令行参数） |
+| `next` / `step` | 单步：不进函数 / 进入函数 |
+| `continue` / `finish` | 继续到下个断点 / 运行到当前函数返回 |
+| `print x` / `p *p` | 打印变量 / 解引用指针 |
+| `backtrace` / `bt` | 崩溃时看调用栈，定位"谁调用了谁" |
+| `info locals` / `info args` | 看当前栈帧的局部变量 / 参数 |
+| `watch x` | 观察点：x 被改写时停下（查"谁改了它"极好用） |
+| `x/10xw p` | 按十六进制查看 p 处 10 个 4 字节字（看内存布局） |
+
+**定位段错误（Segmentation Fault）**：直接 `gdb ./main` → `run` → 程序崩溃停在出错行 → `bt` 看调用链 → `p` 检查是不是空指针/越界/已释放指针。
+
+**内存泄漏排查（Valgrind）**：
+```bash
+valgrind --leak-check=full --show-leak-kinds=all ./main
+```
+- 看 `definitely lost` / `indirectly lost` 字节数 → 明确泄漏
+- `Invalid read/write of size 4` + 地址 → 越界或 use-after-free
+- `Conditional jump depends on uninitialised value` → 使用未初始化变量
+- 每条报告都带**分配发生处的行号**（来自 `-g`），据此找到漏 `free` 的 `malloc`。
+- macOS 可用 ` leaks -atExit -- ./main`；编译期配合 AddressSanitizer（`gcc -fsanitize=address -g`）能更早在越界/重复释放时精准报错。
+
+::: tip 排查套路
+先确认"症状"：崩溃看 `bt`、泄漏看 Valgrind 的 lost 字节、逻辑错用 `watch` 盯关键变量改动。养成习惯：每个 `malloc` 都写对应 `free`，`realloc` 用临时指针，工具只是验证手段。
+:::
+
 ## 第7章 字符串
 
 ### 7.1 字符数组与字符串
@@ -1490,6 +1524,20 @@ struct { char c; int i; };
 成员的排列顺序会影响结构体大小：把大的成员放前面通常更省空间。可以用 `sizeof` 查看实际大小。
 :::
 
+::: tip 补充 · 对齐规则与大小端字节序
+**对齐三条规则**（以常见平台为准，C 标准只规定"对齐要求由实现定义"）：
+1. 成员起始地址是其**自身对齐值**的整数倍；结构体总大小是**最大成员对齐值**的整数倍（所以末尾也要补 padding）。
+2. 默认对齐值 = 成员类型大小；可用 `#pragma pack(n)` 或 C11 `_Alignas` 改变，网络协议/文件头常用 `pack(1)` 去掉填充。
+3. 重排技巧：按对齐值从大到小排列成员最省空间。例：`{char; int; char}` 按原序为 12 字节，重排为 `{int; char; char}` 只需 8 字节。
+
+**大小端（endianness）**：多字节整数在内存中的字节排列顺序。
+- 小端（little-endian，x86/ARM 常见）：低字节存低地址。`int x=0x12345678` 在地址由低到高存 `78 56 34 12`。
+- 大端（big-endian，网络字节序、部分 ARM/MIPS）：高字节存低地址，存 `12 34 56 78`。
+- 记忆："小端 = 低位在前（little end first）"。
+- 检测代码：`int x=1; *(char*)&x==1` 即为小端。
+- 网络传输用 `htons`/`htonl`（host to network short/long，转大端）与 `ntohs`/`ntohl` 成对，避免异构机器解析错误。联合体可用来观察同一段内存的大小端解释（但注意这是实现相关的技巧）。
+:::
+
 ### 9.5 联合体与位段
 
 ```c
@@ -1516,6 +1564,52 @@ struct Flags { unsigned int on : 1; unsigned int mode : 3; };  /* 位段：`:n` 
 **文件包含 `#include`**：`<stdio.h>` 只搜系统标准目录；`"my.h"` 先搜当前目录再搜系统目录，自己写的头文件用它。头文件开头要写**包含守卫** `#ifndef MY_H` → `#define MY_H` → 内容 → `#endif`，防止同一头文件被重复包含。
 
 **条件编译**：`#ifdef DEBUG` … `#endif` 之间的代码只在定义了 `DEBUG` 时才参与编译，常用于调试开关与平台差异；配套还有 `#if` / `#ifndef` / `#else` / `#elif`。
+
+### 10.1 编译链接全过程（预处理 → 编译 → 汇编 → 链接）
+
+一句 `gcc main.c -o main` 背后是四个阶段，理解它能定位绝大多数"能编译但链接失败"的问题：
+
+| 阶段 | 输入 → 输出 | 做什么 | 常用命令 / 错误 |
+| --- | --- | --- | --- |
+| ① 预处理 | `.c` → `.i` | 展开 `#define`、`#include`、处理 `#if`、删除注释 | `gcc -E main.c -o main.i`（只看预处理结果） |
+| ② 编译 | `.i` → `.s` | 词法/语法/语义分析 + 优化，生成**汇编** | `gcc -S main.c -o main.s`；语法错误在此暴露 |
+| ③ 汇编 | `.s` → `.o` | 汇编器把助记符翻成机器码，生成**可重定位目标文件** | `gcc -c main.c -o main.o` |
+| ④ 链接 | `.o` + 库 → 可执行 | **符号解析**（找到每个符号的定义）+ **重定位**（合并段、修正地址） | `gcc main.o -o main`；`undefined reference` 是此阶段错误 |
+
+**链接的两个关键概念**：
+- **符号（symbol）**：函数名、全局变量名。`.o` 里有"定义符号"和"未定义符号（引用）"两张表；链接器把各 `.o` 的引用和定义配对。
+- **`undefined reference to 'xxx'`**：声明过但没找到定义——要么忘了链接实现它的 `.o`/库，要么函数拼错、要么 C++ 混编忘了 `extern "C"`。这与"编译报错"不同，务必分清阶段。
+
+**静态库 vs 动态库**：
+| | 静态库 `.a` | 动态/共享库 `.so`（Windows `.dll`） |
+| --- | --- | --- |
+| 链接时机 | 链接时把代码**拷进**可执行文件 | 链接时只记依赖，运行时加载 |
+| 产物 | 单个大可执行，不依赖外部库 | 可执行文件小，需库在运行时可找到 |
+| 命令 | `ar rcs libfoo.a a.o b.o` → `gcc main.c libfoo.a` | `gcc -shared -fPIC -o libfoo.so a.c` → `gcc main.c -L. -lfoo -Wl,-rpath=.` |
+| 优缺点 | 部署简单、体积大、库更新需重编 | 省空间、可独立升级，但有版本/路径依赖 |
+
+排错口诀：`-L` 指定库搜索路径，`-l` 指定库名（`-lfoo` 找 `libfoo.so`/`libfoo.a`），运行时报 `cannot open shared object file` 要设 `LD_LIBRARY_PATH` 或用 `-Wl,-rpath`。可用 `nm` 看符号表、`ldd` 看动态库依赖。
+
+### 10.2 常见未定义行为（UB）清单
+
+**未定义行为（Undefined Behavior）**：C 标准不规定后果——可能崩溃、输出乱值、看似正常运行，且随编译器/优化等级变化。**UB 不是"会报错"，而是"什么都可能发生"**，是 C 最隐蔽的坑。写对代码必须主动避开：
+
+| UB 情形 | 例子 | 正确做法 |
+| --- | --- | --- |
+| 有符号整数溢出 | `int x = INT_MAX; x++;` | 用更宽类型或检查边界；无符号溢出才是定义好的（回绕） |
+| 数组越界 | `int a[3]; a[5]=1;` | 循环上界用 `< n`，注意 `<=` 错误 |
+| 解引用空/野指针 | `int *p=NULL; *p=1;`、用 `free` 后的指针 | 分配后判空，`free` 后立即置 `NULL` |
+| 使用未初始化变量 | `int x; printf("%d",x);` | 声明即初始化 |
+| 除以 0 | `x / 0` | 检查除数 |
+| 移位越界/负数移位 | `1 << 32`、`-1 << 1` | 移位位数 < 类型位宽，只对无符号左移 |
+| 格式串不匹配 | `printf("%d", 3.14)` | 占位符与实参类型严格对应 |
+| 修改字符串常量 | `char *s="abc"; s[0]='x';` | 用 `char s[]="abc";` |
+| 未按序求值副作用 | `i = i++ + ++i;` | 拆成多条语句，不依赖求值顺序 |
+| 函数无返回却取值 | 非 `void` 函数走到末尾 | 所有路径都 `return` |
+
+::: danger 为什么"看起来能跑"也更危险
+编译器可基于"程序不会触发 UB"做优化，一旦触发 UB，优化反而会放大问题（如死循环被消除、条件判断被反转）。调试版正常、发布版出错，八成是 UB。**用 `-Wall -Wextra -Wpedantic` 打开警告，配合 UBSan（`-fsanitize=undefined`）在开发期抓 UB。**
+:::
 
 ---
 

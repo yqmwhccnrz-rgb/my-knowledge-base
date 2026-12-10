@@ -325,6 +325,19 @@ InnoDB 的四大特性：事务（ACID）、行级锁、外键、崩溃恢复（
 
 ![存储引擎、字符集与库管理](/db/db-storage.svg)
 
+::: tip 深挖 · InnoDB 索引底层：B+树、聚簇索引与回表
+**为什么用 B+树而非 B 树 / 红黑树**：数据库索引存在磁盘上，读一次磁盘页代价高。B+树把所有数据放在**叶子层**、内部节点只存键做导航，因此**一个内部页能容纳更多键、树更矮**（通常 3~4 层就能索引上亿行 → 只需 3~4 次 I/O）；且叶子节点**双向链表相连**，范围查询只需顺序扫描。红黑树是二叉树，同样数据量树高太大。
+
+**聚簇索引（clustered index） vs 二级索引**：
+- 聚簇索引：叶子节点直接存**整行数据**。InnoDB 以**主键**建聚簇索引；没有主键选唯一非空索引，都没有则隐式生成 6 字节 rowid。每张表**只有一个**聚簇索引。
+- 二级索引（普通索引）：叶子节点只存**索引列 + 主键值**，不存整行。
+- **回表**：用二级索引查到主键后，还要再查一次聚簇索引才能拿到完整行 → 两次 B+树查找。**覆盖索引**（查询列都包含在索引里，用 `EXPLAIN` 看到 `Using index`）能避免回表，是重要优化手段。
+
+**索引失效的常见情形**：对列做函数/运算、隐式类型转换、以通配符开头的 `LIKE '%x'`、不满足最左前缀、`OR` 连接非索引列。可用 `EXPLAIN` 看 `type` 列（system>const>eq_ref>ref>range>index>ALL）判断。
+
+**页与缓冲池**：InnoDB 默认页 16KB，数据按页读写；Buffer Pool 缓存热点页，命中则免磁盘 I/O。索引设计的核心就是**减少访问的页数**。
+:::
+
 ### 4.2 数据库管理语句（★★）
 
 ```sql
@@ -713,6 +726,28 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 
 `EXPLAIN` 中 `type=ALL` 或 `rows` 极大、`Extra` 出现 `Using filesort / Using temporary` 是优化信号；但数据量很小时优化器选择全表扫描是**正确**的（随机 I/O 比顺序扫更贵），不要机械地"强制索引"。
 
+::: tip 深挖 · EXPLAIN 执行计划逐字段解读与慢查询调优
+`EXPLAIN SELECT ...` 输出的关键列（按重要性）：
+
+| 列 | 含义与判读 |
+| --- | --- |
+| `type` | 访问类型，**性能从好到差**：`system > const > eq_ref > ref > range > index > ALL`。目标是至少 `range`，最好 `ref`/`eq_ref`；`ALL` 是全表扫描 |
+| `possible_keys` / `key` | 可能用到 / 实际用到的索引；`key=NULL` 说明没用索引 |
+| `key_len` | 实际用到的索引字节数，可判断联合索引用了几列（越接近定义长度用得越充分） |
+| `rows` | 预估要扫描的行数，**越小越好** |
+| `Extra` | `Using index`=覆盖索引（好）；`Using where`=回表后过滤；`Using filesort`=额外排序、`Using temporary`=用临时表（都需警惕） |
+
+**慢 SQL 调优五步法**：
+1. **定位**：开慢查询日志 `slow_query_log=ON`、`long_query_time=1`，用 `mysqldumpslow` / pt-query-digest 找出高频慢 SQL。
+2. **看计划**：对问题 SQL 跑 `EXPLAIN`（或 `EXPLAIN ANALYZE` 看真实执行统计），重点看 `type`、`rows`、`Extra`。
+3. **查索引**：按 WHERE / JOIN / ORDER BY 的列设计联合索引，遵守**最左前缀**；把高选择性列放前面；尽量用**覆盖索引**避免回表。
+4. **改写 SQL**：`SELECT *` 改成只取需要的列；大分页 `LIMIT 100000,20` 改为基于主键的游标分页 `WHERE id > last_id LIMIT 20`；避免 `OR` 拆成 `UNION ALL`；子查询改写为 JOIN。
+5. **验证与权衡**：再跑 EXPLAIN 对比 `rows` 是否下降；索引不是越多越好——每个索引都拖慢写操作并占空间，定期用 `sys.schema_unused_indexes` 清理无用索引。
+
+::: danger 易错
+`EXPLAIN` 的 `rows` 是**预估值**，受统计信息影响，不等于真实扫描行数；`Using filesort` 不一定真的写磁盘（可能在内存排序），但都意味着额外排序开销。优化要看整体 I/O，不是消除所有 `Extra` 提示。
+:::
+
 ---
 
 ## 第 8 章 数据库安全性管理
@@ -876,6 +911,33 @@ InnoDB 每行有隐藏列 `DB_TRX_ID`（最后修改事务 ID）、`DB_ROLL_PTR`
 - `READ COMMITTED`：每条 SELECT 都生成新 ReadView → 能看到别的事务新提交的修改（不可重复读）。
 - `REPEATABLE READ`：只在第一次普通 SELECT 生成 ReadView，之后复用 → 可重复读。
 - 快照读（普通 SELECT）走 MVCC 不加锁；当前读（`SELECT … FOR UPDATE` / `LOCK IN SHARE MODE` / `UPDATE` / `DELETE`）走锁与 Next-Key Lock。
+:::
+
+::: tip 深挖 · ReadView 可见性判定与 Next-Key Lock 防幻读
+**ReadView 四个字段**：`m_ids`（生成时活跃事务 ID 集合）、`min_trx_id`、`max_trx_id`（下一个将分配的事务 ID）、`creator_trx_id`。判断版本链上某记录的 `DB_TRX_ID = trx_id` 是否可见：
+
+| 条件 | 结论 |
+| --- | --- |
+| `trx_id == creator_trx_id` | 自己改的，**可见** |
+| `trx_id < min_trx_id` | 生成 ReadView 前已提交，**可见** |
+| `trx_id >= max_trx_id` | 生成后才开启的事务，**不可见** |
+| `min_trx_id <= trx_id < max_trx_id` 且不在 `m_ids` | 已提交，**可见**；在 `m_ids` 中 | 仍活跃，**不可见** |
+
+不可见就沿 `DB_ROLL_PTR` 找 undo log 里的上一个版本重试。`READ COMMITTED` 每条语句新生成 ReadView，`REPEATABLE READ` 只在首次快照读生成并复用——这是二者行为差异的根源。
+
+**Next-Key Lock = 记录锁（Record Lock）+ 间隙锁（Gap Lock）**，锁住"索引记录本身 + 其与前一条记录之间的开区间"，左开右闭。InnoDB 在 RR 下当前读用它能防幻读：
+
+```sql
+-- 表 t(id PRIMARY KEY, age KEY)，现有 age = 10, 20, 30
+SELECT * FROM t WHERE age > 15 FOR UPDATE;
+-- 锁住 (10,20]、(20,30]、(30,+∞] 的 Next-Key Lock，
+-- 其他事务无法在 age>15 的间隙 INSERT（如 age=16），故不出现幻读
+```
+
+要点：① 间隙锁之间**不冲突**（两个事务可同时锁同一间隙），只有插入意向锁与间隙锁冲突；② 唯一索引的等值查询会退化为 Record Lock（不加间隙锁），这正是"唯一索引等值当前读不会幻读"的原因；③ 范围锁在 RC 下基本关闭，故 RC 允许幻读；④ Next-Key Lock 可能放大锁范围 → 并发下降甚至死锁，索引设计不当是常见诱因。
+
+::: danger 易错 · 快照读与当前读混用会"看到幻读"
+RR 下若先普通 SELECT（快照读，不加锁），再 `UPDATE` 一个别的事务新插入的行（当前读），会因版本链判断出现"明明快照里没有却更新到"的现象。解决方案：需要严格一致的读写用当前读（加 `FOR UPDATE`）统一口径。
 :::
 
 > **跨科提示**：2PL（两阶段加锁）≠ 2PC（两阶段提交）；S/X 锁与 [操作系统](/notes/os.html) 死锁、[Java](/notes/java.html) 监视器锁都需检测/规约，但持有范围不同。

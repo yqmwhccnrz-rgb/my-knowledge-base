@@ -983,6 +983,23 @@ static final int hash(Object key) {
 
 > **跨科提示**：`HashMap` 的 $O(1)$ 是均摊假设，依赖 `equals/hashCode` 与低冲突；树化/桶链见 [数据结构](/notes/datastructure.html)，数据库范围查询应选 B+树，见 [数据库](/notes/database.html)。
 
+::: tip 深挖 · HashMap 扩容源码要点与三大 Map 对比
+**扩容 resize() 为什么是 2 的幂 + 高位分流**：容量恒为 $2^{n}$，故 `(n-1)&hash` 等价于 `hash % n` 但位运算更快。扩容到 2 倍后，元素新下标 = 原下标 或 原下标 + oldCap，取决于 `hash & oldCap`（新增的最高位是 0 还是 1）——**无需重算 hash**，且能均匀把链表拆成两份，这是 JDK 8 的关键优化。树化阈值 8 来自泊松分布：理想哈希下桶长达到 8 的概率极低（约千万分之一），故 8 是"冲突确实严重"的信号；退化阈值取 6 而非 8 是为了避免在 8 附近反复树化/退化抖动。
+
+| | `HashMap` | `ConcurrentHashMap`（JDK 8+） | `Hashtable` |
+| --- | --- | --- | --- |
+| 线程安全 | ✘ | ✔ | ✔（全表 `synchronized`，低效） |
+| 实现机制 | 数组+链表/红黑树 | **桶级 synchronized + CAS**，无全局锁 | 整张表一把锁 |
+| null 键/值 | 允许 1 个 null 键、多个 null 值 | **不允许** null 键和 null 值 | 不允许 |
+| 迭代器 | fail-fast（快速失败） | 弱一致性（不抛 `ConcurrentModificationException`） | fail-fast |
+| 锁粒度演进 | — | JDK 7 是 Segment 分段锁（默认 16 段），JDK 8 改为每桶加锁，并发度更高 | 表级锁 |
+
+`ConcurrentHashMap` 的 `putVal` 要点：桶为空时用 **CAS** 无锁插入（最快）；桶非空只对**该桶首节点** `synchronized`，锁粒度极小；扩容时多线程协作搬运（transfer），配合 `ForwardingNode` 标志已迁移的桶。`size()` 用 `CounterCell` 分片计数避免单一热点。
+
+::: danger 易错
+`ConcurrentHashMap` 的**单个操作**线程安全，但"先 get 再 put"这类**复合操作**不是原子的，要用 `putIfAbsent` / `computeIfAbsent` / `replace(k, old, new)` 等原子方法。另外它的迭代器是弱一致性的——遍历时其他线程的修改可能反映也可能不反映，不抛异常。
+:::
+
 ### 9.6 fail-fast 与视图（★★★）
 
 ```java
@@ -1233,6 +1250,16 @@ private volatile int counter;                       // counter++ 仍非原子！
 | `ReentrantLock` | ✔ | ✔ | ✔ | 可中断、可超时、可公平、需 `finally` 释放 |
 | `final` 字段 | — | ✔（正确构造发布后） | ✔ | 不可变对象天然线程安全 |
 
+::: tip 深挖 · JMM 主内存 / 工作内存抽象
+**Java 内存模型（JMM）不是 JVM 内存结构（堆/栈/方法区）**——前者是并发可见性的**抽象规范**，后者是运行时数据区，别混。JMM 把变量分两层：
+
+- **主内存**：所有共享变量的"权威值"存放处。
+- **工作内存**：每个线程私有的副本（对应寄存器、缓存），线程对变量的所有操作都在自己的工作内存中进行，再同步回主内存。
+
+这解释了可见性问题：线程 A 改了共享变量却没刷回主内存，或线程 B 一直用自己缓存的旧值，`volatile` / `synchronized` 就是用来规定"何时必须刷新/失效"的规则。 八个原子操作：`lock` / `unlock`（作用于主内存，对应 synchronized）、`read` / `load` / `use` / `assign` / `store` / `write`（完成一次"工作内存 ↔ 主内存"的传递）。
+
+三大特性：**原子性**（`synchronized`/`Atomic`）、**可见性**（`volatile`/`synchronized`/`final`）、**有序性**（`volatile` 禁重排 + happens-before）。注意 `volatile` 保证可见性与有序性，但**不保证复合操作的原子性**（`counter++` 仍需 `AtomicInteger` 或锁）。
+
 happens-before（JMM 的核心，判断"上一个写入能否被看到"）：
 
 | 规则 | 含义 |
@@ -1414,6 +1441,31 @@ try { /* 访问受限资源 */ } finally { sem.release(); }
 ```
 
 > 区分口诀：CountDownLatch 是"**计数减到 0 才放行，别人等我**"；CyclicBarrier 是"**人齐了一起走，我等别人**"；Semaphore 是"**限流许可证**"。
+
+### 12.10 CompletableFuture 异步编排（★★）
+
+`Future` 只能 `get()` 阻塞取结果；`CompletableFuture` 把"回调编排"变成可能：一个阶段完成后自动触发下一阶段，避免阻塞与回调地狱。
+
+```java
+CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异步任务，pool 自定义线程池
+    .thenApply(user -> user.getName())        // 同步转换（上一阶段结果 → 新结果）
+    .thenCompose(name -> loadOrdersAsync(name)) // 异步转换：返回另一个 CF，自动展平（避免嵌套 CF）
+    .thenAccept(orders -> render(orders))      // 消费结果，无返回
+    .exceptionally(ex -> { log.error(ex); return fallback; }) // 异常恢复
+    .thenRun(() -> metrics.record());          // 纯副作用，不依赖结果
+```
+
+**四类方法命名规律**（记住前缀就能组合）：
+- `thenApply` / `thenAccept` / `thenRun`：结果转换（有返回 / 消费 / 纯运行）；带 `Async` 后缀的（如 `thenApplyAsync`）表示回调交给线程池异步执行，否则在触发它的线程同步执行。
+- `thenCompose`：串联**有依赖**的异步任务（`A → B`，B 依赖 A 的结果）。`thenCombine`：合并**两个独立**的 CF 结果。
+- `allOf(cf1, cf2, ...)` / `anyOf(...)`：等待全部 / 任一完成（返回 `CompletableFuture<Void>`，要取各结果需自己保存）。
+- `exceptionally` / `handle`：异常处理；`complete` / `completeExceptionally`：手动完成，可把回调式 API 包装成 CF。
+
+::: danger 易错
+- 不传线程池时默认用 `ForkJoinPool.commonPool()`，CPU 密集型任务会拖慢全局公共池，**生产环境应显式传入业务线程池**。
+- `thenCompose` 与 `thenApply` 混用是高频错误：若回调返回 `CompletableFuture<T>` 却用 `thenApply`，会得到 `CompletableFuture<CompletableFuture<T>>` 嵌套，语义错误。
+- `get()` / `join()` 仍会阻塞；需要纯异步就一路编排下去，最后再统一 `allOf().join()`。
+:::
 
 ---
 
