@@ -418,11 +418,16 @@ body.kb-resizing .VPDoc.has-aside .main {
   word-break: break-word;
 }
 
-/* 引用块右侧留余量：目录拖宽后正文变窄，行内代码/长公式不会顶出右边界 */
+/* 引用块右侧留余量：目录拖宽后正文变窄，行内代码/长公式不会顶出右边界。
+   行内 KaTeX 公式强制 nowrap，窄屏上会撑宽引用块，故加横向滚动兜底，
+   与表格的处理方式一致，避免文字被裁切。 */
 .vp-doc blockquote {
   max-width: 100%;
   box-sizing: border-box;
   padding-right: 10px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
 }
 
 /* 表格：列宽按内容自适应。禁止给首列 nowrap —— 长句首列会撑爆整表、
@@ -450,6 +455,11 @@ body.kb-resizing .VPDoc.has-aside .main {
   word-break: break-word;
   vertical-align: top;
   line-height: 1.7;
+}
+/* 桌面端表头不换行：短表头（如「重要度」「章」「主题」）原本会被压成
+   竖排单字，观感差。移动端仍允许换行，避免宽表头撑宽横滑区。 */
+@media (min-width: 768px) {
+  .vp-doc th { white-space: nowrap; }
 }
 .vp-doc th:first-child,
 .vp-doc td:first-child {
