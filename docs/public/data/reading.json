@@ -6043,13 +6043,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "set out",
-     "zh": "出发，动身"
+     "en": "close to",
+     "zh": "靠近"
     },
     {
      "key": "B",
-     "en": "ran into",
-     "zh": "偶遇"
+     "en": "took",
+     "zh": "拍摄（照片）"
     },
     {
      "key": "C",
@@ -6058,18 +6058,18 @@
     },
     {
      "key": "D",
-     "en": "close to",
-     "zh": "靠近"
+     "en": "set out",
+     "zh": "出发，动身"
     },
     {
      "key": "E",
-     "en": "lived up to",
-     "zh": "达到，符合（期望）"
+     "en": "put up",
+     "zh": "张贴，搭建"
     },
     {
      "key": "F",
-     "en": "took",
-     "zh": "拍摄（照片）"
+     "en": "lived up to",
+     "zh": "达到，符合（期望）"
     },
     {
      "key": "G",
@@ -6078,17 +6078,17 @@
     },
     {
      "key": "H",
-     "en": "put up",
-     "zh": "张贴，搭建"
+     "en": "ran into",
+     "zh": "偶遇"
     }
    ],
    "answers": {
     "1": "C",
-    "2": "A",
-    "3": "D",
-    "4": "B",
-    "5": "E",
-    "6": "F"
+    "2": "D",
+    "3": "A",
+    "4": "H",
+    "5": "F",
+    "6": "B"
    },
    "explain": {
     "1": "work out a plan 表示「制定计划」，had to 后用动词原形。",
@@ -6118,28 +6118,28 @@
    "bank": [
     {
      "key": "A",
-     "en": "stick to",
-     "zh": "坚持"
-    },
-    {
-     "key": "B",
-     "en": "end up",
-     "zh": "最终（成为），以……告终"
-    },
-    {
-     "key": "C",
      "en": "set",
      "zh": "设定"
     },
     {
+     "key": "B",
+     "en": "join",
+     "zh": "加入"
+    },
+    {
+     "key": "C",
+     "en": "give in",
+     "zh": "屈服，让步"
+    },
+    {
      "key": "D",
-     "en": "work",
-     "zh": "起作用，奏效"
+     "en": "turn out",
+     "zh": "结果是"
     },
     {
      "key": "E",
-     "en": "join",
-     "zh": "加入"
+     "en": "end up",
+     "zh": "最终（成为），以……告终"
     },
     {
      "key": "F",
@@ -6148,21 +6148,21 @@
     },
     {
      "key": "G",
-     "en": "give in",
-     "zh": "屈服，让步"
+     "en": "work",
+     "zh": "起作用，奏效"
     },
     {
      "key": "H",
-     "en": "turn out",
-     "zh": "结果是"
+     "en": "stick to",
+     "zh": "坚持"
     }
    ],
    "answers": {
-    "1": "B",
-    "2": "C",
-    "3": "A",
-    "4": "E",
-    "5": "D",
+    "1": "E",
+    "2": "A",
+    "3": "H",
+    "4": "B",
+    "5": "G",
     "6": "F"
    },
    "explain": {
@@ -6193,8 +6193,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "form",
-     "zh": "形成，养成"
+     "en": "look up",
+     "zh": "查阅"
     },
     {
      "key": "B",
@@ -6203,42 +6203,42 @@
     },
     {
      "key": "C",
-     "en": "come across",
-     "zh": "偶然遇到，发现"
-    },
-    {
-     "key": "D",
-     "en": "ignore",
-     "zh": "忽视"
-    },
-    {
-     "key": "E",
-     "en": "train",
-     "zh": "训练"
-    },
-    {
-     "key": "F",
      "en": "apply",
      "zh": "应用"
     },
     {
+     "key": "D",
+     "en": "take over",
+     "zh": "接管"
+    },
+    {
+     "key": "E",
+     "en": "ignore",
+     "zh": "忽视"
+    },
+    {
+     "key": "F",
+     "en": "come across",
+     "zh": "偶然遇到，发现"
+    },
+    {
      "key": "G",
-     "en": "look up",
-     "zh": "查阅"
+     "en": "form",
+     "zh": "形成，养成"
     },
     {
      "key": "H",
-     "en": "take over",
-     "zh": "接管"
+     "en": "train",
+     "zh": "训练"
     }
    ],
    "answers": {
     "1": "B",
-    "2": "A",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "2": "G",
+    "3": "F",
+    "4": "E",
+    "5": "H",
+    "6": "C"
    },
    "explain": {
     "1": "lose heart 意为「灰心、气馁」，don't 后接动词原形。",
@@ -6268,52 +6268,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "break",
-     "zh": "打破"
-    },
-    {
-     "key": "B",
-     "en": "start up",
-     "zh": "开始，发起"
-    },
-    {
-     "key": "C",
-     "en": "listen",
-     "zh": "倾听"
-    },
-    {
-     "key": "D",
-     "en": "make",
-     "zh": "犯（错误）"
-    },
-    {
-     "key": "E",
      "en": "put",
      "zh": "使……恢复"
     },
     {
-     "key": "F",
+     "key": "B",
      "en": "happen",
      "zh": "发生"
     },
     {
-     "key": "G",
+     "key": "C",
+     "en": "make",
+     "zh": "犯（错误）"
+    },
+    {
+     "key": "D",
      "en": "set about",
      "zh": "着手"
     },
     {
-     "key": "H",
+     "key": "E",
      "en": "turn down",
      "zh": "拒绝"
+    },
+    {
+     "key": "F",
+     "en": "listen",
+     "zh": "倾听"
+    },
+    {
+     "key": "G",
+     "en": "start up",
+     "zh": "开始，发起"
+    },
+    {
+     "key": "H",
+     "en": "break",
+     "zh": "打破"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "H",
+    "2": "G",
+    "3": "F",
+    "4": "C",
+    "5": "A",
+    "6": "B"
    },
    "explain": {
     "1": "break the ice 是习语，意为「打破僵局」。",
@@ -6343,13 +6343,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "made",
-     "zh": "列（清单）"
+     "en": "broke down",
+     "zh": "崩溃，出故障"
     },
     {
      "key": "B",
-     "en": "manage",
-     "zh": "管理"
+     "en": "put off",
+     "zh": "推迟"
     },
     {
      "key": "C",
@@ -6358,36 +6358,36 @@
     },
     {
      "key": "D",
-     "en": "distracted",
-     "zh": "分心的"
+     "en": "made",
+     "zh": "列（清单）"
     },
     {
      "key": "E",
-     "en": "turned out",
-     "zh": "结果是"
-    },
-    {
-     "key": "F",
      "en": "tackled",
      "zh": "处理，解决"
     },
     {
+     "key": "F",
+     "en": "distracted",
+     "zh": "分心的"
+    },
+    {
      "key": "G",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "turned out",
+     "zh": "结果是"
     },
     {
      "key": "H",
-     "en": "broke down",
-     "zh": "崩溃，出故障"
+     "en": "manage",
+     "zh": "管理"
     }
    ],
    "answers": {
-    "1": "B",
-    "2": "A",
-    "3": "F",
-    "4": "D",
-    "5": "E",
+    "1": "H",
+    "2": "D",
+    "3": "E",
+    "4": "F",
+    "5": "G",
     "6": "C"
    },
    "explain": {
@@ -6418,13 +6418,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "took",
-     "zh": "接受，从事"
+     "en": "save",
+     "zh": "储蓄"
     },
     {
      "key": "B",
-     "en": "afraid",
-     "zh": "害怕的"
+     "en": "recommend",
+     "zh": "推荐"
     },
     {
      "key": "C",
@@ -6433,23 +6433,23 @@
     },
     {
      "key": "D",
-     "en": "save",
-     "zh": "储蓄"
-    },
-    {
-     "key": "E",
      "en": "boosted",
      "zh": "增强，提升"
     },
     {
+     "key": "E",
+     "en": "afraid",
+     "zh": "害怕的"
+    },
+    {
      "key": "F",
-     "en": "recommend",
-     "zh": "推荐"
+     "en": "turned down",
+     "zh": "拒绝"
     },
     {
      "key": "G",
-     "en": "turned down",
-     "zh": "拒绝"
+     "en": "took",
+     "zh": "接受，从事"
     },
     {
      "key": "H",
@@ -6458,12 +6458,12 @@
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
+    "1": "G",
+    "2": "E",
     "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "4": "A",
+    "5": "D",
+    "6": "B"
    },
    "explain": {
     "1": "take a part-time job 意为「做一份兼职」。",
@@ -6493,52 +6493,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "introduced",
-     "zh": "引入，实施"
-    },
-    {
-     "key": "B",
-     "en": "recycle",
-     "zh": "回收利用"
-    },
-    {
-     "key": "C",
-     "en": "stops",
-     "zh": "阻止"
-    },
-    {
-     "key": "D",
      "en": "available",
      "zh": "可获得的，随处可见的"
     },
     {
-     "key": "E",
-     "en": "add up",
-     "zh": "累积，合计"
+     "key": "B",
+     "en": "stops",
+     "zh": "阻止"
     },
     {
-     "key": "F",
-     "en": "share",
-     "zh": "分担，承担"
+     "key": "C",
+     "en": "introduced",
+     "zh": "引入，实施"
     },
     {
-     "key": "G",
+     "key": "D",
      "en": "look into",
      "zh": "调查"
     },
     {
-     "key": "H",
+     "key": "E",
      "en": "break up",
      "zh": "破碎，解散"
+    },
+    {
+     "key": "F",
+     "en": "add up",
+     "zh": "累积，合计"
+    },
+    {
+     "key": "G",
+     "en": "recycle",
+     "zh": "回收利用"
+    },
+    {
+     "key": "H",
+     "en": "share",
+     "zh": "分担，承担"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "C",
+    "2": "G",
+    "3": "B",
+    "4": "A",
+    "5": "F",
+    "6": "H"
    },
    "explain": {
     "1": "introduce measures 意为「实施措施」。",
@@ -6568,8 +6568,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "took",
-     "zh": "带上"
+     "en": "avoided",
+     "zh": "避免"
     },
     {
      "key": "B",
@@ -6578,42 +6578,42 @@
     },
     {
      "key": "C",
-     "en": "already",
-     "zh": "已经"
-    },
-    {
-     "key": "D",
-     "en": "wait",
-     "zh": "等待"
-    },
-    {
-     "key": "E",
-     "en": "avoided",
-     "zh": "避免"
-    },
-    {
-     "key": "F",
      "en": "check",
      "zh": "查看"
     },
     {
+     "key": "D",
+     "en": "took",
+     "zh": "带上"
+    },
+    {
+     "key": "E",
+     "en": "wait",
+     "zh": "等待"
+    },
+    {
+     "key": "F",
+     "en": "put off",
+     "zh": "推迟"
+    },
+    {
      "key": "G",
-     "en": "set off",
-     "zh": "出发"
+     "en": "already",
+     "zh": "已经"
     },
     {
      "key": "H",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "set off",
+     "zh": "出发"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "D",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "3": "G",
+    "4": "E",
+    "5": "A",
+    "6": "C"
    },
    "explain": {
     "1": "take an umbrella 意为「带伞」，过去式 took。",
@@ -6643,52 +6643,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "suffer from",
-     "zh": "遭受，受……折磨"
+     "en": "take up",
+     "zh": "开始从事"
     },
     {
      "key": "B",
-     "en": "share",
-     "zh": "分享，倾诉"
-    },
-    {
-     "key": "C",
-     "en": "reduce",
-     "zh": "减轻"
-    },
-    {
-     "key": "D",
-     "en": "fail",
-     "zh": "无法，失败"
-    },
-    {
-     "key": "E",
-     "en": "focus",
-     "zh": "集中于"
-    },
-    {
-     "key": "F",
      "en": "forgive",
      "zh": "原谅，宽恕"
     },
     {
+     "key": "C",
+     "en": "share",
+     "zh": "分享，倾诉"
+    },
+    {
+     "key": "D",
+     "en": "focus",
+     "zh": "集中于"
+    },
+    {
+     "key": "E",
+     "en": "suffer from",
+     "zh": "遭受，受……折磨"
+    },
+    {
+     "key": "F",
+     "en": "reduce",
+     "zh": "减轻"
+    },
+    {
      "key": "G",
-     "en": "get over",
-     "zh": "克服"
+     "en": "fail",
+     "zh": "无法，失败"
     },
     {
      "key": "H",
-     "en": "take up",
-     "zh": "开始从事"
+     "en": "get over",
+     "zh": "克服"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "E",
+    "2": "C",
+    "3": "F",
+    "4": "G",
+    "5": "D",
+    "6": "B"
    },
    "explain": {
     "1": "suffer from stress 意为「承受压力」。",
@@ -6718,8 +6718,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "tell",
-     "zh": "区分（tell A from B）"
+     "en": "is",
+     "zh": "是（it probably is）"
     },
     {
      "key": "B",
@@ -6728,18 +6728,18 @@
     },
     {
      "key": "C",
-     "en": "verify",
-     "zh": "核实"
+     "en": "put forward",
+     "zh": "提出"
     },
     {
      "key": "D",
-     "en": "advise",
-     "zh": "建议"
+     "en": "tell",
+     "zh": "区分（tell A from B）"
     },
     {
      "key": "E",
-     "en": "is",
-     "zh": "是（it probably is）"
+     "en": "give away",
+     "zh": "泄露，赠送"
     },
     {
      "key": "F",
@@ -6748,21 +6748,21 @@
     },
     {
      "key": "G",
-     "en": "put forward",
-     "zh": "提出"
+     "en": "advise",
+     "zh": "建议"
     },
     {
      "key": "H",
-     "en": "give away",
-     "zh": "泄露，赠送"
+     "en": "verify",
+     "zh": "核实"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "D",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
+    "3": "H",
+    "4": "G",
+    "5": "A",
     "6": "F"
    },
    "explain": {
@@ -6793,8 +6793,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "turn",
-     "zh": "转变（turn A into B）"
+     "en": "made",
+     "zh": "使，让"
     },
     {
      "key": "B",
@@ -6803,42 +6803,42 @@
     },
     {
      "key": "C",
-     "en": "took care of",
-     "zh": "照料"
-    },
-    {
-     "key": "D",
-     "en": "water",
-     "zh": "浇水"
-    },
-    {
-     "key": "E",
-     "en": "made",
-     "zh": "使，让"
-    },
-    {
-     "key": "F",
      "en": "bring about",
      "zh": "带来，引起"
     },
     {
-     "key": "G",
+     "key": "D",
+     "en": "took care of",
+     "zh": "照料"
+    },
+    {
+     "key": "E",
+     "en": "turn",
+     "zh": "转变（turn A into B）"
+    },
+    {
+     "key": "F",
      "en": "put up with",
      "zh": "忍受"
     },
     {
-     "key": "H",
+     "key": "G",
      "en": "look for",
      "zh": "寻找"
+    },
+    {
+     "key": "H",
+     "en": "water",
+     "zh": "浇水"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "E",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "3": "D",
+    "4": "H",
+    "5": "A",
+    "6": "C"
    },
    "explain": {
     "1": "turn A into B 意为「把A变成B」。",
@@ -6868,52 +6868,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "access",
-     "zh": "获得，使用权"
-    },
-    {
-     "key": "B",
-     "en": "narrow",
-     "zh": "缩小"
-    },
-    {
-     "key": "C",
      "en": "support",
      "zh": "支持，帮扶"
     },
     {
-     "key": "D",
+     "key": "B",
      "en": "benefit",
      "zh": "受益"
     },
     {
+     "key": "C",
+     "en": "cut down",
+     "zh": "削减"
+    },
+    {
+     "key": "D",
+     "en": "narrow",
+     "zh": "缩小"
+    },
+    {
      "key": "E",
-     "en": "striving",
-     "zh": "努力（strive for）"
-    },
-    {
-     "key": "F",
-     "en": "shape",
-     "zh": "塑造，影响"
-    },
-    {
-     "key": "G",
      "en": "look forward to",
      "zh": "期待"
     },
     {
+     "key": "F",
+     "en": "access",
+     "zh": "获得，使用权"
+    },
+    {
+     "key": "G",
+     "en": "shape",
+     "zh": "塑造，影响"
+    },
+    {
      "key": "H",
-     "en": "cut down",
-     "zh": "削减"
+     "en": "striving",
+     "zh": "努力（strive for）"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "F",
+    "2": "D",
+    "3": "A",
+    "4": "B",
+    "5": "H",
+    "6": "G"
    },
    "explain": {
     "1": "access to 意为「获得……的机会/权利」。",
@@ -6943,23 +6943,23 @@
    "bank": [
     {
      "key": "A",
-     "en": "stay up",
-     "zh": "熬夜"
-    },
-    {
-     "key": "B",
-     "en": "recover",
-     "zh": "恢复"
-    },
-    {
-     "key": "C",
      "en": "maintain",
      "zh": "保持，维持"
     },
     {
+     "key": "B",
+     "en": "stay up",
+     "zh": "熬夜"
+    },
+    {
+     "key": "C",
+     "en": "look into",
+     "zh": "调查"
+    },
+    {
      "key": "D",
-     "en": "fall asleep",
-     "zh": "入睡"
+     "en": "make",
+     "zh": "产生（make a difference）"
     },
     {
      "key": "E",
@@ -6968,27 +6968,27 @@
     },
     {
      "key": "F",
-     "en": "make",
-     "zh": "产生（make a difference）"
-    },
-    {
-     "key": "G",
      "en": "take up",
      "zh": "占据"
     },
     {
+     "key": "G",
+     "en": "recover",
+     "zh": "恢复"
+    },
+    {
      "key": "H",
-     "en": "look into",
-     "zh": "调查"
+     "en": "fall asleep",
+     "zh": "入睡"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
+    "1": "B",
+    "2": "G",
+    "3": "A",
+    "4": "H",
     "5": "E",
-    "6": "F"
+    "6": "D"
    },
    "explain": {
     "1": "stay up late 意为「熬夜」。",
@@ -7018,13 +7018,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "make",
-     "zh": "使"
+     "en": "threaten",
+     "zh": "威胁"
     },
     {
      "key": "B",
-     "en": "control",
-     "zh": "控制"
+     "en": "put off",
+     "zh": "推迟"
     },
     {
      "key": "C",
@@ -7033,37 +7033,37 @@
     },
     {
      "key": "D",
-     "en": "threaten",
-     "zh": "威胁"
+     "en": "control",
+     "zh": "控制"
     },
     {
      "key": "E",
-     "en": "check",
-     "zh": "检查，设置"
+     "en": "make",
+     "zh": "使"
     },
     {
      "key": "F",
-     "en": "serve",
-     "zh": "服务，有益于"
-    },
-    {
-     "key": "G",
      "en": "take over",
      "zh": "接管"
     },
     {
+     "key": "G",
+     "en": "serve",
+     "zh": "服务，有益于"
+    },
+    {
      "key": "H",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "check",
+     "zh": "检查，设置"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
+    "1": "E",
+    "2": "D",
     "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "4": "A",
+    "5": "H",
+    "6": "G"
    },
    "explain": {
     "1": "make daily life easier 是 make+宾语+形容词结构。",
@@ -7093,33 +7093,33 @@
    "bank": [
     {
      "key": "A",
-     "en": "volunteer",
-     "zh": "做志愿"
-    },
-    {
-     "key": "B",
-     "en": "spend",
-     "zh": "花费"
-    },
-    {
-     "key": "C",
-     "en": "write",
-     "zh": "写"
-    },
-    {
-     "key": "D",
-     "en": "deliver",
-     "zh": "递送"
-    },
-    {
-     "key": "E",
      "en": "mean",
      "zh": "意味着，重要"
     },
     {
-     "key": "F",
+     "key": "B",
+     "en": "write",
+     "zh": "写"
+    },
+    {
+     "key": "C",
      "en": "gained",
      "zh": "获得，收获"
+    },
+    {
+     "key": "D",
+     "en": "turn out",
+     "zh": "结果是"
+    },
+    {
+     "key": "E",
+     "en": "volunteer",
+     "zh": "做志愿"
+    },
+    {
+     "key": "F",
+     "en": "deliver",
+     "zh": "递送"
     },
     {
      "key": "G",
@@ -7128,17 +7128,17 @@
     },
     {
      "key": "H",
-     "en": "turn out",
-     "zh": "结果是"
+     "en": "spend",
+     "zh": "花费"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "E",
+    "2": "H",
+    "3": "B",
+    "4": "F",
+    "5": "A",
+    "6": "C"
    },
    "explain": {
     "1": "volunteer at 意为「在……做志愿者」。",
@@ -7168,23 +7168,23 @@
    "bank": [
     {
      "key": "A",
+     "en": "stay",
+     "zh": "保持，留存"
+    },
+    {
+     "key": "B",
      "en": "review",
      "zh": "复习"
     },
     {
-     "key": "B",
-     "en": "record",
-     "zh": "记录"
-    },
-    {
      "key": "C",
-     "en": "focus on",
-     "zh": "关注，抓住"
+     "en": "set out",
+     "zh": "出发"
     },
     {
      "key": "D",
-     "en": "add",
-     "zh": "添加，补充"
+     "en": "put off",
+     "zh": "推迟"
     },
     {
      "key": "E",
@@ -7193,27 +7193,27 @@
     },
     {
      "key": "F",
-     "en": "stay",
-     "zh": "保持，留存"
+     "en": "record",
+     "zh": "记录"
     },
     {
      "key": "G",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "focus on",
+     "zh": "关注，抓住"
     },
     {
      "key": "H",
-     "en": "set out",
-     "zh": "出发"
+     "en": "add",
+     "zh": "添加，补充"
     }
    ],
    "answers": {
     "1": "E",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "A",
-    "6": "F"
+    "2": "F",
+    "3": "G",
+    "4": "H",
+    "5": "B",
+    "6": "A"
    },
    "explain": {
     "1": "help you remember what you learn 意为「帮你记住所学内容」。",
@@ -7243,52 +7243,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "invited",
-     "zh": "邀请"
-    },
-    {
-     "key": "B",
-     "en": "met",
-     "zh": "认识，遇见"
-    },
-    {
-     "key": "C",
-     "en": "formed",
-     "zh": "组成"
-    },
-    {
-     "key": "D",
      "en": "lend",
      "zh": "伸出（lend a hand 帮忙）"
     },
     {
-     "key": "E",
-     "en": "began",
-     "zh": "开始"
-    },
-    {
-     "key": "F",
-     "en": "kind",
-     "zh": "友善的"
-    },
-    {
-     "key": "G",
+     "key": "B",
      "en": "turned down",
      "zh": "拒绝"
     },
     {
-     "key": "H",
+     "key": "C",
      "en": "put off",
      "zh": "推迟"
+    },
+    {
+     "key": "D",
+     "en": "formed",
+     "zh": "组成"
+    },
+    {
+     "key": "E",
+     "en": "kind",
+     "zh": "友善的"
+    },
+    {
+     "key": "F",
+     "en": "invited",
+     "zh": "邀请"
+    },
+    {
+     "key": "G",
+     "en": "began",
+     "zh": "开始"
+    },
+    {
+     "key": "H",
+     "en": "met",
+     "zh": "认识，遇见"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "F",
+    "2": "H",
+    "3": "D",
+    "4": "A",
+    "5": "G",
+    "6": "E"
    },
    "explain": {
     "1": "invite sb to dinner 意为「邀请某人吃饭」。",
@@ -7318,52 +7318,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "start",
-     "zh": "创办"
+     "en": "set off",
+     "zh": "出发"
     },
     {
      "key": "B",
-     "en": "make",
-     "zh": "赚取（make a profit）"
-    },
-    {
-     "key": "C",
      "en": "continued",
      "zh": "继续"
     },
     {
-     "key": "D",
-     "en": "attract",
-     "zh": "吸引"
-    },
-    {
-     "key": "E",
-     "en": "grow",
-     "zh": "发展，成长"
-    },
-    {
-     "key": "F",
-     "en": "hard work",
-     "zh": "努力"
-    },
-    {
-     "key": "G",
+     "key": "C",
      "en": "give up",
      "zh": "放弃"
     },
     {
+     "key": "D",
+     "en": "grow",
+     "zh": "发展，成长"
+    },
+    {
+     "key": "E",
+     "en": "hard work",
+     "zh": "努力"
+    },
+    {
+     "key": "F",
+     "en": "attract",
+     "zh": "吸引"
+    },
+    {
+     "key": "G",
+     "en": "make",
+     "zh": "赚取（make a profit）"
+    },
+    {
      "key": "H",
-     "en": "set off",
-     "zh": "出发"
+     "en": "start",
+     "zh": "创办"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "H",
+    "2": "G",
+    "3": "B",
+    "4": "F",
+    "5": "D",
+    "6": "E"
    },
    "explain": {
     "1": "start her own business 意为「自主创业」。",
@@ -7393,8 +7393,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "formed",
-     "zh": "成立"
+     "en": "group",
+     "zh": "小组的，合作的"
     },
     {
      "key": "B",
@@ -7403,13 +7403,13 @@
     },
     {
      "key": "C",
-     "en": "prepare",
-     "zh": "准备"
+     "en": "understand",
+     "zh": "理解"
     },
     {
      "key": "D",
-     "en": "understand",
-     "zh": "理解"
+     "en": "formed",
+     "zh": "成立"
     },
     {
      "key": "E",
@@ -7418,27 +7418,27 @@
     },
     {
      "key": "F",
-     "en": "group",
-     "zh": "小组的，合作的"
+     "en": "prepare",
+     "zh": "准备"
     },
     {
      "key": "G",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "took over",
+     "zh": "接管"
     },
     {
      "key": "H",
-     "en": "took over",
-     "zh": "接管"
+     "en": "put off",
+     "zh": "推迟"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "D",
     "2": "B",
-    "3": "C",
-    "4": "D",
+    "3": "F",
+    "4": "C",
     "5": "E",
-    "6": "F"
+    "6": "A"
    },
    "explain": {
     "1": "formed a study group 意为「成立学习小组」。",
@@ -7468,28 +7468,28 @@
    "bank": [
     {
      "key": "A",
+     "en": "keep",
+     "zh": "保持"
+    },
+    {
+     "key": "B",
      "en": "rise",
      "zh": "起床"
     },
     {
-     "key": "B",
-     "en": "starts",
-     "zh": "开始"
-    },
-    {
      "key": "C",
-     "en": "clear",
-     "zh": "使清醒"
+     "en": "put up",
+     "zh": "张贴"
     },
     {
      "key": "D",
-     "en": "devote",
-     "zh": "投入， dedicate"
+     "en": "break",
+     "zh": "打破"
     },
     {
      "key": "E",
-     "en": "keep",
-     "zh": "保持"
+     "en": "starts",
+     "zh": "开始"
     },
     {
      "key": "F",
@@ -7498,21 +7498,21 @@
     },
     {
      "key": "G",
-     "en": "break",
-     "zh": "打破"
+     "en": "clear",
+     "zh": "使清醒"
     },
     {
      "key": "H",
-     "en": "put up",
-     "zh": "张贴"
+     "en": "devote",
+     "zh": "投入， dedicate"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
+    "1": "B",
+    "2": "E",
+    "3": "G",
+    "4": "H",
+    "5": "A",
     "6": "F"
    },
    "explain": {
@@ -7543,23 +7543,23 @@
    "bank": [
     {
      "key": "A",
-     "en": "creeps",
-     "zh": "逐渐进入"
-    },
-    {
-     "key": "B",
-     "en": "surfaced",
-     "zh": "浮现，出现"
-    },
-    {
-     "key": "C",
      "en": "takes over",
      "zh": "接管，取代"
     },
     {
-     "key": "D",
+     "key": "B",
+     "en": "reconcile",
+     "zh": "协调，调和"
+    },
+    {
+     "key": "C",
      "en": "bring about",
      "zh": "导致"
+    },
+    {
+     "key": "D",
+     "en": "set aside",
+     "zh": "留出，搁置"
     },
     {
      "key": "E",
@@ -7568,27 +7568,27 @@
     },
     {
      "key": "F",
-     "en": "reconcile",
-     "zh": "协调，调和"
+     "en": "surfaced",
+     "zh": "浮现，出现"
     },
     {
      "key": "G",
-     "en": "set aside",
-     "zh": "留出，搁置"
+     "en": "account for",
+     "zh": "解释，占比"
     },
     {
      "key": "H",
-     "en": "account for",
-     "zh": "解释，占比"
+     "en": "creeps",
+     "zh": "逐渐进入"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
+    "1": "H",
+    "2": "F",
+    "3": "A",
+    "4": "C",
     "5": "E",
-    "6": "F"
+    "6": "B"
    },
    "explain": {
     "1": "creep into 意为「悄悄进入」，形象描述 AI 渐进渗透职场。",
@@ -7618,52 +7618,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "fled",
-     "zh": "逃向，撤离"
-    },
-    {
-     "key": "B",
      "en": "raised",
      "zh": "提高"
     },
     {
-     "key": "C",
-     "en": "curb",
-     "zh": "抑制，控制"
-    },
-    {
-     "key": "D",
-     "en": "drew",
-     "zh": "引来（draw criticism）"
-    },
-    {
-     "key": "E",
+     "key": "B",
      "en": "inevitable",
      "zh": "不可避免的"
     },
     {
-     "key": "F",
-     "en": "weigh",
-     "zh": "权衡"
+     "key": "C",
+     "en": "set off",
+     "zh": "引发"
     },
     {
-     "key": "G",
+     "key": "D",
+     "en": "fled",
+     "zh": "逃向，撤离"
+    },
+    {
+     "key": "E",
      "en": "brushed aside",
      "zh": "漠视，brush aside"
     },
     {
+     "key": "F",
+     "en": "drew",
+     "zh": "引来（draw criticism）"
+    },
+    {
+     "key": "G",
+     "en": "weigh",
+     "zh": "权衡"
+    },
+    {
      "key": "H",
-     "en": "set off",
-     "zh": "引发"
+     "en": "curb",
+     "zh": "抑制，控制"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "D",
+    "2": "A",
+    "3": "H",
+    "4": "F",
+    "5": "B",
+    "6": "G"
    },
    "explain": {
     "1": "flee to safe assets 意为「逃向避险资产」，过去式 fled。",
@@ -7698,8 +7698,8 @@
     },
     {
      "key": "B",
-     "en": "tempt",
-     "zh": "诱惑"
+     "en": "kept off",
+     "zh": "避开"
     },
     {
      "key": "C",
@@ -7713,32 +7713,32 @@
     },
     {
      "key": "E",
-     "en": "fabricated",
-     "zh": "伪造的"
-    },
-    {
-     "key": "F",
-     "en": "compromised",
-     "zh": "损害，危及"
-    },
-    {
-     "key": "G",
      "en": "accounted for",
      "zh": "解释，说明"
     },
     {
+     "key": "F",
+     "en": "tempt",
+     "zh": "诱惑"
+    },
+    {
+     "key": "G",
+     "en": "compromised",
+     "zh": "损害，危及"
+    },
+    {
      "key": "H",
-     "en": "kept off",
-     "zh": "避开"
+     "en": "fabricated",
+     "zh": "伪造的"
     }
    ],
    "answers": {
     "1": "A",
-    "2": "B",
+    "2": "F",
     "3": "C",
     "4": "D",
-    "5": "E",
-    "6": "F"
+    "5": "H",
+    "6": "G"
    },
    "explain": {
     "1": "hinge on 意为「取决于」，主语为单数故用 hinges。",
@@ -7768,13 +7768,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "contend",
-     "zh": "主张，认为"
+     "en": "rule out",
+     "zh": "排除"
     },
     {
      "key": "B",
-     "en": "stifle",
-     "zh": "扼杀，抑制"
+     "en": "factual",
+     "zh": "事实性的"
     },
     {
      "key": "C",
@@ -7788,32 +7788,32 @@
     },
     {
      "key": "E",
-     "en": "integrate",
-     "zh": "整合（integrate A with B）"
-    },
-    {
-     "key": "F",
-     "en": "factual",
-     "zh": "事实性的"
-    },
-    {
-     "key": "G",
      "en": "put off",
      "zh": "推迟"
     },
     {
+     "key": "F",
+     "en": "contend",
+     "zh": "主张，认为"
+    },
+    {
+     "key": "G",
+     "en": "stifle",
+     "zh": "扼杀，抑制"
+    },
+    {
      "key": "H",
-     "en": "rule out",
-     "zh": "排除"
+     "en": "integrate",
+     "zh": "整合（integrate A with B）"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
+    "1": "F",
+    "2": "G",
     "3": "C",
     "4": "D",
-    "5": "E",
-    "6": "F"
+    "5": "H",
+    "6": "B"
    },
    "explain": {
     "1": "contend that 意为「主张、认为」，用于引出批评者观点。",
@@ -7843,13 +7843,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "deplete",
-     "zh": "耗尽"
+     "en": "at its peak",
+     "zh": "处于巅峰"
     },
     {
      "key": "B",
-     "en": "exhausted",
-     "zh": "耗尽的"
+     "en": "come across",
+     "zh": "偶遇"
     },
     {
      "key": "C",
@@ -7868,27 +7868,27 @@
     },
     {
      "key": "F",
-     "en": "at its peak",
-     "zh": "处于巅峰"
-    },
-    {
-     "key": "G",
      "en": "set aside",
      "zh": "搁置"
     },
     {
+     "key": "G",
+     "en": "deplete",
+     "zh": "耗尽"
+    },
+    {
      "key": "H",
-     "en": "come across",
-     "zh": "偶遇"
+     "en": "exhausted",
+     "zh": "耗尽的"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
+    "1": "G",
+    "2": "H",
     "3": "C",
     "4": "D",
     "5": "E",
-    "6": "F"
+    "6": "A"
    },
    "explain": {
     "1": "deplete mental energy 意为「耗尽脑力」。",
@@ -7918,28 +7918,28 @@
    "bank": [
     {
      "key": "A",
-     "en": "known",
-     "zh": "被称为（known as）"
-    },
-    {
-     "key": "B",
      "en": "absorb",
      "zh": "吸收"
     },
     {
-     "key": "C",
-     "en": "mitigate",
-     "zh": "缓解"
+     "key": "B",
+     "en": "reduce",
+     "zh": "减少"
     },
     {
-     "key": "D",
+     "key": "C",
      "en": "installed",
      "zh": "安装"
     },
     {
+     "key": "D",
+     "en": "account for",
+     "zh": "解释，占比"
+    },
+    {
      "key": "E",
-     "en": "reduce",
-     "zh": "减少"
+     "en": "mitigate",
+     "zh": "缓解"
     },
     {
      "key": "F",
@@ -7948,8 +7948,8 @@
     },
     {
      "key": "G",
-     "en": "account for",
-     "zh": "解释，占比"
+     "en": "known",
+     "zh": "被称为（known as）"
     },
     {
      "key": "H",
@@ -7958,11 +7958,11 @@
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
+    "1": "G",
+    "2": "A",
+    "3": "E",
+    "4": "C",
+    "5": "B",
     "6": "F"
    },
    "explain": {
@@ -7993,8 +7993,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "accelerated",
-     "zh": "加速"
+     "en": "account for",
+     "zh": "解释"
     },
     {
      "key": "B",
@@ -8003,42 +8003,42 @@
     },
     {
      "key": "C",
-     "en": "displaced",
-     "zh": "取代，挤占"
-    },
-    {
-     "key": "D",
-     "en": "two-way",
-     "zh": "双向的"
-    },
-    {
-     "key": "E",
-     "en": "rejecting",
-     "zh": "排斥，拒绝"
-    },
-    {
-     "key": "F",
      "en": "adopt",
      "zh": "采纳，吸收"
     },
     {
+     "key": "D",
+     "en": "accelerated",
+     "zh": "加速"
+    },
+    {
+     "key": "E",
+     "en": "displaced",
+     "zh": "取代，挤占"
+    },
+    {
+     "key": "F",
+     "en": "rejecting",
+     "zh": "排斥，拒绝"
+    },
+    {
      "key": "G",
-     "en": "set off",
-     "zh": "出发，引发"
+     "en": "two-way",
+     "zh": "双向的"
     },
     {
      "key": "H",
-     "en": "account for",
-     "zh": "解释"
+     "en": "set off",
+     "zh": "出发，引发"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "D",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "3": "E",
+    "4": "G",
+    "5": "F",
+    "6": "C"
    },
    "explain": {
     "1": "accelerate the flow 意为「加速流动」，has 后用过去分词。",
@@ -8068,52 +8068,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "sedentary",
-     "zh": "久坐的"
-    },
-    {
-     "key": "B",
-     "en": "maintain",
-     "zh": "坚持认为，主张"
-    },
-    {
-     "key": "C",
-     "en": "lower",
-     "zh": "降低"
-    },
-    {
-     "key": "D",
-     "en": "fit",
-     "zh": "安排，塞进"
-    },
-    {
-     "key": "E",
-     "en": "build",
-     "zh": "融入，逐步建立"
-    },
-    {
-     "key": "F",
-     "en": "yields",
-     "zh": "产生（yield benefits）"
-    },
-    {
-     "key": "G",
      "en": "give in to",
      "zh": "屈服于"
     },
     {
-     "key": "H",
+     "key": "B",
+     "en": "build",
+     "zh": "融入，逐步建立"
+    },
+    {
+     "key": "C",
+     "en": "maintain",
+     "zh": "坚持认为，主张"
+    },
+    {
+     "key": "D",
      "en": "set aside",
      "zh": "留出"
+    },
+    {
+     "key": "E",
+     "en": "yields",
+     "zh": "产生（yield benefits）"
+    },
+    {
+     "key": "F",
+     "en": "lower",
+     "zh": "降低"
+    },
+    {
+     "key": "G",
+     "en": "fit",
+     "zh": "安排，塞进"
+    },
+    {
+     "key": "H",
+     "en": "sedentary",
+     "zh": "久坐的"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "H",
+    "2": "C",
+    "3": "F",
+    "4": "G",
+    "5": "B",
+    "6": "E"
    },
    "explain": {
     "1": "sedentary 意为「久坐的」，与 chronic diseases 呼应。",
@@ -8148,47 +8148,47 @@
     },
     {
      "key": "B",
-     "en": "manage",
-     "zh": "应对，管理"
+     "en": "bring about",
+     "zh": "导致"
     },
     {
      "key": "C",
-     "en": "rank",
-     "zh": "排序，分级"
-    },
-    {
-     "key": "D",
      "en": "set",
      "zh": "设定"
     },
     {
+     "key": "D",
+     "en": "manage",
+     "zh": "应对，管理"
+    },
+    {
      "key": "E",
+     "en": "rank",
+     "zh": "排序，分级"
+    },
+    {
+     "key": "F",
      "en": "fragmented",
      "zh": "碎片化的"
     },
     {
-     "key": "F",
+     "key": "G",
      "en": "crowded out",
      "zh": "被挤走（crowd out）"
     },
     {
-     "key": "G",
+     "key": "H",
      "en": "account for",
      "zh": "解释"
-    },
-    {
-     "key": "H",
-     "en": "bring about",
-     "zh": "导致"
     }
    ],
    "answers": {
     "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "2": "D",
+    "3": "E",
+    "4": "C",
+    "5": "F",
+    "6": "G"
    },
    "explain": {
     "1": "overwhelm 意为「使不知所措」，与 sheer volume 呼应。",
@@ -8218,52 +8218,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "priced out",
-     "zh": "把……挤出市场（price out）"
+     "en": "rule out",
+     "zh": "排除"
     },
     {
      "key": "B",
-     "en": "tackle",
-     "zh": "应对，处理"
-    },
-    {
-     "key": "C",
-     "en": "suffice",
-     "zh": "足够，奏效"
-    },
-    {
-     "key": "D",
-     "en": "curb",
-     "zh": "抑制"
-    },
-    {
-     "key": "E",
-     "en": "arbitrary",
-     "zh": "任意的，随意的"
-    },
-    {
-     "key": "F",
      "en": "comprehensive",
      "zh": "全面的"
     },
     {
-     "key": "G",
+     "key": "C",
+     "en": "arbitrary",
+     "zh": "任意的，随意的"
+    },
+    {
+     "key": "D",
+     "en": "tackle",
+     "zh": "应对，处理"
+    },
+    {
+     "key": "E",
+     "en": "priced out",
+     "zh": "把……挤出市场（price out）"
+    },
+    {
+     "key": "F",
      "en": "set off",
      "zh": "引发"
     },
     {
+     "key": "G",
+     "en": "suffice",
+     "zh": "足够，奏效"
+    },
+    {
      "key": "H",
-     "en": "rule out",
-     "zh": "排除"
+     "en": "curb",
+     "zh": "抑制"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "E",
+    "2": "D",
+    "3": "G",
+    "4": "H",
+    "5": "C",
+    "6": "B"
    },
    "explain": {
     "1": "price out 意为「使买不起、挤出市场」，have 后用过去分词 priced。",
@@ -8293,18 +8293,18 @@
    "bank": [
     {
      "key": "A",
+     "en": "support",
+     "zh": "支持，资助"
+    },
+    {
+     "key": "B",
      "en": "serendipitous",
      "zh": "意外发现的"
     },
     {
-     "key": "B",
+     "key": "C",
      "en": "encounters",
      "zh": "遇到"
-    },
-    {
-     "key": "C",
-     "en": "dismiss",
-     "zh": "不予考虑，视为无关"
     },
     {
      "key": "D",
@@ -8313,32 +8313,32 @@
     },
     {
      "key": "E",
-     "en": "support",
-     "zh": "支持，资助"
-    },
-    {
-     "key": "F",
-     "en": "quantified",
-     "zh": "量化（quantify）"
-    },
-    {
-     "key": "G",
      "en": "put off",
      "zh": "推迟"
     },
     {
-     "key": "H",
+     "key": "F",
      "en": "account for",
      "zh": "解释"
+    },
+    {
+     "key": "G",
+     "en": "quantified",
+     "zh": "量化（quantify）"
+    },
+    {
+     "key": "H",
+     "en": "dismiss",
+     "zh": "不予考虑，视为无关"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
+    "1": "B",
+    "2": "C",
+    "3": "H",
     "4": "D",
-    "5": "E",
-    "6": "F"
+    "5": "A",
+    "6": "G"
    },
    "explain": {
     "1": "serendipitous discovery 意为「意外发现」，呼应标题。",
@@ -8368,8 +8368,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "become obsolete",
-     "zh": "过时，被淘汰"
+     "en": "practical",
+     "zh": "现实的，实际的"
     },
     {
      "key": "B",
@@ -8378,42 +8378,42 @@
     },
     {
      "key": "C",
+     "en": "become obsolete",
+     "zh": "过时，被淘汰"
+    },
+    {
+     "key": "D",
      "en": "master",
      "zh": "掌握"
     },
     {
-     "key": "D",
+     "key": "E",
      "en": "adapt",
      "zh": "适应"
     },
     {
-     "key": "E",
-     "en": "practical",
-     "zh": "现实的，实际的"
-    },
-    {
      "key": "F",
-     "en": "take charge of",
-     "zh": "负责，掌控"
-    },
-    {
-     "key": "G",
      "en": "set aside",
      "zh": "留出"
     },
     {
-     "key": "H",
+     "key": "G",
      "en": "bring about",
      "zh": "导致"
+    },
+    {
+     "key": "H",
+     "en": "take charge of",
+     "zh": "负责，掌控"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "C",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "3": "D",
+    "4": "E",
+    "5": "A",
+    "6": "H"
    },
    "explain": {
     "1": "skills become obsolete 意为「技能过时」。",
@@ -8443,52 +8443,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "question",
-     "zh": "质疑，认为没有必要"
+     "en": "set off",
+     "zh": "引发"
     },
     {
      "key": "B",
-     "en": "accessible",
-     "zh": "可获取的"
-    },
-    {
-     "key": "C",
-     "en": "weaken",
-     "zh": "削弱"
-    },
-    {
-     "key": "D",
-     "en": "retrieve",
-     "zh": "检索，提取"
-    },
-    {
-     "key": "E",
      "en": "support",
      "zh": "支持，增强"
     },
     {
-     "key": "F",
-     "en": "replace",
-     "zh": "取代"
+     "key": "C",
+     "en": "retrieve",
+     "zh": "检索，提取"
     },
     {
-     "key": "G",
+     "key": "D",
+     "en": "weaken",
+     "zh": "削弱"
+    },
+    {
+     "key": "E",
      "en": "account for",
      "zh": "解释"
     },
     {
+     "key": "F",
+     "en": "accessible",
+     "zh": "可获取的"
+    },
+    {
+     "key": "G",
+     "en": "replace",
+     "zh": "取代"
+    },
+    {
      "key": "H",
-     "en": "set off",
-     "zh": "引发"
+     "en": "question",
+     "zh": "质疑，认为没有必要"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "H",
+    "2": "F",
+    "3": "D",
+    "4": "C",
+    "5": "B",
+    "6": "G"
    },
    "explain": {
     "1": "question the need to remember 意为「质疑记忆的必要性」。",
@@ -8518,13 +8518,13 @@
    "bank": [
     {
      "key": "A",
-     "en": "remote",
-     "zh": "遥远的，不切实际的"
+     "en": "remarkably",
+     "zh": "显著地"
     },
     {
      "key": "B",
-     "en": "remarkably",
-     "zh": "显著地"
+     "en": "accelerate",
+     "zh": "加快"
     },
     {
      "key": "C",
@@ -8533,18 +8533,18 @@
     },
     {
      "key": "D",
-     "en": "accelerate",
-     "zh": "加快"
+     "en": "account for",
+     "zh": "解释"
     },
     {
      "key": "E",
-     "en": "just",
-     "zh": "公正的，合理的"
+     "en": "curb",
+     "zh": "抑制，减少"
     },
     {
      "key": "F",
-     "en": "curb",
-     "zh": "抑制，减少"
+     "en": "remote",
+     "zh": "遥远的，不切实际的"
     },
     {
      "key": "G",
@@ -8553,17 +8553,17 @@
     },
     {
      "key": "H",
-     "en": "account for",
-     "zh": "解释"
+     "en": "just",
+     "zh": "公正的，合理的"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
+    "1": "F",
+    "2": "A",
     "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "4": "B",
+    "5": "H",
+    "6": "E"
    },
    "explain": {
     "1": "a remote ideal 意为「遥远的理想」，与 urgent necessity 对照。",
@@ -8593,23 +8593,23 @@
    "bank": [
     {
      "key": "A",
-     "en": "mutated",
-     "zh": "演变，变异"
-    },
-    {
-     "key": "B",
      "en": "participate",
      "zh": "参与"
     },
     {
+     "key": "B",
+     "en": "set aside",
+     "zh": "留出"
+    },
+    {
      "key": "C",
-     "en": "right",
-     "zh": "权利"
+     "en": "serve",
+     "zh": "服务"
     },
     {
      "key": "D",
-     "en": "ensure",
-     "zh": "确保"
+     "en": "mutated",
+     "zh": "演变，变异"
     },
     {
      "key": "E",
@@ -8618,27 +8618,27 @@
     },
     {
      "key": "F",
-     "en": "serve",
-     "zh": "服务"
+     "en": "right",
+     "zh": "权利"
     },
     {
      "key": "G",
-     "en": "set aside",
-     "zh": "留出"
+     "en": "bring about",
+     "zh": "导致"
     },
     {
      "key": "H",
-     "en": "bring about",
-     "zh": "导致"
+     "en": "ensure",
+     "zh": "确保"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
+    "1": "D",
+    "2": "A",
+    "3": "F",
+    "4": "H",
     "5": "E",
-    "6": "F"
+    "6": "C"
    },
    "explain": {
     "1": "mutate into 意为「演变成」，has 后用过去分词 mutated。",
@@ -8668,8 +8668,8 @@
    "bank": [
     {
      "key": "A",
-     "en": "benefit",
-     "zh": "使受益"
+     "en": "account for",
+     "zh": "解释"
     },
     {
      "key": "B",
@@ -8678,42 +8678,42 @@
     },
     {
      "key": "C",
-     "en": "indispensable",
-     "zh": "不可或缺的"
-    },
-    {
-     "key": "D",
      "en": "undermine",
      "zh": "削弱，损害"
     },
     {
-     "key": "E",
+     "key": "D",
      "en": "chronic",
      "zh": "长期的，慢性的"
     },
     {
+     "key": "E",
+     "en": "put off",
+     "zh": "推迟"
+    },
+    {
      "key": "F",
-     "en": "prudent",
-     "zh": "审慎的，明智的"
+     "en": "indispensable",
+     "zh": "不可或缺的"
     },
     {
      "key": "G",
-     "en": "account for",
-     "zh": "解释"
+     "en": "benefit",
+     "zh": "使受益"
     },
     {
      "key": "H",
-     "en": "put off",
-     "zh": "推迟"
+     "en": "prudent",
+     "zh": "审慎的，明智的"
     }
    ],
    "answers": {
-    "1": "A",
+    "1": "G",
     "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "3": "F",
+    "4": "C",
+    "5": "D",
+    "6": "H"
    },
    "explain": {
     "1": "benefit all countries 意为「使所有国家受益」，which 指代复数概念故用 benefit。",
@@ -8743,52 +8743,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "fragile",
-     "zh": "脆弱的"
-    },
-    {
-     "key": "B",
      "en": "rot",
      "zh": "腐烂，失效（link rot）"
     },
     {
+     "key": "B",
+     "en": "bring about",
+     "zh": "导致"
+    },
+    {
      "key": "C",
-     "en": "evolves",
-     "zh": "演变，更新"
-    },
-    {
-     "key": "D",
-     "en": "systematic",
-     "zh": "系统的"
-    },
-    {
-     "key": "E",
-     "en": "duplicate",
-     "zh": "复制，备份"
-    },
-    {
-     "key": "F",
      "en": "spare",
      "zh": "使免于（spare sb from）"
     },
     {
-     "key": "G",
+     "key": "D",
+     "en": "evolves",
+     "zh": "演变，更新"
+    },
+    {
+     "key": "E",
+     "en": "fragile",
+     "zh": "脆弱的"
+    },
+    {
+     "key": "F",
      "en": "account for",
      "zh": "解释"
     },
     {
+     "key": "G",
+     "en": "duplicate",
+     "zh": "复制，备份"
+    },
+    {
      "key": "H",
-     "en": "bring about",
-     "zh": "导致"
+     "en": "systematic",
+     "zh": "系统的"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "E",
+    "2": "A",
+    "3": "D",
+    "4": "H",
+    "5": "G",
+    "6": "C"
    },
    "explain": {
     "1": "fragile 意为「脆弱的」，与 permanent 形成反差。",
@@ -8818,18 +8818,18 @@
    "bank": [
     {
      "key": "A",
-     "en": "established",
-     "zh": "确立，养成"
+     "en": "account for",
+     "zh": "解释"
     },
     {
      "key": "B",
-     "en": "devotes",
-     "zh": "投入（devote energy to）"
+     "en": "automatic",
+     "zh": "自动的"
     },
     {
      "key": "C",
-     "en": "break",
-     "zh": "打破，戒除"
+     "en": "established",
+     "zh": "确立，养成"
     },
     {
      "key": "D",
@@ -8838,13 +8838,13 @@
     },
     {
      "key": "E",
-     "en": "automatic",
-     "zh": "自动的"
+     "en": "dismantled",
+     "zh": "破除，拆解"
     },
     {
      "key": "F",
-     "en": "dismantled",
-     "zh": "破除，拆解"
+     "en": "break",
+     "zh": "打破，戒除"
     },
     {
      "key": "G",
@@ -8853,17 +8853,17 @@
     },
     {
      "key": "H",
-     "en": "account for",
-     "zh": "解释"
+     "en": "devotes",
+     "zh": "投入（devote energy to）"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
+    "1": "C",
+    "2": "H",
+    "3": "F",
     "4": "D",
-    "5": "E",
-    "6": "F"
+    "5": "B",
+    "6": "E"
    },
    "explain": {
     "1": "established 意为「已确立的」，指习惯一旦养成。",
@@ -8893,52 +8893,52 @@
    "bank": [
     {
      "key": "A",
-     "en": "exist",
-     "zh": "存在"
-    },
-    {
-     "key": "B",
-     "en": "cramming",
-     "zh": "填鸭式灌输"
-    },
-    {
-     "key": "C",
-     "en": "foster",
-     "zh": "培养"
-    },
-    {
-     "key": "D",
-     "en": "value",
-     "zh": "重视"
-    },
-    {
-     "key": "E",
-     "en": "tolerate",
-     "zh": "容忍，应对"
-    },
-    {
-     "key": "F",
-     "en": "resilient",
-     "zh": "有韧性的，适应力强的"
-    },
-    {
-     "key": "G",
      "en": "set aside",
      "zh": "留出"
     },
     {
-     "key": "H",
+     "key": "B",
+     "en": "value",
+     "zh": "重视"
+    },
+    {
+     "key": "C",
      "en": "account for",
      "zh": "解释"
+    },
+    {
+     "key": "D",
+     "en": "foster",
+     "zh": "培养"
+    },
+    {
+     "key": "E",
+     "en": "exist",
+     "zh": "存在"
+    },
+    {
+     "key": "F",
+     "en": "tolerate",
+     "zh": "容忍，应对"
+    },
+    {
+     "key": "G",
+     "en": "cramming",
+     "zh": "填鸭式灌输"
+    },
+    {
+     "key": "H",
+     "en": "resilient",
+     "zh": "有韧性的，适应力强的"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
-    "6": "F"
+    "1": "E",
+    "2": "G",
+    "3": "D",
+    "4": "B",
+    "5": "F",
+    "6": "H"
    },
    "explain": {
     "1": "jobs that do not yet exist 意为「尚不存在的工作」。",
@@ -8968,28 +8968,28 @@
    "bank": [
     {
      "key": "A",
+     "en": "set off",
+     "zh": "引发"
+    },
+    {
+     "key": "B",
      "en": "holds",
      "zh": "主张，认为"
     },
     {
-     "key": "B",
+     "key": "C",
      "en": "reduce",
      "zh": "减少"
     },
     {
-     "key": "C",
-     "en": "revitalise",
-     "zh": "振兴，激活"
-    },
-    {
      "key": "D",
-     "en": "exacerbate",
-     "zh": "加剧"
+     "en": "account for",
+     "zh": "解释"
     },
     {
      "key": "E",
-     "en": "tailored",
-     "zh": "量身定制的（tailor to）"
+     "en": "exacerbate",
+     "zh": "加剧"
     },
     {
      "key": "F",
@@ -8998,21 +8998,21 @@
     },
     {
      "key": "G",
-     "en": "set off",
-     "zh": "引发"
+     "en": "tailored",
+     "zh": "量身定制的（tailor to）"
     },
     {
      "key": "H",
-     "en": "account for",
-     "zh": "解释"
+     "en": "revitalise",
+     "zh": "振兴，激活"
     }
    ],
    "answers": {
-    "1": "A",
-    "2": "B",
-    "3": "C",
-    "4": "D",
-    "5": "E",
+    "1": "B",
+    "2": "C",
+    "3": "H",
+    "4": "E",
+    "5": "G",
     "6": "F"
    },
    "explain": {
@@ -14178,22 +14178,22 @@
     {
      "q": "What makes the new study area different?",
      "options": [
-      "It is open all night.",
       "Phones must be left at the door.",
+      "It is open all night.",
       "It is only for group discussions.",
       "It has fewer seats than the main hall."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "文中说 it is completely silent 且 Students must leave their phones in a box at the door，故手机须留在门口。",
      "type": "detail"
     },
     {
      "q": "What does the student say about the rule?",
      "options": [
-      "It was useless.",
+      "It was too strict to follow.",
       "It helped her work faster.",
-      "It made her favorite music impossible.",
-      "It was too strict to follow."
+      "It was useless.",
+      "It made her favorite music impossible."
      ],
      "answer": 1,
      "explain": "她说 it helped her finish a difficult paper in half the usual time，即效率提高一倍，帮助她更快完成。",
@@ -14202,25 +14202,25 @@
     {
      "q": "What will librarians do if demand keeps growing?",
      "options": [
-      "Charge a fee for the seats.",
-      "Reduce the number of rooms.",
+      "Cancel the phone rule.",
       "Open another quiet room.",
-      "Cancel the phone rule."
+      "Charge a fee for the seats.",
+      "Reduce the number of rooms."
      ],
-     "answer": 2,
+     "answer": 1,
      "explain": "末句 plan to open a second quiet room if the demand continues，直接对应。",
      "type": "detail"
     },
     {
      "q": "What is the passage mainly about?",
      "options": [
-      "A popular new silent study space.",
-      "How to write a difficult paper.",
+      "Why students dislike rules.",
       "The history of the university library.",
-      "Why students dislike rules."
+      "How to write a difficult paper.",
+      "A popular new silent study space."
      ],
-     "answer": 0,
-     "explain": "全文围绕新开的安静自习区展开：规则、受欢迎程度、效果与未来计划，故选A。",
+     "answer": 3,
+     "explain": "全文围绕新开的安静自习区展开：规则、受欢迎程度、效果与未来计划，故选D。",
      "type": "main"
     }
    ],
@@ -14245,22 +14245,22 @@
     {
      "q": "What did the study find about short walks?",
      "options": [
+      "They made workers sleep less.",
       "They were a waste of time.",
       "They reduced back pain and improved focus.",
-      "They were as good as gym training.",
-      "They made workers sleep less."
+      "They were as good as gym training."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "文中 they reported less back pain and better concentration，对应减少背痛、提升专注。",
      "type": "detail"
     },
     {
      "q": "What matters most according to the researchers?",
      "options": [
-      "Doing exercise very intensely.",
-      "Doing it consistently.",
       "Walking only after lunch.",
-      "Going to the gym daily."
+      "Doing it consistently.",
+      "Going to the gym daily.",
+      "Doing exercise very intensely."
      ],
      "answer": 1,
      "explain": "The key ... is consistency rather than intensity，故选持续性而非强度。",
@@ -14269,22 +14269,22 @@
     {
      "q": "What does the word 'bursts' most likely mean?",
      "options": [
-      "Short periods of activity.",
       "Expensive equipment.",
       "Long holidays.",
-      "Medical checks."
+      "Medical checks.",
+      "Short periods of activity."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "short bursts 与前面的 thirty minutes 对照，指「短时间的活动」。",
      "type": "vocab"
     },
     {
      "q": "What is the author's advice?",
      "options": [
-      "Join a gym immediately.",
+      "Sit still for eight hours.",
       "Stand up and move more often.",
       "Avoid walking after meals.",
-      "Sit still for eight hours."
+      "Join a gym immediately."
      ],
      "answer": 1,
      "explain": "末句 stand up more often, even if you cannot reach the gym，即多起身活动。",
@@ -14312,9 +14312,9 @@
     {
      "q": "Where was the phone found?",
      "options": [
-      "In the library.",
-      "On a bus.",
       "At the bus company office.",
+      "On a bus.",
+      "In the library.",
       "In a classroom."
      ],
      "answer": 1,
@@ -14338,22 +14338,22 @@
      "options": [
       "Bought a new phone at once.",
       "Stopped taking photos.",
-      "Started backing up her files.",
-      "Changed her bus route."
+      "Changed her bus route.",
+      "Started backing up her files."
      ],
-     "answer": 2,
+     "answer": 3,
      "explain": "末句 she now backs up her files every Sunday，即开始定期备份。",
      "type": "detail"
     },
     {
      "q": "What is the best title for the passage?",
      "options": [
-      "A Lucky Getaway",
-      "A Lesson from a Lost Phone",
+      "Life on the Bus",
       "How to Back Up Files",
-      "Life on the Bus"
+      "A Lucky Getaway",
+      "A Lesson from a Lost Phone"
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "全文讲丢手机又找回并吸取教训，B最能概括。",
      "type": "main"
     }
@@ -14379,12 +14379,12 @@
     {
      "q": "What does Mrs. Lin think cooking teaches?",
      "options": [
-      "Only how to follow recipes.",
-      "Skills like planning and patience.",
+      "Professional chef techniques.",
       "How to eat healthily.",
-      "Professional chef techniques."
+      "Only how to follow recipes.",
+      "Skills like planning and patience."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "她说 you learn to measure, to plan, and to wait，即计划与耐心等能力。",
      "type": "detail"
     },
@@ -14392,9 +14392,9 @@
      "q": "What did the students do last month?",
      "options": [
       "Cooked a meal for elderly neighbours.",
-      "Opened a restaurant.",
+      "Sold food at a market.",
       "Learned to grow vegetables.",
-      "Sold food at a market."
+      "Opened a restaurant."
      ],
      "answer": 0,
      "explain": "her students prepared a meal for thirty elderly neighbours，直接对应。",
@@ -14403,24 +14403,24 @@
     {
      "q": "What effect did the class have at home?",
      "options": [
-      "Children cooked less.",
       "Children helped with dinner.",
       "Parents stopped cooking.",
+      "Children cooked less.",
       "Families ate out more."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "末句 their children now helped with dinner at home。",
      "type": "detail"
     },
     {
      "q": "What can we infer about the students?",
      "options": [
-      "They were all experienced cooks.",
       "They enjoyed the class and learned quickly.",
+      "They were all experienced cooks.",
       "They disliked cleaning up.",
       "They wanted to become chefs."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "从未煮过蛋的学生一下午做出一餐饭并主动帮忙收拾，可推断学得快且投入。",
      "type": "inference"
     }
@@ -14446,22 +14446,22 @@
     {
      "q": "What does the shop do?",
      "options": [
-      "Sells cheap tools.",
       "Lends items to members.",
       "Repairs broken things.",
-      "Gives away old clothes."
+      "Gives away old clothes.",
+      "Sells cheap tools."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "首句 lends things instead of selling them，即租借物品给会员。",
      "type": "detail"
     },
     {
      "q": "Why did the owner start the shop?",
      "options": [
-      "To become rich quickly.",
+      "To test a business idea.",
       "To stop people throwing away useful things.",
       "To compete with big stores.",
-      "To test a business idea."
+      "To become rich quickly."
      ],
      "answer": 1,
      "explain": "after noticing how often useful items were thrown away，说明初衷是减少丢弃。",
@@ -14472,8 +14472,8 @@
      "options": [
       "Drills are very expensive.",
       "People rarely use some tools.",
-      "Drills break easily.",
-      "The shop only lends drills."
+      "The shop only lends drills.",
+      "Drills break easily."
      ],
      "answer": 1,
      "explain": "Most people use a drill twice in its life 说明许多工具使用频率极低。",
@@ -14482,10 +14482,10 @@
     {
      "q": "What is one benefit of the shop?",
      "options": [
-      "It makes a lot of profit.",
-      "It saves money and cuts waste.",
       "It teaches cooking.",
-      "It offers free holidays."
+      "It saves money and cuts waste.",
+      "It offers free holidays.",
+      "It makes a lot of profit."
      ],
      "answer": 1,
      "explain": "末句 saves money and reduces waste at the same time。",
@@ -14514,11 +14514,11 @@
      "q": "What does the two-minute rule suggest?",
      "options": [
       "Do big tasks first.",
+      "Ignore small jobs.",
       "Do quick tasks immediately.",
-      "Wait until you feel ready.",
-      "Ignore small jobs."
+      "Wait until you feel ready."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "if a task takes less than two minutes, do it immediately，即两分钟内能完成的立刻做。",
      "type": "detail"
     },
@@ -14526,11 +14526,11 @@
      "q": "Which task fits the rule?",
      "options": [
       "Writing a thesis.",
-      "Replying to a short email.",
       "Moving house.",
+      "Replying to a short email.",
       "Learning a language."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "文中列举 Replying to a short email 作为两分钟内可完成的例子。",
      "type": "detail"
     },
@@ -14538,11 +14538,11 @@
      "q": "What is the real purpose of the rule?",
      "options": [
       "To finish all work quickly.",
+      "To save money.",
       "To build a habit of acting.",
-      "To avoid hard work.",
-      "To save money."
+      "To avoid hard work."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "The point is not the task itself but the habit of acting，重点是养成行动习惯。",
      "type": "inference"
     },
@@ -14550,11 +14550,11 @@
      "q": "How do readers describe the rule?",
      "options": [
       "Too difficult to follow.",
-      "Almost too simple but effective.",
       "Only for office workers.",
-      "A waste of time."
+      "A waste of time.",
+      "Almost too simple but effective."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "sounds almost too easy to work, yet ... changed their daily routine，即看似太简单却有效。",
      "type": "inference"
     }
@@ -14580,12 +14580,12 @@
     {
      "q": "What was the initial reaction to the bike lane?",
      "options": [
+      "Cyclists protested.",
       "Drivers welcomed it.",
       "Drivers complained.",
-      "Cyclists protested.",
       "Shop owners were silent."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "At first, drivers complained about losing a parking space。",
      "type": "detail"
     },
@@ -14593,8 +14593,8 @@
      "q": "What did the survey show after six months?",
      "options": [
       "More people cycled to work.",
-      "Traffic jams became worse.",
       "Fewer people used the road.",
+      "Traffic jams became worse.",
       "The lane was removed."
      ],
      "answer": 0,
@@ -14616,12 +14616,12 @@
     {
      "q": "What does 'the numbers are hard to ignore' mean?",
      "options": [
-      "The data are confusing.",
       "The data strongly support the lane.",
       "The survey was lost.",
-      "Few people were counted."
+      "Few people were counted.",
+      "The data are confusing."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "尽管有人不满，但骑行增长40%、拥堵下降等数据有力，难以否认。",
      "type": "inference"
     }
@@ -14647,46 +14647,46 @@
     {
      "q": "How do teachers use tablets in lessons?",
      "options": [
-      "Only for exams.",
       "For videos and instant questions.",
+      "Only for exams.",
       "To replace all books.",
       "For written tests."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "pupils can watch short videos and answer questions instantly。",
      "type": "detail"
     },
     {
      "q": "What did the school do about parents' concern?",
      "options": [
-      "Banned tablets completely.",
-      "Limited tablet time and kept paper books.",
+      "Increased screen time.",
       "Removed all exams.",
-      "Increased screen time."
+      "Banned tablets completely.",
+      "Limited tablet time and kept paper books."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "limits tablet use to thirty minutes per lesson and keeps paper books for reading。",
      "type": "detail"
     },
     {
      "q": "What does the head teacher's words suggest?",
      "options": [
-      "Technology is unnecessary.",
       "Technology should help, not think for students.",
       "Exams should be cancelled.",
+      "Technology is unnecessary.",
       "Tablets are too expensive."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "technology should support learning, not replace thinking，即技术辅助而非代替思考。",
      "type": "inference"
     },
     {
      "q": "What do pupils like most about tablets?",
      "options": [
+      "Longer breaks.",
       "Watching videos.",
-      "Less homework.",
       "A lighter school bag.",
-      "Longer breaks."
+      "Less homework."
      ],
      "answer": 2,
      "explain": "末句 pupils report that carrying a lighter bag is the best part。",
@@ -14714,24 +14714,24 @@
     {
      "q": "What is the neighbourhood table used for?",
      "options": [
-      "Selling food.",
       "Shared weekly meals.",
+      "Selling food.",
       "Repairing furniture.",
       "Holding meetings."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "every Saturday neighbours take turns cooking，即每周共享餐食。",
      "type": "detail"
     },
     {
      "q": "What change did the table bring?",
      "options": [
-      "Neighbours began to talk to each other.",
       "Rent became cheaper.",
       "The park was closed.",
+      "Neighbours began to talk to each other.",
       "Children stopped playing outside."
      ],
-     "answer": 0,
+     "answer": 2,
      "explain": "previously without speaking now exchange recipes and stories。",
      "type": "detail"
     },
@@ -14750,12 +14750,12 @@
     {
      "q": "Which word best describes the project's effect?",
      "options": [
-      "Expensive.",
-      "Remarkable.",
       "Temporary.",
-      "Controversial."
+      "Controversial.",
+      "Remarkable.",
+      "Expensive."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "末句 its effect on the community has been remarkable。",
      "type": "vocab"
     }
@@ -14781,24 +14781,24 @@
     {
      "q": "What problem did counsellors notice?",
      "options": [
-      "The library closed too early.",
       "Students studied without breaks and felt stressed.",
+      "The library closed too early.",
       "Too few students used the library.",
       "Exams were too easy."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "many students arrived stressed and sat for hours without a break。",
      "type": "detail"
     },
     {
      "q": "What is a 'reset' session?",
      "options": [
-      "A long holiday.",
       "A ten-minute breathing exercise.",
-      "A practice exam.",
-      "A group discussion."
+      "A group discussion.",
+      "A long holiday.",
+      "A practice exam."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "ten-minute 'reset' sessions: simple breathing exercises。",
      "type": "detail"
     },
@@ -14817,12 +14817,12 @@
     {
      "q": "What does the counsellor mean by 'rest is part of preparation'?",
      "options": [
-      "Students should sleep instead of studying.",
       "Breaks improve the quality of study.",
-      "Exams should be cancelled.",
-      "Studying is useless."
+      "Studying is useless.",
+      "Students should sleep instead of studying.",
+      "Exams should be cancelled."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "休息不是浪费时间而是备考的一部分，说明适当休息提高学习效率。",
      "type": "inference"
     }
@@ -14848,21 +14848,21 @@
     {
      "q": "What was special about the journey for the girl?",
      "options": [
-      "It was her first train ride.",
-      "She had never left her hometown.",
       "She was travelling alone.",
-      "The train was very fast."
+      "The train was very fast.",
+      "She had never left her hometown.",
+      "It was her first train ride."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "She had never left her hometown before 是关键。",
      "type": "detail"
     },
     {
      "q": "What did the old man do?",
      "options": [
-      "He slept the whole way.",
-      "He pointed out his childhood village.",
       "He bought her a ticket.",
+      "He pointed out his childhood village.",
+      "He slept the whole way.",
       "He wrote a letter."
      ],
      "answer": 1,
@@ -14872,12 +14872,12 @@
     {
      "q": "How did the girl feel at the end?",
      "options": [
+      "Angry about the long trip.",
       "Bored and tired.",
       "Frightened.",
-      "As if she had seen a different life.",
-      "Angry about the long trip."
+      "As if she had seen a different life."
      ],
-     "answer": 2,
+     "answer": 3,
      "explain": "末句 as if she had travelled ... into a different life。",
      "type": "inference"
     }
@@ -14904,23 +14904,23 @@
      "q": "What was special about the notebook?",
      "options": [
       "It had beautiful handwriting.",
-      "It recorded only mistakes.",
       "It contained exam questions.",
+      "It recorded only mistakes.",
       "It was very thin."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "only mistakes，专门记录错题。",
      "type": "detail"
     },
     {
      "q": "What did the student do before exams?",
      "options": [
-      "Did hundreds of new problems.",
       "Read her mistake notebook.",
+      "Slept all day.",
       "Asked classmates for answers.",
-      "Slept all day."
+      "Did hundreds of new problems."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "she read this notebook instead of doing new problems。",
      "type": "detail"
     },
@@ -14929,8 +14929,8 @@
      "options": [
       "Keeping a mistake notebook can improve learning.",
       "Top students never make mistakes.",
-      "Exams are too difficult.",
-      "Note-taking is a waste of time."
+      "Note-taking is a waste of time.",
+      "Exams are too difficult."
      ],
      "answer": 0,
      "explain": "全文围绕错题本帮助学习展开。",
@@ -14958,22 +14958,22 @@
     {
      "q": "What did the survey find?",
      "options": [
-      "Teenagers prefer eating alone.",
       "Family dinners are becoming rare.",
-      "Teenagers eating with parents feel less lonely.",
-      "Parents never give advice."
+      "Parents never give advice.",
+      "Teenagers prefer eating alone.",
+      "Teenagers eating with parents feel less lonely."
      ],
-     "answer": 2,
+     "answer": 3,
      "explain": "less likely to feel lonely，且学业更好。",
      "type": "detail"
     },
     {
      "q": "Why does dinner help according to the passage?",
      "options": [
-      "Food tastes better together.",
+      "Phones are allowed at the table.",
       "Children can talk and ask advice.",
-      "It is shorter than texting.",
-      "Phones are allowed at the table."
+      "Food tastes better together.",
+      "It is shorter than texting."
      ],
      "answer": 1,
      "explain": "children get a chance to talk about their day and ask for advice。",
@@ -14982,12 +14982,12 @@
     {
      "q": "What do experts suggest?",
      "options": [
-      "Eating quickly.",
-      "Watching TV during dinner.",
       "Keeping phones off the table.",
-      "Texting at dinner."
+      "Watching TV during dinner.",
+      "Texting at dinner.",
+      "Eating quickly."
      ],
-     "answer": 2,
+     "answer": 0,
      "explain": "末句 keeping phones away from the table。",
      "type": "detail"
     }
@@ -15013,36 +15013,36 @@
     {
      "q": "What does a repair cafe do?",
      "options": [
+      "Teaches cooking.",
       "Sells cheap objects.",
-      "Helps people fix things for free.",
       "Recycles metal.",
-      "Teaches cooking."
+      "Helps people fix things for free."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "help people fix broken objects for free。",
      "type": "detail"
     },
     {
      "q": "What are visitors encouraged to do?",
      "options": [
-      "Pay for the service.",
-      "Buy new items.",
       "Learn and do the repair themselves.",
-      "Leave without talking."
+      "Leave without talking.",
+      "Pay for the service.",
+      "Buy new items."
      ],
-     "answer": 2,
+     "answer": 0,
      "explain": "visitors are encouraged to learn and do the repair themselves。",
      "type": "detail"
     },
     {
      "q": "Which benefit is NOT mentioned?",
      "options": [
-      "Saving items from landfills.",
+      "Making a big profit.",
       "Passing on skills.",
-      "Giving retirees a role.",
-      "Making a big profit."
+      "Saving items from landfills.",
+      "Giving retirees a role."
      ],
-     "answer": 3,
+     "answer": 0,
      "explain": "文中未提盈利，反而免费；其余三项均有提及。",
      "type": "inference"
     }
@@ -15069,11 +15069,11 @@
      "q": "What did the forecast warn about?",
      "options": [
       "Heavy rain.",
-      "Thick fog.",
       "Strong wind.",
-      "Snow."
+      "Snow.",
+      "Thick fog."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "The forecast warned of thick fog。",
      "type": "detail"
     },
@@ -15092,12 +15092,12 @@
     {
      "q": "What is the police advice?",
      "options": [
-      "Drive faster to get through.",
       "Keep a safe distance and slow down.",
-      "Use no lights.",
-      "Avoid the motorway entirely."
+      "Avoid the motorway entirely.",
+      "Drive faster to get through.",
+      "Use no lights."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "the safest choice is to slow down and keep a safe distance。",
      "type": "detail"
     }
@@ -15123,10 +15123,10 @@
     {
      "q": "Why did the shopper choose the expensive jacket?",
      "options": [
-      "It was prettier.",
+      "The salesperson forced her.",
       "It would last much longer.",
-      "She had more money.",
-      "The salesperson forced her."
+      "It was prettier.",
+      "She had more money."
      ],
      "answer": 1,
      "explain": "the good one would last for years。",
@@ -15135,9 +15135,9 @@
     {
      "q": "What does 'a low price is not always a saving' mean?",
      "options": [
-      "Cheap things are never useful.",
-      "Paying less now may cost more later.",
       "Discounts are dishonest.",
+      "Paying less now may cost more later.",
+      "Cheap things are never useful.",
       "Expensive things are always best."
      ],
      "answer": 1,
@@ -15147,12 +15147,12 @@
     {
      "q": "What did her friend learn?",
      "options": [
-      "To look at quality, not just discounts.",
-      "To buy only cheap clothes.",
       "To shop less often.",
-      "To ignore prices completely."
+      "To ignore prices completely.",
+      "To buy only cheap clothes.",
+      "To look at quality, not just discounts."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "started looking at quality rather than discounts。",
      "type": "detail"
     }
@@ -15180,8 +15180,8 @@
      "options": [
       "He was unfriendly.",
       "He was quiet and kept to himself.",
-      "He was often absent.",
-      "He disliked his classmates."
+      "He disliked his classmates.",
+      "He was often absent."
      ],
      "answer": 1,
      "explain": "a quiet boy always sat alone，说明他安静、独来独往。",
@@ -15190,24 +15190,24 @@
     {
      "q": "What skills did the boy show?",
      "options": [
+      "Sports and writing.",
       "Singing and dancing.",
-      "Drawing and computer repair.",
       "Cooking and cleaning.",
-      "Sports and writing."
+      "Drawing and computer repair."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "excellent at drawing and could fix a computer。",
      "type": "detail"
     },
     {
      "q": "What lesson did the class learn?",
      "options": [
-      "Never judge by first impressions.",
-      "Group projects are boring.",
+      "Quiet people are always clever.",
       "Computers are important.",
-      "Quiet people are always clever."
+      "Group projects are boring.",
+      "Never judge by first impressions."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "people are often more interesting than they first appear。",
      "type": "main"
     }
@@ -15233,24 +15233,24 @@
     {
      "q": "What was the fund for?",
      "options": [
-      "Building a new school.",
-      "Helping families repair homes after flooding.",
+      "Buying insurance.",
       "Paying volunteers' wages.",
-      "Buying insurance."
+      "Helping families repair homes after flooding.",
+      "Building a new school."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "to help families repair their homes。",
      "type": "detail"
     },
     {
      "q": "Why was the fund important even though it was small?",
      "options": [
-      "It came before insurance payments.",
-      "It was larger than expected.",
       "It replaced all damaged goods.",
-      "It came from the government only."
+      "It was larger than expected.",
+      "It came from the government only.",
+      "It came before insurance payments."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "it arrived quickly, before insurance payments。",
      "type": "inference"
     },
@@ -15258,11 +15258,11 @@
      "q": "What new rule did the council make?",
      "options": [
       "No more donations.",
-      "All donations must be public.",
+      "The fund will be closed.",
       "Only businesses may give money.",
-      "The fund will be closed."
+      "All donations must be public."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "all donations must be made public。",
      "type": "detail"
     }
@@ -15288,12 +15288,12 @@
     {
      "q": "Where did the grandson study?",
      "options": [
-      "In the same town.",
-      "Abroad in the 1980s.",
       "At a local college.",
-      "Online."
+      "In the same town.",
+      "Online.",
+      "Abroad in the 1980s."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "studied abroad in the 1980s。",
      "type": "detail"
     },
@@ -15302,8 +15302,8 @@
      "options": [
       "They were expensive to buy.",
       "Waiting made the news special.",
-      "They contained money.",
-      "They were written by a famous person."
+      "They were written by a famous person.",
+      "They contained money."
      ],
      "answer": 1,
      "explain": "waiting for the postman made the news feel precious。",
@@ -15312,12 +15312,12 @@
     {
      "q": "What does 'a letter stays in your hands' suggest?",
      "options": [
-      "Letters are heavy.",
       "Letters are durable and personal.",
-      "Messages cost more.",
-      "Email cannot be read twice."
+      "Email cannot be read twice.",
+      "Letters are heavy.",
+      "Messages cost more."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "信可以反复拿在手里，持久而私人，与易消失的消息对照。",
      "type": "inference"
     }
@@ -15343,36 +15343,36 @@
     {
      "q": "Why did the teacher first greet students by name?",
      "options": [
+      "To save time.",
       "To make them study harder.",
-      "To learn their faces.",
       "To test their memory.",
-      "To save time."
+      "To learn their faces."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "she did it simply to learn their faces。",
      "type": "detail"
     },
     {
      "q": "What did the study find?",
      "options": [
-      "Names had no effect.",
-      "Remembered names related to higher cooperation.",
+      "Teachers forgot names easily.",
       "Students disliked their names.",
-      "Teachers forgot names easily."
+      "Remembered names related to higher cooperation.",
+      "Names had no effect."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "pupils whose teachers remembered their names scored higher on cooperation。",
      "type": "detail"
     },
     {
      "q": "What is the underlying reason?",
      "options": [
-      "Students got better grades.",
       "A sense of belonging was created.",
       "Classes became shorter.",
+      "Students got better grades.",
       "Names were easier to remember."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "being known creates a sense of belonging。",
      "type": "inference"
     }
@@ -15398,36 +15398,36 @@
     {
      "q": "What went wrong with the algorithm?",
      "options": [
-      "It crashed repeatedly.",
-      "It discriminated against certain neighbourhoods.",
       "It was too slow.",
-      "It hired unqualified people."
+      "It hired unqualified people.",
+      "It discriminated against certain neighbourhoods.",
+      "It crashed repeatedly."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "quietly downgraded candidates from certain neighbourhoods。",
      "type": "detail"
     },
     {
      "q": "Where did the bias come from?",
      "options": [
-      "A programmer's prejudice.",
       "Historical patterns in the data.",
       "A computer virus.",
-      "Random errors."
+      "Random errors.",
+      "A programmer's prejudice."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "trained on past hiring records ... bias was embedded in the data itself。",
      "type": "inference"
     },
     {
      "q": "What does the episode illustrate?",
      "options": [
-      "Algorithms are always fair.",
-      "Learning from the past can reproduce its unfairness.",
+      "Data is always accurate.",
       "Hiring should be fully automated.",
-      "Data is always accurate."
+      "Learning from the past can reproduce its unfairness.",
+      "Algorithms are always fair."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "末段 a tool that learns from the past may reproduce the past's unfairness。",
      "type": "main"
     },
@@ -15435,11 +15435,11 @@
      "q": "What does 'transparency is not a luxury but a requirement' mean?",
      "options": [
       "Openness is optional.",
-      "Openness is essential.",
       "Transparency costs too much.",
+      "Openness is essential.",
       "The algorithm should be hidden."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "not a luxury but a requirement 意为「不是奢侈而是必需」。",
      "type": "vocab"
     }
@@ -15465,36 +15465,36 @@
     {
      "q": "What hidden cost does the passage discuss?",
      "options": [
+      "Longer shopping hours.",
       "Higher wages for drivers.",
-      "Environmental and logistical waste.",
       "More expensive products.",
-      "Longer shopping hours."
+      "Environmental and logistical waste."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "raises packaging waste and doubles the number of failed deliveries。",
      "type": "detail"
     },
     {
      "q": "What have some cities done?",
      "options": [
-      "Banned online shopping.",
       "Charged fees or set quiet hours.",
-      "Paid for all deliveries.",
-      "Closed local shops."
+      "Closed local shops.",
+      "Banned online shopping.",
+      "Paid for all deliveries."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "charging fees for repeated deliveries or requiring quiet hours。",
      "type": "detail"
     },
     {
      "q": "How can retailers reduce the problem?",
      "options": [
-      "Deliver everything at once.",
-      "Offer a slower option as the default.",
+      "Raise prices sharply.",
       "Stop selling online.",
-      "Raise prices sharply."
+      "Deliver everything at once.",
+      "Offer a slower option as the default."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "offering a cheaper, slower option by default。",
      "type": "inference"
     },
@@ -15533,45 +15533,45 @@
      "q": "What is the 'replication crisis'?",
      "options": [
       "Too few scientists are trained.",
+      "Journals publish too quickly.",
       "Many findings cannot be reproduced.",
-      "Research is too expensive.",
-      "Journals publish too quickly."
+      "Research is too expensive."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "many celebrated findings could not be reproduced。",
      "type": "detail"
     },
     {
      "q": "What change have some journals made?",
      "options": [
+      "Banning negative results.",
       "Publishing only famous authors.",
       "Requiring data and all experiments.",
-      "Banning negative results.",
       "Shortening papers."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "publish their data and report all experiments, including those that failed。",
      "type": "detail"
     },
     {
      "q": "What encouraged selective reporting?",
      "options": [
-      "Lack of funding.",
       "A culture rewarding only positive results.",
       "Poor equipment.",
-      "Too many journals."
+      "Too many journals.",
+      "Lack of funding."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "a culture rewarding only positive results encouraged selective reporting。",
      "type": "inference"
     },
     {
      "q": "What do reformers believe about failure?",
      "options": [
-      "It should be hidden.",
+      "It wastes public money.",
       "It is part of science.",
-      "It proves a study is worthless.",
-      "It wastes public money."
+      "It should be hidden.",
+      "It proves a study is worthless."
      ],
      "answer": 1,
      "explain": "failure is not shameful — it is part of science。",
@@ -15600,47 +15600,47 @@
      "q": "What does the passage say about forgetting?",
      "options": [
       "It is a sign of failure.",
+      "It only happens to old people.",
       "It can strengthen understanding.",
-      "It should be avoided at all costs.",
-      "It only happens to old people."
+      "It should be avoided at all costs."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "reconstruct knowledge, which strengthens understanding。",
      "type": "detail"
     },
     {
      "q": "Who remembers better according to the text?",
      "options": [
-      "Those who cram the night before.",
-      "Those who review after a delay.",
+      "Those who study only once.",
       "Those who never review.",
-      "Those who study only once."
+      "Those who review after a delay.",
+      "Those who cram the night before."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "review material after a delay remember it better than those who cram。",
      "type": "detail"
     },
     {
      "q": "What is 'spaced repetition'?",
      "options": [
+      "Memorising in one sitting.",
       "Repeating facts very quickly.",
-      "Returning to ideas weeks later.",
       "Forgetting on purpose.",
-      "Memorising in one sitting."
+      "Returning to ideas weeks later."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "returning to key ideas weeks after they were first taught。",
      "type": "vocab"
     },
     {
      "q": "What does the researcher's words mean?",
      "options": [
-      "Memory is unreliable.",
-      "Letting go of details can aid real memory.",
+      "Forgetting is permanent.",
       "Students should stop studying.",
-      "Forgetting is permanent."
+      "Memory is unreliable.",
+      "Letting go of details can aid real memory."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "呼应全文：适度放下细节、延迟复习反而记得更好。",
      "type": "inference"
     }
@@ -15666,34 +15666,34 @@
     {
      "q": "What does research say about multitasking?",
      "options": [
-      "It doubles output.",
-      "The brain switches tasks, at a cost.",
+      "It is a useful skill to train.",
       "It improves accuracy.",
-      "It is a useful skill to train."
+      "The brain switches tasks, at a cost.",
+      "It doubles output."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "the brain ... switches rapidly ... each switch carries a cost。",
      "type": "detail"
     },
     {
      "q": "What did the study find about interrupted employees?",
      "options": [
-      "They worked faster.",
       "They made more errors and took longer.",
-      "They enjoyed their work more.",
-      "They made fewer decisions."
+      "They made fewer decisions.",
+      "They worked faster.",
+      "They enjoyed their work more."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "made more errors and took longer than those who protected blocks of quiet time。",
      "type": "detail"
     },
     {
      "q": "What is a 'no meeting' morning?",
      "options": [
-      "A morning without any work.",
-      "Time set aside for focused work.",
       "A long team discussion.",
-      "A company holiday."
+      "Time set aside for focused work.",
+      "A company holiday.",
+      "A morning without any work."
      ],
      "answer": 1,
      "explain": "allowing staff to focus on a single problem。",
@@ -15702,12 +15702,12 @@
     {
      "q": "What is the main message?",
      "options": [
-      "Busyness does not equal progress.",
-      "Meetings should be banned forever.",
       "Multitaskers are lazy.",
-      "Emails are always harmful."
+      "Emails are always harmful.",
+      "Meetings should be banned forever.",
+      "Busyness does not equal progress."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "constant movement is not the same as progress。",
      "type": "main"
     }
@@ -15733,48 +15733,48 @@
     {
      "q": "What was the river like decades ago?",
      "options": [
-      "A popular swimming spot.",
       "An open drain for waste.",
-      "A dry riverbed.",
-      "A protected nature reserve."
+      "A popular swimming spot.",
+      "A protected nature reserve.",
+      "A dry riverbed."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "treated as an open drain ... Factories discharged waste。",
      "type": "detail"
     },
     {
      "q": "Which was NOT part of the restoration?",
      "options": [
-      "Redirecting pipes.",
       "Rebuilding wetlands.",
-      "Planting trees.",
-      "Building new factories."
+      "Redirecting pipes.",
+      "Building new factories.",
+      "Planting trees."
      ],
-     "answer": 3,
+     "answer": 2,
      "explain": "新建工厂不在治理措施之列。",
      "type": "inference"
     },
     {
      "q": "What do ecologists value most?",
      "options": [
-      "Higher property prices.",
       "The return of wildlife.",
       "More boats on the river.",
+      "Higher property prices.",
       "Tourism income."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "the return of fish and birds matters more than any economic measure。",
      "type": "detail"
     },
     {
      "q": "How is the river used today besides recreation?",
      "options": [
-      "As a factory site.",
       "As a classroom for children.",
-      "As a parking area.",
-      "As a waste dump."
+      "As a waste dump.",
+      "As a factory site.",
+      "As a parking area."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "uses the river as a classroom for schoolchildren。",
      "type": "detail"
     }
@@ -15800,22 +15800,22 @@
     {
      "q": "What inequality does the passage describe?",
      "options": [
-      "Higher salaries for natives.",
       "Native speakers may unintentionally dominate.",
       "Fewer meetings for non-natives.",
-      "Free language courses."
+      "Free language courses.",
+      "Higher salaries for natives."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "Native speakers often speak faster and use idioms ... quieter colleagues may be underrated。",
      "type": "detail"
     },
     {
      "q": "What do 'global English' guidelines include?",
      "options": [
-      "Longer speeches.",
+      "No time for questions.",
       "Shorter sentences and no slang.",
       "Only native speakers talking.",
-      "No time for questions."
+      "Longer speeches."
      ],
      "answer": 1,
      "explain": "shorter sentences, no slang, and time ... to ask for clarification。",
@@ -15824,24 +15824,24 @@
     {
      "q": "Why do decisions improve?",
      "options": [
-      "Meetings are shorter.",
       "More people contribute.",
+      "Slang is banned entirely.",
       "Managers decide alone.",
-      "Slang is banned entirely."
+      "Meetings are shorter."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "more people actually contribute。",
      "type": "inference"
     },
     {
      "q": "What does 'language is a form of access' mean?",
      "options": [
-      "Language学习 is free.",
       "Language controls who can participate fully.",
       "English is easy.",
-      "Idioms should be banned."
+      "Idioms should be banned.",
+      "Language学习 is free."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "语言能力决定能否充分参与，即可及性。",
      "type": "inference"
     }
@@ -15867,21 +15867,21 @@
     {
      "q": "How do doctors view loneliness?",
      "options": [
+      "A temporary feeling.",
       "A personal weakness.",
       "A public health issue with serious effects.",
-      "A normal part of ageing only.",
-      "A temporary feeling."
+      "A normal part of ageing only."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "a public health issue, comparable to smoking in its effects。",
      "type": "detail"
     },
     {
      "q": "What is the key to community programmes?",
      "options": [
-      "Large one-off events.",
-      "Repetition and regular contact.",
       "Online messaging only.",
+      "Repetition and regular contact.",
+      "Large one-off events.",
       "Medical treatment alone."
      ],
      "answer": 1,
@@ -15891,12 +15891,12 @@
     {
      "q": "What can we infer about technology?",
      "options": [
-      "It fully solves loneliness.",
       "It helps but cannot replace presence.",
-      "It causes all health problems.",
-      "It is too expensive."
+      "It fully solves loneliness.",
+      "It is too expensive.",
+      "It causes all health problems."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "can help ... but it rarely replaces being physically present。",
      "type": "inference"
     },
@@ -15904,11 +15904,11 @@
      "q": "Which is the best title?",
      "options": [
       "Making Friends Online",
-      "Loneliness: A Hidden Health Risk",
       "The Benefits of Smoking",
+      "Loneliness: A Hidden Health Risk",
       "City Life Today"
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "全文核心是孤独作为健康风险及应对。",
      "type": "main"
     }
@@ -15946,36 +15946,36 @@
     {
      "q": "What did critics predict?",
      "options": [
+      "Nobody would apply.",
       "People would stop working.",
       "Crime would rise.",
-      "Prices would fall.",
-      "Nobody would apply."
+      "Prices would fall."
      ],
-     "answer": 0,
+     "answer": 1,
      "explain": "Critics warned that people would stop working。",
      "type": "detail"
     },
     {
      "q": "What did the two-year study find?",
      "options": [
-      "Employment fell sharply.",
       "Anxiety fell and training enrolment rose.",
-      "Nothing changed at all.",
-      "All residents quit their jobs."
+      "Employment fell sharply.",
+      "All residents quit their jobs.",
+      "Nothing changed at all."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "employment had hardly changed, while reported anxiety fell and more adults enrolled in training。",
      "type": "detail"
     },
     {
      "q": "Why do experts urge caution?",
      "options": [
-      "The town was too small to generalise.",
       "The payment was too high.",
+      "No data were collected.",
       "The study lasted too long.",
-      "No data were collected."
+      "The town was too small to generalise."
      ],
-     "answer": 0,
+     "answer": 3,
      "explain": "the results came from one small place ... caution against generalising。",
      "type": "inference"
     }
@@ -16001,46 +16001,46 @@
     {
      "q": "Why is a face different from a password?",
      "options": [
-      "It is easier to type.",
-      "It cannot be changed if stolen.",
+      "It costs more to store.",
       "It is less accurate.",
-      "It costs more to store."
+      "It cannot be changed if stolen.",
+      "It is easier to type."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "Unlike a password, a face cannot be changed if it is stolen。",
      "type": "detail"
     },
     {
      "q": "What have several countries required?",
      "options": [
-      "Free use of biometric data.",
       "Clear consent before collection.",
       "A ban on all phones.",
+      "Free use of biometric data.",
       "Public access to databases."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "requiring companies to obtain clear consent before collecting biometric data。",
      "type": "detail"
     },
     {
      "q": "What do civil liberty groups fear?",
      "options": [
+      "Slow checks.",
       "High costs.",
-      "Constant monitoring.",
       "Technical errors only.",
-      "Slow checks."
+      "Constant monitoring."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "it enables constant monitoring。",
      "type": "detail"
     },
     {
      "q": "What is the debate mainly about?",
      "options": [
-      "Software accuracy.",
+      "Phone design.",
       "Who may use the data and why.",
       "Airport efficiency.",
-      "Phone design."
+      "Software accuracy."
      ],
      "answer": 1,
      "explain": "less about the accuracy ... than about who is allowed to use it and for what purpose。",
@@ -16068,48 +16068,48 @@
     {
      "q": "What problem do batteries raise?",
      "options": [
+      "They last too long.",
       "They are too small.",
-      "Mining metals can harm the environment.",
       "They cannot be charged.",
-      "They last too long."
+      "Mining metals can harm the environment."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "Mining the metals ... can damage local environments。",
      "type": "detail"
     },
     {
      "q": "What did one team develop?",
      "options": [
-      "A cheaper petrol engine.",
       "A battery charging in 12 minutes and lasting 15 years.",
+      "A recycling law.",
       "A new power grid.",
-      "A recycling law."
+      "A cheaper petrol engine."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "charges in twelve minutes and lasts for fifteen years。",
      "type": "detail"
     },
     {
      "q": "What warning do experts give?",
      "options": [
-      "Electric cars are useless.",
-      "A car is only as clean as its electricity source.",
       "Batteries will never improve.",
-      "Mining should stop immediately."
+      "Electric cars are useless.",
+      "Mining should stop immediately.",
+      "A car is only as clean as its electricity source."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "a vehicle is only as clean as the electricity used to charge it。",
      "type": "inference"
     },
     {
      "q": "What is the author's conclusion?",
      "options": [
-      "Cars alone can solve pollution.",
-      "Greener cars need greener electricity.",
       "Batteries should be banned.",
-      "Power grids are already clean."
+      "Power grids are already clean.",
+      "Greener cars need greener electricity.",
+      "Cars alone can solve pollution."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "A greener car fleet must go hand in hand with a greener power grid。",
      "type": "main"
     }
@@ -16135,36 +16135,36 @@
     {
      "q": "What has changed in careers?",
      "options": [
-      "Ladders are taller.",
+      "Managers are more numerous.",
       "People change jobs less often.",
-      "The clear ladder gave way to varied paths.",
-      "Managers are more numerous."
+      "Ladders are taller.",
+      "The clear ladder gave way to varied paths."
      ],
-     "answer": 2,
+     "answer": 3,
      "explain": "flatter organisations ... ladder replaced by a jungle gym。",
      "type": "detail"
     },
     {
      "q": "What is a downside of flexibility?",
      "options": [
-      "More money.",
-      "Loss of a defined path's security.",
+      "Longer holidays.",
       "Fewer skills needed.",
-      "Longer holidays."
+      "Loss of a defined path's security.",
+      "More money."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "removes the security of a defined path。",
      "type": "detail"
     },
     {
      "q": "What do advisers recommend?",
      "options": [
-      "Staying in one job.",
       "Building portable skills and networks.",
+      "Staying in one job.",
       "Avoiding change.",
       "Focusing only on titles."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "building 'portable skills' ... maintaining a network。",
      "type": "detail"
     },
@@ -16173,8 +16173,8 @@
      "options": [
       "Focus on abilities rather than titles.",
       "Titles no longer exist.",
-      "Jobs are unimportant.",
-      "Planning is useless."
+      "Planning is useless.",
+      "Jobs are unimportant."
      ],
      "answer": 0,
      "explain": "从「你要成为什么」转向「你能做什么」，强调能力导向。",
@@ -16202,33 +16202,33 @@
     {
      "q": "When does the gap first appear?",
      "options": [
-      "At university.",
       "Before formal teaching begins.",
-      "At the end of school.",
-      "During exams only."
+      "During exams only.",
+      "At university.",
+      "At the end of school."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "The gap appears early, before formal teaching begins。",
      "type": "detail"
     },
     {
      "q": "What do researchers say causes the gap?",
      "options": [
-      "Lower ability.",
       "Unequal access to resources.",
+      "Lower ability.",
       "Bad teachers.",
       "Too many holidays."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "not caused by ability but by unequal access to books, quiet space and adult attention。",
      "type": "detail"
     },
     {
      "q": "Which intervention is NOT mentioned?",
      "options": [
-      "Daily reading with a volunteer.",
-      "Free breakfasts.",
       "Summer library opening.",
+      "Free breakfasts.",
+      "Daily reading with a volunteer.",
       "Expensive private tutoring."
      ],
      "answer": 3,
@@ -16238,10 +16238,10 @@
     {
      "q": "What is the real challenge?",
      "options": [
-      "Finding solutions.",
-      "Funding them consistently.",
       "Measuring intelligence.",
-      "Reducing holidays."
+      "Funding them consistently.",
+      "Reducing holidays.",
+      "Finding solutions."
      ],
      "answer": 1,
      "explain": "not knowing what works but funding it consistently。",
@@ -16269,46 +16269,46 @@
     {
      "q": "What positive role does boredom play?",
      "options": [
-      "It wastes time.",
       "It may help creativity.",
+      "It wastes time.",
       "It improves memory only.",
       "It removes stress entirely."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "boredom ... may be essential to creativity。",
      "type": "detail"
     },
     {
      "q": "What happens when the mind is unoccupied?",
      "options": [
-      "It stops working.",
-      "Distant ideas can connect.",
       "It becomes bored permanently.",
-      "It forgets everything."
+      "It forgets everything.",
+      "It stops working.",
+      "Distant ideas can connect."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "it drifts into a state in which distant ideas can connect。",
      "type": "detail"
     },
     {
      "q": "What did experiments show?",
      "options": [
-      "Continuous work is best.",
       "An undemanding task afterwards boosts creative solutions.",
-      "Windows improve intelligence.",
-      "Boredom should be avoided."
+      "Boredom should be avoided.",
+      "Continuous work is best.",
+      "Windows improve intelligence."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "undemanding activity after studying ... solve creative problems more often。",
      "type": "detail"
     },
     {
      "q": "What is the danger of a fully scheduled life?",
      "options": [
-      "Too much sleep.",
-      "Loss of unstructured thinking time.",
       "Fewer friends.",
-      "Higher salaries."
+      "Loss of unstructured thinking time.",
+      "Higher salaries.",
+      "Too much sleep."
      ],
      "answer": 1,
      "explain": "the loss of unstructured time in which original thinking can grow。",
@@ -16336,36 +16336,36 @@
     {
      "q": "What has changed in newsrooms?",
      "options": [
+      "News is longer.",
       "More reporters are hired.",
       "More content comes from press releases.",
-      "News is longer.",
       "Facts are less accurate."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "a growing share ... produced by press releases and automated summaries。",
      "type": "detail"
     },
     {
      "q": "What is the risk of such texts?",
      "options": [
-      "They are always false.",
       "They rarely ask difficult questions.",
-      "They are too short.",
-      "They cost too much."
+      "They cost too much.",
+      "They are always false.",
+      "They are too short."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "rarely ask uncomfortable questions。",
      "type": "detail"
     },
     {
      "q": "What habit do scholars suggest?",
      "options": [
-      "Reading faster.",
-      "Checking sources and funding.",
+      "Trusting headlines.",
       "Ignoring the news.",
-      "Trusting headlines."
+      "Reading faster.",
+      "Checking sources and funding."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "check whether a story names its sources and who funded them。",
      "type": "detail"
     },
@@ -16403,12 +16403,12 @@
     {
      "q": "What problem does unpredictable funding cause?",
      "options": [
-      "Lower quality goods.",
       "Difficulty in planning.",
-      "Too many donors.",
-      "Faster growth."
+      "Lower quality goods.",
+      "Faster growth.",
+      "Too many donors."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "local governments struggle to plan。",
      "type": "detail"
     },
@@ -16416,35 +16416,35 @@
      "q": "What kind of support is more valuable?",
      "options": [
       "Dramatic one-off gifts.",
+      "Loans with high interest.",
       "Predictable long-term support.",
-      "Only emergency aid.",
-      "Loans with high interest."
+      "Only emergency aid."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "predictable, long-term support is worth more。",
      "type": "detail"
     },
     {
      "q": "What does the clinic example show?",
      "options": [
-      "Buildings are always useless.",
       "Local relevance matters more than impressive structures.",
+      "Villages dislike medicine.",
       "Donors should leave immediately.",
-      "Villages dislike medicine."
+      "Buildings are always useless."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "a village clinic may matter more than a modern building few can maintain。",
      "type": "inference"
     },
     {
      "q": "What is the main lesson?",
      "options": [
-      "Good intentions guarantee results.",
       "Humility and local priorities matter.",
-      "Aid should be stopped.",
-      "Outcomes are easy to measure."
+      "Outcomes are easy to measure.",
+      "Good intentions guarantee results.",
+      "Aid should be stopped."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "good intentions are not the same as good outcomes ... humility is a practical virtue。",
      "type": "main"
     }
@@ -16470,22 +16470,22 @@
     {
      "q": "What can placebos improve?",
      "options": [
+      "Nothing at all.",
       "Only imaginary diseases.",
-      "Real symptoms like pain and nausea.",
       "All illnesses completely.",
-      "Nothing at all."
+      "Real symptoms like pain and nausea."
      ],
-     "answer": 1,
+     "answer": 3,
      "explain": "produce real improvements in symptoms such as pain and nausea。",
      "type": "detail"
     },
     {
      "q": "How do placebos work?",
      "options": [
-      "By curing the cause directly.",
-      "Through expectation changing brain processing.",
       "By containing hidden medicine.",
-      "By lowering body temperature."
+      "Through expectation changing brain processing.",
+      "By lowering body temperature.",
+      "By curing the cause directly."
      ],
      "answer": 1,
      "explain": "expectation changes how the brain processes signals。",
@@ -16494,24 +16494,24 @@
     {
      "q": "What are 'open-label' placebos?",
      "options": [
-      "Placebos given without permission.",
       "Pills patients know are inactive.",
       "Stronger doses of real drugs.",
+      "Placebos given without permission.",
       "Surgery alternatives."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "patients know they are taking an inactive pill。",
      "type": "vocab"
     },
     {
      "q": "What is the broader message?",
      "options": [
-      "The mind can affect the body.",
       "Medicine is always ineffective.",
+      "The mind can affect the body.",
       "Patients should never be told the truth.",
       "Pain is purely mental."
      ],
-     "answer": 0,
+     "answer": 1,
      "explain": "mind and body are not separate systems。",
      "type": "main"
     }
@@ -16537,24 +16537,24 @@
     {
      "q": "What attracts night-time visitors?",
      "options": [
-      "Higher prices.",
-      "Late museums and 24-hour libraries.",
       "Fewer facilities.",
-      "Closed streets."
+      "Closed streets.",
+      "Late museums and 24-hour libraries.",
+      "Higher prices."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "Night markets, late museums and twenty-four-hour libraries attract workers。",
      "type": "detail"
     },
     {
      "q": "What did the study find?",
      "options": [
-      "Dark streets increased spending.",
       "Safe well-lit streets helped the economy and reduced antisocial behaviour.",
+      "Dark streets increased spending.",
       "Night markets were unpopular.",
       "Museums should close early."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "safe, well-lit streets after dark increased spending and reduced antisocial behaviour。",
      "type": "detail"
     },
@@ -16573,12 +16573,12 @@
     {
      "q": "What is needed for a 24-hour city?",
      "options": [
-      "Only longer shop hours.",
       "Coordination across transport, policing and housing.",
-      "More entertainment only.",
-      "Fewer residents."
+      "Only longer shop hours.",
+      "Fewer residents.",
+      "More entertainment only."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "requires coordination between transport, policing and housing。",
      "type": "main"
     }
@@ -16604,34 +16604,34 @@
     {
      "q": "What did neuroscientists find?",
      "options": [
+      "Writing is harmful.",
       "Typing activates more brain regions.",
       "Handwriting activates memory-related regions more strongly.",
-      "Both are identical.",
-      "Writing is harmful."
+      "Both are identical."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "handwriting activates brain regions involved in memory ... more strongly than typing。",
      "type": "detail"
     },
     {
      "q": "Why did handwriting students recall better?",
      "options": [
+      "They had better pens.",
       "They wrote more words.",
       "The effort of summarising helped.",
-      "They had better pens.",
       "They studied longer."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "the effort of summarising rather than transcribing。",
      "type": "inference"
     },
     {
      "q": "When are laptops better?",
      "options": [
-      "For remembering concepts.",
-      "For searching and sharing.",
       "For slow thinking.",
-      "For memorisation."
+      "For searching and sharing.",
+      "For memorisation.",
+      "For remembering concepts."
      ],
      "answer": 1,
      "explain": "they remain better for searching and sharing。",
@@ -16640,12 +16640,12 @@
     {
      "q": "What is the practical advice?",
      "options": [
-      "Never use computers.",
       "Match the tool to the task.",
+      "Always write.",
       "Always type.",
-      "Always write."
+      "Never use computers."
      ],
-     "answer": 1,
+     "answer": 0,
      "explain": "match the tool to the task: write when you need to remember, type when you need to edit。",
      "type": "main"
     }
@@ -16673,8 +16673,8 @@
      "options": [
       "Prices are set by experts.",
       "Prices carry dispersed information.",
-      "Prices never change.",
-      "Prices only reflect taxes."
+      "Prices only reflect taxes.",
+      "Prices never change."
      ],
      "answer": 1,
      "explain": "they carry information dispersed across millions of people。",
@@ -16683,12 +16683,12 @@
     {
      "q": "What happens when prices are fixed rigidly?",
      "options": [
-      "Shortages appear.",
       "Supply increases.",
-      "Quality improves.",
-      "Nobody notices."
+      "Shortages appear.",
+      "Nobody notices.",
+      "Quality improves."
      ],
-     "answer": 0,
+     "answer": 1,
      "explain": "shortages appear because the signal cannot change。",
      "type": "detail"
     },
@@ -16696,23 +16696,23 @@
      "q": "What do price controls do according to the passage?",
      "options": [
       "Always help the poor.",
+      "Improve allocation.",
       "Protect in short term but remove useful signals.",
-      "Remove all shortages.",
-      "Improve allocation."
+      "Remove all shortages."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "protect the poor in the short term, but they also remove the information。",
      "type": "inference"
     },
     {
      "q": "What is the main argument?",
      "options": [
+      "Bread is too expensive.",
       "Prices should be fixed.",
       "Prices act as messages guiding allocation.",
-      "Bread is too expensive.",
       "Governments know best."
      ],
-     "answer": 1,
+     "answer": 2,
      "explain": "Understanding prices as messages ... changes how one evaluates such policies。",
      "type": "main"
     }
