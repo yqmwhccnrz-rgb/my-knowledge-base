@@ -36,6 +36,9 @@
      侧栏字号、目录字号与正文标题字号都随之平滑收敛 */
   --kb-side-w: 272px;
   --kb-outline-w: 220px;
+  /* 正文最大宽度。VitePress 默认 688px 偏窄、左右留白多，这里适度加宽；
+     收起目录时的居中公式也引用它，保持两处一致。 */
+  --kb-content-max: 800px;
 
   --kb-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
@@ -270,7 +273,7 @@ body {
     padding-left: var(--kb-side-w) !important;
   }
   html.kb-outline-collapsed .VPDoc.has-aside .main {
-    transform: translateX(max(0px, calc((100vw - var(--kb-side-w) - 816px) / 2)));
+    transform: translateX(max(0px, calc((100vw - var(--kb-side-w) - var(--kb-content-max)) / 2)));
   }
   html.kb-outline-collapsed .kb-resizer-outline {
     display: none;
@@ -395,10 +398,29 @@ body.kb-resizing .VPDoc.has-aside .main {
   }
 }
 
+/* 正文加宽：覆盖 VitePress 默认 688px 上限，减少平板/桌面两侧留白。
+   只在屏幕媒体生效，打印样式（下方 @media print）有自己的满宽规则。 */
+@media screen {
+  .VPDoc .content-container,
+  .VPDoc.has-aside .content-container {
+    max-width: var(--kb-content-max) !important;
+  }
+  .vp-doc {
+    max-width: var(--kb-content-max);
+  }
+  /* 桌面（≥1280px）由拖拽系统控制对齐，这里只收窄平板/窄屏的壳层留白
+     （VitePress 默认左右各 32px → 20px），正文约多 24px 可读宽度。 */
+}
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .VPDoc {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+}
+
 /* 正文内容一律收在正文列内，杜绝字体裁切与横向溢出 */
 .vp-doc {
   min-width: 0;
-  max-width: 100%;
   overflow-wrap: break-word;
 }
 .vp-doc img,
