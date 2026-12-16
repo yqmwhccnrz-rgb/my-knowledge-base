@@ -39,6 +39,8 @@
   /* 正文最大宽度。VitePress 默认 688px 偏窄、左右留白多，这里适度加宽；
      收起目录时的居中公式也引用它，保持两处一致。 */
   --kb-content-max: 800px;
+  /* 正文块左侧固定内偏移（VPDoc padding 32 + container 32），居中公式需扣除 */
+  --kb-doc-inset: 64px;
 
   --kb-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
@@ -273,7 +275,11 @@ body {
     padding-left: var(--kb-side-w) !important;
   }
   html.kb-outline-collapsed .VPDoc.has-aside .main {
-    transform: translateX(max(0px, calc((100vw - var(--kb-side-w) - var(--kb-content-max)) / 2)));
+    /* 让正文在「侧栏右侧的可用区」内真正居中。
+       减去 --kb-doc-inset：VitePress 在正文块左侧还有 32px VPDoc padding +
+       32px container 内边距共 64px 固定偏移，不扣掉会整体右偏 64px
+       （表现为左留白比右留白多 128px）。 */
+    transform: translateX(max(0px, calc((100vw - var(--kb-side-w) - var(--kb-content-max)) / 2 - var(--kb-doc-inset))));
   }
   html.kb-outline-collapsed .kb-resizer-outline {
     display: none;
