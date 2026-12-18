@@ -26,5 +26,7 @@ jobs:
         run: npm run validate:links
       - name: 身份与数据隔离单元测试
         run: npm run test:auth
+      - name: 间隔复习算法单元测试
+        run: npm run test:sm2
       - name: 生产构建（含 VitePress 严格死链检查）
         run: npm run build

@@ -13,7 +13,8 @@
     "validate:graph": "node scripts/validate-graph.mjs",
     "validate:links": "node scripts/check-links.mjs",
     "test:auth": "node scripts/test-auth.mjs",
-    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth"
+    "test:sm2": "node scripts/test-sm2.mjs",
+    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:sm2"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
