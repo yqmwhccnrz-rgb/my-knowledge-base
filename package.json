@@ -7,7 +7,8 @@
     "sync": "node scripts/sync-originals.mjs",
     "dev": "npm run sync && vitepress dev docs",
     "build": "npm run sync && vitepress build docs",
-    "preview": "vitepress preview docs"
+    "preview": "vitepress preview docs",
+    "validate:subjects": "node scripts/validate-subjects.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

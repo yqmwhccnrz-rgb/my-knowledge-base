@@ -14,8 +14,9 @@ function onAuthExpired() {
 onMounted(() => window.addEventListener('kb-auth-expired', onAuthExpired))
 onBeforeUnmount(() => window.removeEventListener('kb-auth-expired', onAuthExpired))
 
-const noteOptions = [
-  { key: 'all', label: '全部笔记' },
+// 课程科目统一从 subjects.json 注册表生成；内置列表仅作数据文件加载失败时的兜底，
+// 保证题库页在静态资源异常时仍可使用。注册表新增课程后这里无需再手工补写。
+const FALLBACK_SUBJECTS = [
   { key: 'C', label: 'C 语言笔记' },
   { key: 'Python', label: 'Python 数据分析笔记' },
   { key: 'ML', label: 'Python 机器学习笔记' },
@@ -42,6 +43,7 @@ const noteOptions = [
   { key: 'Securities', label: '证券投资学笔记' },
   { key: 'Interest', label: '利息理论笔记' }
 ]
+const noteOptions = ref([{ key: 'all', label: '全部笔记' }, ...FALLBACK_SUBJECTS])
 const selectedNote = ref('all')
 const size = ref(5)
 const picked = ref([])
@@ -49,12 +51,12 @@ const answers = ref({})
 const submitted = ref(false)
 
 const noteLabel = computed(
-  () => (noteOptions.find((n) => n.key === selectedNote.value) || {}).label || ''
+  () => (noteOptions.value.find((n) => n.key === selectedNote.value) || {}).label || ''
 )
 
 // 单题归属的笔记名称（用于卡片上标注）
 function noteName(note) {
-  const m = noteOptions.find((o) => o.key === note)
+  const m = noteOptions.value.find((o) => o.key === note)
   return m ? m.label : note
 }
 
@@ -104,6 +106,20 @@ const bankPromise = import.meta.env.SSR
   : fetch('/data/questions.json').then((r) => r.json()).catch(() => [])
 
 onMounted(async () => {
+  // 课程注册表：加载成功即以其为唯一权威源（按 sort 排序、只用有题库的科目）
+  try {
+    const res = await fetch('/data/subjects.json')
+    if (res.ok) {
+      const subjects = await res.json()
+      const options = subjects
+        .filter((s) => s.enabled && s.questionKey)
+        .sort((a, b) => a.sort - b.sort)
+        .map((s) => ({ key: s.questionKey, label: s.name }))
+      if (options.length) noteOptions.value = [{ key: 'all', label: '全部笔记' }, ...options]
+    }
+  } catch (e) {
+    // 注册表加载失败时保留内置兜底列表，不影响答题功能
+  }
   bank.value = await bankPromise
   bankReady.value = true
   start()
