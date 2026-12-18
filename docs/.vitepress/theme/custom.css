@@ -1,4 +1,6 @@
 /* 站点自定义样式：灰白主调 / 双级目录 / 打印导出 / 无障碍 */
+/* 设计 Token（间距/圆角/阴影/层级/动效）见 tokens.css，本文件在其之后加载。
+   本文件保留既有字面量以确保零视觉回归；新增样式优先引用 tokens.css 的 --kb-* token。 */
 
 .logout-btn {
   position: fixed;

@@ -1,0 +1,42 @@
+/* 设计 Token（P1-5）：统一间距、圆角、阴影、边框、层级、动效与断点语义。
+   本文件在 custom.css 之前加载；现有样式保持字面量不变以确保零视觉回归，
+   新增组件与后续迭代优先使用这些 token，逐步收敛散落的重复值。
+
+   颜色 token 沿用 VitePress 语义变量（--vp-c-* / --vp-c-on-brand），不在此重复定义。
+   布局 token（--kb-side-w / --kb-outline-w / --kb-content-max / --kb-doc-inset）
+   仍定义在 custom.css 的 :root，因为 ColumnResizer 会运行时覆盖它们。 */
+
+:root {
+  /* 间距：4px 基准栅格 */
+  --kb-space-1: 4px;
+  --kb-space-2: 8px;
+  --kb-space-3: 12px;
+  --kb-space-4: 16px;
+  --kb-space-5: 20px;
+  --kb-space-6: 24px;
+  --kb-space-8: 32px;
+
+  /* 圆角 */
+  --kb-radius-sm: 6px;
+  --kb-radius-md: 8px;
+  --kb-radius-lg: 10px;
+  --kb-radius-xl: 16px;
+  --kb-radius-pill: 999px;
+
+  /* 阴影：与灰白主调一致，极轻微 */
+  --kb-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --kb-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  /* 边框：统一走 VitePress 语义色，这里只给宽度语义 */
+  --kb-border-w: 1px;
+
+  /* 层级：避免各处 z-index 魔数 */
+  --kb-z-base: 1;
+  --kb-z-sticky: 10;
+  --kb-z-overlay: 100;
+
+  /* 动效：尊重 prefers-reduced-motion（各组件已有该媒体查询） */
+  --kb-dur-fast: 0.15s;
+  --kb-dur-normal: 0.25s;
+  --kb-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}

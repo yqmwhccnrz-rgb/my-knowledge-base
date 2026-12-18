@@ -18,6 +18,7 @@ import Mistakes from './Mistakes.vue'
 import KnowledgeGraph from './KnowledgeGraph.vue'
 import KnowledgeSearch from './KnowledgeSearch.vue'
 import Dashboard from './Dashboard.vue'
+import './tokens.css'
 import './custom.css'
 import 'katex/dist/katex.min.css'
 
