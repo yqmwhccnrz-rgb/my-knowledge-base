@@ -1598,6 +1598,7 @@ html.dark .vp-doc .kb-answer > p:first-child > strong:first-child {
 @media (min-width: 768px) and (max-width: 959px) {
   .VPNavBarMenuLink[href="/search.html"],
   .VPNavBarMenuLink[href="/mistakes.html"],
+  .VPNavBarMenuLink[href="/dashboard.html"],
   .VPNavBarMenuLink[href="/graph.html"] {
     display: none;
   }

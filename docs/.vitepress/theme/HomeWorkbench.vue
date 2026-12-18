@@ -50,6 +50,13 @@ const entries = [
     link: '/graph.html',
     icon: '◇',
     tag: '工具'
+  },
+  {
+    title: '学习仪表盘',
+    desc: '汇总本机错题、复习进度与云端练习记录的真实统计',
+    link: '/dashboard.html',
+    icon: '▤',
+    tag: '统计'
   }
 ]
 </script>

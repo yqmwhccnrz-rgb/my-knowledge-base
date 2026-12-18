@@ -17,6 +17,7 @@ import HomeWorkbench from './HomeWorkbench.vue'
 import Mistakes from './Mistakes.vue'
 import KnowledgeGraph from './KnowledgeGraph.vue'
 import KnowledgeSearch from './KnowledgeSearch.vue'
+import Dashboard from './Dashboard.vue'
 import './custom.css'
 import 'katex/dist/katex.min.css'
 
@@ -29,6 +30,7 @@ export default {
     app.component('Mistakes', Mistakes)
     app.component('KnowledgeGraph', KnowledgeGraph)
     app.component('KnowledgeSearch', KnowledgeSearch)
+    app.component('Dashboard', Dashboard)
     app.component('FavoriteButton', FavoriteButton)
     app.component('InstallApp', InstallApp)
     app.component('Favorites', Favorites)
