@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+// 从 docs/notes/*.md 生成轻量检索索引：只含标题/章节/摘要/路由，不存全文。
+// 用法：node scripts/build-search-index.mjs
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const notesDir = path.join(root, 'docs', 'notes')
+const out = path.join(root, 'docs', 'public', 'data', 'search-index.json')
+
+const subjects = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'public', 'data', 'subjects.json'), 'utf8'))
+const bySlug = new Map(subjects.map((s) => [path.basename(s.notePath, '.html'), s]))
+
+const index = []
+for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()) {
+  const slug = f.replace(/\.md$/, '')
+  const raw = fs.readFileSync(path.join(notesDir, f), 'utf8')
+  const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const title = (body.match(/^#\s+(.+)$/m) || [])[1]?.trim() || slug
+  // 摘要：优先 frontmatter summary，否则取笔记概要块首段，否则取正文首段
+  const summary = (raw.match(/^summary:\s*["']?(.+?)["']?\s*$/m) || [])[1]
+    || (body.match(/::: info 笔记概要\s*\n\s*[-*]\s+(.+)/) || [])[1]
+    || (body.match(/^(?!#|>|:|```)([^\n]{20,160})/m) || [])[1]
+    || ''
+  const sections = [...body.matchAll(/^#{2,3}\s+(.+)$/gm)]
+    .map((m) => m[1].replace(/[*`]/g, '').trim())
+    .filter(Boolean)
+  const s = bySlug.get(slug)
+  index.push({
+    id: slug,
+    title,
+    summary: summary.replace(/[*_`]/g, '').slice(0, 200),
+    category: s?.category || '未分类',
+    level: s?.level || '',
+    tags: s?.tags || [],
+    notePath: `/notes/${slug}.html`,
+    sections
+  })
+}
+
+fs.writeFileSync(out, JSON.stringify(index, null, 1))
+console.log(`检索索引: ${index.length} 篇，章节 ${index.reduce((a, x) => a + x.sections.length, 0)} 条，${(fs.statSync(out).size / 1024).toFixed(1)}KB`)

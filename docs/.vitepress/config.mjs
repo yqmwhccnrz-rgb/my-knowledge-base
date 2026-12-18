@@ -219,6 +219,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
+      { text: '检索', link: '/search.html' },
       { text: '笔记', link: notes[0]?.link ?? '/' },
       { text: '习题测试', link: '/quiz.html' },
       { text: '错题本', link: '/mistakes.html' },

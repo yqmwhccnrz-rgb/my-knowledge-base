@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "node scripts/sync-originals.mjs",
     "dev": "npm run sync && vitepress dev docs",
-    "build": "npm run sync && vitepress build docs",
+    "build": "npm run sync && node scripts/build-search-index.mjs && vitepress build docs",
     "preview": "vitepress preview docs",
     "validate:subjects": "node scripts/validate-subjects.mjs",
     "validate:questions": "node scripts/validate-questions.mjs",
