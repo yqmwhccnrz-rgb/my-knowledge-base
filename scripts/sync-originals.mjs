@@ -19,3 +19,21 @@ const images = fs.existsSync(imagesDir)
   : []
 
 console.log(`[sync] 资源检查：${pdfs.length} 份 PDF / ${images.length} 张图片（放在 docs/public 下，可在笔记中引用）`)
+
+// 笔记唯一权威源说明：docs/notes 为构建直接读取的源；scripts/notes_source 仅为历史归档。
+// 这里只报告差异数量，绝不自动复制，避免用旧内容覆盖较新的笔记。
+const archiveDir = path.join(root, 'scripts', 'notes_source')
+if (fs.existsSync(archiveDir)) {
+  const current = fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()
+  let differing = 0
+  for (const f of current) {
+    const archived = path.join(archiveDir, f)
+    if (!fs.existsSync(archived)) continue
+    const a = fs.readFileSync(path.join(notesDir, f), 'utf8')
+    const b = fs.readFileSync(archived, 'utf8')
+    if (a !== b) differing++
+  }
+  if (differing) {
+    console.log(`[sync] 提示：scripts/notes_source 有 ${differing} 篇与 docs/notes 不同（历史归档，不自动同步；权威源为 docs/notes）`)
+  }
+}

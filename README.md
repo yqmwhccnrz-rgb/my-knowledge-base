@@ -170,17 +170,18 @@ my-knowledge-base/
 │       └── theme/              # Vue 组件、收藏接口和自定义样式
 ├── functions/                  # Cloudflare Pages Functions
 ├── scripts/
-│   ├── notes_source/           # 笔记镜像源，供维护脚本使用
-│   └── sync-originals.mjs
+│   ├── notes_source/           # 历史笔记归档（已停用，见该目录 README）
+│   └── sync-originals.mjs      # 资源检查 + 归档差异报告（不复制文件）
 ├── package.json
 └── README.md
 ```
 
 ## 内容维护
 
-- 常规笔记维护直接编辑 `docs/notes/*.md`
+- **唯一权威编辑源是 `docs/notes/*.md`**，VitePress 构建直接读取该目录
 - 新增笔记后，首页卡片和侧边栏会根据目录自动更新
-- `scripts/notes_source/` 是笔记镜像源；运行公式渲染或内容维护脚本时，注意与 `docs/notes/` 保持同步
+- `scripts/notes_source/` 是已停用的历史归档，**不要在其中编辑，也不要同步回 `docs/notes`**（其内容较旧，会覆盖较新笔记）；详见该目录的 `README.md`
+- `npm run sync` 只检查资源并报告归档差异，不会复制任何笔记文件
 - 习题数据位于 `docs/public/data/questions.json`
 - 听力和听写数据分别位于 `listening.json`、`dictation.json`
 - 英语练习数据位于 `reading.json`
