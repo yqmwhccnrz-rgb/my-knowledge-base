@@ -1,0 +1,67 @@
+[
+  {
+    "id": "bond-duration-tool",
+    "title": "债券定价与久期分析工具",
+    "direction": "金融工程",
+    "goal": "输入现金流与收益率曲线，计算债券价格、麦考利久期、修正久期与凸度，并演示利率变动的价格近似。",
+    "prerequisites": ["interest", "python", "math"],
+    "stack": ["Python", "数值计算"],
+    "tasks": ["实现现金流贴现与价格计算", "实现久期与凸度的解析与数值两种算法", "用一小组样例债券校验一阶/二阶近似误差"],
+    "dataSource": "自造样例现金流；不依赖外部行情",
+    "acceptance": ["价格与久期可用手算复核", "近似误差随利率变动减小而下降", "有可运行的示例与结果说明"],
+    "resultLink": "",
+    "review": ""
+  },
+  {
+    "id": "mean-variance-portfolio",
+    "title": "均值—方差投资组合优化",
+    "direction": "量化金融",
+    "goal": "在给定收益与协方差矩阵下求解最小方差组合与有效前沿，理解约束对权重的影响。",
+    "prerequisites": ["math", "securities", "python"],
+    "stack": ["Python", "线性代数", "优化"],
+    "tasks": ["构造收益与协方差输入", "求解无约束与约束两种情形", "可视化有效前沿并解释经济含义"],
+    "dataSource": "自造演示数据或公开指数统计摘要（须注明来源）",
+    "acceptance": ["权重和为 1 且满足约束", "结果可复现", "对输入变化有合理性检查"],
+    "resultLink": "",
+    "review": ""
+  },
+  {
+    "id": "fin-data-cleaning",
+    "title": "金融数据清洗与可视化",
+    "direction": "数据科学",
+    "goal": "对含缺失与异常的样本数据做清洗、对齐与可视化，产出可复核的数据质量报告。",
+    "prerequisites": ["python", "statistics"],
+    "stack": ["Python", "统计学", "数据分析"],
+    "tasks": ["识别缺失/异常/重复", "制定并文档化清洗规则", "产出前后对比图表与质量摘要"],
+    "dataSource": "公开数据集或自造样本（须注明来源与许可）",
+    "acceptance": ["每条清洗规则有依据", "图表标注数据来源", "处理过程可复现"],
+    "resultLink": "",
+    "review": ""
+  },
+  {
+    "id": "fin-ml-experiment",
+    "title": "金融分类/回归实验",
+    "direction": "机器学习",
+    "goal": "在时间序列数据上完成一个分类或回归实验，正确处理训练/测试划分，避免前视偏差。",
+    "prerequisites": ["ml", "mltheory", "python"],
+    "stack": ["Python", "特征工程", "模型评估"],
+    "tasks": ["按时间切分训练/测试集", "构造特征并说明金融含义", "用合适指标评估并与基线比较"],
+    "dataSource": "公开数据集（须注明来源与时间范围）",
+    "acceptance": ["无前视偏差", "报告基线对比", "结论不夸大预测能力"],
+    "resultLink": "",
+    "review": ""
+  },
+  {
+    "id": "kb-rag-assistant",
+    "title": "个人知识库问答助手",
+    "direction": "RAG/Agent",
+    "goal": "为本知识库构建带原文引用的检索问答原型，回答可追溯、无证据时明确资料不足。",
+    "prerequisites": ["python", "retrieval", "database"],
+    "stack": ["检索", "向量数据库", "工具调用"],
+    "tasks": ["文档分块与元数据标注", "实现检索与引用定位", "评测引用准确率与无证据拒绝率"],
+    "dataSource": "本知识库笔记（本地）",
+    "acceptance": ["每个回答附可点击原文引用", "无证据时明确拒绝", "不编造引用"],
+    "resultLink": "",
+    "review": ""
+  }
+]

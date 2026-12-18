@@ -41,3 +41,55 @@ for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()
 
 fs.writeFileSync(out, JSON.stringify(index, null, 1))
 console.log(`检索索引: ${index.length} 篇，章节 ${index.reduce((a, x) => a + x.sections.length, 0)} 条，${(fs.statSync(out).size / 1024).toFixed(1)}KB`)
+
+// ---------- P2-1：段落级 RAG chunk（只读问答 MVP 的检索层） ----------
+// 锚点复用 knowledge-points.json 里从构建产物提取的真实 id，确保 100% 可点击。
+const kpPath = path.join(root, 'docs', 'public', 'data', 'knowledge-points.json')
+const anchorMap = new Map()
+if (fs.existsSync(kpPath)) {
+  const kp = JSON.parse(fs.readFileSync(kpPath, 'utf8'))
+  for (const n of [...(kp.chapters || []), ...(kp.knowledgePoints || [])]) {
+    const clean = n.label.replace(/[\u200b-\u200d\ufeff]/g, '').replace(/[*`]/g, '').trim()
+    const noteSlug = (n.notePath || '').match(/\/notes\/([^.]+)\.html/)?.[1]
+    if (noteSlug) anchorMap.set(noteSlug + '|' + clean, n.notePath)
+  }
+}
+
+const chunks = []
+for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()) {
+  const slug = f.replace(/\.md$/, '')
+  const raw = fs.readFileSync(notesDir + '/' + f, 'utf8')
+  const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const s = bySlug.get(slug)
+  // 按 H2/H3 切段
+  const re = /^(#{2,3})\s+(.+)$/gm
+  const marks = []
+  let m
+  while ((m = re.exec(body)) !== null) marks.push({ start: m.index, end: m.index + m[0].length, level: m[1].length, title: m[2].replace(/[*`]/g, '').trim() })
+  for (let i = 0; i < marks.length; i++) {
+    const cur = marks[i]
+    const nextStart = i + 1 < marks.length ? marks[i + 1].start : body.length
+    let text = body.slice(cur.end, nextStart)
+      .replace(/```[\s\S]*?```/g, ' ')   // 去代码块
+      .replace(/\$\$[\s\S]*?\$\$/g, ' ') // 去块公式
+      .replace(/\$[^$]+\$/g, ' ')        // 去行内公式
+      .replace(/<[^>]+>/g, ' ')          // 去 HTML
+      .replace(/^:::[\s\S]*?:::$/gm, ' ') // 去提示块
+      .replace(/\s+/g, ' ').trim()
+    if (text.length < 30) continue
+    const cleanTitle = cur.title.replace(/[\u200b-\u200d\ufeff]/g, '').trim()
+    const notePath = anchorMap.get(slug + '|' + cleanTitle) || `/notes/${slug}.html`
+    chunks.push({
+      id: `${slug}-c${i}`,
+      subjectId: s?.id || slug,
+      notePath,
+      heading: cleanTitle,
+      text: text.slice(0, 600),
+      source: `${s?.name || slug} · ${cleanTitle}`
+      // 不写 updatedAt：检索层没有可靠的笔记内容更新时间，避免伪造字段
+    })
+  }
+}
+const ragPath = path.join(root, 'docs', 'public', 'data', 'rag-chunks.json')
+fs.writeFileSync(ragPath, JSON.stringify(chunks, null, 1))
+console.log(`RAG chunk: ${chunks.length} 段，${(fs.statSync(ragPath).size / 1024).toFixed(1)}KB（锚点来自构建产物，不编造）`)

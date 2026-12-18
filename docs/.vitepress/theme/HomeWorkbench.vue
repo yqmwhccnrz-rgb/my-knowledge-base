@@ -57,6 +57,27 @@ const entries = [
     link: '/dashboard.html',
     icon: '▤',
     tag: '统计'
+  },
+  {
+    title: '知识问答',
+    desc: '从笔记正文检索原文证据并附来源，不生成、不编造',
+    link: '/qa.html',
+    icon: '问',
+    tag: '工具'
+  },
+  {
+    title: '学习路径',
+    desc: '按先修关系与本机错题，生成可解释的学习顺序',
+    link: '/path.html',
+    icon: '径',
+    tag: '规划'
+  },
+  {
+    title: '项目实践',
+    desc: '把课程知识转化为可展示成果的项目模板与验收标准',
+    link: '/projects.html',
+    icon: '践',
+    tag: '实践'
   }
 ]
 </script>

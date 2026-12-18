@@ -1599,6 +1599,7 @@ html.dark .vp-doc .kb-answer > p:first-child > strong:first-child {
    它们仍可从首页「学习工作台」进入，功能不丢失。 */
 @media (min-width: 768px) and (max-width: 959px) {
   .VPNavBarMenuLink[href="/search.html"],
+  .VPNavBarMenuLink[href="/qa.html"],
   .VPNavBarMenuLink[href="/mistakes.html"],
   .VPNavBarMenuLink[href="/dashboard.html"],
   .VPNavBarMenuLink[href="/graph.html"] {

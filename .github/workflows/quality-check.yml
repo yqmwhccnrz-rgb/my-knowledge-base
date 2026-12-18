@@ -30,5 +30,9 @@ jobs:
         run: npm run test:sm2
       - name: 判分规则单元测试
         run: npm run test:grade
+      - name: RAG 检索层单元测试
+        run: npm run test:rag
+      - name: 学习路径单元测试
+        run: npm run test:path
       - name: 生产构建（含 VitePress 严格死链检查）
         run: npm run build

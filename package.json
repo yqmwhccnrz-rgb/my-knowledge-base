@@ -15,7 +15,9 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:sm2": "node scripts/test-sm2.mjs",
     "test:grade": "node scripts/test-grade.mjs",
-    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:sm2 && npm run test:grade"
+    "test:rag": "node scripts/test-rag.mjs",
+    "test:path": "node scripts/test-path.mjs",
+    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:sm2 && npm run test:grade && npm run test:rag && npm run test:path"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
