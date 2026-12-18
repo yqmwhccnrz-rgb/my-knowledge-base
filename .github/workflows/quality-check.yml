@@ -28,5 +28,7 @@ jobs:
         run: npm run test:auth
       - name: 间隔复习算法单元测试
         run: npm run test:sm2
+      - name: 判分规则单元测试
+        run: npm run test:grade
       - name: 生产构建（含 VitePress 严格死链检查）
         run: npm run build

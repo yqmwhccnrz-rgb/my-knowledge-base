@@ -1,0 +1,73 @@
+// 判分规则单元测试（P1-3）：node scripts/test-grade.mjs
+import assert from 'node:assert/strict'
+import { normalize, isFillCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
+
+let pass = 0
+function test(name, fn) {
+  try { fn(); console.log('  ✓ ' + name); pass++ }
+  catch (e) { console.error('  ✗ ' + name + '\n    ' + e.message); process.exitCode = 1 }
+}
+
+console.log('判分规则测试：')
+
+test('normalize 忽略大小写与首尾空格', () => {
+  assert.equal(normalize('  Hello '), 'hello')
+})
+
+test('填空多答案任一匹配即正确', () => {
+  const blank = { answer: ['现值', 'present value'] }
+  assert.equal(isFillCorrect(blank, '现值'), true)
+  assert.equal(isFillCorrect(blank, 'PRESENT VALUE'), true)
+  assert.equal(isFillCorrect(blank, '终值'), false)
+})
+
+test('多选严格匹配：顺序无关', () => {
+  assert.equal(multiStrict([0, 2], [2, 0]), true)
+  assert.equal(multiStrict([0, 1], [2, 0]), false)
+})
+
+test('多选部分得分：全对=1，全错=0', () => {
+  assert.equal(multiPartial([0, 2], [0, 2]), 1)
+  assert.equal(multiPartial([1, 3], [0, 2]), 0)
+})
+
+test('多选部分得分：命中一半且无错选=0.5', () => {
+  assert.equal(multiPartial([0], [0, 2]), 0.5)
+})
+
+test('多选部分得分：命中但含错选会扣减', () => {
+  assert.equal(multiPartial([0, 1], [0, 2]), 0) // 命中1 - 错选1 = 0
+})
+
+test('主观题不计分（返回 null）', () => {
+  assert.equal(gradeQuestion({ type: 'essay' }, '任意'), null)
+})
+
+test('单选严格判分', () => {
+  assert.equal(gradeQuestion({ type: 'choice', answer: 1 }, 1), 1)
+  assert.equal(gradeQuestion({ type: 'choice', answer: 1 }, 0), 0)
+})
+
+test('多选严格/部分两种口径', () => {
+  const q = { type: 'multi', answer: [0, 2] }
+  assert.equal(gradeQuestion(q, [0], { partialMulti: false }), 0)
+  assert.equal(gradeQuestion(q, [0], { partialMulti: true }), 0.5)
+})
+
+test('程序填空需全部空正确', () => {
+  const q = { type: 'program', blanks: [{ answer: ['a'] }, { answer: ['b'] }] }
+  assert.equal(gradeQuestion(q, ['a', 'b']), 1)
+  assert.equal(gradeQuestion(q, ['a', 'x']), 0)
+})
+
+test('难度筛选：all 或空不过滤', () => {
+  assert.equal(matchesDifficulty({ difficulty: 3 }, 'all'), true)
+  assert.equal(matchesDifficulty({ difficulty: 3 }, ''), true)
+})
+
+test('难度筛选：精确匹配', () => {
+  assert.equal(matchesDifficulty({ difficulty: 3 }, 3), true)
+  assert.equal(matchesDifficulty({}, 3), false)
+})
+
+console.log(`\n通过 ${pass} 项测试`)

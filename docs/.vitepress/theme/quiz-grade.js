@@ -1,0 +1,48 @@
+// 判分规则纯函数（P1-3）：从 Quiz.vue 抽出，便于单元测试。
+export function normalize(s) {
+  return String(s).trim().toLowerCase()
+}
+
+export function isFillCorrect(blank, a) {
+  const got = normalize(a)
+  return (blank.answer || []).some((ans) => normalize(ans) === got)
+}
+
+// 多选题严格匹配：排序后比较（集合相等，不计顺序）
+export function multiStrict(user, answer) {
+  if (!Array.isArray(user) || !Array.isArray(answer)) return false
+  const norm = (x) => [...x].sort((m, n) => m - n).join(',')
+  return norm(user) === norm(answer)
+}
+
+// 多选题部分得分：正确选中数/正确总数 - 错选惩罚，范围 [0,1]。
+// 规则明确：score = max(0, (命中 - 错选) / 正确总数)。全对时=1。
+export function multiPartial(user, answer) {
+  if (!Array.isArray(user) || !Array.isArray(answer) || answer.length === 0) return 0
+  const u = new Set(user), a = new Set(answer)
+  let hit = 0, wrong = 0
+  for (const x of a) u.has(x) ? hit++ : 0
+  for (const x of u) if (!a.has(x)) wrong++
+  return Math.max(0, (hit - wrong) / a.size)
+}
+
+// 单题判分：返回 0/1（练习模式严格）；多选可返回部分分
+export function gradeQuestion(q, answer, { partialMulti = false } = {}) {
+  if (q.type === 'essay') return null // 主观题需人工判断，不计分
+  if (q.type === 'fill') return isFillCorrect(q, answer) ? 1 : 0
+  if (q.type === 'program') {
+    if (!answer) return 0
+    return (q.blanks || []).every((blk, b) => answer[b] != null && isFillCorrect(blk, answer[b])) ? 1 : 0
+  }
+  if (q.type === 'multi') {
+    if (partialMulti) return multiPartial(answer, q.answer)
+    return multiStrict(answer, q.answer) ? 1 : 0
+  }
+  return answer === q.answer ? 1 : 0
+}
+
+// 难度筛选：题目 difficulty 缺失时视为未知（不参与筛选时的严格匹配）
+export function matchesDifficulty(q, diff) {
+  if (!diff || diff === 'all') return true
+  return q.difficulty === diff
+}

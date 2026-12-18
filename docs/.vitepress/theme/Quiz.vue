@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 import { recordMistake } from './useMistakes.js'
+import { isFillCorrect, multiStrict, gradeQuestion } from './quiz-grade.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
@@ -50,6 +51,10 @@ const size = ref(5)
 const picked = ref([])
 const answers = ref({})
 const submitted = ref(false)
+// P1-3：练习模式（答完即看解析）/ 模拟模式（交卷前不提示对错，交卷后统一展示）
+const mode = ref('practice')
+const typeFilter = ref('all')
+const confirmSubmit = ref(false)
 
 const noteLabel = computed(
   () => (noteOptions.value.find((n) => n.key === selectedNote.value) || {}).label || ''
@@ -61,12 +66,14 @@ function noteName(note) {
   return m ? m.label : note
 }
 
-// 按所选笔记过滤题库；「全部笔记」展示所有题
-const bankForNote = computed(() =>
-  selectedNote.value === 'all'
+// 按所选笔记 + 题型过滤题库；「全部笔记」展示所有题
+const bankForNote = computed(() => {
+  let list = selectedNote.value === 'all'
     ? bank.value
     : bank.value.filter((q) => q.note === selectedNote.value)
-)
+  if (typeFilter.value !== 'all') list = list.filter((q) => (q.type || 'choice') === typeFilter.value)
+  return list
+})
 const topicCount = computed(
   () => new Set(bankForNote.value.map((q) => q.topic)).size
 )
@@ -97,8 +104,8 @@ function start() {
   submitted.value = false
 }
 
-// 切换笔记或题量时自动重新抽题
-watch([selectedNote, size], start)
+// 切换笔记、题型或题量时自动重新抽题
+watch([selectedNote, size, typeFilter], start)
 
 // 组件 setup 阶段（仅习题页会实例化）就发起下载，与页面渲染并行；
 // 比放在 onMounted 少等一次挂载往返。SSR 构建期不发请求。
@@ -125,16 +132,6 @@ onMounted(async () => {
   bankReady.value = true
   start()
 })
-
-function normalize(s) {
-  return String(s).trim().toLowerCase()
-}
-
-// 填空题 / 程序设计题：答案支持多个可接受写法，忽略大小写与首尾空格
-function isFillCorrect(blank, a) {
-  const got = normalize(a)
-  return (blank.answer || []).some((ans) => normalize(ans) === got)
-}
 
 function isSelected(q, i, k) {
   const a = answers.value[i]
@@ -250,6 +247,8 @@ function letter(n) {
 
 function submit() {
   if (!allAnswered.value) return
+  // 模拟模式：交卷需二次确认，避免误触
+  if (mode.value === 'exam' && !confirmSubmit.value) { confirmSubmit.value = true; return }
   // 错题本：只记录可判分题（essay 不计分）中答错的题，以稳定 questionId 关联。
   // 存储失败（隐私模式/配额满）不影响答题，仅静默跳过。
   picked.value.forEach((q, i) => {
@@ -257,6 +256,7 @@ function submit() {
     recordMistake(q, answers.value[i])
   })
   submitted.value = true
+  confirmSubmit.value = false
 }
 
 // 重新作答：清空已选答案，保留当前这组题，可重新作答
@@ -347,6 +347,25 @@ function fmtDate(iso) {
           <option v-for="n in noteOptions" :key="n.key" :value="n.key">
             {{ n.label }}
           </option>
+        </select>
+      </label>
+      <label>
+        模式
+        <select v-model="mode">
+          <option value="practice">练习（答完看解析）</option>
+          <option value="exam">模拟测试（交卷后统一看解析）</option>
+        </select>
+      </label>
+      <label>
+        题型
+        <select v-model="typeFilter">
+          <option value="all">全部</option>
+          <option value="choice">单选</option>
+          <option value="multi">多选</option>
+          <option value="judge">判断</option>
+          <option value="fill">填空</option>
+          <option value="program">程序填空</option>
+          <option value="essay">计算分析</option>
         </select>
       </label>
       <label>
@@ -515,15 +534,18 @@ function fmtDate(iso) {
           :disabled="!allAnswered"
           @click="submit"
         >
-          提交并查看解析
+          {{ mode === 'exam' ? (confirmSubmit ? '确认交卷？' : '交卷') : '提交并查看解析' }}
         </button>
         <span v-if="!allAnswered" class="quiz-foot-hint">
           还有未作答的题目
         </span>
+        <span v-else-if="mode === 'exam' && confirmSubmit" class="quiz-foot-hint">
+          再点一次「确认交卷」提交；交卷后统一展示解析
+        </span>
       </template>
       <template v-else>
         <div class="quiz-score">
-          本次得分 <strong>{{ score }} / {{ gradableCount }}</strong>
+          {{ mode === 'exam' ? '交卷成绩' : '本次得分' }} <strong>{{ score }} / {{ gradableCount }}</strong>
           <span class="quiz-acc">正确率 {{ accuracy }}%</span>
           <span v-if="picked.length > gradableCount" class="quiz-acc">
             计算分析题仅展示参考答案，不计分
