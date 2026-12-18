@@ -13,6 +13,7 @@ import ExportPdf from './ExportPdf.vue'
 import InstallApp from './InstallApp.vue'
 import Favorites from './Favorites.vue'
 import HomeNotes from './HomeNotes.vue'
+import HomeWorkbench from './HomeWorkbench.vue'
 import './custom.css'
 import 'katex/dist/katex.min.css'
 
@@ -29,6 +30,8 @@ export default {
   Layout: () => {
     const { frontmatter } = useData()
     return h(DefaultTheme.Layout, null, {
+      // 学习工作台：hero 下方的真实入口（只读内容规模说明，不伪造学习数据）
+      'home-hero-after': () => h(HomeWorkbench),
       // 首页笔记区：默认网格（features）留空不渲染，这里用左右滑动轮播替换，
       // 一次显示一张，支持触摸滑动 / 箭头 / 圆点切换
       'home-features-after': () => {
