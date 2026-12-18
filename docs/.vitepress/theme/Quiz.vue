@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
+import { recordMistake } from './useMistakes.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
@@ -249,6 +250,12 @@ function letter(n) {
 
 function submit() {
   if (!allAnswered.value) return
+  // 错题本：只记录可判分题（essay 不计分）中答错的题，以稳定 questionId 关联。
+  // 存储失败（隐私模式/配额满）不影响答题，仅静默跳过。
+  picked.value.forEach((q, i) => {
+    if (q.type === 'essay' || isRight(q, i)) return
+    recordMistake(q, answers.value[i])
+  })
   submitted.value = true
 }
 

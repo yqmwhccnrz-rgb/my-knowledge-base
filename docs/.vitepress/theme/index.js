@@ -14,6 +14,7 @@ import InstallApp from './InstallApp.vue'
 import Favorites from './Favorites.vue'
 import HomeNotes from './HomeNotes.vue'
 import HomeWorkbench from './HomeWorkbench.vue'
+import Mistakes from './Mistakes.vue'
 import './custom.css'
 import 'katex/dist/katex.min.css'
 
@@ -23,6 +24,7 @@ export default {
     app.component('Quiz', Quiz)
     app.component('Listening', Listening)
     app.component('Reading', Reading)
+    app.component('Mistakes', Mistakes)
     app.component('FavoriteButton', FavoriteButton)
     app.component('InstallApp', InstallApp)
     app.component('Favorites', Favorites)
