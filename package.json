@@ -10,7 +10,8 @@
     "preview": "vitepress preview docs",
     "validate:subjects": "node scripts/validate-subjects.mjs",
     "validate:questions": "node scripts/validate-questions.mjs",
-    "validate": "npm run validate:subjects && npm run validate:questions"
+    "validate:graph": "node scripts/validate-graph.mjs",
+    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"

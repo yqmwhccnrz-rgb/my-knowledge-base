@@ -15,6 +15,7 @@ import Favorites from './Favorites.vue'
 import HomeNotes from './HomeNotes.vue'
 import HomeWorkbench from './HomeWorkbench.vue'
 import Mistakes from './Mistakes.vue'
+import KnowledgeGraph from './KnowledgeGraph.vue'
 import './custom.css'
 import 'katex/dist/katex.min.css'
 
@@ -25,6 +26,7 @@ export default {
     app.component('Listening', Listening)
     app.component('Reading', Reading)
     app.component('Mistakes', Mistakes)
+    app.component('KnowledgeGraph', KnowledgeGraph)
     app.component('FavoriteButton', FavoriteButton)
     app.component('InstallApp', InstallApp)
     app.component('Favorites', Favorites)

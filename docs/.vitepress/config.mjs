@@ -222,6 +222,7 @@ export default defineConfig({
       { text: '笔记', link: notes[0]?.link ?? '/' },
       { text: '习题测试', link: '/quiz.html' },
       { text: '错题本', link: '/mistakes.html' },
+      { text: '知识图谱', link: '/graph.html' },
       { text: '英语练习', link: '/reading.html' },
       { text: '英语听力', link: '/listening.html' }
     ],

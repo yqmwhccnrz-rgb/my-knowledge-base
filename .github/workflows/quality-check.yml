@@ -20,5 +20,7 @@ jobs:
         run: npm run validate:subjects
       - name: 校验题库（警告不阻断）
         run: npm run validate:questions
+      - name: 校验知识图谱
+        run: npm run validate:graph
       - name: 生产构建
         run: npm run build
