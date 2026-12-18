@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
 
 .kb-fav-list a:hover {
   background: var(--vp-c-brand-1, #3f403f);
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
 }
 
 .kb-fav-empty {

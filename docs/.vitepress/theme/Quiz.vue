@@ -593,7 +593,7 @@ function fmtDate(iso) {
   cursor: pointer;
 }
 .quiz-btn.primary {
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   padding: 10px 20px;
 }
@@ -636,7 +636,7 @@ function fmtDate(iso) {
   justify-content: center;
   margin-right: 8px;
   font-size: 12px;
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border-radius: 6px;
 }

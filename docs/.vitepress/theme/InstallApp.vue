@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
   padding: 0 12px;
   font-size: 13px;
   font-weight: 500;
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1, #3f403f);
   border: none;
   border-radius: 16px;
@@ -220,7 +220,7 @@ onBeforeUnmount(() => {
   margin-top: 6px;
   font-size: 14px;
   font-weight: 500;
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1, #3f403f);
   border: none;
   border-radius: 8px;

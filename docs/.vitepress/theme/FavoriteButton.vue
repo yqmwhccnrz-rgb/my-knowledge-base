@@ -112,11 +112,11 @@ watch(() => page.value.relativePath, load)
 }
 .kb-fav-btn:hover {
   background: var(--vp-c-brand-1, #3f403f);
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
 }
 .kb-fav-btn.active {
   background: var(--vp-c-brand-1, #3f403f);
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
 }
 .kb-fav-btn:disabled {
   opacity: 0.6;

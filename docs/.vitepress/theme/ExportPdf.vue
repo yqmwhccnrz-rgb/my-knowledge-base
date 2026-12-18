@@ -130,7 +130,7 @@ watch(() => page.value.relativePath, () => { savedTitle = '' })
 }
 .kb-export-btn:hover {
   background: var(--vp-c-brand-1, #3f403f);
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
 }
 .kb-export-hint {
   /* 提示条占满整行，自动换到按钮下方，不挤歪按钮行 */

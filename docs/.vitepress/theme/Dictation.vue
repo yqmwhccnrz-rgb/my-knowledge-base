@@ -389,7 +389,7 @@ const scores = computed(() => {
 }
 .dict-chip:hover { border-color: var(--vp-c-brand-1); }
 .dict-chip.active {
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);
 }
@@ -419,7 +419,7 @@ const scores = computed(() => {
 .dict-no {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 26px; height: 26px; padding: 0 6px;
-  font-size: 13px; font-weight: 700; color: #fff;
+  font-size: 13px; font-weight: 700; color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1); border-radius: 7px;
 }
 .dict-meta { font-size: 12px; color: var(--vp-c-text-3); }
@@ -428,7 +428,7 @@ const scores = computed(() => {
 .dict-play {
   display: inline-flex; align-items: center; justify-content: center;
   width: 34px; height: 34px; flex: none; padding: 0;
-  color: #fff; background: var(--vp-c-brand-1); border: none;
+  color: var(--vp-c-on-brand, #fff); background: var(--vp-c-brand-1); border: none;
   border-radius: 50%; cursor: pointer;
 }
 .dict-play:hover { opacity: 0.88; }
@@ -477,7 +477,7 @@ const scores = computed(() => {
   border: 1px solid var(--vp-c-brand-1); border-radius: 7px; cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease;
 }
-.dict-btn:hover { color: #fff; background: var(--vp-c-brand-1); }
+.dict-btn:hover { color: var(--vp-c-on-brand, #fff); background: var(--vp-c-brand-1); }
 
 .dict-answer {
   margin-top: 12px; padding: 12px 14px;

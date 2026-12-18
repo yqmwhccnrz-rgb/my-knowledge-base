@@ -525,7 +525,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 }
 .rd-tabs button:hover:not(.on) { color: var(--vp-c-text-1); background: var(--vp-c-bg-soft); }
 .rd-tabs button + button { border-left: 1px solid var(--vp-c-divider); }
-.rd-tabs button.on { background: var(--vp-c-brand-1, #3f403f); color: #fff; font-weight: 600; }
+.rd-tabs button.on { background: var(--vp-c-brand-1, #3f403f); color: var(--vp-c-on-brand, #fff); font-weight: 600; }
 .rd-level { font-size: 13px; color: var(--vp-c-text-2); }
 .rd-level select {
   margin-left: 8px; padding: 6px 10px; font-size: 13px;
@@ -540,15 +540,15 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
   border-radius: 7px; cursor: pointer;
   transition: background .15s, color .15s, border-color .15s, opacity .15s;
 }
-.rd-btn:hover:not(:disabled) { color: #fff; background: var(--vp-c-brand-1, #3f403f); }
+.rd-btn:hover:not(:disabled) { color: var(--vp-c-on-brand, #fff); background: var(--vp-c-brand-1, #3f403f); }
 /* 随机换题：强调但不过分抢眼，和顺序翻页按钮区分开 */
 .rd-btn.random {
   color: var(--vp-c-brand-1, #3f403f);
   background: var(--vp-c-bg-soft, #f4f4f2);
   border-style: dashed;
 }
-.rd-btn.random:hover:not(:disabled) { background: var(--vp-c-brand-1, #3f403f); border-style: solid; color: #fff; }
-.rd-btn.primary { color: #fff; background: var(--vp-c-brand-1, #3f403f); padding: 10px 20px; }
+.rd-btn.random:hover:not(:disabled) { background: var(--vp-c-brand-1, #3f403f); border-style: solid; color: var(--vp-c-on-brand, #fff); }
+.rd-btn.primary { color: var(--vp-c-on-brand, #fff); background: var(--vp-c-brand-1, #3f403f); padding: 10px 20px; }
 .rd-btn.primary:hover:not(:disabled) { background: var(--vp-c-brand-2, #5d5f5e); border-color: var(--vp-c-brand-2, #5d5f5e); }
 .rd-btn:disabled { opacity: .45; cursor: not-allowed; }
 .rd-tip { margin: 14px 0 18px; font-size: 13px; color: var(--vp-c-text-2); }
@@ -648,7 +648,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 .rd-no {
   display: inline-flex; align-items: center; justify-content: center;
   width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 600;
-  color: #fff; background: var(--vp-c-brand-1, #3f403f); flex: none;
+  color: var(--vp-c-on-brand, #fff); background: var(--vp-c-brand-1, #3f403f); flex: none;
 }
 .rd-qtype { font-size: 11px; color: var(--vp-c-text-3); border: 1px solid var(--vp-c-divider); border-radius: 999px; padding: 1px 8px; }
 .rd-q-text { flex: 1 1 100%; margin: 4px 0 8px; font-size: 14px; font-weight: 500; color: var(--vp-c-text-1); }

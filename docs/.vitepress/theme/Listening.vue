@@ -581,7 +581,7 @@ onBeforeUnmount(() => {
   color: var(--vp-c-brand-1);
 }
 .chip.active {
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);
 }
@@ -623,7 +623,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border-radius: 6px;
 }
@@ -645,7 +645,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: #fff;
+  color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border: none;
   border-radius: 50%;
