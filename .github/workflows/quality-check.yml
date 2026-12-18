@@ -22,5 +22,7 @@ jobs:
         run: npm run validate:questions
       - name: 校验知识图谱
         run: npm run validate:graph
-      - name: 生产构建
+      - name: 内链与资源路径检查
+        run: npm run validate:links
+      - name: 生产构建（含 VitePress 严格死链检查）
         run: npm run build

@@ -169,7 +169,15 @@ export default defineConfig({
   // 约 1.4MB 的完整页面 chunk，与题库/听力数据争抢带宽。站内导航由浏览器 HTTP
   // 缓存与 Service Worker 缓存保障，点击时按需加载即可。
   router: { prefetchLinks: false },
-  ignoreDeadLinks: true,
+  // 死链检查改为严格模式（P0-5）：默认任何失效内链都会让构建失败。
+  // 仅在白名单里列出确实无法解析、且已确认无害的路径（附原因），不得随意扩充。
+  ignoreDeadLinks: [
+    // 站内组件里指向 Cloudflare Pages Functions 的 API：本地静态构建时不存在，
+    // 属预期 404（README 已说明），仅豁免这三个路径。
+    /^\/api\/favorites(?:\?.*)?$/,
+    /^\/api\/records(?:\?.*)?$/,
+    /^\/api\/logout(?:\?.*)?$/
+  ],
   srcExclude: ['public/**'],
   // KaTeX：笔记里的 $...$ / $$...$$ 由 markdown-it-katex 插件在页面渲染。
   markdown: {

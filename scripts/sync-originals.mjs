@@ -7,9 +7,13 @@ const notesDir = path.join(root, 'docs', 'notes')
 const filesDir = path.join(root, 'docs', 'public', 'files')
 const imagesDir = path.join(root, 'docs', 'public', 'images')
 
-// 「原件下载」页已移除：清掉历史自动生成的文件，避免它重新出现在导航里
+// 历史遗留：早期版本会在每次 dev/build 直接删除 library.md（P0-5 已移除该破坏性行为）。
+// 日常构建绝不删除任何文件；若发现遗留文件，只提示人工确认，不自动处理。
 const legacy = path.join(notesDir, 'library.md')
-if (fs.existsSync(legacy)) fs.unlinkSync(legacy)
+if (fs.existsSync(legacy)) {
+  console.log('[sync] 提示：检测到历史文件 docs/notes/library.md（已停用的「原件下载」页）。')
+  console.log('[sync] 本脚本不会自动删除；如确认无用，请人工移除并单独提交。')
+}
 
 const pdfs = fs.existsSync(filesDir)
   ? fs.readdirSync(filesDir).filter((f) => /\.pdf$/i.test(f)).sort()
