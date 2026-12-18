@@ -8,7 +8,9 @@
     "dev": "npm run sync && vitepress dev docs",
     "build": "npm run sync && vitepress build docs",
     "preview": "vitepress preview docs",
-    "validate:subjects": "node scripts/validate-subjects.mjs"
+    "validate:subjects": "node scripts/validate-subjects.mjs",
+    "validate:questions": "node scripts/validate-questions.mjs",
+    "validate": "npm run validate:subjects && npm run validate:questions"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
