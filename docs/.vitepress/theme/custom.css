@@ -38,7 +38,7 @@
   --kb-outline-w: 220px;
   /* 正文最大宽度。VitePress 默认 688px 偏窄、左右留白多，这里适度加宽；
      收起目录时的居中公式也引用它，保持两处一致。 */
-  --kb-content-max: 800px;
+  --kb-content-max: 860px;
   /* 正文块左侧固定内偏移（VPDoc padding 32 + container 32），居中公式需扣除 */
   --kb-doc-inset: 64px;
 
