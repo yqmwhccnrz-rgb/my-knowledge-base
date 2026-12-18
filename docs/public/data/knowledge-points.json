@@ -1,0 +1,4586 @@
+{
+  "version": 2,
+  "description": "知识点级图谱：课程（来自 knowledge-graph.json）+ 章节层（笔记 H2）+ 知识点层（笔记 H3，每篇取前 6 个代表）。所有锚点从构建产物提取，确保有效。",
+  "relationTypes": [
+    "prerequisite",
+    "derived_from",
+    "application",
+    "contrast",
+    "related_to"
+  ],
+  "chapters": [
+    {
+      "id": "ch:overview:一、408-统考-计算机四门",
+      "label": "一、408 统考（计算机四门）",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#一、408-统考-计算机四门"
+    },
+    {
+      "id": "ch:overview:二、程序类",
+      "label": "二、程序类",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#二、程序类"
+    },
+    {
+      "id": "ch:overview:三、cpa-注册会计师六科",
+      "label": "三、CPA（注册会计师六科）",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#三、cpa-注册会计师六科"
+    },
+    {
+      "id": "ch:overview:四、数理与经济",
+      "label": "四、数理与经济",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#四、数理与经济"
+    },
+    {
+      "id": "ch:overview:五、证券投资",
+      "label": "五、证券投资",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#五、证券投资"
+    },
+    {
+      "id": "ch:overview:六、练习入口",
+      "label": "六、练习入口",
+      "subjectId": "overview",
+      "level": "chapter",
+      "notePath": "/notes/overview.html#六、练习入口"
+    },
+    {
+      "id": "ch:math:第-1-章-函数、极限与连续-★★★",
+      "label": "第 1 章 函数、极限与连续（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-1-章-函数、极限与连续-★★★"
+    },
+    {
+      "id": "ch:math:第-2-章-导数与微分-★★★",
+      "label": "第 2 章 导数与微分（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-2-章-导数与微分-★★★"
+    },
+    {
+      "id": "ch:math:第-3-章-微分中值定理与导数应用-★★★",
+      "label": "第 3 章 微分中值定理与导数应用（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-3-章-微分中值定理与导数应用-★★★"
+    },
+    {
+      "id": "ch:math:第-4-章-不定积分-★★★",
+      "label": "第 4 章 不定积分（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-4-章-不定积分-★★★"
+    },
+    {
+      "id": "ch:math:第-5-章-定积分与反常积分-★★★",
+      "label": "第 5 章 定积分与反常积分（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-5-章-定积分与反常积分-★★★"
+    },
+    {
+      "id": "ch:math:第-6-章-定积分的应用-★★",
+      "label": "第 6 章 定积分的应用（★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-6-章-定积分的应用-★★"
+    },
+    {
+      "id": "ch:math:第-7-章-常微分方程-★★★",
+      "label": "第 7 章 常微分方程（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-7-章-常微分方程-★★★"
+    },
+    {
+      "id": "ch:math:第-8-章-向量代数与空间解析几何-★★★",
+      "label": "第 8 章 向量代数与空间解析几何（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-8-章-向量代数与空间解析几何-★★★"
+    },
+    {
+      "id": "ch:math:第-9-章-多元函数微分学及其应用-★★★",
+      "label": "第 9 章 多元函数微分学及其应用（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-9-章-多元函数微分学及其应用-★★★"
+    },
+    {
+      "id": "ch:math:第-10-章-重积分-★★★",
+      "label": "第 10 章 重积分（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-10-章-重积分-★★★"
+    },
+    {
+      "id": "ch:math:第-11-章-曲线积分、曲面积分与场论-★★★",
+      "label": "第 11 章 曲线积分、曲面积分与场论（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-11-章-曲线积分、曲面积分与场论-★★★"
+    },
+    {
+      "id": "ch:math:第-12-章-无穷级数-★★★",
+      "label": "第 12 章 无穷级数（★★★）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#第-12-章-无穷级数-★★★"
+    },
+    {
+      "id": "ch:math:典型计算题逐步演算-可照抄的解题格式",
+      "label": "典型计算题逐步演算（可照抄的解题格式）",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#典型计算题逐步演算-可照抄的解题格式"
+    },
+    {
+      "id": "ch:math:图形读图专题-18-张图怎么画、怎么读",
+      "label": "图形读图专题：18 张图怎么画、怎么读",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#图形读图专题-18-张图怎么画、怎么读"
+    },
+    {
+      "id": "ch:math:各章高频题型与解题套路",
+      "label": "各章高频题型与解题套路",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#各章高频题型与解题套路"
+    },
+    {
+      "id": "ch:math:重要公式推导补遗",
+      "label": "重要公式推导补遗",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#重要公式推导补遗"
+    },
+    {
+      "id": "ch:math:综合例题与证明专题",
+      "label": "综合例题与证明专题",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#综合例题与证明专题"
+    },
+    {
+      "id": "ch:math:易混概念对照",
+      "label": "易混概念对照",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#易混概念对照"
+    },
+    {
+      "id": "ch:math:记号与术语速查",
+      "label": "记号与术语速查",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#记号与术语速查"
+    },
+    {
+      "id": "ch:math:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:math:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "math",
+      "level": "chapter",
+      "notePath": "/notes/math.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:micro:第-1-章-引论-★★",
+      "label": "第 1 章 引论（★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-1-章-引论-★★"
+    },
+    {
+      "id": "ch:micro:第-2-章-需求、供给和均衡价格-★★★",
+      "label": "第 2 章 需求、供给和均衡价格（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-2-章-需求、供给和均衡价格-★★★"
+    },
+    {
+      "id": "ch:micro:第-3-章-消费者选择-★★★",
+      "label": "第 3 章 消费者选择（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-3-章-消费者选择-★★★"
+    },
+    {
+      "id": "ch:micro:第-4-章-生产函数-★★★",
+      "label": "第 4 章 生产函数（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-4-章-生产函数-★★★"
+    },
+    {
+      "id": "ch:micro:第-5-章-成本-★★★",
+      "label": "第 5 章 成本（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-5-章-成本-★★★"
+    },
+    {
+      "id": "ch:micro:第-6-章-完全竞争市场-★★★",
+      "label": "第 6 章 完全竞争市场（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-6-章-完全竞争市场-★★★"
+    },
+    {
+      "id": "ch:micro:第-7-章-不完全竞争市场-★★★",
+      "label": "第 7 章 不完全竞争市场（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-7-章-不完全竞争市场-★★★"
+    },
+    {
+      "id": "ch:micro:第-8-章-生产要素价格的决定-★★★",
+      "label": "第 8 章 生产要素价格的决定（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-8-章-生产要素价格的决定-★★★"
+    },
+    {
+      "id": "ch:micro:第-9-章-一般均衡论和福利经济学-★★★",
+      "label": "第 9 章 一般均衡论和福利经济学（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-9-章-一般均衡论和福利经济学-★★★"
+    },
+    {
+      "id": "ch:micro:第-10-章-博弈论初步-★★★",
+      "label": "第 10 章 博弈论初步（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-10-章-博弈论初步-★★★"
+    },
+    {
+      "id": "ch:micro:第-11-章-市场失灵和微观经济政策-★★★",
+      "label": "第 11 章 市场失灵和微观经济政策（★★★）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#第-11-章-市场失灵和微观经济政策-★★★"
+    },
+    {
+      "id": "ch:micro:典型计算题索引与增量验算-12-题",
+      "label": "典型计算题索引与增量验算（12 题）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#典型计算题索引与增量验算-12-题"
+    },
+    {
+      "id": "ch:micro:图形读图专题-19-张图怎么画、怎么读",
+      "label": "图形读图专题：19 张图怎么画、怎么读",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#图形读图专题-19-张图怎么画、怎么读"
+    },
+    {
+      "id": "ch:micro:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:micro:易混概念对照",
+      "label": "易混概念对照",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#易混概念对照"
+    },
+    {
+      "id": "ch:micro:与相邻课程的衔接、方法论与术语速查",
+      "label": "与相邻课程的衔接、方法论与术语速查",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#与相邻课程的衔接、方法论与术语速查"
+    },
+    {
+      "id": "ch:micro:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:micro:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "micro",
+      "level": "chapter",
+      "notePath": "/notes/micro.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:macro:第1章-导论",
+      "label": "第1章 导论",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第1章-导论"
+    },
+    {
+      "id": "ch:macro:第2章-宏观经济的基本指标及其衡量",
+      "label": "第2章 宏观经济的基本指标及其衡量",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第2章-宏观经济的基本指标及其衡量"
+    },
+    {
+      "id": "ch:macro:第3章-国民收入的决定-收入-支出模型",
+      "label": "第3章 国民收入的决定：收入-支出模型",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第3章-国民收入的决定-收入-支出模型"
+    },
+    {
+      "id": "ch:macro:第4章-国民收入的决定-is-lm-模型",
+      "label": "第4章 国民收入的决定：IS-LM 模型",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第4章-国民收入的决定-is-lm-模型"
+    },
+    {
+      "id": "ch:macro:第5章-国民收入的决定-ad-as-模型",
+      "label": "第5章 国民收入的决定：AD-AS 模型",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第5章-国民收入的决定-ad-as-模型"
+    },
+    {
+      "id": "ch:macro:第6章-失业与通货膨胀",
+      "label": "第6章 失业与通货膨胀",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第6章-失业与通货膨胀"
+    },
+    {
+      "id": "ch:macro:第7章-经济增长",
+      "label": "第7章 经济增长",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第7章-经济增长"
+    },
+    {
+      "id": "ch:macro:第8章-经济周期",
+      "label": "第8章 经济周期",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第8章-经济周期"
+    },
+    {
+      "id": "ch:macro:第9章-宏观经济政策",
+      "label": "第9章 宏观经济政策",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第9章-宏观经济政策"
+    },
+    {
+      "id": "ch:macro:第10章-开放经济下的宏观经济",
+      "label": "第10章 开放经济下的宏观经济",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第10章-开放经济下的宏观经济"
+    },
+    {
+      "id": "ch:macro:第11章-期末速记与资料勘误",
+      "label": "第11章 期末速记与资料勘误",
+      "subjectId": "macro",
+      "level": "chapter",
+      "notePath": "/notes/macro.html#第11章-期末速记与资料勘误"
+    },
+    {
+      "id": "ch:econometrics:第-1-章-绪论",
+      "label": "第 1 章 绪论",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-1-章-绪论"
+    },
+    {
+      "id": "ch:econometrics:第-2-章-计量经济分析的统计学基础",
+      "label": "第 2 章 计量经济分析的统计学基础",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-2-章-计量经济分析的统计学基础"
+    },
+    {
+      "id": "ch:econometrics:第-3-章-双变量线性回归模型",
+      "label": "第 3 章 双变量线性回归模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-3-章-双变量线性回归模型"
+    },
+    {
+      "id": "ch:econometrics:第-4-章-多元线性回归模型",
+      "label": "第 4 章 多元线性回归模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-4-章-多元线性回归模型"
+    },
+    {
+      "id": "ch:econometrics:第-5-章-模型的建立与估计中的问题及对策",
+      "label": "第 5 章 模型的建立与估计中的问题及对策",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-5-章-模型的建立与估计中的问题及对策"
+    },
+    {
+      "id": "ch:econometrics:第-6-章-动态经济模型",
+      "label": "第 6 章 动态经济模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-6-章-动态经济模型"
+    },
+    {
+      "id": "ch:econometrics:第-7-章-时间序列分析",
+      "label": "第 7 章 时间序列分析",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-7-章-时间序列分析"
+    },
+    {
+      "id": "ch:econometrics:第-8-章-联立方程模型",
+      "label": "第 8 章 联立方程模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-8-章-联立方程模型"
+    },
+    {
+      "id": "ch:econometrics:第-9-章-面板数据模型",
+      "label": "第 9 章 面板数据模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-9-章-面板数据模型"
+    },
+    {
+      "id": "ch:econometrics:第-10-章-定性选择模型",
+      "label": "第 10 章 定性选择模型",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#第-10-章-定性选择模型"
+    },
+    {
+      "id": "ch:econometrics:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:econometrics:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:econometrics:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "econometrics",
+      "level": "chapter",
+      "notePath": "/notes/econometrics.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:interest:第1章-利息度量",
+      "label": "第1章 利息度量",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第1章-利息度量"
+    },
+    {
+      "id": "ch:interest:第2章-等额年金",
+      "label": "第2章 等额年金",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第2章-等额年金"
+    },
+    {
+      "id": "ch:interest:第3章-变额年金",
+      "label": "第3章 变额年金",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第3章-变额年金"
+    },
+    {
+      "id": "ch:interest:第4章-收益率和收益分配",
+      "label": "第4章 收益率和收益分配",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第4章-收益率和收益分配"
+    },
+    {
+      "id": "ch:interest:第5章-债务偿还方法",
+      "label": "第5章 债务偿还方法",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第5章-债务偿还方法"
+    },
+    {
+      "id": "ch:interest:第6章-债券价值分析",
+      "label": "第6章 债券价值分析",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第6章-债券价值分析"
+    },
+    {
+      "id": "ch:interest:第7章-利率风险管理",
+      "label": "第7章 利率风险管理",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#第7章-利率风险管理"
+    },
+    {
+      "id": "ch:interest:附-全书高频名词解释速查",
+      "label": "附：全书高频名词解释速查",
+      "subjectId": "interest",
+      "level": "chapter",
+      "notePath": "/notes/interest.html#附-全书高频名词解释速查"
+    },
+    {
+      "id": "ch:accounting:第-1-章-总论",
+      "label": "第 1 章 总论",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-1-章-总论"
+    },
+    {
+      "id": "ch:accounting:第-2-章-存货",
+      "label": "第 2 章 存货",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-2-章-存货"
+    },
+    {
+      "id": "ch:accounting:第-3-章-固定资产",
+      "label": "第 3 章 固定资产",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-3-章-固定资产"
+    },
+    {
+      "id": "ch:accounting:第-4-章-无形资产",
+      "label": "第 4 章 无形资产",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-4-章-无形资产"
+    },
+    {
+      "id": "ch:accounting:第-5-章-投资性房地产",
+      "label": "第 5 章 投资性房地产",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-5-章-投资性房地产"
+    },
+    {
+      "id": "ch:accounting:第-6-章-长期股权投资与合营安排",
+      "label": "第 6 章 长期股权投资与合营安排",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-6-章-长期股权投资与合营安排"
+    },
+    {
+      "id": "ch:accounting:第-7-章-资产减值",
+      "label": "第 7 章 资产减值",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-7-章-资产减值"
+    },
+    {
+      "id": "ch:accounting:第-8-章-负债",
+      "label": "第 8 章 负债",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-8-章-负债"
+    },
+    {
+      "id": "ch:accounting:第-9-章-职工薪酬",
+      "label": "第 9 章 职工薪酬",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-9-章-职工薪酬"
+    },
+    {
+      "id": "ch:accounting:第-10-章-股份支付",
+      "label": "第 10 章 股份支付",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-10-章-股份支付"
+    },
+    {
+      "id": "ch:accounting:第-11-章-借款费用",
+      "label": "第 11 章 借款费用",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-11-章-借款费用"
+    },
+    {
+      "id": "ch:accounting:第-12-章-或有事项",
+      "label": "第 12 章 或有事项",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-12-章-或有事项"
+    },
+    {
+      "id": "ch:accounting:第-13-章-金融工具",
+      "label": "第 13 章 金融工具",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-13-章-金融工具"
+    },
+    {
+      "id": "ch:accounting:第-14-章-租赁",
+      "label": "第 14 章 租赁",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-14-章-租赁"
+    },
+    {
+      "id": "ch:accounting:第-15-章-持有待售的非流动资产、处置组和终止经营",
+      "label": "第 15 章 持有待售的非流动资产、处置组和终止经营",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-15-章-持有待售的非流动资产、处置组和终止经营"
+    },
+    {
+      "id": "ch:accounting:第-16-章-所有者权益",
+      "label": "第 16 章 所有者权益",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-16-章-所有者权益"
+    },
+    {
+      "id": "ch:accounting:第-17-章-收入、费用和利润",
+      "label": "第 17 章 收入、费用和利润",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-17-章-收入、费用和利润"
+    },
+    {
+      "id": "ch:accounting:第-18-章-政府补助",
+      "label": "第 18 章 政府补助",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-18-章-政府补助"
+    },
+    {
+      "id": "ch:accounting:第-19-章-所得税",
+      "label": "第 19 章 所得税",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-19-章-所得税"
+    },
+    {
+      "id": "ch:accounting:第-20-章-非货币性资产交换",
+      "label": "第 20 章 非货币性资产交换",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-20-章-非货币性资产交换"
+    },
+    {
+      "id": "ch:accounting:第-21-章-债务重组",
+      "label": "第 21 章 债务重组",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-21-章-债务重组"
+    },
+    {
+      "id": "ch:accounting:第-22-章-外币折算",
+      "label": "第 22 章 外币折算",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-22-章-外币折算"
+    },
+    {
+      "id": "ch:accounting:第-23-章-财务报告",
+      "label": "第 23 章 财务报告",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-23-章-财务报告"
+    },
+    {
+      "id": "ch:accounting:第-24-章-会计政策、会计估计变更和差错更正",
+      "label": "第 24 章 会计政策、会计估计变更和差错更正",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-24-章-会计政策、会计估计变更和差错更正"
+    },
+    {
+      "id": "ch:accounting:第-25-章-资产负债表日后事项",
+      "label": "第 25 章 资产负债表日后事项",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-25-章-资产负债表日后事项"
+    },
+    {
+      "id": "ch:accounting:第-26-章-企业合并",
+      "label": "第 26 章 企业合并",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-26-章-企业合并"
+    },
+    {
+      "id": "ch:accounting:第-27-章-合并财务报表",
+      "label": "第 27 章 合并财务报表",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-27-章-合并财务报表"
+    },
+    {
+      "id": "ch:accounting:第-28-章-每股收益",
+      "label": "第 28 章 每股收益",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-28-章-每股收益"
+    },
+    {
+      "id": "ch:accounting:第-29-章-公允价值计量",
+      "label": "第 29 章 公允价值计量",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-29-章-公允价值计量"
+    },
+    {
+      "id": "ch:accounting:第-30-章-政府及民间非营利组织会计",
+      "label": "第 30 章 政府及民间非营利组织会计",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#第-30-章-政府及民间非营利组织会计"
+    },
+    {
+      "id": "ch:accounting:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#跨科提示"
+    },
+    {
+      "id": "ch:accounting:跨科综合大题专题-cpa-主观题高频",
+      "label": "跨科综合大题专题（CPA 主观题高频）",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#跨科综合大题专题-cpa-主观题高频"
+    },
+    {
+      "id": "ch:accounting:附录-a-全书易错点速查",
+      "label": "附录 A 全书易错点速查",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#附录-a-全书易错点速查"
+    },
+    {
+      "id": "ch:accounting:附录-b-高频会计分录速查",
+      "label": "附录 B 高频会计分录速查",
+      "subjectId": "accounting",
+      "level": "chapter",
+      "notePath": "/notes/accounting.html#附录-b-高频会计分录速查"
+    },
+    {
+      "id": "ch:audit:第-1-章-审计概述",
+      "label": "第 1 章 审计概述",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-1-章-审计概述"
+    },
+    {
+      "id": "ch:audit:第-2-章-职业道德基本原则和解决职业道德问题的基本思路",
+      "label": "第 2 章 职业道德基本原则和解决职业道德问题的基本思路",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-2-章-职业道德基本原则和解决职业道德问题的基本思路"
+    },
+    {
+      "id": "ch:audit:第-3-章-审计业务独立性要求",
+      "label": "第 3 章 审计业务独立性要求",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-3-章-审计业务独立性要求"
+    },
+    {
+      "id": "ch:audit:第-4-章-审计证据",
+      "label": "第 4 章 审计证据",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-4-章-审计证据"
+    },
+    {
+      "id": "ch:audit:第-5-章-审计抽样方法",
+      "label": "第 5 章 审计抽样方法",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-5-章-审计抽样方法"
+    },
+    {
+      "id": "ch:audit:第-6-章-审计计划",
+      "label": "第 6 章 审计计划",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-6-章-审计计划"
+    },
+    {
+      "id": "ch:audit:第-7-章-风险评估",
+      "label": "第 7 章 风险评估",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-7-章-风险评估"
+    },
+    {
+      "id": "ch:audit:第-8-章-风险应对",
+      "label": "第 8 章 风险应对",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-8-章-风险应对"
+    },
+    {
+      "id": "ch:audit:第-9-章-信息技术对审计的影响",
+      "label": "第 9 章 信息技术对审计的影响",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-9-章-信息技术对审计的影响"
+    },
+    {
+      "id": "ch:audit:第-10-章-销售与收款循环审计",
+      "label": "第 10 章 销售与收款循环审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-10-章-销售与收款循环审计"
+    },
+    {
+      "id": "ch:audit:第-11-章-采购与付款循环审计",
+      "label": "第 11 章 采购与付款循环审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-11-章-采购与付款循环审计"
+    },
+    {
+      "id": "ch:audit:第-12-章-生产与存货循环审计",
+      "label": "第 12 章 生产与存货循环审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-12-章-生产与存货循环审计"
+    },
+    {
+      "id": "ch:audit:第-13-章-货币资金审计",
+      "label": "第 13 章 货币资金审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-13-章-货币资金审计"
+    },
+    {
+      "id": "ch:audit:第-14-章-对舞弊和法律法规的考虑",
+      "label": "第 14 章 对舞弊和法律法规的考虑",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-14-章-对舞弊和法律法规的考虑"
+    },
+    {
+      "id": "ch:audit:第-15-章-审计沟通",
+      "label": "第 15 章 审计沟通",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-15-章-审计沟通"
+    },
+    {
+      "id": "ch:audit:第-16-章-注册会计师利用他人工作",
+      "label": "第 16 章 注册会计师利用他人工作",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-16-章-注册会计师利用他人工作"
+    },
+    {
+      "id": "ch:audit:第-17-章-对集团财务报表审计的特殊考虑",
+      "label": "第 17 章 对集团财务报表审计的特殊考虑",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-17-章-对集团财务报表审计的特殊考虑"
+    },
+    {
+      "id": "ch:audit:第-18-章-其他特殊项目审计",
+      "label": "第 18 章 其他特殊项目审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-18-章-其他特殊项目审计"
+    },
+    {
+      "id": "ch:audit:第-19-章-完成审计工作",
+      "label": "第 19 章 完成审计工作",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-19-章-完成审计工作"
+    },
+    {
+      "id": "ch:audit:第-20-章-审计报告",
+      "label": "第 20 章 审计报告",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-20-章-审计报告"
+    },
+    {
+      "id": "ch:audit:第-21-章-审计工作底稿",
+      "label": "第 21 章 审计工作底稿",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-21-章-审计工作底稿"
+    },
+    {
+      "id": "ch:audit:第-22-章-企业内部控制审计",
+      "label": "第 22 章 企业内部控制审计",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-22-章-企业内部控制审计"
+    },
+    {
+      "id": "ch:audit:第-23-章-企业可持续信息鉴证",
+      "label": "第 23 章 企业可持续信息鉴证",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-23-章-企业可持续信息鉴证"
+    },
+    {
+      "id": "ch:audit:第-24-章-会计师事务所业务质量管理",
+      "label": "第 24 章 会计师事务所业务质量管理",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#第-24-章-会计师事务所业务质量管理"
+    },
+    {
+      "id": "ch:audit:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#跨科提示"
+    },
+    {
+      "id": "ch:audit:附录-a-全书关键期限、比例与判断速查",
+      "label": "附录 A 全书关键期限、比例与判断速查",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#附录-a-全书关键期限、比例与判断速查"
+    },
+    {
+      "id": "ch:audit:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "audit",
+      "level": "chapter",
+      "notePath": "/notes/audit.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:tax:第1章-税法总论",
+      "label": "第1章 税法总论",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第1章-税法总论"
+    },
+    {
+      "id": "ch:tax:第2章-增值税法",
+      "label": "第2章 增值税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第2章-增值税法"
+    },
+    {
+      "id": "ch:tax:第3章-消费税法",
+      "label": "第3章 消费税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第3章-消费税法"
+    },
+    {
+      "id": "ch:tax:第4章-企业所得税法",
+      "label": "第4章 企业所得税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第4章-企业所得税法"
+    },
+    {
+      "id": "ch:tax:第5章-个人所得税法",
+      "label": "第5章 个人所得税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第5章-个人所得税法"
+    },
+    {
+      "id": "ch:tax:第6章-城市维护建设税法、教育费附加与烟叶税法",
+      "label": "第6章 城市维护建设税法、教育费附加与烟叶税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第6章-城市维护建设税法、教育费附加与烟叶税法"
+    },
+    {
+      "id": "ch:tax:第7章-关税法和船舶吨税法",
+      "label": "第7章 关税法和船舶吨税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第7章-关税法和船舶吨税法"
+    },
+    {
+      "id": "ch:tax:第8章-资源税法和环境保护税法",
+      "label": "第8章 资源税法和环境保护税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第8章-资源税法和环境保护税法"
+    },
+    {
+      "id": "ch:tax:第9章-城镇土地使用税法和耕地占用税法",
+      "label": "第9章 城镇土地使用税法和耕地占用税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第9章-城镇土地使用税法和耕地占用税法"
+    },
+    {
+      "id": "ch:tax:第10章-房产税法、契税法和土地增值税法",
+      "label": "第10章 房产税法、契税法和土地增值税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第10章-房产税法、契税法和土地增值税法"
+    },
+    {
+      "id": "ch:tax:第11章-车辆购置税法、车船税法和印花税法",
+      "label": "第11章 车辆购置税法、车船税法和印花税法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第11章-车辆购置税法、车船税法和印花税法"
+    },
+    {
+      "id": "ch:tax:第12章-国际税收税务管理事务",
+      "label": "第12章 国际税收税务管理事务",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第12章-国际税收税务管理事务"
+    },
+    {
+      "id": "ch:tax:第13章-税收征收管理法",
+      "label": "第13章 税收征收管理法",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第13章-税收征收管理法"
+    },
+    {
+      "id": "ch:tax:第14章-税务行政法制",
+      "label": "第14章 税务行政法制",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#第14章-税务行政法制"
+    },
+    {
+      "id": "ch:tax:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#跨科提示"
+    },
+    {
+      "id": "ch:tax:附录-a-全书税率与关键数字速查",
+      "label": "附录 A 全书税率与关键数字速查",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#附录-a-全书税率与关键数字速查"
+    },
+    {
+      "id": "ch:tax:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:tax:附录-c-学习建议",
+      "label": "附录 C 学习建议",
+      "subjectId": "tax",
+      "level": "chapter",
+      "notePath": "/notes/tax.html#附录-c-学习建议"
+    },
+    {
+      "id": "ch:econlaw:第-1-章-法律基本原理",
+      "label": "第 1 章 法律基本原理",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-1-章-法律基本原理"
+    },
+    {
+      "id": "ch:econlaw:第-2-章-基本民事法律制度",
+      "label": "第 2 章 基本民事法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-2-章-基本民事法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-3-章-物权法律制度",
+      "label": "第 3 章 物权法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-3-章-物权法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-4-章-合同法律制度",
+      "label": "第 4 章 合同法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-4-章-合同法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-5-章-合伙企业法律制度",
+      "label": "第 5 章 合伙企业法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-5-章-合伙企业法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-6-章-公司法律制度",
+      "label": "第 6 章 公司法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-6-章-公司法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-7-章-证券法律制度",
+      "label": "第 7 章 证券法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-7-章-证券法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-8-章-企业破产法律制度",
+      "label": "第 8 章 企业破产法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-8-章-企业破产法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-9-章-票据与支付结算法律制度",
+      "label": "第 9 章 票据与支付结算法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-9-章-票据与支付结算法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-10-章-企业国有资产法律制度",
+      "label": "第 10 章 企业国有资产法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-10-章-企业国有资产法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-11-章-反垄断法律制度",
+      "label": "第 11 章 反垄断法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-11-章-反垄断法律制度"
+    },
+    {
+      "id": "ch:econlaw:第-12-章-涉外经济法律制度",
+      "label": "第 12 章 涉外经济法律制度",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#第-12-章-涉外经济法律制度"
+    },
+    {
+      "id": "ch:econlaw:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#跨科提示"
+    },
+    {
+      "id": "ch:econlaw:附录-a-全书关键期限与比例速查",
+      "label": "附录 A 全书关键期限与比例速查",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#附录-a-全书关键期限与比例速查"
+    },
+    {
+      "id": "ch:econlaw:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "econlaw",
+      "level": "chapter",
+      "notePath": "/notes/econlaw.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:finmgr:第-1-章-财务管理概述",
+      "label": "第 1 章 财务管理概述",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-1-章-财务管理概述"
+    },
+    {
+      "id": "ch:finmgr:第-2-章-财务报表分析和财务预测",
+      "label": "第 2 章 财务报表分析和财务预测",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-2-章-财务报表分析和财务预测"
+    },
+    {
+      "id": "ch:finmgr:第-3-章-价值评估基础",
+      "label": "第 3 章 价值评估基础",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-3-章-价值评估基础"
+    },
+    {
+      "id": "ch:finmgr:第-4-章-资本成本",
+      "label": "第 4 章 资本成本",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-4-章-资本成本"
+    },
+    {
+      "id": "ch:finmgr:第-5-章-投资项目资本预算",
+      "label": "第 5 章 投资项目资本预算",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-5-章-投资项目资本预算"
+    },
+    {
+      "id": "ch:finmgr:第-6-章-期权价值评估",
+      "label": "第 6 章 期权价值评估",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-6-章-期权价值评估"
+    },
+    {
+      "id": "ch:finmgr:第-7-章-企业价值评估",
+      "label": "第 7 章 企业价值评估",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-7-章-企业价值评估"
+    },
+    {
+      "id": "ch:finmgr:第-8-章-资本结构",
+      "label": "第 8 章 资本结构",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-8-章-资本结构"
+    },
+    {
+      "id": "ch:finmgr:第-9-章-长期筹资",
+      "label": "第 9 章 长期筹资",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-9-章-长期筹资"
+    },
+    {
+      "id": "ch:finmgr:第-10-章-股利分配、股票分割与股票回购",
+      "label": "第 10 章 股利分配、股票分割与股票回购",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-10-章-股利分配、股票分割与股票回购"
+    },
+    {
+      "id": "ch:finmgr:第-11-章-营运资本管理",
+      "label": "第 11 章 营运资本管理",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-11-章-营运资本管理"
+    },
+    {
+      "id": "ch:finmgr:第-12-章-成本管理会计的基础概念",
+      "label": "第 12 章 成本管理会计的基础概念",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-12-章-成本管理会计的基础概念"
+    },
+    {
+      "id": "ch:finmgr:第-13-章-产品成本计算",
+      "label": "第 13 章 产品成本计算",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-13-章-产品成本计算"
+    },
+    {
+      "id": "ch:finmgr:第-14-章-标准成本法",
+      "label": "第 14 章 标准成本法",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-14-章-标准成本法"
+    },
+    {
+      "id": "ch:finmgr:第-15-章-作业成本法和生命周期成本法",
+      "label": "第 15 章 作业成本法和生命周期成本法",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-15-章-作业成本法和生命周期成本法"
+    },
+    {
+      "id": "ch:finmgr:第-16-章-本量利分析",
+      "label": "第 16 章 本量利分析",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-16-章-本量利分析"
+    },
+    {
+      "id": "ch:finmgr:第-17-章-短期经营决策",
+      "label": "第 17 章 短期经营决策",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-17-章-短期经营决策"
+    },
+    {
+      "id": "ch:finmgr:第-18-章-全面预算",
+      "label": "第 18 章 全面预算",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-18-章-全面预算"
+    },
+    {
+      "id": "ch:finmgr:第-19-章-责任会计",
+      "label": "第 19 章 责任会计",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-19-章-责任会计"
+    },
+    {
+      "id": "ch:finmgr:第-20-章-业绩评价",
+      "label": "第 20 章 业绩评价",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#第-20-章-业绩评价"
+    },
+    {
+      "id": "ch:finmgr:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#跨科提示"
+    },
+    {
+      "id": "ch:finmgr:附录-a-全书关键公式速查",
+      "label": "附录 A 全书关键公式速查",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#附录-a-全书关键公式速查"
+    },
+    {
+      "id": "ch:finmgr:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "finmgr",
+      "level": "chapter",
+      "notePath": "/notes/finmgr.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:strategy:第-1-章-战略与战略管理",
+      "label": "第 1 章 战略与战略管理",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-1-章-战略与战略管理"
+    },
+    {
+      "id": "ch:strategy:第-2-章-战略分析",
+      "label": "第 2 章 战略分析",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-2-章-战略分析"
+    },
+    {
+      "id": "ch:strategy:第-3-章-战略选择",
+      "label": "第 3 章 战略选择",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-3-章-战略选择"
+    },
+    {
+      "id": "ch:strategy:第-4-章-战略实施",
+      "label": "第 4 章 战略实施",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-4-章-战略实施"
+    },
+    {
+      "id": "ch:strategy:第-5-章-公司治理",
+      "label": "第 5 章 公司治理",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-5-章-公司治理"
+    },
+    {
+      "id": "ch:strategy:第-6-章-风险与风险管理概述",
+      "label": "第 6 章 风险与风险管理概述",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-6-章-风险与风险管理概述"
+    },
+    {
+      "id": "ch:strategy:第-7-章-风险管理的流程、体系和方法",
+      "label": "第 7 章 风险管理的流程、体系和方法",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-7-章-风险管理的流程、体系和方法"
+    },
+    {
+      "id": "ch:strategy:第-8-章-企业面对的主要风险与应对",
+      "label": "第 8 章 企业面对的主要风险与应对",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#第-8-章-企业面对的主要风险与应对"
+    },
+    {
+      "id": "ch:strategy:跨科提示",
+      "label": "跨科提示",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#跨科提示"
+    },
+    {
+      "id": "ch:strategy:附录-a-全书模型与工具速查",
+      "label": "附录 A 全书模型与工具速查",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#附录-a-全书模型与工具速查"
+    },
+    {
+      "id": "ch:strategy:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "strategy",
+      "level": "chapter",
+      "notePath": "/notes/strategy.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:finance:导论-金融概述",
+      "label": "导论 金融概述",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#导论-金融概述"
+    },
+    {
+      "id": "ch:finance:第1章-货币与货币制度",
+      "label": "第1章 货币与货币制度",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第1章-货币与货币制度"
+    },
+    {
+      "id": "ch:finance:第2章-信用",
+      "label": "第2章 信用",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第2章-信用"
+    },
+    {
+      "id": "ch:finance:第3章-利息与利息率",
+      "label": "第3章 利息与利息率",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第3章-利息与利息率"
+    },
+    {
+      "id": "ch:finance:第4章-金融市场",
+      "label": "第4章 金融市场",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第4章-金融市场"
+    },
+    {
+      "id": "ch:finance:第5章-金融机构",
+      "label": "第5章 金融机构",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第5章-金融机构"
+    },
+    {
+      "id": "ch:finance:第6章-商业银行",
+      "label": "第6章 商业银行",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第6章-商业银行"
+    },
+    {
+      "id": "ch:finance:第7章-中央银行",
+      "label": "第7章 中央银行",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第7章-中央银行"
+    },
+    {
+      "id": "ch:finance:第8章-货币需求",
+      "label": "第8章 货币需求",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第8章-货币需求"
+    },
+    {
+      "id": "ch:finance:第9章-货币供给",
+      "label": "第9章 货币供给",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第9章-货币供给"
+    },
+    {
+      "id": "ch:finance:第10章-通货膨胀与通货紧缩",
+      "label": "第10章 通货膨胀与通货紧缩",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第10章-通货膨胀与通货紧缩"
+    },
+    {
+      "id": "ch:finance:第11章-货币政策",
+      "label": "第11章 货币政策",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#第11章-货币政策"
+    },
+    {
+      "id": "ch:finance:期末速记",
+      "label": "期末速记",
+      "subjectId": "finance",
+      "level": "chapter",
+      "notePath": "/notes/finance.html#期末速记"
+    },
+    {
+      "id": "ch:securities:第1章-证券投资工具",
+      "label": "第1章 证券投资工具",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第1章-证券投资工具"
+    },
+    {
+      "id": "ch:securities:第2章-证券市场",
+      "label": "第2章 证券市场",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第2章-证券市场"
+    },
+    {
+      "id": "ch:securities:第3章-证券投资基本分析",
+      "label": "第3章 证券投资基本分析",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第3章-证券投资基本分析"
+    },
+    {
+      "id": "ch:securities:第4章-证券投资技术分析",
+      "label": "第4章 证券投资技术分析",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第4章-证券投资技术分析"
+    },
+    {
+      "id": "ch:securities:第5章-证券组合管理",
+      "label": "第5章 证券组合管理",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第5章-证券组合管理"
+    },
+    {
+      "id": "ch:securities:第6章-风险资产的定价-capm、apt-与期权定价",
+      "label": "第6章 风险资产的定价：CAPM、APT 与期权定价",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第6章-风险资产的定价-capm、apt-与期权定价"
+    },
+    {
+      "id": "ch:securities:第7章-量化投资、大数据分析和智能投顾",
+      "label": "第7章 量化投资、大数据分析和智能投顾",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第7章-量化投资、大数据分析和智能投顾"
+    },
+    {
+      "id": "ch:securities:第8章-投资组合管理业绩评价模型",
+      "label": "第8章 投资组合管理业绩评价模型",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第8章-投资组合管理业绩评价模型"
+    },
+    {
+      "id": "ch:securities:第9章-债券组合管理",
+      "label": "第9章 债券组合管理",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#第9章-债券组合管理"
+    },
+    {
+      "id": "ch:securities:附-全书高频名词解释速查",
+      "label": "附：全书高频名词解释速查",
+      "subjectId": "securities",
+      "level": "chapter",
+      "notePath": "/notes/securities.html#附-全书高频名词解释速查"
+    },
+    {
+      "id": "ch:datastructure:第-1-章-绪论",
+      "label": "第 1 章 绪论",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-1-章-绪论"
+    },
+    {
+      "id": "ch:datastructure:第-2-章-线性表",
+      "label": "第 2 章 线性表",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-2-章-线性表"
+    },
+    {
+      "id": "ch:datastructure:第-3-章-栈和队列",
+      "label": "第 3 章 栈和队列",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-3-章-栈和队列"
+    },
+    {
+      "id": "ch:datastructure:第-4-章-串、数组和广义表",
+      "label": "第 4 章 串、数组和广义表",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-4-章-串、数组和广义表"
+    },
+    {
+      "id": "ch:datastructure:第-5-章-树和二叉树",
+      "label": "第 5 章 树和二叉树",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-5-章-树和二叉树"
+    },
+    {
+      "id": "ch:datastructure:第-6-章-图",
+      "label": "第 6 章 图",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-6-章-图"
+    },
+    {
+      "id": "ch:datastructure:第-7-章-查找",
+      "label": "第 7 章 查找",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-7-章-查找"
+    },
+    {
+      "id": "ch:datastructure:第-8-章-排序",
+      "label": "第 8 章 排序",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-8-章-排序"
+    },
+    {
+      "id": "ch:datastructure:第-9-章-算法设计与分析",
+      "label": "第 9 章 算法设计与分析",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#第-9-章-算法设计与分析"
+    },
+    {
+      "id": "ch:datastructure:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:datastructure:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "datastructure",
+      "level": "chapter",
+      "notePath": "/notes/datastructure.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:coa:第-1-章-计算机系统概述",
+      "label": "第 1 章 计算机系统概述",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-1-章-计算机系统概述"
+    },
+    {
+      "id": "ch:coa:第-2-章-数据的机器级表示",
+      "label": "第 2 章 数据的机器级表示",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-2-章-数据的机器级表示"
+    },
+    {
+      "id": "ch:coa:第-3-章-运算方法与运算部件",
+      "label": "第 3 章 运算方法与运算部件",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-3-章-运算方法与运算部件"
+    },
+    {
+      "id": "ch:coa:第-4-章-存储器分层体系结构",
+      "label": "第 4 章 存储器分层体系结构",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-4-章-存储器分层体系结构"
+    },
+    {
+      "id": "ch:coa:第-5-章-指令系统",
+      "label": "第 5 章 指令系统",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-5-章-指令系统"
+    },
+    {
+      "id": "ch:coa:第-6-章-中央处理器",
+      "label": "第 6 章 中央处理器",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-6-章-中央处理器"
+    },
+    {
+      "id": "ch:coa:第-7-章-指令流水线",
+      "label": "第 7 章 指令流水线",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-7-章-指令流水线"
+    },
+    {
+      "id": "ch:coa:第-8-章-系统总线",
+      "label": "第 8 章 系统总线",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-8-章-系统总线"
+    },
+    {
+      "id": "ch:coa:第-9-章-输入-输出系统",
+      "label": "第 9 章 输入/输出系统",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#第-9-章-输入-输出系统"
+    },
+    {
+      "id": "ch:coa:综合例题精讲-跨章节",
+      "label": "综合例题精讲（跨章节）",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#综合例题精讲-跨章节"
+    },
+    {
+      "id": "ch:coa:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:coa:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "coa",
+      "level": "chapter",
+      "notePath": "/notes/coa.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:os:第-1-章-操作系统引论",
+      "label": "第 1 章 操作系统引论",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-1-章-操作系统引论"
+    },
+    {
+      "id": "ch:os:第-2-章-进程的描述与控制",
+      "label": "第 2 章 进程的描述与控制",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-2-章-进程的描述与控制"
+    },
+    {
+      "id": "ch:os:第-3-章-处理机调度",
+      "label": "第 3 章 处理机调度",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-3-章-处理机调度"
+    },
+    {
+      "id": "ch:os:第-4-章-进程同步与死锁",
+      "label": "第 4 章 进程同步与死锁",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-4-章-进程同步与死锁"
+    },
+    {
+      "id": "ch:os:第-5-章-存储器管理",
+      "label": "第 5 章 存储器管理",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-5-章-存储器管理"
+    },
+    {
+      "id": "ch:os:第-6-章-虚拟存储器",
+      "label": "第 6 章 虚拟存储器",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-6-章-虚拟存储器"
+    },
+    {
+      "id": "ch:os:第-7-章-输入-输出系统",
+      "label": "第 7 章 输入/输出系统",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-7-章-输入-输出系统"
+    },
+    {
+      "id": "ch:os:第-8-章-文件管理",
+      "label": "第 8 章 文件管理",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-8-章-文件管理"
+    },
+    {
+      "id": "ch:os:第-9-章-磁盘存储器管理",
+      "label": "第 9 章 磁盘存储器管理",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-9-章-磁盘存储器管理"
+    },
+    {
+      "id": "ch:os:第-10-章-多处理机操作系统",
+      "label": "第 10 章 多处理机操作系统",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-10-章-多处理机操作系统"
+    },
+    {
+      "id": "ch:os:第-11-章-虚拟化和云计算",
+      "label": "第 11 章 虚拟化和云计算",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-11-章-虚拟化和云计算"
+    },
+    {
+      "id": "ch:os:第-12-章-保护和安全",
+      "label": "第 12 章 保护和安全",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#第-12-章-保护和安全"
+    },
+    {
+      "id": "ch:os:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:os:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:os:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "os",
+      "level": "chapter",
+      "notePath": "/notes/os.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:network:第-1-章-概述",
+      "label": "第 1 章 概述",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-1-章-概述"
+    },
+    {
+      "id": "ch:network:第-2-章-物理层",
+      "label": "第 2 章 物理层",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-2-章-物理层"
+    },
+    {
+      "id": "ch:network:第-3-章-数据链路层",
+      "label": "第 3 章 数据链路层",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-3-章-数据链路层"
+    },
+    {
+      "id": "ch:network:第-4-章-网络层",
+      "label": "第 4 章 网络层",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-4-章-网络层"
+    },
+    {
+      "id": "ch:network:第-5-章-运输层",
+      "label": "第 5 章 运输层",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-5-章-运输层"
+    },
+    {
+      "id": "ch:network:第-6-章-应用层",
+      "label": "第 6 章 应用层",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-6-章-应用层"
+    },
+    {
+      "id": "ch:network:第-7-章-网络安全",
+      "label": "第 7 章 网络安全",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-7-章-网络安全"
+    },
+    {
+      "id": "ch:network:第-8-章-互联网上的音频-视频服务",
+      "label": "第 8 章 互联网上的音频/视频服务",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-8-章-互联网上的音频-视频服务"
+    },
+    {
+      "id": "ch:network:第-9-章-无线网络和移动网络",
+      "label": "第 9 章 无线网络和移动网络",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#第-9-章-无线网络和移动网络"
+    },
+    {
+      "id": "ch:network:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:network:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "network",
+      "level": "chapter",
+      "notePath": "/notes/network.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:c:第1章-c语言入门基础",
+      "label": "第1章 C语言入门基础",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第1章-c语言入门基础"
+    },
+    {
+      "id": "ch:c:第2章-数据与运算",
+      "label": "第2章 数据与运算",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第2章-数据与运算"
+    },
+    {
+      "id": "ch:c:第3章-流程控制",
+      "label": "第3章 流程控制",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第3章-流程控制"
+    },
+    {
+      "id": "ch:c:第4章-函数",
+      "label": "第4章 函数",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第4章-函数"
+    },
+    {
+      "id": "ch:c:第5章-数组",
+      "label": "第5章 数组",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第5章-数组"
+    },
+    {
+      "id": "ch:c:第6章-指针",
+      "label": "第6章 指针",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第6章-指针"
+    },
+    {
+      "id": "ch:c:第7章-字符串",
+      "label": "第7章 字符串",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第7章-字符串"
+    },
+    {
+      "id": "ch:c:第8章-枚举",
+      "label": "第8章 枚举",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第8章-枚举"
+    },
+    {
+      "id": "ch:c:第9章-结构体",
+      "label": "第9章 结构体",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第9章-结构体"
+    },
+    {
+      "id": "ch:c:第10章-预处理",
+      "label": "第10章 预处理",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第10章-预处理"
+    },
+    {
+      "id": "ch:c:第11章-文件操作",
+      "label": "第11章 文件操作",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#第11章-文件操作"
+    },
+    {
+      "id": "ch:c:附录-练习题",
+      "label": "附录 练习题",
+      "subjectId": "c",
+      "level": "chapter",
+      "notePath": "/notes/welcome.html#附录-练习题"
+    },
+    {
+      "id": "ch:java:第-1-章-java-程序设计概述",
+      "label": "第 1 章 Java 程序设计概述",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-1-章-java-程序设计概述"
+    },
+    {
+      "id": "ch:java:第-2-章-java-程序设计环境",
+      "label": "第 2 章 Java 程序设计环境",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-2-章-java-程序设计环境"
+    },
+    {
+      "id": "ch:java:第-3-章-java-的基本程序设计结构",
+      "label": "第 3 章 Java 的基本程序设计结构",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-3-章-java-的基本程序设计结构"
+    },
+    {
+      "id": "ch:java:第-4-章-对象与类",
+      "label": "第 4 章 对象与类",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-4-章-对象与类"
+    },
+    {
+      "id": "ch:java:第-5-章-继承",
+      "label": "第 5 章 继承",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-5-章-继承"
+    },
+    {
+      "id": "ch:java:第-6-章-接口、lambda-表达式与内部类",
+      "label": "第 6 章 接口、lambda 表达式与内部类",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-6-章-接口、lambda-表达式与内部类"
+    },
+    {
+      "id": "ch:java:第-7-章-异常、断言、日志与调试",
+      "label": "第 7 章 异常、断言、日志与调试",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-7-章-异常、断言、日志与调试"
+    },
+    {
+      "id": "ch:java:第-8-章-泛型程序设计",
+      "label": "第 8 章 泛型程序设计",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-8-章-泛型程序设计"
+    },
+    {
+      "id": "ch:java:第-9-章-集合框架",
+      "label": "第 9 章 集合框架",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-9-章-集合框架"
+    },
+    {
+      "id": "ch:java:第-10-章-图形用户界面程序设计",
+      "label": "第 10 章 图形用户界面程序设计",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-10-章-图形用户界面程序设计"
+    },
+    {
+      "id": "ch:java:第-11-章-swing-用户界面组件",
+      "label": "第 11 章 Swing 用户界面组件",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-11-章-swing-用户界面组件"
+    },
+    {
+      "id": "ch:java:第-12-章-并发",
+      "label": "第 12 章 并发",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-12-章-并发"
+    },
+    {
+      "id": "ch:java:第-13-章-进阶专题-jvm、泛型契约与现代-java",
+      "label": "第 13 章 进阶专题（JVM、泛型契约与现代 Java）",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#第-13-章-进阶专题-jvm、泛型契约与现代-java"
+    },
+    {
+      "id": "ch:java:附录-a-公式与结论速查",
+      "label": "附录 A 公式与结论速查",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#附录-a-公式与结论速查"
+    },
+    {
+      "id": "ch:java:附录-b-各章易错点速查",
+      "label": "附录 B 各章易错点速查",
+      "subjectId": "java",
+      "level": "chapter",
+      "notePath": "/notes/java.html#附录-b-各章易错点速查"
+    },
+    {
+      "id": "ch:matlab:第1章-matlab-系统环境",
+      "label": "第1章 MATLAB 系统环境",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第1章-matlab-系统环境"
+    },
+    {
+      "id": "ch:matlab:第2章-matlab-数据及其运算",
+      "label": "第2章 MATLAB 数据及其运算",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第2章-matlab-数据及其运算"
+    },
+    {
+      "id": "ch:matlab:第3章-matlab-矩阵处理",
+      "label": "第3章 MATLAB 矩阵处理",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第3章-matlab-矩阵处理"
+    },
+    {
+      "id": "ch:matlab:第4章-matlab-程序流程控制",
+      "label": "第4章 MATLAB 程序流程控制",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第4章-matlab-程序流程控制"
+    },
+    {
+      "id": "ch:matlab:第5章-matlab-绘图",
+      "label": "第5章 MATLAB 绘图",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第5章-matlab-绘图"
+    },
+    {
+      "id": "ch:matlab:第6章-数据分析与多项式计算",
+      "label": "第6章 数据分析与多项式计算",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第6章-数据分析与多项式计算"
+    },
+    {
+      "id": "ch:matlab:第7章-数值微分与积分",
+      "label": "第7章 数值微分与积分",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第7章-数值微分与积分"
+    },
+    {
+      "id": "ch:matlab:第8章-matlab-方程数值求解",
+      "label": "第8章 MATLAB 方程数值求解",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第8章-matlab-方程数值求解"
+    },
+    {
+      "id": "ch:matlab:第9章-matlab-符号计算",
+      "label": "第9章 MATLAB 符号计算",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第9章-matlab-符号计算"
+    },
+    {
+      "id": "ch:matlab:第10章-matlab-图形对象句柄-低层绘图",
+      "label": "第10章 MATLAB 图形对象句柄（低层绘图）",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第10章-matlab-图形对象句柄-低层绘图"
+    },
+    {
+      "id": "ch:matlab:第11章-matlab-图形用户界面设计",
+      "label": "第11章 MATLAB 图形用户界面设计",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第11章-matlab-图形用户界面设计"
+    },
+    {
+      "id": "ch:matlab:第12章-matlab-simulink-系统仿真",
+      "label": "第12章 MATLAB Simulink 系统仿真",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第12章-matlab-simulink-系统仿真"
+    },
+    {
+      "id": "ch:matlab:第13章-matlab-外部程序接口技术",
+      "label": "第13章 MATLAB 外部程序接口技术",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第13章-matlab-外部程序接口技术"
+    },
+    {
+      "id": "ch:matlab:第14章-matlab-的综合应用",
+      "label": "第14章 MATLAB 的综合应用",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#第14章-matlab-的综合应用"
+    },
+    {
+      "id": "ch:matlab:附录-a-全书易错点速查",
+      "label": "附录 A 全书易错点速查",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#附录-a-全书易错点速查"
+    },
+    {
+      "id": "ch:matlab:附录-b-常用函数速查表",
+      "label": "附录 B 常用函数速查表",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#附录-b-常用函数速查表"
+    },
+    {
+      "id": "ch:matlab:附录-c-原书-17-个上机实验索引",
+      "label": "附录 C 原书 17 个上机实验索引",
+      "subjectId": "matlab",
+      "level": "chapter",
+      "notePath": "/notes/matlab.html#附录-c-原书-17-个上机实验索引"
+    },
+    {
+      "id": "ch:database:第-1-章-数据库系统概述",
+      "label": "第 1 章 数据库系统概述",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-1-章-数据库系统概述"
+    },
+    {
+      "id": "ch:database:第-2-章-关系数据库",
+      "label": "第 2 章 关系数据库",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-2-章-关系数据库"
+    },
+    {
+      "id": "ch:database:第-3-章-sql-的基本概念和-mysql-简介",
+      "label": "第 3 章 SQL 的基本概念和 MySQL 简介",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-3-章-sql-的基本概念和-mysql-简介"
+    },
+    {
+      "id": "ch:database:第-4-章-数据库的创建和管理",
+      "label": "第 4 章 数据库的创建和管理",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-4-章-数据库的创建和管理"
+    },
+    {
+      "id": "ch:database:第-5-章-数据表的管理和表中数据操纵",
+      "label": "第 5 章 数据表的管理和表中数据操纵",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-5-章-数据表的管理和表中数据操纵"
+    },
+    {
+      "id": "ch:database:第-6-章-数据表中的数据查询",
+      "label": "第 6 章 数据表中的数据查询",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-6-章-数据表中的数据查询"
+    },
+    {
+      "id": "ch:database:第-7-章-视图和索引",
+      "label": "第 7 章 视图和索引",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-7-章-视图和索引"
+    },
+    {
+      "id": "ch:database:第-8-章-数据库安全性管理",
+      "label": "第 8 章 数据库安全性管理",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-8-章-数据库安全性管理"
+    },
+    {
+      "id": "ch:database:第-9-章-数据库并发控制与封锁",
+      "label": "第 9 章 数据库并发控制与封锁",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-9-章-数据库并发控制与封锁"
+    },
+    {
+      "id": "ch:database:第-10-章-数据库备份还原和日志管理",
+      "label": "第 10 章 数据库备份还原和日志管理",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-10-章-数据库备份还原和日志管理"
+    },
+    {
+      "id": "ch:database:第-11-章-数据库设计概述及需求分析",
+      "label": "第 11 章 数据库设计概述及需求分析",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-11-章-数据库设计概述及需求分析"
+    },
+    {
+      "id": "ch:database:第-12-章-关系模式的规范化理论",
+      "label": "第 12 章 关系模式的规范化理论",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-12-章-关系模式的规范化理论"
+    },
+    {
+      "id": "ch:database:第-13-章-概念结构设计和逻辑结构设计",
+      "label": "第 13 章 概念结构设计和逻辑结构设计",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-13-章-概念结构设计和逻辑结构设计"
+    },
+    {
+      "id": "ch:database:第-14-章-数据库物理结构设计、实施和运行维护",
+      "label": "第 14 章 数据库物理结构设计、实施和运行维护",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-14-章-数据库物理结构设计、实施和运行维护"
+    },
+    {
+      "id": "ch:database:第-15-章-存储过程与函数",
+      "label": "第 15 章 存储过程与函数",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-15-章-存储过程与函数"
+    },
+    {
+      "id": "ch:database:第-16-章-触发器和事件",
+      "label": "第 16 章 触发器和事件",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-16-章-触发器和事件"
+    },
+    {
+      "id": "ch:database:第-17-章-使用编程语言连接-mysql-数据库",
+      "label": "第 17 章 使用编程语言连接 MySQL 数据库",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#第-17-章-使用编程语言连接-mysql-数据库"
+    },
+    {
+      "id": "ch:database:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:database:易混概念对照表-速记",
+      "label": "易混概念对照表（速记）",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#易混概念对照表-速记"
+    },
+    {
+      "id": "ch:database:附录-a-sql-语法与公式速查",
+      "label": "附录 A SQL 语法与公式速查",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#附录-a-sql-语法与公式速查"
+    },
+    {
+      "id": "ch:database:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "database",
+      "level": "chapter",
+      "notePath": "/notes/database.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:python:第1章-数据分析基础概念",
+      "label": "第1章 数据分析基础概念",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第1章-数据分析基础概念"
+    },
+    {
+      "id": "ch:python:第2章-ndarray-的创建与访问",
+      "label": "第2章 ndarray 的创建与访问",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第2章-ndarray-的创建与访问"
+    },
+    {
+      "id": "ch:python:_2-4-视图与拷贝-极易踩坑",
+      "label": "2.4 视图与拷贝（极易踩坑）",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#_2-4-视图与拷贝-极易踩坑"
+    },
+    {
+      "id": "ch:python:第3章-numpy-常用函数",
+      "label": "第3章 numpy 常用函数",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第3章-numpy-常用函数"
+    },
+    {
+      "id": "ch:python:第4章-pandas-之-series",
+      "label": "第4章 pandas 之 Series",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第4章-pandas-之-series"
+    },
+    {
+      "id": "ch:python:第5章-pandas-之-dataframe",
+      "label": "第5章 pandas 之 DataFrame",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第5章-pandas-之-dataframe"
+    },
+    {
+      "id": "ch:python:_5-2-属性与访问数据",
+      "label": "5.2 属性与访问数据",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#_5-2-属性与访问数据"
+    },
+    {
+      "id": "ch:python:第6章-数据分析实战",
+      "label": "第6章 数据分析实战",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第6章-数据分析实战"
+    },
+    {
+      "id": "ch:python:第7章-matplotlib-与-seaborn-可视化",
+      "label": "第7章 matplotlib 与 seaborn 可视化",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第7章-matplotlib-与-seaborn-可视化"
+    },
+    {
+      "id": "ch:python:第8章-易错点汇总",
+      "label": "第8章 易错点汇总",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第8章-易错点汇总"
+    },
+    {
+      "id": "ch:python:第9章-知识点速查总结",
+      "label": "第9章 知识点速查总结",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#第9章-知识点速查总结"
+    },
+    {
+      "id": "ch:python:附录-python-语言基础速查",
+      "label": "附录 Python 语言基础速查",
+      "subjectId": "python",
+      "level": "chapter",
+      "notePath": "/notes/python.html#附录-python-语言基础速查"
+    },
+    {
+      "id": "ch:datamining:第-0-章-数据挖掘课前准备-★★",
+      "label": "第 0 章 数据挖掘课前准备（★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-0-章-数据挖掘课前准备-★★"
+    },
+    {
+      "id": "ch:datamining:第-1-章-数据收集与分析软件-★★",
+      "label": "第 1 章 数据收集与分析软件（★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-1-章-数据收集与分析软件-★★"
+    },
+    {
+      "id": "ch:datamining:第-2-章-数据挖掘的分析基础-★★★",
+      "label": "第 2 章 数据挖掘的分析基础（★★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-2-章-数据挖掘的分析基础-★★★"
+    },
+    {
+      "id": "ch:datamining:第-3-章-简单数据的统计分析-★★★",
+      "label": "第 3 章 简单数据的统计分析（★★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-3-章-简单数据的统计分析-★★★"
+    },
+    {
+      "id": "ch:datamining:第-4-章-多元数据的综合分析-★★★-全书最重",
+      "label": "第 4 章 多元数据的综合分析（★★★，全书最重）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-4-章-多元数据的综合分析-★★★-全书最重"
+    },
+    {
+      "id": "ch:datamining:第-5-章-时序数据的模型分析-★★★",
+      "label": "第 5 章 时序数据的模型分析（★★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-5-章-时序数据的模型分析-★★★"
+    },
+    {
+      "id": "ch:datamining:第-6-章-大数据分析基础应用-★★★",
+      "label": "第 6 章 大数据分析基础应用（★★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-6-章-大数据分析基础应用-★★★"
+    },
+    {
+      "id": "ch:datamining:第-7-章-文献计量与科研评价-★★",
+      "label": "第 7 章 文献计量与科研评价（★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-7-章-文献计量与科研评价-★★"
+    },
+    {
+      "id": "ch:datamining:第-8-章-社会网络分析方法-★★",
+      "label": "第 8 章 社会网络分析方法（★★）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#第-8-章-社会网络分析方法-★★"
+    },
+    {
+      "id": "ch:datamining:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:datamining:易混概念对照",
+      "label": "易混概念对照",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#易混概念对照"
+    },
+    {
+      "id": "ch:datamining:附录-a-公式与语法速查",
+      "label": "附录 A 公式与语法速查",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#附录-a-公式与语法速查"
+    },
+    {
+      "id": "ch:datamining:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "datamining",
+      "level": "chapter",
+      "notePath": "/notes/datamining.html#附录-b-易错点速查"
+    },
+    {
+      "id": "ch:ml:第1章-引言",
+      "label": "第1章 引言",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第1章-引言"
+    },
+    {
+      "id": "ch:ml:第2章-监督学习",
+      "label": "第2章 监督学习",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第2章-监督学习"
+    },
+    {
+      "id": "ch:ml:第3章-无监督学习与预处理",
+      "label": "第3章 无监督学习与预处理",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第3章-无监督学习与预处理"
+    },
+    {
+      "id": "ch:ml:第4章-数据表示与特征工程",
+      "label": "第4章 数据表示与特征工程",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第4章-数据表示与特征工程"
+    },
+    {
+      "id": "ch:ml:第5章-模型评估与改进",
+      "label": "第5章 模型评估与改进",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第5章-模型评估与改进"
+    },
+    {
+      "id": "ch:ml:第6章-算法链与管道",
+      "label": "第6章 算法链与管道",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第6章-算法链与管道"
+    },
+    {
+      "id": "ch:ml:第7章-处理文本数据",
+      "label": "第7章 处理文本数据",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第7章-处理文本数据"
+    },
+    {
+      "id": "ch:ml:第8章-全书总结",
+      "label": "第8章 全书总结",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#第8章-全书总结"
+    },
+    {
+      "id": "ch:ml:期末速记",
+      "label": "期末速记",
+      "subjectId": "ml",
+      "level": "chapter",
+      "notePath": "/notes/ml.html#期末速记"
+    },
+    {
+      "id": "ch:mltheory:第-1-章-导论与学习范式-★★★",
+      "label": "第 1 章 导论与学习范式（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-1-章-导论与学习范式-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-2-章-统计与优化基础-★★★",
+      "label": "第 2 章 统计与优化基础（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-2-章-统计与优化基础-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-3-章-回归学习-★★★",
+      "label": "第 3 章 回归学习（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-3-章-回归学习-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-4-章-分类学习-★★★",
+      "label": "第 4 章 分类学习（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-4-章-分类学习-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-5-章-机器学习流程与性能评估-★★★",
+      "label": "第 5 章 机器学习流程与性能评估（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-5-章-机器学习流程与性能评估-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-6-章-核函数与支持向量机-★★★",
+      "label": "第 6 章 核函数与支持向量机（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-6-章-核函数与支持向量机-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-7-章-决策树与集成学习-★★★",
+      "label": "第 7 章 决策树与集成学习（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-7-章-决策树与集成学习-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-8-章-神经网络与反向传播-★★★",
+      "label": "第 8 章 神经网络与反向传播（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-8-章-神经网络与反向传播-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-9-章-深度学习进阶-★★★",
+      "label": "第 9 章 深度学习进阶（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-9-章-深度学习进阶-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-10-章-无监督学习-★★★",
+      "label": "第 10 章 无监督学习（★★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-10-章-无监督学习-★★★"
+    },
+    {
+      "id": "ch:mltheory:第-11-章-强化学习-★★",
+      "label": "第 11 章 强化学习（★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-11-章-强化学习-★★"
+    },
+    {
+      "id": "ch:mltheory:第-12-章-深度生成模型-★★",
+      "label": "第 12 章 深度生成模型（★★）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#第-12-章-深度生成模型-★★"
+    },
+    {
+      "id": "ch:mltheory:综合例题精讲-跨章",
+      "label": "综合例题精讲（跨章）",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#综合例题精讲-跨章"
+    },
+    {
+      "id": "ch:mltheory:易混概念对照",
+      "label": "易混概念对照",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#易混概念对照"
+    },
+    {
+      "id": "ch:mltheory:附录-a-公式速查",
+      "label": "附录 A 公式速查",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#附录-a-公式速查"
+    },
+    {
+      "id": "ch:mltheory:附录-b-易错点速查",
+      "label": "附录 B 易错点速查",
+      "subjectId": "mltheory",
+      "level": "chapter",
+      "notePath": "/notes/mltheory.html#附录-b-易错点速查"
+    }
+  ],
+  "knowledgePoints": [
+    {
+      "id": "kp:math:_1-1-函数的基本概念",
+      "label": "1.1 函数的基本概念",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_1-1-函数的基本概念"
+    },
+    {
+      "id": "kp:math:_1-2-极限的定义与性质",
+      "label": "1.2 极限的定义与性质",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_1-2-极限的定义与性质"
+    },
+    {
+      "id": "kp:math:_1-3-泰勒公式",
+      "label": "1.3 泰勒公式",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_1-3-泰勒公式"
+    },
+    {
+      "id": "kp:math:_1-4-连续与间断点",
+      "label": "1.4 连续与间断点",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_1-4-连续与间断点"
+    },
+    {
+      "id": "kp:math:_1-5-极限严格化的三个层次",
+      "label": "1.5 极限严格化的三个层次",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_1-5-极限严格化的三个层次"
+    },
+    {
+      "id": "kp:math:_2-1-导数的定义与几何意义",
+      "label": "2.1 导数的定义与几何意义",
+      "subjectId": "math",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/math.html#_2-1-导数的定义与几何意义"
+    },
+    {
+      "id": "kp:micro:_1-1-稀缺、选择与机会成本",
+      "label": "1.1 稀缺、选择与机会成本",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_1-1-稀缺、选择与机会成本"
+    },
+    {
+      "id": "kp:micro:_1-2-研究方法与两类命题",
+      "label": "1.2 研究方法与两类命题",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_1-2-研究方法与两类命题"
+    },
+    {
+      "id": "kp:micro:_1-3-对理性人假定的检验与行为经济学",
+      "label": "1.3 对理性人假定的检验与行为经济学",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_1-3-对理性人假定的检验与行为经济学"
+    },
+    {
+      "id": "kp:micro:_2-1-需求、供给与需求定理",
+      "label": "2.1 需求、供给与需求定理",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_2-1-需求、供给与需求定理"
+    },
+    {
+      "id": "kp:micro:_2-2-均衡价格与比较静态",
+      "label": "2.2 均衡价格与比较静态",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_2-2-均衡价格与比较静态"
+    },
+    {
+      "id": "kp:micro:_2-3-弹性-本章最重要",
+      "label": "2.3 弹性（本章最重要）",
+      "subjectId": "micro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/micro.html#_2-3-弹性-本章最重要"
+    },
+    {
+      "id": "kp:macro:_1-1-研究对象与基本问题",
+      "label": "1.1 研究对象与基本问题",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_1-1-研究对象与基本问题"
+    },
+    {
+      "id": "kp:macro:_1-2-流派演进-记住「谁反对谁」",
+      "label": "1.2 流派演进（记住「谁反对谁」）",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_1-2-流派演进-记住「谁反对谁」"
+    },
+    {
+      "id": "kp:macro:_1-3-分析方法",
+      "label": "1.3 分析方法",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_1-3-分析方法"
+    },
+    {
+      "id": "kp:macro:_1-4-易错点",
+      "label": "1.4 易错点",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_1-4-易错点"
+    },
+    {
+      "id": "kp:macro:_2-1-gdp-的定义与内涵",
+      "label": "2.1 GDP 的定义与内涵",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_2-1-gdp-的定义与内涵"
+    },
+    {
+      "id": "kp:macro:_2-2-三种核算方法",
+      "label": "2.2 三种核算方法",
+      "subjectId": "macro",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/macro.html#_2-2-三种核算方法"
+    },
+    {
+      "id": "kp:econometrics:_1-1-什么是计量经济学-★★",
+      "label": "1.1 什么是计量经济学（★★）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_1-1-什么是计量经济学-★★"
+    },
+    {
+      "id": "kp:econometrics:_1-2-计量经济学方法论-★★★",
+      "label": "1.2 计量经济学方法论（★★★）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_1-2-计量经济学方法论-★★★"
+    },
+    {
+      "id": "kp:econometrics:_1-3-数据类型-★★★",
+      "label": "1.3 数据类型（★★★）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_1-3-数据类型-★★★"
+    },
+    {
+      "id": "kp:econometrics:_1-4-模型、软件与工作流-★★",
+      "label": "1.4 模型、软件与工作流（★★）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_1-4-模型、软件与工作流-★★"
+    },
+    {
+      "id": "kp:econometrics:_1-5-软件实操速查-stata-r-python",
+      "label": "1.5 软件实操速查（Stata / R / Python）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_1-5-软件实操速查-stata-r-python"
+    },
+    {
+      "id": "kp:econometrics:_2-1-概率、随机变量与常用分布-★★",
+      "label": "2.1 概率、随机变量与常用分布（★★）",
+      "subjectId": "econometrics",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econometrics.html#_2-1-概率、随机变量与常用分布-★★"
+    },
+    {
+      "id": "kp:interest:_1-1-累积函数与实际利率-★★★",
+      "label": "1.1 累积函数与实际利率（★★★）",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_1-1-累积函数与实际利率-★★★"
+    },
+    {
+      "id": "kp:interest:_1-7-易错点",
+      "label": "1.7 易错点",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_1-7-易错点"
+    },
+    {
+      "id": "kp:interest:_2-1-年金现值-★★★-全书地基",
+      "label": "2.1 年金现值（★★★ 全书地基）",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_2-1-年金现值-★★★-全书地基"
+    },
+    {
+      "id": "kp:interest:_2-4-年金在任意时点上的值-★★★",
+      "label": "2.4 年金在任意时点上的值（★★★）",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_2-4-年金在任意时点上的值-★★★"
+    },
+    {
+      "id": "kp:interest:_3-1-递增年金-★★★",
+      "label": "3.1 递增年金（★★★）",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_3-1-递增年金-★★★"
+    },
+    {
+      "id": "kp:interest:_4-1-收益率与净现值-★★★",
+      "label": "4.1 收益率与净现值（★★★）",
+      "subjectId": "interest",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/interest.html#_4-1-收益率与净现值-★★★"
+    },
+    {
+      "id": "kp:accounting:_1-1-财务报告目标、基本假设与会计基础",
+      "label": "1.1 财务报告目标、基本假设与会计基础",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_1-1-财务报告目标、基本假设与会计基础"
+    },
+    {
+      "id": "kp:accounting:_1-2-会计信息质量要求-8-项",
+      "label": "1.2 会计信息质量要求（8 项）",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_1-2-会计信息质量要求-8-项"
+    },
+    {
+      "id": "kp:accounting:_1-3-会计要素与计量属性",
+      "label": "1.3 会计要素与计量属性",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_1-3-会计要素与计量属性"
+    },
+    {
+      "id": "kp:accounting:_2-1-初始计量",
+      "label": "2.1 初始计量",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_2-1-初始计量"
+    },
+    {
+      "id": "kp:accounting:_2-2-发出存货的计量",
+      "label": "2.2 发出存货的计量",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_2-2-发出存货的计量"
+    },
+    {
+      "id": "kp:accounting:_2-3-期末计量与跌价准备",
+      "label": "2.3 期末计量与跌价准备",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_2-3-期末计量与跌价准备"
+    },
+    {
+      "id": "kp:audit:_1-1-审计的概念与保证程度",
+      "label": "1.1 审计的概念与保证程度",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-1-审计的概念与保证程度"
+    },
+    {
+      "id": "kp:audit:_1-2-审计要素",
+      "label": "1.2 审计要素",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-2-审计要素"
+    },
+    {
+      "id": "kp:audit:_1-3-审计目标与认定",
+      "label": "1.3 审计目标与认定",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-3-审计目标与认定"
+    },
+    {
+      "id": "kp:audit:_1-4-审计基本要求",
+      "label": "1.4 审计基本要求",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-4-审计基本要求"
+    },
+    {
+      "id": "kp:audit:_1-5-审计风险",
+      "label": "1.5 审计风险",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-5-审计风险"
+    },
+    {
+      "id": "kp:audit:_1-6-审计过程",
+      "label": "1.6 审计过程",
+      "subjectId": "audit",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/audit.html#_1-6-审计过程"
+    },
+    {
+      "id": "kp:tax:_1-1-税收与税法",
+      "label": "1.1 税收与税法",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_1-1-税收与税法"
+    },
+    {
+      "id": "kp:tax:_1-2-税法原则-★★",
+      "label": "1.2 税法原则（★★）",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_1-2-税法原则-★★"
+    },
+    {
+      "id": "kp:tax:_1-3-税法-种-要素-11-项",
+      "label": "1.3 税法（种）要素（11 项）",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_1-3-税法-种-要素-11-项"
+    },
+    {
+      "id": "kp:tax:_1-4-税收立法与我国税法体系",
+      "label": "1.4 税收立法与我国税法体系",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_1-4-税收立法与我国税法体系"
+    },
+    {
+      "id": "kp:tax:_1-5-税收执法",
+      "label": "1.5 税收执法",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_1-5-税收执法"
+    },
+    {
+      "id": "kp:tax:_2-1-增值税类型与特点",
+      "label": "2.1 增值税类型与特点",
+      "subjectId": "tax",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/tax.html#_2-1-增值税类型与特点"
+    },
+    {
+      "id": "kp:econlaw:_1-1-法的概念与特征-★",
+      "label": "1.1 法的概念与特征（★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_1-1-法的概念与特征-★"
+    },
+    {
+      "id": "kp:econlaw:_1-2-法律体系与法的渊源-★★",
+      "label": "1.2 法律体系与法的渊源（★★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_1-2-法律体系与法的渊源-★★"
+    },
+    {
+      "id": "kp:econlaw:_1-3-法律规范与法律关系-★★",
+      "label": "1.3 法律规范与法律关系（★★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_1-3-法律规范与法律关系-★★"
+    },
+    {
+      "id": "kp:econlaw:_1-4-全面依法治国与市场经济的法律调整-★",
+      "label": "1.4 全面依法治国与市场经济的法律调整（★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_1-4-全面依法治国与市场经济的法律调整-★"
+    },
+    {
+      "id": "kp:econlaw:_2-1-民事法律行为概述-★★",
+      "label": "2.1 民事法律行为概述（★★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_2-1-民事法律行为概述-★★"
+    },
+    {
+      "id": "kp:econlaw:_2-2-民事法律行为的效力体系-★★★",
+      "label": "2.2 民事法律行为的效力体系（★★★）",
+      "subjectId": "econlaw",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/econlaw.html#_2-2-民事法律行为的效力体系-★★★"
+    },
+    {
+      "id": "kp:finmgr:_1-1-财务管理的主要内容-★",
+      "label": "1.1 财务管理的主要内容（★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_1-1-财务管理的主要内容-★"
+    },
+    {
+      "id": "kp:finmgr:_1-2-财务管理目标与利益相关者要求-★★",
+      "label": "1.2 财务管理目标与利益相关者要求（★★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_1-2-财务管理目标与利益相关者要求-★★"
+    },
+    {
+      "id": "kp:finmgr:_1-3-财务管理的基础概念和基本理论-★★",
+      "label": "1.3 财务管理的基础概念和基本理论（★★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_1-3-财务管理的基础概念和基本理论-★★"
+    },
+    {
+      "id": "kp:finmgr:_1-4-金融工具与金融市场-★★",
+      "label": "1.4 金融工具与金融市场（★★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_1-4-金融工具与金融市场-★★"
+    },
+    {
+      "id": "kp:finmgr:_1-5-跨国财务管理-★",
+      "label": "1.5 跨国财务管理（★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_1-5-跨国财务管理-★"
+    },
+    {
+      "id": "kp:finmgr:_2-1-财务比率分析-★★★",
+      "label": "2.1 财务比率分析（★★★）",
+      "subjectId": "finmgr",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finmgr.html#_2-1-财务比率分析-★★★"
+    },
+    {
+      "id": "kp:strategy:_1-1-公司战略的三种定义-★★",
+      "label": "1.1 公司战略的三种定义（★★）",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-1-公司战略的三种定义-★★"
+    },
+    {
+      "id": "kp:strategy:_1-2-公司的使命与目标-★★",
+      "label": "1.2 公司的使命与目标（★★）",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-2-公司的使命与目标-★★"
+    },
+    {
+      "id": "kp:strategy:_1-3-公司战略的三个层次",
+      "label": "1.3 公司战略的三个层次",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-3-公司战略的三个层次"
+    },
+    {
+      "id": "kp:strategy:_1-4-战略管理过程与特征",
+      "label": "1.4 战略管理过程与特征",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-4-战略管理过程与特征"
+    },
+    {
+      "id": "kp:strategy:_1-5-战略创新管理",
+      "label": "1.5 战略创新管理",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-5-战略创新管理"
+    },
+    {
+      "id": "kp:strategy:_1-6-利益相关者与权力",
+      "label": "1.6 利益相关者与权力",
+      "subjectId": "strategy",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/strategy.html#_1-6-利益相关者与权力"
+    },
+    {
+      "id": "kp:finance:_0-1-金融的四个特征",
+      "label": "0.1 金融的四个特征",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_0-1-金融的四个特征"
+    },
+    {
+      "id": "kp:finance:_0-2-金融系统的构成与功能",
+      "label": "0.2 金融系统的构成与功能",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_0-2-金融系统的构成与功能"
+    },
+    {
+      "id": "kp:finance:_0-3-易错点",
+      "label": "0.3 易错点",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_0-3-易错点"
+    },
+    {
+      "id": "kp:finance:_1-1-货币的起源与形态演变",
+      "label": "1.1 货币的起源与形态演变",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_1-1-货币的起源与形态演变"
+    },
+    {
+      "id": "kp:finance:_1-2-货币的职能-★",
+      "label": "1.2 货币的职能（★）",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_1-2-货币的职能-★"
+    },
+    {
+      "id": "kp:finance:_1-3-货币制度的内涵与构成要素",
+      "label": "1.3 货币制度的内涵与构成要素",
+      "subjectId": "finance",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/finance.html#_1-3-货币制度的内涵与构成要素"
+    },
+    {
+      "id": "kp:securities:_1-1-债券-★★-名词解释高频",
+      "label": "1.1 债券（★★ 名词解释高频）",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-1-债券-★★-名词解释高频"
+    },
+    {
+      "id": "kp:securities:_1-2-货币时间价值与债券收益率-★★★-计算题",
+      "label": "1.2 货币时间价值与债券收益率（★★★ 计算题）",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-2-货币时间价值与债券收益率-★★★-计算题"
+    },
+    {
+      "id": "kp:securities:_1-3-股票-★★★",
+      "label": "1.3 股票（★★★）",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-3-股票-★★★"
+    },
+    {
+      "id": "kp:securities:_1-4-证券投资基金-★★-名词解释",
+      "label": "1.4 证券投资基金（★★ 名词解释）",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-4-证券投资基金-★★-名词解释"
+    },
+    {
+      "id": "kp:securities:_1-5-金融衍生工具-★★★",
+      "label": "1.5 金融衍生工具（★★★）",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-5-金融衍生工具-★★★"
+    },
+    {
+      "id": "kp:securities:_1-6-另类投资工具",
+      "label": "1.6 另类投资工具",
+      "subjectId": "securities",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/securities.html#_1-6-另类投资工具"
+    },
+    {
+      "id": "kp:datastructure:_1-1-数据结构的研究内容-★",
+      "label": "1.1 数据结构的研究内容（★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_1-1-数据结构的研究内容-★"
+    },
+    {
+      "id": "kp:datastructure:_1-2-基本概念和术语-★★",
+      "label": "1.2 基本概念和术语（★★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_1-2-基本概念和术语-★★"
+    },
+    {
+      "id": "kp:datastructure:_1-3-抽象数据类型-adt-★★",
+      "label": "1.3 抽象数据类型 ADT（★★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_1-3-抽象数据类型-adt-★★"
+    },
+    {
+      "id": "kp:datastructure:_1-4-算法和算法分析-★★★",
+      "label": "1.4 算法和算法分析（★★★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_1-4-算法和算法分析-★★★"
+    },
+    {
+      "id": "kp:datastructure:_2-1-定义与特点-★★",
+      "label": "2.1 定义与特点（★★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_2-1-定义与特点-★★"
+    },
+    {
+      "id": "kp:datastructure:_2-2-顺序存储——顺序表-★★★",
+      "label": "2.2 顺序存储——顺序表（★★★）",
+      "subjectId": "datastructure",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datastructure.html#_2-2-顺序存储——顺序表-★★★"
+    },
+    {
+      "id": "kp:coa:_1-1-计算机的功能与特性-★",
+      "label": "1.1 计算机的功能与特性（★）",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-1-计算机的功能与特性-★"
+    },
+    {
+      "id": "kp:coa:_1-2-计算机发展历程-★",
+      "label": "1.2 计算机发展历程（★）",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-2-计算机发展历程-★"
+    },
+    {
+      "id": "kp:coa:_1-3-计算机系统的组成-★★★",
+      "label": "1.3 计算机系统的组成（★★★）",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-3-计算机系统的组成-★★★"
+    },
+    {
+      "id": "kp:coa:_1-4-计算机系统的层次化结构-★★★",
+      "label": "1.4 计算机系统的层次化结构（★★★）",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-4-计算机系统的层次化结构-★★★"
+    },
+    {
+      "id": "kp:coa:_1-5-计算机系统性能评价-★★★",
+      "label": "1.5 计算机系统性能评价（★★★）",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-5-计算机系统性能评价-★★★"
+    },
+    {
+      "id": "kp:coa:_1-6-概念辨析与现代视角",
+      "label": "1.6 概念辨析与现代视角",
+      "subjectId": "coa",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/coa.html#_1-6-概念辨析与现代视角"
+    },
+    {
+      "id": "kp:os:_1-1-目标、作用与发展动力-★★",
+      "label": "1.1 目标、作用与发展动力（★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-1-目标、作用与发展动力-★★"
+    },
+    {
+      "id": "kp:os:_1-2-操作系统发展过程-★★★",
+      "label": "1.2 操作系统发展过程（★★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-2-操作系统发展过程-★★★"
+    },
+    {
+      "id": "kp:os:_1-3-四大基本特性-★★★",
+      "label": "1.3 四大基本特性（★★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-3-四大基本特性-★★★"
+    },
+    {
+      "id": "kp:os:_1-4-运行环境-双模式、中断与内核-★★★",
+      "label": "1.4 运行环境：双模式、中断与内核（★★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-4-运行环境-双模式、中断与内核-★★★"
+    },
+    {
+      "id": "kp:os:_1-5-主要功能与系统调用-★★★",
+      "label": "1.5 主要功能与系统调用（★★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-5-主要功能与系统调用-★★★"
+    },
+    {
+      "id": "kp:os:_1-6-操作系统结构-★★★",
+      "label": "1.6 操作系统结构（★★★）",
+      "subjectId": "os",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/os.html#_1-6-操作系统结构-★★★"
+    },
+    {
+      "id": "kp:network:_1-1-计算机网络在信息时代中的作用-★",
+      "label": "1.1 计算机网络在信息时代中的作用（★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-1-计算机网络在信息时代中的作用-★"
+    },
+    {
+      "id": "kp:network:_1-2-互联网概述-★★",
+      "label": "1.2 互联网概述（★★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-2-互联网概述-★★"
+    },
+    {
+      "id": "kp:network:_1-3-互联网的组成-★★★",
+      "label": "1.3 互联网的组成（★★★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-3-互联网的组成-★★★"
+    },
+    {
+      "id": "kp:network:_1-4-计算机网络在我国的发展-★",
+      "label": "1.4 计算机网络在我国的发展（★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-4-计算机网络在我国的发展-★"
+    },
+    {
+      "id": "kp:network:_1-5-计算机网络的类别-★★",
+      "label": "1.5 计算机网络的类别（★★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-5-计算机网络的类别-★★"
+    },
+    {
+      "id": "kp:network:_1-6-计算机网络的性能-★★★",
+      "label": "1.6 计算机网络的性能（★★★）",
+      "subjectId": "network",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/network.html#_1-6-计算机网络的性能-★★★"
+    },
+    {
+      "id": "kp:c:_1-1-第一个-c-程序",
+      "label": "1.1 第一个 C 程序",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-1-第一个-c-程序"
+    },
+    {
+      "id": "kp:c:_1-2-注释",
+      "label": "1.2 注释",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-2-注释"
+    },
+    {
+      "id": "kp:c:_1-3-关键字",
+      "label": "1.3 关键字",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-3-关键字"
+    },
+    {
+      "id": "kp:c:_1-4-常量",
+      "label": "1.4 常量",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-4-常量"
+    },
+    {
+      "id": "kp:c:_1-5-变量",
+      "label": "1.5 变量",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-5-变量"
+    },
+    {
+      "id": "kp:c:_1-6-输出-printf",
+      "label": "1.6 输出 printf",
+      "subjectId": "c",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/welcome.html#_1-6-输出-printf"
+    },
+    {
+      "id": "kp:java:_1-1-java-程序设计平台-★",
+      "label": "1.1 Java 程序设计平台（★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_1-1-java-程序设计平台-★"
+    },
+    {
+      "id": "kp:java:_1-2-白皮书-11-个关键术语-★★",
+      "label": "1.2 白皮书 11 个关键术语（★★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_1-2-白皮书-11-个关键术语-★★"
+    },
+    {
+      "id": "kp:java:_1-3-java-发展简史与常见误解-★",
+      "label": "1.3 Java 发展简史与常见误解（★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_1-3-java-发展简史与常见误解-★"
+    },
+    {
+      "id": "kp:java:_1-4-jvm-jre-jdk-三者关系-★★★",
+      "label": "1.4 JVM / JRE / JDK 三者关系（★★★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_1-4-jvm-jre-jdk-三者关系-★★★"
+    },
+    {
+      "id": "kp:java:_1-5-白皮书-11-个术语逐条速查-★★",
+      "label": "1.5 白皮书 11 个术语逐条速查（★★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_1-5-白皮书-11-个术语逐条速查-★★"
+    },
+    {
+      "id": "kp:java:_2-1-jdk-安装与配置-★",
+      "label": "2.1 JDK 安装与配置（★）",
+      "subjectId": "java",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/java.html#_2-1-jdk-安装与配置-★"
+    },
+    {
+      "id": "kp:matlab:_1-1-matlab-概貌",
+      "label": "1.1 MATLAB 概貌",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_1-1-matlab-概貌"
+    },
+    {
+      "id": "kp:matlab:_1-2-主要功能",
+      "label": "1.2 主要功能",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_1-2-主要功能"
+    },
+    {
+      "id": "kp:matlab:_1-3-操作界面与搜索路径",
+      "label": "1.3 操作界面与搜索路径",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_1-3-操作界面与搜索路径"
+    },
+    {
+      "id": "kp:matlab:_1-4-命令行基本操作",
+      "label": "1.4 命令行基本操作",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_1-4-命令行基本操作"
+    },
+    {
+      "id": "kp:matlab:_1-5-帮助系统",
+      "label": "1.5 帮助系统",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_1-5-帮助系统"
+    },
+    {
+      "id": "kp:matlab:_2-1-数值数据类型",
+      "label": "2.1 数值数据类型",
+      "subjectId": "matlab",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/matlab.html#_2-1-数值数据类型"
+    },
+    {
+      "id": "kp:database:_1-1-基本概念与数据管理技术的发展-★★",
+      "label": "1.1 基本概念与数据管理技术的发展（★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_1-1-基本概念与数据管理技术的发展-★★"
+    },
+    {
+      "id": "kp:database:_1-2-三级模式结构与两级映像-★★★",
+      "label": "1.2 三级模式结构与两级映像（★★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_1-2-三级模式结构与两级映像-★★★"
+    },
+    {
+      "id": "kp:database:_1-3-数据模型与三个世界-★★",
+      "label": "1.3 数据模型与三个世界（★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_1-3-数据模型与三个世界-★★"
+    },
+    {
+      "id": "kp:database:_2-1-关系模型的基本概念-★★★",
+      "label": "2.1 关系模型的基本概念（★★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_2-1-关系模型的基本概念-★★★"
+    },
+    {
+      "id": "kp:database:_2-2-码与三类完整性约束-★★★",
+      "label": "2.2 码与三类完整性约束（★★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_2-2-码与三类完整性约束-★★★"
+    },
+    {
+      "id": "kp:database:_2-3-关系代数-★★★",
+      "label": "2.3 关系代数（★★★）",
+      "subjectId": "database",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/database.html#_2-3-关系代数-★★★"
+    },
+    {
+      "id": "kp:python:_1-1-数据分析的基本流程",
+      "label": "1.1 数据分析的基本流程",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_1-1-数据分析的基本流程"
+    },
+    {
+      "id": "kp:python:_1-2-ndarray-数组及其特性",
+      "label": "1.2 ndarray 数组及其特性",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_1-2-ndarray-数组及其特性"
+    },
+    {
+      "id": "kp:python:_1-3-ndarray-的数据类型",
+      "label": "1.3 ndarray 的数据类型",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_1-3-ndarray-的数据类型"
+    },
+    {
+      "id": "kp:python:_1-4-ndarray-的常用属性",
+      "label": "1.4 ndarray 的常用属性",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_1-4-ndarray-的常用属性"
+    },
+    {
+      "id": "kp:python:_2-1-创建方法",
+      "label": "2.1 创建方法",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_2-1-创建方法"
+    },
+    {
+      "id": "kp:python:_2-2-索引与切片",
+      "label": "2.2 索引与切片",
+      "subjectId": "python",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/python.html#_2-2-索引与切片"
+    },
+    {
+      "id": "kp:datamining:_0-1-数据挖掘是什么、不是什么",
+      "label": "0.1 数据挖掘是什么、不是什么",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_0-1-数据挖掘是什么、不是什么"
+    },
+    {
+      "id": "kp:datamining:_0-2-课程知识地图与学习路线",
+      "label": "0.2 课程知识地图与学习路线",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_0-2-课程知识地图与学习路线"
+    },
+    {
+      "id": "kp:datamining:_0-3-环境搭建与可复现性",
+      "label": "0.3 环境搭建与可复现性",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_0-3-环境搭建与可复现性"
+    },
+    {
+      "id": "kp:datamining:_0-4-可复现与工程实践清单",
+      "label": "0.4 可复现与工程实践清单",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_0-4-可复现与工程实践清单"
+    },
+    {
+      "id": "kp:datamining:_1-1-数据收集过程",
+      "label": "1.1 数据收集过程",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_1-1-数据收集过程"
+    },
+    {
+      "id": "kp:datamining:_1-2-数据的类型-★★★-最易考",
+      "label": "1.2 数据的类型（★★★，最易考）",
+      "subjectId": "datamining",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/datamining.html#_1-2-数据的类型-★★★-最易考"
+    },
+    {
+      "id": "kp:ml:_1-1-为什么需要机器学习",
+      "label": "1.1 为什么需要机器学习",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_1-1-为什么需要机器学习"
+    },
+    {
+      "id": "kp:ml:_1-2-python-与-scikit-learn-生态",
+      "label": "1.2 Python 与 scikit-learn 生态",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_1-2-python-与-scikit-learn-生态"
+    },
+    {
+      "id": "kp:ml:_1-3-scikit-learn-估计器接口-★",
+      "label": "1.3 scikit-learn 估计器接口（★）",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_1-3-scikit-learn-估计器接口-★"
+    },
+    {
+      "id": "kp:ml:_1-4-第一个应用-鸢尾花分类",
+      "label": "1.4 第一个应用：鸢尾花分类",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_1-4-第一个应用-鸢尾花分类"
+    },
+    {
+      "id": "kp:ml:_1-5-易错点",
+      "label": "1.5 易错点",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_1-5-易错点"
+    },
+    {
+      "id": "kp:ml:_2-1-分类与回归",
+      "label": "2.1 分类与回归",
+      "subjectId": "ml",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/ml.html#_2-1-分类与回归"
+    },
+    {
+      "id": "kp:mltheory:_1-1-什么是机器学习",
+      "label": "1.1 什么是机器学习",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-1-什么是机器学习"
+    },
+    {
+      "id": "kp:mltheory:_1-2-经验风险最小化与归纳偏好",
+      "label": "1.2 经验风险最小化与归纳偏好",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-2-经验风险最小化与归纳偏好"
+    },
+    {
+      "id": "kp:mltheory:_1-3-偏差-方差分解-★★★",
+      "label": "1.3 偏差-方差分解（★★★）",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-3-偏差-方差分解-★★★"
+    },
+    {
+      "id": "kp:mltheory:_1-4-偏差-方差分解的严格证明",
+      "label": "1.4 偏差-方差分解的严格证明",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-4-偏差-方差分解的严格证明"
+    },
+    {
+      "id": "kp:mltheory:_1-5-vc-维与模型容量",
+      "label": "1.5 VC 维与模型容量",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-5-vc-维与模型容量"
+    },
+    {
+      "id": "kp:mltheory:_1-6-联邦学习与数据隐私",
+      "label": "1.6 联邦学习与数据隐私",
+      "subjectId": "mltheory",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/mltheory.html#_1-6-联邦学习与数据隐私"
+    }
+  ],
+  "relations": [
+    {
+      "from": "kp:math:_1-1-函数的基本概念",
+      "to": "kp:math:_1-2-极限的定义与性质",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:math:_1-2-极限的定义与性质",
+      "to": "kp:math:_1-3-泰勒公式",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:math:_1-3-泰勒公式",
+      "to": "kp:math:_1-4-连续与间断点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:math:_1-4-连续与间断点",
+      "to": "kp:math:_1-5-极限严格化的三个层次",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:math:_1-5-极限严格化的三个层次",
+      "to": "kp:math:_2-1-导数的定义与几何意义",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:micro:_1-1-稀缺、选择与机会成本",
+      "to": "kp:micro:_1-2-研究方法与两类命题",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:micro:_1-2-研究方法与两类命题",
+      "to": "kp:micro:_1-3-对理性人假定的检验与行为经济学",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:micro:_1-3-对理性人假定的检验与行为经济学",
+      "to": "kp:micro:_2-1-需求、供给与需求定理",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:micro:_2-1-需求、供给与需求定理",
+      "to": "kp:micro:_2-2-均衡价格与比较静态",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:micro:_2-2-均衡价格与比较静态",
+      "to": "kp:micro:_2-3-弹性-本章最重要",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:macro:_1-1-研究对象与基本问题",
+      "to": "kp:macro:_1-2-流派演进-记住「谁反对谁」",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:macro:_1-2-流派演进-记住「谁反对谁」",
+      "to": "kp:macro:_1-3-分析方法",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:macro:_1-3-分析方法",
+      "to": "kp:macro:_1-4-易错点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:macro:_1-4-易错点",
+      "to": "kp:macro:_2-1-gdp-的定义与内涵",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:macro:_2-1-gdp-的定义与内涵",
+      "to": "kp:macro:_2-2-三种核算方法",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econometrics:_1-1-什么是计量经济学-★★",
+      "to": "kp:econometrics:_1-2-计量经济学方法论-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econometrics:_1-2-计量经济学方法论-★★★",
+      "to": "kp:econometrics:_1-3-数据类型-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econometrics:_1-3-数据类型-★★★",
+      "to": "kp:econometrics:_1-4-模型、软件与工作流-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econometrics:_1-4-模型、软件与工作流-★★",
+      "to": "kp:econometrics:_1-5-软件实操速查-stata-r-python",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econometrics:_1-5-软件实操速查-stata-r-python",
+      "to": "kp:econometrics:_2-1-概率、随机变量与常用分布-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:interest:_1-1-累积函数与实际利率-★★★",
+      "to": "kp:interest:_1-7-易错点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:interest:_1-7-易错点",
+      "to": "kp:interest:_2-1-年金现值-★★★-全书地基",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:interest:_2-1-年金现值-★★★-全书地基",
+      "to": "kp:interest:_2-4-年金在任意时点上的值-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:interest:_2-4-年金在任意时点上的值-★★★",
+      "to": "kp:interest:_3-1-递增年金-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:interest:_3-1-递增年金-★★★",
+      "to": "kp:interest:_4-1-收益率与净现值-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_1-1-财务报告目标、基本假设与会计基础",
+      "to": "kp:accounting:_1-2-会计信息质量要求-8-项",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_1-2-会计信息质量要求-8-项",
+      "to": "kp:accounting:_1-3-会计要素与计量属性",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_1-3-会计要素与计量属性",
+      "to": "kp:accounting:_2-1-初始计量",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_2-1-初始计量",
+      "to": "kp:accounting:_2-2-发出存货的计量",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_2-2-发出存货的计量",
+      "to": "kp:accounting:_2-3-期末计量与跌价准备",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:audit:_1-1-审计的概念与保证程度",
+      "to": "kp:audit:_1-2-审计要素",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:audit:_1-2-审计要素",
+      "to": "kp:audit:_1-3-审计目标与认定",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:audit:_1-3-审计目标与认定",
+      "to": "kp:audit:_1-4-审计基本要求",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:audit:_1-4-审计基本要求",
+      "to": "kp:audit:_1-5-审计风险",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:audit:_1-5-审计风险",
+      "to": "kp:audit:_1-6-审计过程",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:tax:_1-1-税收与税法",
+      "to": "kp:tax:_1-2-税法原则-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:tax:_1-2-税法原则-★★",
+      "to": "kp:tax:_1-3-税法-种-要素-11-项",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:tax:_1-3-税法-种-要素-11-项",
+      "to": "kp:tax:_1-4-税收立法与我国税法体系",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:tax:_1-4-税收立法与我国税法体系",
+      "to": "kp:tax:_1-5-税收执法",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:tax:_1-5-税收执法",
+      "to": "kp:tax:_2-1-增值税类型与特点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econlaw:_1-1-法的概念与特征-★",
+      "to": "kp:econlaw:_1-2-法律体系与法的渊源-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econlaw:_1-2-法律体系与法的渊源-★★",
+      "to": "kp:econlaw:_1-3-法律规范与法律关系-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econlaw:_1-3-法律规范与法律关系-★★",
+      "to": "kp:econlaw:_1-4-全面依法治国与市场经济的法律调整-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econlaw:_1-4-全面依法治国与市场经济的法律调整-★",
+      "to": "kp:econlaw:_2-1-民事法律行为概述-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:econlaw:_2-1-民事法律行为概述-★★",
+      "to": "kp:econlaw:_2-2-民事法律行为的效力体系-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finmgr:_1-1-财务管理的主要内容-★",
+      "to": "kp:finmgr:_1-2-财务管理目标与利益相关者要求-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finmgr:_1-2-财务管理目标与利益相关者要求-★★",
+      "to": "kp:finmgr:_1-3-财务管理的基础概念和基本理论-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finmgr:_1-3-财务管理的基础概念和基本理论-★★",
+      "to": "kp:finmgr:_1-4-金融工具与金融市场-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finmgr:_1-4-金融工具与金融市场-★★",
+      "to": "kp:finmgr:_1-5-跨国财务管理-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finmgr:_1-5-跨国财务管理-★",
+      "to": "kp:finmgr:_2-1-财务比率分析-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:strategy:_1-1-公司战略的三种定义-★★",
+      "to": "kp:strategy:_1-2-公司的使命与目标-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:strategy:_1-2-公司的使命与目标-★★",
+      "to": "kp:strategy:_1-3-公司战略的三个层次",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:strategy:_1-3-公司战略的三个层次",
+      "to": "kp:strategy:_1-4-战略管理过程与特征",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:strategy:_1-4-战略管理过程与特征",
+      "to": "kp:strategy:_1-5-战略创新管理",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:strategy:_1-5-战略创新管理",
+      "to": "kp:strategy:_1-6-利益相关者与权力",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finance:_0-1-金融的四个特征",
+      "to": "kp:finance:_0-2-金融系统的构成与功能",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finance:_0-2-金融系统的构成与功能",
+      "to": "kp:finance:_0-3-易错点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finance:_0-3-易错点",
+      "to": "kp:finance:_1-1-货币的起源与形态演变",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finance:_1-1-货币的起源与形态演变",
+      "to": "kp:finance:_1-2-货币的职能-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:finance:_1-2-货币的职能-★",
+      "to": "kp:finance:_1-3-货币制度的内涵与构成要素",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:securities:_1-1-债券-★★-名词解释高频",
+      "to": "kp:securities:_1-2-货币时间价值与债券收益率-★★★-计算题",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:securities:_1-2-货币时间价值与债券收益率-★★★-计算题",
+      "to": "kp:securities:_1-3-股票-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:securities:_1-3-股票-★★★",
+      "to": "kp:securities:_1-4-证券投资基金-★★-名词解释",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:securities:_1-4-证券投资基金-★★-名词解释",
+      "to": "kp:securities:_1-5-金融衍生工具-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:securities:_1-5-金融衍生工具-★★★",
+      "to": "kp:securities:_1-6-另类投资工具",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datastructure:_1-1-数据结构的研究内容-★",
+      "to": "kp:datastructure:_1-2-基本概念和术语-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datastructure:_1-2-基本概念和术语-★★",
+      "to": "kp:datastructure:_1-3-抽象数据类型-adt-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datastructure:_1-3-抽象数据类型-adt-★★",
+      "to": "kp:datastructure:_1-4-算法和算法分析-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datastructure:_1-4-算法和算法分析-★★★",
+      "to": "kp:datastructure:_2-1-定义与特点-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datastructure:_2-1-定义与特点-★★",
+      "to": "kp:datastructure:_2-2-顺序存储——顺序表-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:coa:_1-1-计算机的功能与特性-★",
+      "to": "kp:coa:_1-2-计算机发展历程-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:coa:_1-2-计算机发展历程-★",
+      "to": "kp:coa:_1-3-计算机系统的组成-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:coa:_1-3-计算机系统的组成-★★★",
+      "to": "kp:coa:_1-4-计算机系统的层次化结构-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:coa:_1-4-计算机系统的层次化结构-★★★",
+      "to": "kp:coa:_1-5-计算机系统性能评价-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:coa:_1-5-计算机系统性能评价-★★★",
+      "to": "kp:coa:_1-6-概念辨析与现代视角",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:os:_1-1-目标、作用与发展动力-★★",
+      "to": "kp:os:_1-2-操作系统发展过程-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:os:_1-2-操作系统发展过程-★★★",
+      "to": "kp:os:_1-3-四大基本特性-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:os:_1-3-四大基本特性-★★★",
+      "to": "kp:os:_1-4-运行环境-双模式、中断与内核-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:os:_1-4-运行环境-双模式、中断与内核-★★★",
+      "to": "kp:os:_1-5-主要功能与系统调用-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:os:_1-5-主要功能与系统调用-★★★",
+      "to": "kp:os:_1-6-操作系统结构-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:network:_1-1-计算机网络在信息时代中的作用-★",
+      "to": "kp:network:_1-2-互联网概述-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:network:_1-2-互联网概述-★★",
+      "to": "kp:network:_1-3-互联网的组成-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:network:_1-3-互联网的组成-★★★",
+      "to": "kp:network:_1-4-计算机网络在我国的发展-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:network:_1-4-计算机网络在我国的发展-★",
+      "to": "kp:network:_1-5-计算机网络的类别-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:network:_1-5-计算机网络的类别-★★",
+      "to": "kp:network:_1-6-计算机网络的性能-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:c:_1-1-第一个-c-程序",
+      "to": "kp:c:_1-2-注释",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:c:_1-2-注释",
+      "to": "kp:c:_1-3-关键字",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:c:_1-3-关键字",
+      "to": "kp:c:_1-4-常量",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:c:_1-4-常量",
+      "to": "kp:c:_1-5-变量",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:c:_1-5-变量",
+      "to": "kp:c:_1-6-输出-printf",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:java:_1-1-java-程序设计平台-★",
+      "to": "kp:java:_1-2-白皮书-11-个关键术语-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:java:_1-2-白皮书-11-个关键术语-★★",
+      "to": "kp:java:_1-3-java-发展简史与常见误解-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:java:_1-3-java-发展简史与常见误解-★",
+      "to": "kp:java:_1-4-jvm-jre-jdk-三者关系-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:java:_1-4-jvm-jre-jdk-三者关系-★★★",
+      "to": "kp:java:_1-5-白皮书-11-个术语逐条速查-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:java:_1-5-白皮书-11-个术语逐条速查-★★",
+      "to": "kp:java:_2-1-jdk-安装与配置-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:matlab:_1-1-matlab-概貌",
+      "to": "kp:matlab:_1-2-主要功能",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:matlab:_1-2-主要功能",
+      "to": "kp:matlab:_1-3-操作界面与搜索路径",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:matlab:_1-3-操作界面与搜索路径",
+      "to": "kp:matlab:_1-4-命令行基本操作",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:matlab:_1-4-命令行基本操作",
+      "to": "kp:matlab:_1-5-帮助系统",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:matlab:_1-5-帮助系统",
+      "to": "kp:matlab:_2-1-数值数据类型",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:database:_1-1-基本概念与数据管理技术的发展-★★",
+      "to": "kp:database:_1-2-三级模式结构与两级映像-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:database:_1-2-三级模式结构与两级映像-★★★",
+      "to": "kp:database:_1-3-数据模型与三个世界-★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:database:_1-3-数据模型与三个世界-★★",
+      "to": "kp:database:_2-1-关系模型的基本概念-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:database:_2-1-关系模型的基本概念-★★★",
+      "to": "kp:database:_2-2-码与三类完整性约束-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:database:_2-2-码与三类完整性约束-★★★",
+      "to": "kp:database:_2-3-关系代数-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:python:_1-1-数据分析的基本流程",
+      "to": "kp:python:_1-2-ndarray-数组及其特性",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:python:_1-2-ndarray-数组及其特性",
+      "to": "kp:python:_1-3-ndarray-的数据类型",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:python:_1-3-ndarray-的数据类型",
+      "to": "kp:python:_1-4-ndarray-的常用属性",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:python:_1-4-ndarray-的常用属性",
+      "to": "kp:python:_2-1-创建方法",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:python:_2-1-创建方法",
+      "to": "kp:python:_2-2-索引与切片",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datamining:_0-1-数据挖掘是什么、不是什么",
+      "to": "kp:datamining:_0-2-课程知识地图与学习路线",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datamining:_0-2-课程知识地图与学习路线",
+      "to": "kp:datamining:_0-3-环境搭建与可复现性",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datamining:_0-3-环境搭建与可复现性",
+      "to": "kp:datamining:_0-4-可复现与工程实践清单",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datamining:_0-4-可复现与工程实践清单",
+      "to": "kp:datamining:_1-1-数据收集过程",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:datamining:_1-1-数据收集过程",
+      "to": "kp:datamining:_1-2-数据的类型-★★★-最易考",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:ml:_1-1-为什么需要机器学习",
+      "to": "kp:ml:_1-2-python-与-scikit-learn-生态",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:ml:_1-2-python-与-scikit-learn-生态",
+      "to": "kp:ml:_1-3-scikit-learn-估计器接口-★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:ml:_1-3-scikit-learn-估计器接口-★",
+      "to": "kp:ml:_1-4-第一个应用-鸢尾花分类",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:ml:_1-4-第一个应用-鸢尾花分类",
+      "to": "kp:ml:_1-5-易错点",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:ml:_1-5-易错点",
+      "to": "kp:ml:_2-1-分类与回归",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:mltheory:_1-1-什么是机器学习",
+      "to": "kp:mltheory:_1-2-经验风险最小化与归纳偏好",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:mltheory:_1-2-经验风险最小化与归纳偏好",
+      "to": "kp:mltheory:_1-3-偏差-方差分解-★★★",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:mltheory:_1-3-偏差-方差分解-★★★",
+      "to": "kp:mltheory:_1-4-偏差-方差分解的严格证明",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:mltheory:_1-4-偏差-方差分解的严格证明",
+      "to": "kp:mltheory:_1-5-vc-维与模型容量",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:mltheory:_1-5-vc-维与模型容量",
+      "to": "kp:mltheory:_1-6-联邦学习与数据隐私",
+      "type": "related_to"
+    }
+  ]
+}

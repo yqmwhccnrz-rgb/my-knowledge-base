@@ -62,9 +62,38 @@ const byType = graph.edges.reduce((a, e) => { a[e.type] = (a[e.type] || 0) + 1; 
 console.log('关系分布:', Object.entries(byType).map(([k, v]) => `${k}=${v}`).join(' '))
 if (warnings.length) warnings.forEach((w) => console.log('WARN ' + w))
 if (cycles.length) cycles.forEach((c) => errors.push(`前置关系循环: ${c}`))
+
+// ---------- P1-2 知识点级图谱（文件可选） ----------
+const kpFile = path.join(dataDir, 'knowledge-points.json')
+let kpStats = null
+if (fs.existsSync(kpFile)) {
+  const kp = JSON.parse(fs.readFileSync(kpFile, 'utf8'))
+  const KP_TYPES = ['prerequisite', 'derived_from', 'application', 'contrast', 'related_to']
+  const kpIds = new Set()
+  const allNodes = [...(kp.chapters || []), ...(kp.knowledgePoints || [])]
+  const allSubjects = new Set(subjects.map((s) => s.id))
+  for (const [i, n] of allNodes.entries()) {
+    if (!n.id) errors.push(`knowledge-points 节点[${i}]: 缺 id`)
+    if (kpIds.has(n.id)) errors.push(`knowledge-points 节点[${i}]: id 重复 ${n.id}`)
+    kpIds.add(n.id)
+    if (!n.label) errors.push(`knowledge-points 节点[${i}]: 缺 label`)
+    if (!allSubjects.has(n.subjectId)) errors.push(`knowledge-points 节点[${i}]: subjectId 未登记 ${n.subjectId}`)
+    if (typeof n.notePath !== 'string' || !n.notePath.startsWith('/notes/') || !n.notePath.includes('#')) {
+      errors.push(`knowledge-points 节点[${i}]: notePath 缺笔记或锚点 ${n.notePath}`)
+    }
+  }
+  for (const [i, r] of (kp.relations || []).entries()) {
+    if (!kpIds.has(r.from)) errors.push(`knowledge-points 关系[${i}]: from 不存在 ${r.from}`)
+    if (!kpIds.has(r.to)) errors.push(`knowledge-points 关系[${i}]: to 不存在 ${r.to}`)
+    if (!KP_TYPES.includes(r.type)) errors.push(`knowledge-points 关系[${i}]: 类型非法 ${r.type}`)
+  }
+  kpStats = { chapters: (kp.chapters || []).length, points: (kp.knowledgePoints || []).length, relations: (kp.relations || []).length }
+  console.log(`知识点级图谱: ${kpStats.chapters} 章节 / ${kpStats.points} 知识点 / ${kpStats.relations} 关系`)
+}
+
 if (errors.length) {
   errors.slice(0, 30).forEach((e) => console.error('ERROR ' + e))
   console.error(`\n校验失败：${errors.length} 个错误`)
   process.exit(1)
 }
-console.log('校验通过：节点有效、关系合法、无前置循环')
+console.log('校验通过：节点有效、关系合法、无前置循环' + (kpStats ? '、知识点图谱结构有效' : ''))
