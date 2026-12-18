@@ -27,12 +27,13 @@ export async function readJSON(kv, key, fallback) {
   }
 }
 
-export function json(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: {
-      'content-type': 'application/json; charset=utf-8',
-      'X-Content-Type-Options': 'nosniff'
-    }
-  })
+export function json(data, status = 200, setCookie = null) {
+  const headers = {
+    'content-type': 'application/json; charset=utf-8',
+    'X-Content-Type-Options': 'nosniff'
+  }
+  if (setCookie) headers['Set-Cookie'] = setCookie
+  return new Response(JSON.stringify(data), { status, headers })
 }
+
+export const unauthorized = () => json({ error: 'unauthorized' }, 401)

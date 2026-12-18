@@ -1,4 +1,5 @@
-import { getUserId, readJSON, json } from '../_helpers.js'
+import { readJSON, json, unauthorized } from '../_helpers.js'
+import { resolveIdentity } from '../_auth.js'
 
 const MAX = 50
 // 笔记 ID 合法格式：首字母 + 最多 63 位字母、数字、下划线或连字符；也允许 'all'。
@@ -6,12 +7,14 @@ const NOTE_RE = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/
 
 export async function onRequest(context) {
   const { request, env } = context
-  const userId = getUserId(request)
+  const identity = await resolveIdentity(request, env)
+  if (identity.rejected || !identity.userId) return unauthorized()
+  const userId = identity.userId
   const key = 'rec:' + userId
 
   if (request.method === 'GET') {
     const records = await readJSON(env.KB_KV, key, [])
-    return json(records)
+    return json(records, 200, identity.setCookie)
   }
 
   if (request.method === 'POST') {
@@ -40,7 +43,7 @@ export async function onRequest(context) {
     records.unshift(record)
     if (records.length > MAX) records = records.slice(0, MAX)
     await env.KB_KV.put(key, JSON.stringify(records))
-    return json({ records })
+    return json({ records }, 200, identity.setCookie)
   }
 
   return json({ error: 'method not allowed' }, 405)
