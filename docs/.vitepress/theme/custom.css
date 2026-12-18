@@ -1584,3 +1584,13 @@ html.dark .vp-doc .kb-answer > p:first-child > strong:first-child {
     color: #111 !important;
   }
 }
+
+/* 768–959px：导航项过多会撑破顶栏。隐藏新增的三个工具入口，
+   它们仍可从首页「学习工作台」进入，功能不丢失。 */
+@media (min-width: 768px) and (max-width: 959px) {
+  .VPNavBarMenuLink[href="/search.html"],
+  .VPNavBarMenuLink[href="/mistakes.html"],
+  .VPNavBarMenuLink[href="/graph.html"] {
+    display: none;
+  }
+}

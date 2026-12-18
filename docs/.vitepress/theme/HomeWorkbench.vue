@@ -29,6 +29,27 @@ const entries = [
     link: '/listening.html',
     icon: '♪',
     tag: '训练'
+  },
+  {
+    title: '知识检索',
+    desc: '按关键词检索笔记标题、标签与章节，结果附来源链接',
+    link: '/search.html',
+    icon: '搜',
+    tag: '工具'
+  },
+  {
+    title: '错题本',
+    desc: '本机记录答错的题，按科目筛选、标记掌握（不上传）',
+    link: '/mistakes.html',
+    icon: '✗',
+    tag: '复习'
+  },
+  {
+    title: '知识图谱',
+    desc: '查看课程间的前置与关联关系，跳转对应笔记',
+    link: '/graph.html',
+    icon: '◇',
+    tag: '工具'
   }
 ]
 </script>
