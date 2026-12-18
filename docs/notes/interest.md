@@ -1544,10 +1544,22 @@ $$
 | 模型 | 利息力设定 | 特点 / 用途 |
 | --- | --- | --- |
 | **确定利率** | $\delta(t)$ 为已知函数 | 本书主体，折现因子 $v(t)=e^{-\int_0^t\delta(s)\,ds}$ 确定 |
-| **短期利率随机模型** | $d r_t=a(b-r_t)\,dt+\sigma\,dW_t$（Vasicek，均值回复）；或 $d r_t=a(b-r_t)\,dt+\sigma\sqrt{r_t}\,dW_t$（CIR） | $r_t$ 是瞬时短期利率，$dW_t$ 是布朗运动；CIR 的扩散项为 $\sigma\sqrt{r_t}$，且需满足 Feller 条件 $2ab\ge\sigma^2$ 才能保证 $r_t\ge0$（利率非负）；债券价格 $P(t,T)=E[\exp(-\int_t^T r_s ds)]$ 成为**期望**而非确定值 |
+| **短期利率随机模型** | $d r_t=a(b-r_t)\,dt+\sigma\,dW_t$（Vasicek，均值回复）；或 $d r_t=a(b-r_t)\,dt+\sigma\sqrt{r_t}\,dW_t$（CIR） | $r_t$ 是瞬时短期利率，$dW_t$ 是布朗运动，$a,b,\sigma>0$；债券价格 $P(t,T)=E[\exp(-\int_t^T r_s ds)]$ 成为**期望**而非确定值 |
 | **二叉树利率模型** | 利率在每期按概率向上/向下（如 $r\to r\cdot u$ 或 $r\cdot d$），**风险中性概率**定价 | 与 [证券投资学](/notes/securities.html) 的股票二叉树同构，只是把"股价"换成"利率"，逐节点折现求债券价格 |
 
 **核心变化**：确定利率下 $P=\sum R_t v^{t}$ 是简单的贴现和；随机利率下折现因子本身随机，价格要用**风险中性期望** $P=E^{Q}[\,\text{贴现现金流}\,]$，并引入**利率风险的市场价格**才能唯一确定（否则不完备市场无唯一价格）。这也是金融工程"无套利定价"的起点。
+
+::: warning CIR 的「非负」与 Feller 条件（易混淆，务必区分）
+CIR 模型 $dr_t=a(b-r_t)dt+\sigma\sqrt{r_t}\,dW_t$（$a,b,\sigma>0$）要分清两层结论：
+
+- **非负性由平方根扩散项保证**：当 $r_t\to0$ 时扩散项 $\sigma\sqrt{r_t}\to0$，随机扰动被压制，漂移项 $a(b-r_t)>0$ 把利率推回正值。因此对任意正的 $a,b,\sigma$，只要初值 $r_0\ge0$，利率**始终非负、不会变负**——这**不需要**任何额外条件。
+- **Feller 条件 $2ab\ge\sigma^2$ 保证的是更强的「零边界不可达」**：给定 $r_0>0$，过程几乎必然永不触及 0（严格为正）。
+- **若 $2ab<\sigma^2$**：过程**依然非负**（绝不为负），但**可以触及零边界**；此时零是非吸收的反射型边界，触及后会被漂移推回。
+
+一句话记法：平方根项管「不为负」，Feller 条件管「不碰零」。不要把 Feller 条件说成"利率非负的前提"——这是常见误述。
+
+来源：Cox–Ingersoll–Ross (1985), *Econometrica* 53(2):385–407；Hull《Options, Futures, and Other Derivatives》；[CIR model 综述](https://en.wikipedia.org/wiki/Cox%E2%80%93Ingersoll%E2%80%93Ross_model)（"will never touch zero if $2ab\ge\sigma^2$; otherwise it can occasionally touch the zero point"）。
+:::
 
 ::: tip 与本书的衔接
 - 第 3 章一般现金流 $PV_0=\int_a^b p(t)e^{-\int_0^t\delta(s)ds}dt$ 把 $\delta$ 换成随机过程 $r_t$ 再加期望，就是随机利率定价的雏形。

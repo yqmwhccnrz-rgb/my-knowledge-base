@@ -20,6 +20,14 @@ const err = (msg) => errors.push(msg)
 const warn = (msg) => warnings.push(msg)
 const nonEmpty = (v) => v !== undefined && v !== null && String(v).trim() !== ''
 
+// 危险 HTML：只拦截真正可能注入/破坏渲染的标签，避免把 C 的 #include <stdio.h>
+// 与 Java 泛型 List<String> 误判为 HTML（后者是题库里合法内容）。
+// 标签名用小写：Java 泛型 List<Object> / List<String> 的类型名首字母大写，不会被误判。
+const DANGEROUS_HTML = /<\s*(script|iframe|object|embed|link|style|img|svg)\b[^>]*>|on(error|load|click)\s*=/
+// 知识点 ID 格式（P0-3 可选字段；当前题库尚未普及，存在时才校验格式）
+const KP_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const stemIndex = new Map() // 题干 -> [id]，用于重复题检测（警告，不阻断）
+
 // ---------- questions.json ----------
 const seen = new Set()
 const ANSWER_TYPE = {
@@ -58,8 +66,33 @@ for (const [i, q] of questions.entries()) {
   }
   if (t === 'program' && (!Array.isArray(q.blanks) || q.blanks.length === 0)) err(`${at}: program 缺 blanks`)
   if (!nonEmpty(q.explanation)) warn(`${at}: 解析为空`)
+
+  // P0-3 补充校验：危险 HTML（真注入风险才报错）
+  const stem = String(q.question || '')
+  if (DANGEROUS_HTML.test(stem)) err(`${at}: 题干含危险 HTML 标签`)
+  if (q.explanation && DANGEROUS_HTML.test(String(q.explanation))) err(`${at}: 解析含危险 HTML 标签`)
+
+  // knowledgePointId 为可选字段：一旦填写须符合稳定 ID 格式（为 P1-2 知识点级图谱预留）
+  if (q.knowledgePointId !== undefined &&
+      (typeof q.knowledgePointId !== 'string' || !KP_ID_RE.test(q.knowledgePointId))) {
+    err(`${at}: knowledgePointId 格式非法 (${String(q.knowledgePointId)})`)
+  }
+
+  // 重复题干：可能是选项/答案不同的合法变体，仅警告供人工核验，不阻断
+  const key = stem.trim()
+  if (key) {
+    if (!stemIndex.has(key)) stemIndex.set(key, [])
+    stemIndex.get(key).push(q.id)
+  }
 }
 function topicOrBlank(x) { return x }
+
+// 汇总重复题干（P0-3）
+const dupGroups = [...stemIndex.values()].filter((ids) => ids.length > 1)
+if (dupGroups.length) {
+  dupGroups.slice(0, 10).forEach((ids) => warn(`题干重复（疑似变体题，需人工核验）：${ids.join(', ')}`))
+  if (dupGroups.length > 10) warn(`... 另有 ${dupGroups.length - 10} 组重复题干`)
+}
 
 // ---------- reading.json ----------
 const readingStats = {}
