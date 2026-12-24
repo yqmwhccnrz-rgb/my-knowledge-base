@@ -1096,6 +1096,21 @@ int (*fp)(int, int) = max;   /* 指向函数的指针：括号不能省；fp(3,5
 int **pp = &p;               /* 指向指针的指针（多级指针）：*pp 是 p，**pp 是 p 所指的值 */
 ```
 
+::: tip 补充 · 指针数组 / 数组指针 / 函数指针（必考辨析）
+```c
+int a = 1, b = 2, arr[2] = {3, 4};
+int *p[2] = {&a, &b};        /* 指针数组：元素是 int*，sizeof(p) = 2*sizeof(int*) */
+int (*q)[2] = &arr;          /* 数组指针：指向含 2 个 int 的数组，sizeof(*q) = 2*sizeof(int) */
+int (*fp)(int, int) = add;   /* 函数指针：指向返回 int、参数 (int, int) 的函数 */
+int sum = (*fp)(1, 2);       /* 等价于 fp(1, 2) */
+```
+- **优先级口诀**：`[]`、`()` 优先级高于 `*`。`int *p[3]` 先与 `[]` 结合 → **数组**，元素是指针（指针数组）；`int (*p)[3]` 先与 `*` 结合 → **指针**，指向含 3 个 int 的数组（数组指针）；`int (*f[3])()` 是数组，每个元素是函数指针。
+- **数组形参真相**：`void f(int a[10])` 与 `void f(int *a)` 完全等价，`sizeof(a)` 得到的是指针大小；传二维数组须写 `void f(int a[][4], int row)`。
+- **函数指针用途**：回调与策略注入——`void process(int a[], int n, void (*action)(int))`；标准库 `qsort(arr, n, sizeof *arr, cmp)`，`cmp` 返回负/0/正。函数名在表达式中退化为函数指针（`add` 与 `&add` 同值）。
+- **`char *argv[]`** 即指针数组；`char (*p)[10]` 是指向字符数组的指针。`void *` 与对象指针可互转但不可直接解引用/算术，函数指针与对象指针的互转并非标准保证。
+:::
+
+
 ### 6.8 动态内存分配
 
 ```c
@@ -1507,6 +1522,29 @@ void set_date(Date *p, int y, int m, int d) {
     p->day   = d;
 }
 ```
+
+::: tip 补充 · 单链表：结构体 + 指针的经典应用
+```c
+struct Node { int val; struct Node *next; };
+/* 头插法建表 */
+struct Node *push(struct Node *head, int v) {
+    struct Node *n = malloc(sizeof *n);
+    if (!n) return head;                 /* 失败时不丢原表头 */
+    n->val = v; n->next = head;
+    return n;
+}
+/* 遍历与逆序（三指针就地反转） */
+struct Node *reverse(struct Node *h) {
+    struct Node *prev = NULL, *cur = h, *nxt;
+    while (cur) { nxt = cur->next; cur->next = prev; prev = cur; cur = nxt; }
+    return prev;
+}
+```
+- **删除必须拿到前驱**：`prev->next = cur->next; free(cur);`；删除头节点需修改 `head` 本身 → 函数应返回新头或传 `struct Node **head`。
+- **快慢指针**：快指针每次两步、慢指针一步，用于找中点、找倒数第 k 个节点、判环（快慢相遇则有环，再从头与相遇点同速走交于入环点）。
+- **释放**：须先存 `next` 再 `free(cur)`，否则释放后访问 `cur->next` 是释放后使用（UB）；链表不保证一片连续内存，不能用 `sizeof` 推算长度。
+:::
+
 
 ### 9.4 内存对齐
 

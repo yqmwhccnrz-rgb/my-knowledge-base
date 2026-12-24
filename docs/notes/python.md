@@ -207,7 +207,7 @@ print(y.mean(axis=1))
 
 - **矩阵乘法**：用 `@` 符号（不是 `*`，`*` 是逐元素乘）：`a @ b`。
 
-## 2.4 视图与拷贝（极易踩坑）
+### 2.4 视图与拷贝（极易踩坑）
 
 ::: danger 易错点 · 切片返回「视图」
 numpy 里切片返回的是原数组的视图（view），共享同一块内存；而花式索引（整数数组）和布尔索引返回的是拷贝（copy），相互独立。改了视图，原数组也会跟着变——这常常让人困惑。
@@ -414,7 +414,7 @@ df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
 :::
 
 
-## 5.2 属性与访问数据
+### 5.2 属性与访问数据
 
 | 属性 / 方法 | 含义 | 示例 |
 | --- | --- | --- |
@@ -614,6 +614,23 @@ sns.pairplot(df)                   # 两两散点图矩阵
 > `plt.subplots()` 返回 `(fig, axes)`，`axes` 是二维数组；`twinx()` 用于在同一张图里画量纲不同的两条曲线。seaborn 基于 matplotlib，能直接用 DataFrame 列名绘图，统计图形更省代码。
 
 ---
+
+### 7.3 补充 · 正则提取、滚动计算、分箱与分组变换（★★）
+
+| 场景 | 常用写法 | 要点 |
+| --- | --- | --- |
+| 正则提取 | `s.str.extract(r'(\d+)')`、`re.findall(r'...', text)` | 括号为捕获组；`*` 贪婪、加 `?` 非贪婪；`str.contains(..., regex=True)` 注意转义 |
+| 文本替换 | `s.str.replace(r'\s+', '', regex=True)` | 对 Series 使用；显式写 `regex=True` 避免版本差异 |
+| 分箱 | `pd.cut(s, bins=[0,18,35,60,100], labels=...)` | 默认右闭左开，第一组含最小值加 `include_lowest=True` |
+| 等频分箱 | `pd.qcut(s, 4, labels=False)` | 按分位数切四等份；分位点重复时会报错可改秩次或 `duplicates='drop'` |
+| 滚动窗口 | `s.rolling(7).mean()`、`.std()`、`.sum()` | 前 `window-1` 行为 NaN；`min_periods` 控制最少样本；先按时间排序 |
+| 扩展窗口 | `s.expanding().mean()` | 从首行起累计；与滚动区别在于窗口不固定 |
+| 重采样 | `s.resample('ME').sum()`（pandas 2.2+；旧版用 `'M'`） | 需 `DatetimeIndex`；`'QE'` 季度、`'YE'` 年 |
+| 分组变换 | `df.groupby('k')['v'].transform('mean')` | 返回与原表等长，可直接 `df['v_std']=...`；`agg` 是汇总、`apply` 更灵活 |
+| 缺失填充 | `df['v'].ffill()` / `bfill()`、`fillna(method='ffill')` | 时序前向填充；组内 `groupby('k')['v'].ffill()` |
+| 绘图中文 | `plt.rcParams['font.sans-serif']=['SimHei','Arial Unicode MS']`；`plt.rcParams['axes.unicode_minus']=False` | 解决中文方框与负号显示 |
+
+**易错**：`cut` 默认右闭（第一组可能不含最小值）；`rolling` 的首部 NaN 不是错误；`transform` 返回的是对齐原索引的 Series，不能直接赋值汇总表；`resample` 前必须把日期设为索引或使用 `on=` 参数。
 
 ## 第8章 易错点汇总
 

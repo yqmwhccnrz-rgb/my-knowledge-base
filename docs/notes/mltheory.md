@@ -298,6 +298,16 @@ $H=X^{T}RX$ 半正定；当特征完全共线或数据线性可分（$\hat y\to 
 
 ---
 
+::: tip 补充 · VC 维、泛化误差界与结构风险最小化
+**VC 维（Vapnik–Chervonenkis 维）**：假设空间 $\mathcal H$ 能“打散”（shatter，任意标号都能被实现）的最大样本点数，衡量假设类的表达能力。例：$\mathbb R^d$ 中线性（超平面）分类器的 VC 维为 $d+1$；一维区间集合的 VC 维为 2；参数规模 $W$ 的神经网络的 VC 维约为 $O(W\log W)$。
+**泛化误差界**：以至少 $1-\delta$ 的概率，对任意 $h\in\mathcal H$，
+$$R(h)\ \le\ \hat R(h)+\sqrt{\frac{d_{\mathrm{VC}}}{N}}+\sqrt{\frac{\ln(1/\delta)}{2N}}$$
+其中 $\hat R(h)$ 为经验风险、$N$ 为样本量。第一项随 $d_{\mathrm{VC}}$ 增大（欠拟合小、表达能力过强则方差变大），第二项随 $N$ 增大而减小，正好刻画偏差—方差权衡。
+**结构风险最小化（SRM）**：$\min_h\ \hat R(h)+\lambda\,\Omega(h)$。L2 正则、L1 正则、权重衰减、Dropout、早停、最大间隔（SVM）都可视为压缩有效容量、加先验约束的 SRM 实现。
+**PAC 可学习**：有限假设空间若 $N\ge \dfrac{1}{2\varepsilon^2}\big(\ln|\mathcal H|+\ln(2/\delta)\big)$，ERM 以 $1-\delta$ 概率得到误差 $\le\varepsilon$ 的假设；无限假设类把 $\ln|\mathcal H|$ 换成 VC 维的函数（见上界）。
+:::
+
+
 ## 第 3 章 回归学习（★★★）
 
 ![回归学习：最小二乘、梯度下降与正则化](/mlt/mlt-regression.svg)

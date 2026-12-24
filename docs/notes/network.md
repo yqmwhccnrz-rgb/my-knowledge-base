@@ -1318,6 +1318,18 @@ TELNET（TCP 23）明文传送、用 NVT 屏蔽终端差异，已因安全原因
 | **HTTP/3** | 基于 **QUIC（UDP）**，把 TLS 1.3 握手与传输握手合并（0/1-RTT），连接迁移（换网络不断线），彻底解决 TCP 队头阻塞 |
 :::
 
+::: tip 补充 · HTTP 缓存：强缓存与协商缓存
+| 类型 | 触发字段/响应 | 行为 | 状态码 |
+| --- | --- | --- | --- |
+| **强缓存**（本地缓存） | `Expires`（绝对时间，受客户端时钟影响）、`Cache-Control: max-age`（相对秒数，优先） | 未过期直接读本地缓存，**不发请求** | 200（from memory/disk cache） |
+| **协商缓存**（再验证） | 请求带 `If-None-Match`（对应 `ETag`）或 `If-Modified-Since`（对应 `Last-Modified`） | 发请求询问资源是否变化；未变返回 304 空体 | **304** 或 200 |
+- `Cache-Control` 常见指令：`max-age`、`public/private`（是否可由共享缓存存）、`no-cache`（可缓存但每次须协商）、`no-store`（完全不可缓存）、`must-revalidate`。
+- **优先级**：`Cache-Control` > `Expires`；`ETag` > `Last-Modified`（`ETag` 精确到内容变化，可识别内容回退；`Last-Modified` 精度仅秒级）。
+- `ETag` 分为强/弱（`W/"..."`），弱 ETag 只保证语义等价；分布式系统需注意 `ETag` 一致性。
+- **易错**：304 响应**没有响应体**，浏览器用本地缓存体；`no-cache` ≠ `no-store`；只有 `Cache-Control` 同时存在时 `Expires` 被覆盖；`max-age=0` 仍需协商验证。
+:::
+
+
 ### 6.5 电子邮件（★★★）
 
 | 协议 | 方向 / 端口 | 作用 |

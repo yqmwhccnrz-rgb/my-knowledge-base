@@ -5100,7 +5100,7 @@
   "subjectId": "finance",
   "notePath": "/notes/finance.html#期末速记",
   "heading": "期末速记",
-  "text": "| 高频考点 | 一句话记忆 | | --- | --- | | 金融核心 | 基础是信用，核心功能是资源配置，决策核心是收益—风险权衡 | | 货币职能 | 价值尺度用观念货币，流通手段要现实货币但不必足值 | | 币制演变 | 银本位 → 金银复本位 → 金本位 → 不兑现信用货币 | | 实际利率 | 精确式 ，简化式 | | 期限结构 | 预期假说、分割市场、期限选择（流动性升水）；后者解释力最强 | | 两大货币数量论 | 费雪 （交易媒介），剑桥 （资产选择） | | 凯恩斯 | 三动机 = 交易 + 预防 + 投机； | | 存款派生 | ；漏损、超额准备金、定期存款准备金都会压低乘数 | | 货币供给 | ； 由央行控制， 、 、 由公众与银行决定 | | 央行三职能 | 发行的银行、银行的银行、政府的银行 | | 三大法宝 | 法定准备金（最猛烈）、再贴现（被动）、公开市场操作（最灵活） | | 最终目标 | 物价稳定、充分就业、经济增长、国际收支平衡 |",
+  "text": "| 高频考点 | 一句话记忆 | | --- | --- | | 金融核心 | 基础是信用，核心功能是资源配置，决策核心是收益—风险权衡 | | 货币职能 | 价值尺度用观念货币，流通手段要现实货币但不必足值 | | 币制演变 | 银本位 → 金银复本位 → 金本位 → 不兑现信用货币 | | 实际利率 | 精确式 ，简化式 | | 期限结构 | 预期假说、分割市场、期限选择（流动性升水）；后者解释力最强 | | 两大货币数量论 | 费雪 （交易媒介），剑桥 （资产选择） | | 凯恩斯 | 三动机 = 交易 + 预防 + 投机； | | 存款派生 | ；漏损、超额准备金、定期存款准备金都会压低乘数 | | 货币供给 | ； 由央行控制， 、 、 由公众与银行决定 | | 央行三职能 | 发行的银行、银行的银行、政府的银行 | | 三大法宝 | 法定准备金（最猛烈）、再贴现（被动）、公开市场操作（最灵活） | | 存款保险 | 同人同机构本息合并 50 万元内全额偿付；不同银行分别计算 | | 宏观审慎 | 逆周期工具＋系统重要性机构附加监管＋影子银行；与货币政策“双支柱” | | 最终目标 | 物价稳定、充分就业、经济增长、国际收支平衡 |",
   "source": "金融学笔记 · 期末速记"
  },
  {
@@ -7132,7 +7132,7 @@
   "subjectId": "macro",
   "notePath": "/notes/macro.html",
   "heading": "8.1 基本概念",
-  "text": "**经济周期**：总体经济活动反复出现的扩张与收缩交替。四阶段：繁荣 → 衰退 → 萧条（谷底）→ 复苏。技术性衰退常指产出**连续两个季度及以上下降**。 | 变量类型 | 例子 | | --- | --- | | 顺周期 | 消费、投资、就业、物价（多与产出同向） | | 逆周期 | 失业率 | | 波动特征 | **投资波动幅度远大于消费**，是周期的主要驱动 | 周期长度：基钦存货周期（3—4 年）、朱格拉设备投资周期（7—11 年）、康德拉季耶夫技术长波（50—60 年）。",
+  "text": "**经济周期**：总体经济活动反复出现的扩张与收缩交替。四阶段：繁荣 → 衰退 → 萧条（谷底）→ 复苏。技术性衰退常指产出**连续两个季度及以上下降**。 | 变量类型 | 例子 | | --- | --- | | 顺周期 | 消费、投资、就业、物价（多与产出同向） | | 逆周期 | 失业率 | | 波动特征 | **投资波动幅度远大于消费**，是周期的主要驱动 | 周期长度：基钦存货周期（3—4 年）、朱格拉设备投资周期（7—11 年）、**库兹涅茨建筑/房地产周期（约 15—25 年）**、康德拉季耶夫技术长波（50—60 年）。 **周期指标体系**（以产出缺口或经济总量为基准）：**先行指标**（货币供应量增速、PMI 新订单、股票价格、新屋开工）先于总体转向；**一致指标**（GDP、工业增加值、社会消费品零售总额）同步反映；**滞后指标**（失业率、库存水平、银行不良率）滞后变动。指标分析法用于经济监测与预测，但领先/滞后关系并不稳定。",
   "source": "宏观经济学笔记 · 8.1 基本概念"
  },
  {
@@ -11762,13 +11762,21 @@
  {
   "id": "python-c33",
   "subjectId": "python",
+  "notePath": "/notes/python.html",
+  "heading": "7.3 补充 · 正则提取、滚动计算、分箱与分组变换（★★）",
+  "text": "| 场景 | 常用写法 | 要点 | | --- | --- | --- | | 正则提取 | `s.str.extract(r'(\\d+)')`、`re.findall(r'...', text)` | 括号为捕获组；`*` 贪婪、加 `?` 非贪婪；`str.contains(..., regex=True)` 注意转义 | | 文本替换 | `s.str.replace(r'\\s+', '', regex=True)` | 对 Series 使用；显式写 `regex=True` 避免版本差异 | | 分箱 | `pd.cut(s, bins=[0,18,35,60,100], labels=...)` | 默认右闭左开，第一组含最小值加 `include_lowest=True` | | 等频分箱 | `pd.qcut(s, 4, labels=False)` | 按分位数切四等份；分位点重复时会报错可改秩次或 `duplicates='drop'` | | 滚动窗口 | `s.rolling(7).mean()`、`.std()`、`.sum()` | 前 `window-1` 行为 NaN；`min_periods` 控制最少样本；先按时间排序 | | 扩展窗口 | `s.expanding().mean()` | 从首行起累计；与滚动区别在于窗口不固定 | | 重采样",
+  "source": "Python 数据分析笔记 · 7.3 补充 · 正则提取、滚动计算、分箱与分组变换（★★）"
+ },
+ {
+  "id": "python-c34",
+  "subjectId": "python",
   "notePath": "/notes/python.html#第8章-易错点汇总",
   "heading": "第8章 易错点汇总",
   "text": "| 易错点 | 正确做法 | | --- | --- | | 数组切片是**视图**，改它会改原数组 | 要副本用 `a[1:4].copy()` | | `df[['列']]` 双括号返回 **DataFrame**，单括号返回 **Series** | 链式调用保持二维结构时用双括号 | | `NaN == NaN` 为 False | 用 `pd.isna()` 判断 | | `x == np.nan` 永远为 False | 同上 | | `dropna` / `fillna` 默认不改原表 | 赋回变量或 `inplace=True` | | `dropna` 是删除、`fillna` 是填充 | 别写反 | | `drop_duplicates()` 删除、`duplicated()` 只查看 | 别写反 | | `np.std` 是标准差、`np.var` 是方差、`np.mean` 是均值 | 都可用 `axis` 指定行列；`var/std` 默认 `ddof=0` | | `pd.concat` 拼接、`pd.merge` 按键合并、`groupby` 分组 | 三者用途不同 | | `df.append` 已移除（pandas 2.0 起） | 用 `pd.concat` | | 布尔转换中 `0` 为 False、非 0 为 True | `bool(2)`",
   "source": "Python 数据分析笔记 · 第8章 易错点汇总"
  },
  {
-  "id": "python-c35",
+  "id": "python-c36",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "9.1 numpy 速查",
@@ -11776,7 +11784,7 @@
   "source": "Python 数据分析笔记 · 9.1 numpy 速查"
  },
  {
-  "id": "python-c36",
+  "id": "python-c37",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "9.2 pandas 速查",
@@ -11784,7 +11792,7 @@
   "source": "Python 数据分析笔记 · 9.2 pandas 速查"
  },
  {
-  "id": "python-c37",
+  "id": "python-c38",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "9.3 一句话记忆",
@@ -11792,7 +11800,7 @@
   "source": "Python 数据分析笔记 · 9.3 一句话记忆"
  },
  {
-  "id": "python-c39",
+  "id": "python-c40",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "A.1 类型、运算符与字符串",
@@ -11800,7 +11808,7 @@
   "source": "Python 数据分析笔记 · A.1 类型、运算符与字符串"
  },
  {
-  "id": "python-c40",
+  "id": "python-c41",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "A.2 四种容器",
@@ -11808,7 +11816,7 @@
   "source": "Python 数据分析笔记 · A.2 四种容器"
  },
  {
-  "id": "python-c41",
+  "id": "python-c42",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "A.3 函数",
@@ -11816,7 +11824,7 @@
   "source": "Python 数据分析笔记 · A.3 函数"
  },
  {
-  "id": "python-c42",
+  "id": "python-c43",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "A.4 文件、异常、OOP 与生成器",
@@ -11824,7 +11832,7 @@
   "source": "Python 数据分析笔记 · A.4 文件、异常、OOP 与生成器"
  },
  {
-  "id": "python-c43",
+  "id": "python-c44",
   "subjectId": "python",
   "notePath": "/notes/python.html",
   "heading": "A.5 环境与包管理",
@@ -12128,7 +12136,15 @@
   "source": "证券投资学笔记 · 5.3 易错点"
  },
  {
-  "id": "securities-c38",
+  "id": "securities-c37",
+  "subjectId": "securities",
+  "notePath": "/notes/securities.html",
+  "heading": "5.4 有效市场假说与行为金融（★★★ 简答/选择）",
+  "text": "**有效市场假说（EMH，Fama, 1970）**：证券价格能迅速、充分吸收新信息，价格永远等于其内在价值，投资者无法凭公开信息持续获得经风险调整后的超额收益（“无免费午餐”）。 | 形式 | 价格反映的信息集 | 检验方法举例 | 被否定的分析/策略 | | --- | --- | --- | --- | | **弱式有效** | 历史价格、成交量等交易信息 | 收益率自相关检验、游程检验、过滤法则 | 技术分析无效 | | **半强式有效** | 全部公开信息（财报、公告、宏观数据） | **事件研究法**（异常收益率 AR）、机构组合业绩 | 基本面分析难获持续超额收益 | | **强式有效** | 全部信息，含未公开内幕信息 | 内幕交易者收益、专业基金经理业绩 | 连内幕消息也无法获利 | - **理论前提**：① 投资者理性，能迅速正确定价；或② 非理性投资者的错误随机独立、互相抵消；或③ 即使存在非理性，**套利**会消除价格偏差。三个条件只要满足其一即可支撑 EMH。 - **三种形式的关系**：强式有效 ⇒ 半强式 ⇒ 弱式；反之不成立。 - **有效市场的政策含义**：价格充分反映信息 → 资源定价与配置功能；被动（指数化）投资合理；信息披露制度与公平披露是市场效率的前提。 - **易错**：弱式有效只否定技术分析，不否定基本面分析；半强式有效只否定公开信息获",
+  "source": "证券投资学笔记 · 5.4 有效市场假说与行为金融（★★★ 简答/选择）"
+ },
+ {
+  "id": "securities-c39",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "6.1 资本资产定价模型 CAPM（★★★ 计算 + 简答）",
@@ -12136,7 +12152,7 @@
   "source": "证券投资学笔记 · 6.1 资本资产定价模型 CAPM（★★★ 计算 + 简答）"
  },
  {
-  "id": "securities-c39",
+  "id": "securities-c40",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "6.2 套利定价理论 APT（★★★）",
@@ -12144,7 +12160,7 @@
   "source": "证券投资学笔记 · 6.2 套利定价理论 APT（★★★）"
  },
  {
-  "id": "securities-c40",
+  "id": "securities-c41",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "6.3 期权定价理论（★★ 计算题）",
@@ -12152,7 +12168,7 @@
   "source": "证券投资学笔记 · 6.3 期权定价理论（★★ 计算题）"
  },
  {
-  "id": "securities-c41",
+  "id": "securities-c42",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "6.4 易错点",
@@ -12160,7 +12176,7 @@
   "source": "证券投资学笔记 · 6.4 易错点"
  },
  {
-  "id": "securities-c43",
+  "id": "securities-c44",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "7.1 量化投资（★ 名词解释）",
@@ -12168,7 +12184,7 @@
   "source": "证券投资学笔记 · 7.1 量化投资（★ 名词解释）"
  },
  {
-  "id": "securities-c44",
+  "id": "securities-c45",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "7.2 信息比率 IR（★★ 计算）",
@@ -12176,7 +12192,7 @@
   "source": "证券投资学笔记 · 7.2 信息比率 IR（★★ 计算）"
  },
  {
-  "id": "securities-c45",
+  "id": "securities-c46",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "7.3 大数据与智能投顾（★）",
@@ -12184,7 +12200,7 @@
   "source": "证券投资学笔记 · 7.3 大数据与智能投顾（★）"
  },
  {
-  "id": "securities-c46",
+  "id": "securities-c47",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "7.4 易错点",
@@ -12192,7 +12208,7 @@
   "source": "证券投资学笔记 · 7.4 易错点"
  },
  {
-  "id": "securities-c48",
+  "id": "securities-c49",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "8.1 业绩评价概述",
@@ -12200,7 +12216,7 @@
   "source": "证券投资学笔记 · 8.1 业绩评价概述"
  },
  {
-  "id": "securities-c49",
+  "id": "securities-c50",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "8.2 单因素业绩评价模型（★★★ 计算高频）",
@@ -12208,7 +12224,7 @@
   "source": "证券投资学笔记 · 8.2 单因素业绩评价模型（★★★ 计算高频）"
  },
  {
-  "id": "securities-c50",
+  "id": "securities-c51",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "8.3 时机选择与证券选择能力（★★）",
@@ -12216,7 +12232,7 @@
   "source": "证券投资学笔记 · 8.3 时机选择与证券选择能力（★★）"
  },
  {
-  "id": "securities-c51",
+  "id": "securities-c52",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "8.4 计算例题",
@@ -12224,7 +12240,7 @@
   "source": "证券投资学笔记 · 8.4 计算例题"
  },
  {
-  "id": "securities-c52",
+  "id": "securities-c53",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "8.5 易错点",
@@ -12232,7 +12248,7 @@
   "source": "证券投资学笔记 · 8.5 易错点"
  },
  {
-  "id": "securities-c54",
+  "id": "securities-c55",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "9.1 债券定价理论（★★★ 计算题）",
@@ -12240,7 +12256,7 @@
   "source": "证券投资学笔记 · 9.1 债券定价理论（★★★ 计算题）"
  },
  {
-  "id": "securities-c55",
+  "id": "securities-c56",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "9.2 利率期限结构（★★ 简答）",
@@ -12248,7 +12264,7 @@
   "source": "证券投资学笔记 · 9.2 利率期限结构（★★ 简答）"
  },
  {
-  "id": "securities-c56",
+  "id": "securities-c57",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "9.3 久期与凸度（★★★ 计算 + 名词解释）",
@@ -12256,7 +12272,7 @@
   "source": "证券投资学笔记 · 9.3 久期与凸度（★★★ 计算 + 名词解释）"
  },
  {
-  "id": "securities-c57",
+  "id": "securities-c58",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "9.4 可转换债券定价（★★）",
@@ -12264,7 +12280,7 @@
   "source": "证券投资学笔记 · 9.4 可转换债券定价（★★）"
  },
  {
-  "id": "securities-c58",
+  "id": "securities-c59",
   "subjectId": "securities",
   "notePath": "/notes/securities.html",
   "heading": "9.5 易错点",
@@ -12272,7 +12288,7 @@
   "source": "证券投资学笔记 · 9.5 易错点"
  },
  {
-  "id": "securities-c59",
+  "id": "securities-c60",
   "subjectId": "securities",
   "notePath": "/notes/securities.html#附-全书高频名词解释速查",
   "heading": "附：全书高频名词解释速查",
