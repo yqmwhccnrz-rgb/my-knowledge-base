@@ -747,6 +747,7 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 ::: danger 易错
 `EXPLAIN` 的 `rows` 是**预估值**，受统计信息影响，不等于真实扫描行数；`Using filesort` 不一定真的写磁盘（可能在内存排序），但都意味着额外排序开销。优化要看整体 I/O，不是消除所有 `Extra` 提示。
 :::
+:::
 
 ---
 
@@ -921,7 +922,8 @@ InnoDB 每行有隐藏列 `DB_TRX_ID`（最后修改事务 ID）、`DB_ROLL_PTR`
 | `trx_id == creator_trx_id` | 自己改的，**可见** |
 | `trx_id < min_trx_id` | 生成 ReadView 前已提交，**可见** |
 | `trx_id >= max_trx_id` | 生成后才开启的事务，**不可见** |
-| `min_trx_id <= trx_id < max_trx_id` 且不在 `m_ids` | 已提交，**可见**；在 `m_ids` 中 | 仍活跃，**不可见** |
+| `min_trx_id <= trx_id < max_trx_id` 且**不在** `m_ids` | 生成 ReadView 前已提交，**可见** |
+| `min_trx_id <= trx_id < max_trx_id` 且**在** `m_ids` 中 | 仍活跃，**不可见** |
 
 不可见就沿 `DB_ROLL_PTR` 找 undo log 里的上一个版本重试。`READ COMMITTED` 每条语句新生成 ReadView，`REPEATABLE READ` 只在首次快照读生成并复用——这是二者行为差异的根源。
 
@@ -938,6 +940,7 @@ SELECT * FROM t WHERE age > 15 FOR UPDATE;
 
 ::: danger 易错 · 快照读与当前读混用会"看到幻读"
 RR 下若先普通 SELECT（快照读，不加锁），再 `UPDATE` 一个别的事务新插入的行（当前读），会因版本链判断出现"明明快照里没有却更新到"的现象。解决方案：需要严格一致的读写用当前读（加 `FOR UPDATE`）统一口径。
+:::
 :::
 
 > **跨科提示**：2PL（两阶段加锁）≠ 2PC（两阶段提交）；S/X 锁与 [操作系统](/notes/os.html) 死锁、[Java](/notes/java.html) 监视器锁都需检测/规约，但持有范围不同。

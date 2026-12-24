@@ -999,6 +999,7 @@ static final int hash(Object key) {
 ::: danger 易错
 `ConcurrentHashMap` 的**单个操作**线程安全，但"先 get 再 put"这类**复合操作**不是原子的，要用 `putIfAbsent` / `computeIfAbsent` / `replace(k, old, new)` 等原子方法。另外它的迭代器是弱一致性的——遍历时其他线程的修改可能反映也可能不反映，不抛异常。
 :::
+:::
 
 ### 9.6 fail-fast 与视图（★★★）
 
@@ -1306,6 +1307,7 @@ class Singleton {
 }
 // 更简单的写法：静态内部类 Holder（懒加载 + 类加载机制保证线程安全）或枚举单例
 ```
+:::
 
 ### 12.7 工作示例 · 生产者-消费者（★★★）
 

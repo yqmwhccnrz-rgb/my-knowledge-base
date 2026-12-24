@@ -1514,6 +1514,7 @@ Q-learning 用下一状态**最大** Q 作目标，故是 off-policy（可按任
 ::: tip 补充 · SARSA 更新式与期望 SARSA
 SARSA 的更新为 $Q(s,a) \leftarrow Q(s,a)+ \alpha[ r+ \gamma Q(s',a')- Q(s,a)]$，其中 `a′` 是**实际按当前策略选出的动作**（如 $\epsilon$-贪心）；Q-learning 则把它换成 $\max_{a}'Q(s',a')$，即按「贪心改进后的策略」自举，因此即使行为策略带探索也能学到最优策略。期望 SARSA 折中两者：目标取 $\sum_{a} \pi(a|s')Q(s',a)$，方差更低但每步需遍历动作。
 :::
+:::
 
 ### 11.3 大规模强化学习
 
