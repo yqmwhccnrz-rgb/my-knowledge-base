@@ -1,17 +1,7 @@
 <template>
   <section class="hn" @mouseenter="onEnter" @mouseleave="onLeave">
     <div class="hn-head">
-      <div class="hn-head-row">
-        <h2 class="hn-title">课程笔记</h2>
-        <!-- 持续自动轮播需提供可见的暂停机制（WCAG 2.2.2） -->
-        <button
-          class="hn-pause"
-          type="button"
-          :aria-pressed="autoPaused"
-          :aria-label="autoPaused ? '继续自动轮播' : '暂停自动轮播'"
-          @click="toggleAuto"
-        >{{ autoPaused ? '继续轮播' : '暂停轮播' }}</button>
-      </div>
+      <h2 class="hn-title">课程笔记</h2>
       <p class="hn-sub">左右滑动浏览，或点箭头 / 圆点切换（首尾相接循环）</p>
     </div>
 
@@ -79,13 +69,12 @@ const router = useRouter()
 const track = ref(null)
 const index = ref(0)        // 真实卡片下标 0..n-1（圆点 / 判断用）
 const extPos = ref(1)       // 扩展序列位置：1..n 为真实卡片，0=克隆末张，n+1=克隆首张
-const autoPaused = ref(false) // 用户显式暂停轮播（WCAG 2.2.2）
 let settleTimer = null
 
 const realCount = computed(() => props.cards.length)
 
-// 慢速自动循环播放：默认 5 秒切一张；悬停 / 拖拽 / 系统减少动态 / 标签页隐藏时暂停
-const AUTO_MS = 5000
+// 慢速自动循环播放：默认 6 秒切一张；悬停 / 拖拽 / 系统减少动态 / 标签页隐藏时暂停
+const AUTO_MS = 6000
 let autoTimer = null
 const hovering = ref(false)
 function prefersReduced() {
@@ -94,19 +83,11 @@ function prefersReduced() {
 }
 function stopAuto() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null } }
 function scheduleAuto() {
-  if (autoPaused.value) return
   stopAuto()
   autoTimer = setInterval(() => {
-    // 暂停状态下不再切换，避免残留定时器触发
-    if (autoPaused.value) return
     if (hovering.value || dragged.value || prefersReduced()) return
     scrollToPos(extPos.value + 1, true)
   }, AUTO_MS)
-}
-function toggleAuto() {
-  autoPaused.value = !autoPaused.value
-  if (autoPaused.value) stopAuto()
-  else scheduleAuto()
 }
 function onEnter() { hovering.value = true }
 function onLeave() { hovering.value = false; scheduleAuto() }
@@ -242,26 +223,6 @@ onBeforeUnmount(() => {
   text-align: center;
   padding: 0 16px;
   margin-bottom: 16px;
-}
-.hn-head-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.hn-pause {
-  flex: none;
-  padding: 3px 8px;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--vp-c-text-2);
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 6px;
-  cursor: pointer;
-}
-.hn-pause:hover {
-  color: var(--vp-c-text-1);
 }
 .hn-title {
   margin: 0;
