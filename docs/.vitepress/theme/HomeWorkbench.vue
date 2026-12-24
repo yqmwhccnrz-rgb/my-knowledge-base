@@ -29,55 +29,6 @@ const entries = [
     link: '/listening.html',
     icon: '♪',
     tag: '训练'
-  },
-  {
-    title: '知识检索',
-    desc: '按关键词检索笔记标题、标签与章节，结果附来源链接',
-    link: '/search.html',
-    icon: '搜',
-    tag: '工具'
-  },
-  {
-    title: '错题本',
-    desc: '本机记录答错的题，按科目筛选、标记掌握（不上传）',
-    link: '/mistakes.html',
-    icon: '✗',
-    tag: '复习'
-  },
-  {
-    title: '知识图谱',
-    desc: '查看课程间的前置与关联关系，跳转对应笔记',
-    link: '/graph.html',
-    icon: '◇',
-    tag: '工具'
-  },
-  {
-    title: '学习仪表盘',
-    desc: '汇总本机错题、复习进度与云端练习记录的真实统计',
-    link: '/dashboard.html',
-    icon: '▤',
-    tag: '统计'
-  },
-  {
-    title: '知识问答',
-    desc: '从笔记正文检索原文证据并附来源，不生成、不编造',
-    link: '/qa.html',
-    icon: '问',
-    tag: '工具'
-  },
-  {
-    title: '学习路径',
-    desc: '按先修关系与本机错题，生成可解释的学习顺序',
-    link: '/path.html',
-    icon: '径',
-    tag: '规划'
-  },
-  {
-    title: '项目实践',
-    desc: '把课程知识转化为可展示成果的项目模板与验收标准',
-    link: '/projects.html',
-    icon: '践',
-    tag: '实践'
   }
 ]
 </script>
@@ -101,40 +52,40 @@ const entries = [
 
 <style scoped>
 .kb-workbench {
-  max-width: 880px;
-  margin: 8px auto 0;
+  max-width: 960px;
+  margin: 12px auto 36px;
   padding: 0 24px;
 }
 .kb-workbench-head {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 18px;
 }
 .kb-workbench-head h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
   line-height: 1.4;
 }
 .kb-workbench-head p {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--vp-c-text-2);
 }
 .kb-workbench-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 12px;
+  gap: 16px;
 }
 .kb-wb-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-height: 118px;
-  padding: 16px 14px;
+  gap: 10px;
+  min-height: 168px;
+  padding: 22px 20px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--vp-c-bg-soft);
   color: var(--vp-c-text-1);
   text-decoration: none;
@@ -150,26 +101,33 @@ const entries = [
   outline-offset: 2px;
 }
 .kb-wb-icon {
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
   line-height: 1;
   color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+  border-radius: 12px;
 }
 .kb-wb-tag {
   position: absolute;
-  top: 14px;
-  right: 12px;
-  font-size: 11px;
+  top: 20px;
+  right: 18px;
+  font-size: 12px;
   color: var(--vp-c-text-3);
   border: 1px solid var(--vp-c-divider);
   border-radius: 999px;
-  padding: 1px 7px;
+  padding: 2px 9px;
 }
 .kb-wb-card strong {
-  font-size: 15px;
+  font-size: 18px;
 }
 .kb-wb-desc {
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.65;
   color: var(--vp-c-text-2);
 }
 :root.dark .kb-wb-card:hover { box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32); }
