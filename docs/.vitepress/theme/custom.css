@@ -1595,17 +1595,8 @@ html.dark .vp-doc .kb-answer > p:first-child > strong:first-child {
   }
 }
 
-/* 768–959px：导航项过多会撑破顶栏。隐藏新增的三个工具入口，
-   它们仍可从首页「学习工作台」进入，功能不丢失。 */
-@media (min-width: 768px) and (max-width: 959px) {
-  .VPNavBarMenuLink[href="/search.html"],
-  .VPNavBarMenuLink[href="/qa.html"],
-  .VPNavBarMenuLink[href="/mistakes.html"],
-  .VPNavBarMenuLink[href="/dashboard.html"],
-  .VPNavBarMenuLink[href="/graph.html"] {
-    display: none;
-  }
-}
+/* 顶部导航已精简为 5 项（首页/笔记/习题测试/英语练习/英语听力），
+   768–959px 不再需要隐藏导航项，原隐藏规则已移除。 */
 
 /* ==========================================================================
    阅读舒适度（screen only）：缓解表格/段落/提示框的拥挤感。
