@@ -39,7 +39,7 @@ const FALLBACK_SUBJECTS = [
   { key: 'Securities', label: '证券投资学笔记' },
   { key: 'Interest', label: '利息理论笔记' }
 ]
-const noteOptions = ref([{ key: 'all', label: '全部非 CPA 科目' }, ...FALLBACK_SUBJECTS])
+const noteOptions = ref([{ key: 'all', label: '全部' }, ...FALLBACK_SUBJECTS])
 const selectedNote = ref('all')
 const size = ref(5)
 const picked = ref([])
@@ -114,7 +114,7 @@ onMounted(async () => {
     if (res.ok) {
       const subjects = await res.json()
       const options = generalQuizOptions(subjects)
-      noteOptions.value = [{ key: 'all', label: '全部非 CPA 科目' }, ...options]
+      noteOptions.value = [{ key: 'all', label: '全部' }, ...options]
     }
   } catch (e) {
     // 注册表加载失败时保留内置兜底列表，不影响答题功能
