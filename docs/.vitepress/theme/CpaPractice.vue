@@ -32,6 +32,9 @@ const chapters = computed(() => {
   return [...items].sort(([a], [b]) => a === 'other' ? 1 : b === 'other' ? -1 : Number(a) - Number(b))
 })
 const pool = computed(() => poolFor(bank.value, subject.value, chapter.value))
+// 补充题仍属于原科目和章节；单独入口便于已有旧题进度的用户练习最新批次。
+const latestBatch = computed(() => bank.value.map(q => q.source?.batch).filter(Boolean).sort().at(-1))
+const latestPool = computed(() => pool.value.filter(q => latestBatch.value && q.source?.batch === latestBatch.value))
 const question = computed(() => byId.value.get(session.value?.ids[session.value.index]))
 const record = computed(() => question.value && session.value?.records[question.value.id])
 const draft = computed(() => record.value?.answer ?? (question.value?.type === 'multi' ? [] : question.value?.type === 'essay' ? '' : null))
@@ -84,10 +87,10 @@ onMounted(load)
 
 function selectSubject() { chapter.value = 'all'; save() }
 function start(kind = mode.value) {
-  const items = kind === 'mistakes' ? mistakePool.value : kind === 'favorites' ? favoritePool.value : pool.value
+  const items = kind === 'mistakes' ? mistakePool.value : kind === 'favorites' ? favoritePool.value : kind === 'latest' ? latestPool.value : pool.value
   if (!items.length) return
   if (session.value && completed.value < session.value.ids.length && !window.confirm('开始新练习将替换当前未完成的进度，已答记录和收藏会保留。继续吗？')) return
-  session.value = { kind, ids: sessionIds(items, kind === 'random'), index: 0, records: {} }
+  session.value = { kind, ids: sessionIds(items, kind === 'random' || (kind === 'latest' && mode.value === 'random')), index: 0, records: {} }
   active.value = true; explanation.value = false; save()
 }
 function resume() { active.value = true; explanation.value = false }
@@ -183,6 +186,7 @@ function mathText(value) {
           <button class="primary start" :disabled="!pool.length" @click="start()">开始刷题 · {{ pool.length }} 题</button>
         </div>
         <div class="quick">
+          <button v-if="latestBatch" :disabled="!latestPool.length" @click="start('latest')">最新补充题（{{ latestPool.length }}）</button>
           <button :disabled="!mistakePool.length" @click="start('mistakes')">错题重做（{{ mistakePool.length }}）</button>
           <button :disabled="!favoritePool.length" @click="start('favorites')">收藏题目（{{ favoritePool.length }}）</button>
         </div>
@@ -193,7 +197,7 @@ function mathText(value) {
         <div class="progress" role="progressbar" :aria-valuenow="completed" :aria-valuemax="session.ids.length" aria-valuemin="0" aria-label="已答进度"><div :style="{ width: (completed/session.ids.length*100) + '%' }"></div></div>
         <div class="panel question" :key="question.id">
           <div class="meta"><span>第 {{ session.index + 1 }} / {{ session.ids.length }} 题 · {{ typeNames[question.type] || question.type }}</span><button :aria-pressed="favorites.includes(question.id)" @click="favorite">{{ favorites.includes(question.id) ? '★ 已收藏' : '☆ 收藏' }}</button></div>
-          <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
+          <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}<span v-if="question.source?.label"> · {{ question.source.label }}</span></div>
           <div class="stem" v-html="mathText(question.question)"></div>
           <div v-if="question.type === 'essay' || question.type === 'fill'">
             <textarea :value="draft" :disabled="submitted" :placeholder="question.type === 'essay' ? '写下你的解题思路（提交后自行对照参考答案）' : '输入答案'" @input="choose($event.target.value)" />
@@ -215,6 +219,8 @@ function mathText(value) {
               <div v-if="question.type === 'essay'" class="answer" v-html="mathText(correctText(question))"></div>
               <div v-html="mathText(question.explanation || '暂无解析')"></div>
               <a v-if="subjectInfo(question.note)?.notePath" :href="withBase(subjectInfo(question.note).notePath)">查看原笔记 →</a>
+              <a v-if="question.source?.referenceUrl" :href="question.source.referenceUrl" target="_blank" rel="noopener noreferrer">查看参考资料 →</a>
+              <a v-if="question.source?.authorityUrl" :href="question.source.authorityUrl" target="_blank" rel="noopener noreferrer">查看官方依据 →</a>
             </div>
           </template>
         </div>
