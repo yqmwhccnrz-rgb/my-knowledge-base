@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 import { recordMistake } from './useMistakes.js'
-import { isFillCorrect, multiStrict, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
+import { isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
@@ -45,7 +45,8 @@ const size = ref(5)
 const picked = ref([])
 const answers = ref({})
 const submitted = ref(false)
-// P1-3：练习模式（答完即看解析）/ 模拟模式（交卷前不提示对错，交卷后统一展示）
+const confirmed = ref(new Set()) // 练习模式中已判分、锁定的单题下标
+// 练习模式逐题判分；模拟模式仅在整组交卷后显示结果。
 const mode = ref('practice')
 const typeFilter = ref('all')
 const confirmSubmit = ref(false)
@@ -94,12 +95,11 @@ function start() {
     else { seen.add(key); unique.push(item) }
   }
   picked.value = unique.concat(rest).slice(0, n)
-  answers.value = {}
-  submitted.value = false
+  retry()
 }
 
-// 切换笔记、题型或题量时自动重新抽题
-watch([selectedNote, size, typeFilter], start)
+// 切换模式也重新抽题，避免模拟测试沿用已经显示过答案的练习题。
+watch([selectedNote, size, typeFilter, mode], start)
 
 // 组件 setup 阶段（仅习题页会实例化）就发起下载，与页面渲染并行；
 // 比放在 onMounted 少等一次挂载往返。SSR 构建期不发请求。
@@ -134,20 +134,42 @@ function answerIncludes(q, k) {
 }
 
 function isRight(q, i) {
+  return gradeQuestion(q, answers.value[i]) === 1
+}
+
+function isRevealed(i) {
+  return submitted.value || (mode.value === 'practice' && confirmed.value.has(i))
+}
+
+function isSingle(q) {
+  return !q.type || q.type === 'choice' || q.type === 'judge'
+}
+
+function hasAnswer(q, i) {
   const a = answers.value[i]
-  if (q.type === 'fill') return a != null && isFillCorrect(q, a)
+  if (q.type === 'fill' || q.type === 'essay') return typeof a === 'string' && a.trim() !== ''
   if (q.type === 'program') {
-    if (!a) return false
-    return (q.blanks || []).every(
-      (blk, b) => a[b] != null && isFillCorrect(blk, a[b])
-    )
+    return !!a && (q.blanks || []).every((_, b) => typeof a[b] === 'string' && a[b].trim() !== '')
   }
-  if (q.type === 'multi') {
-    if (!Array.isArray(a) || !Array.isArray(q.answer)) return false
-    const norm = (x) => [...x].sort((m, n) => m - n).join(',')
-    return norm(a) === norm(q.answer)
-  }
-  return a === q.answer
+  if (q.type === 'multi') return Array.isArray(a) && a.length > 0
+  return Number.isInteger(a) && a >= 0 && a < (q.options || []).length
+}
+
+function selectSingle(i, k) {
+  if (isRevealed(i)) return
+  answers.value[i] = k
+  confirmSubmit.value = false
+  if (mode.value === 'practice') confirmQuestion(i)
+}
+
+// 多选和文本题在本题确认后才显示解析，避免刚选第一项或打第一个字就泄露答案。
+function confirmQuestion(i) {
+  const q = picked.value[i]
+  if (mode.value !== 'practice' || !q || isRevealed(i) || !hasAnswer(q, i)) return
+  confirmed.value.add(i)
+  if (q.type !== 'essay' && !isRight(q, i)) recordMistake(q, answers.value[i])
+  // 最后一题确认时自动汇总成绩，不再要求整组交卷，也不重复记错题。
+  if (confirmed.value.size === picked.value.length) submitted.value = true
 }
 
 function correctText(q) {
@@ -164,6 +186,8 @@ function correctText(q) {
 
 // 多选题：点击勾选 / 取消
 function toggleMulti(i, k) {
+  if (isRevealed(i)) return
+  confirmSubmit.value = false
   const cur = Array.isArray(answers.value[i]) ? [...answers.value[i]] : []
   const pos = cur.indexOf(k)
   if (pos >= 0) cur.splice(pos, 1)
@@ -189,6 +213,8 @@ function segments(q) {
 }
 
 function setBlank(i, b, val) {
+  if (isRevealed(i)) return
+  confirmSubmit.value = false
   if (!answers.value[i]) answers.value[i] = {}
   answers.value[i][b] = val
 }
@@ -211,20 +237,7 @@ const score = computed(() =>
 )
 
 const allAnswered = computed(() =>
-  picked.value.every((q, i) => {
-    const a = answers.value[i]
-    if (q.type === 'fill' || q.type === 'essay') {
-      return typeof a === 'string' && a.trim() !== ''
-    }
-    if (q.type === 'program') {
-      if (!a) return false
-      return (q.blanks || []).every(
-        (_, b) => typeof a[b] === 'string' && a[b].trim() !== ''
-      )
-    }
-    if (q.type === 'multi') return Array.isArray(a) && a.length > 0
-    return a !== undefined
-  })
+  picked.value.length > 0 && picked.value.every((q, i) => hasAnswer(q, i))
 )
 
 const accuracy = computed(() => {
@@ -237,9 +250,9 @@ function letter(n) {
 }
 
 function submit() {
-  if (!allAnswered.value) return
+  if (mode.value !== 'exam' || submitted.value || !allAnswered.value) return
   // 模拟模式：交卷需二次确认，避免误触
-  if (mode.value === 'exam' && !confirmSubmit.value) { confirmSubmit.value = true; return }
+  if (!confirmSubmit.value) { confirmSubmit.value = true; return }
   // 错题本：只记录可判分题（essay 不计分）中答错的题，以稳定 questionId 关联。
   // 存储失败（隐私模式/配额满）不影响答题，仅静默跳过。
   picked.value.forEach((q, i) => {
@@ -253,7 +266,10 @@ function submit() {
 // 重新作答：清空已选答案，保留当前这组题，可重新作答
 function retry() {
   answers.value = {}
+  confirmed.value = new Set()
   submitted.value = false
+  confirmSubmit.value = false
+  savedMsg.value = ''
 }
 
 // ---- 答题记录（B 后端：Cloudflare Pages Functions + KV）----
@@ -343,7 +359,7 @@ function fmtDate(iso) {
       <label>
         模式
         <select v-model="mode">
-          <option value="practice">练习（答完看解析）</option>
+          <option value="practice">练习（立即查看答案）</option>
           <option value="exam">模拟测试（交卷后统一看解析）</option>
         </select>
       </label>
@@ -398,10 +414,11 @@ function fmtDate(iso) {
               class="quiz-blank"
               :aria-label="`第 ${seg.blank + 1} 空`"
               :class="{
-                'is-wrong': submitted && !blankRight(q, i, seg.blank),
-                'is-right': submitted && blankRight(q, i, seg.blank)
+                'is-wrong': isRevealed(i) && !blankRight(q, i, seg.blank),
+                'is-right': isRevealed(i) && blankRight(q, i, seg.blank)
               }"
               :value="(answers[i] && answers[i][seg.blank]) || ''"
+              :disabled="isRevealed(i)"
               @input="setBlank(i, seg.blank, $event.target.value)"
             />
           </template>
@@ -410,23 +427,25 @@ function fmtDate(iso) {
 
       <!-- 单选 / 判断题 -->
       <div
-        v-if="!q.type || q.type === 'choice' || q.type === 'judge'"
+        v-if="isSingle(q)"
         class="quiz-options"
       >
         <label
           v-for="(opt, k) in q.options"
           :key="k"
           :class="{
-            'is-right': submitted && k === q.answer,
-            'is-wrong': submitted && answers[i] === k && k !== q.answer,
-            'is-empty': !submitted && answers[i] === undefined
+            'is-right': isRevealed(i) && k === q.answer,
+            'is-wrong': isRevealed(i) && answers[i] === k && k !== q.answer,
+            'is-empty': !isRevealed(i) && answers[i] === undefined
           }"
         >
           <input
             type="radio"
             :name="`q-${q.id}`"
             :value="k"
-            v-model="answers[i]"
+            :checked="isSelected(q, i, k)"
+            :disabled="isRevealed(i)"
+            @change="selectSingle(i, k)"
           />
           <span>{{ letter(k) }}. {{ opt }}</span>
         </label>
@@ -438,14 +457,15 @@ function fmtDate(iso) {
           v-for="(opt, k) in q.options"
           :key="k"
           :class="{
-            'is-right': submitted && answerIncludes(q, k),
-            'is-wrong': submitted && isSelected(q, i, k) && !answerIncludes(q, k),
-            'is-empty': !submitted && !isSelected(q, i, k)
+            'is-right': isRevealed(i) && answerIncludes(q, k),
+            'is-wrong': isRevealed(i) && isSelected(q, i, k) && !answerIncludes(q, k),
+            'is-empty': !isRevealed(i) && !isSelected(q, i, k)
           }"
         >
           <input
             type="checkbox"
             :checked="isSelected(q, i, k)"
+            :disabled="isRevealed(i)"
             @change="toggleMulti(i, k)"
           />
           <span>{{ letter(k) }}. {{ opt }}</span>
@@ -459,6 +479,8 @@ function fmtDate(iso) {
         rows="5"
         aria-label="计算分析题作答区域"
         v-model="answers[i]"
+        :disabled="isRevealed(i)"
+        @input="confirmSubmit = false"
         placeholder="请写出你的计算过程与结论"
       ></textarea>
 
@@ -469,13 +491,24 @@ function fmtDate(iso) {
         type="text"
         aria-label="填空题答案"
         v-model="answers[i]"
+        :disabled="isRevealed(i)"
+        @input="confirmSubmit = false"
         placeholder="请输入答案"
       />
 
+      <button
+        v-if="mode === 'practice' && !isSingle(q) && !isRevealed(i)"
+        class="quiz-btn quiz-confirm"
+        type="button"
+        :disabled="!hasAnswer(q, i)"
+        @click="confirmQuestion(i)"
+      >确认本题</button>
+
       <!-- 自动判分题（单选 / 判断 / 多选 / 填空 / 代码） -->
       <div
-        v-if="submitted && q.type !== 'essay'"
+        v-if="isRevealed(i) && q.type !== 'essay'"
         class="quiz-result"
+        role="status"
         :class="isRight(q, i) ? 'ok' : 'bad'"
       >
         <strong>{{ isRight(q, i) ? '答对了' : '答错了' }}</strong>
@@ -483,7 +516,7 @@ function fmtDate(iso) {
       </div>
 
       <!-- 计算分析题：展示参考答案（不计分） -->
-      <div v-else-if="submitted && q.type === 'essay'" class="quiz-result self">
+      <div v-else-if="isRevealed(i) && q.type === 'essay'" class="quiz-result self" role="status">
         <strong>参考答案</strong>
         <div v-if="q.answer" class="quiz-ref">{{ q.answer }}</div>
         <div v-if="q.explanation" class="quiz-ref">{{ q.explanation }}</div>
@@ -509,7 +542,7 @@ function fmtDate(iso) {
           请填写答案
         </p>
         <p
-          v-else-if="(!q.type || q.type === 'choice' || q.type === 'judge') && answers[i] === undefined"
+          v-else-if="isSingle(q) && answers[i] === undefined"
           class="quiz-empty-hint"
         >
           请选择一个答案
@@ -518,19 +551,22 @@ function fmtDate(iso) {
     </div>
 
     <div class="quiz-footer">
-      <template v-if="!submitted">
+      <template v-if="!submitted && mode === 'practice'">
+        <span v-if="picked.length" class="quiz-foot-hint">已完成 {{ confirmed.size }} / {{ picked.length }} 题 · 每题独立查看答案</span>
+      </template>
+      <template v-else-if="!submitted">
         <button
           class="quiz-btn primary"
           type="button"
           :disabled="!allAnswered"
           @click="submit"
         >
-          {{ mode === 'exam' ? (confirmSubmit ? '确认交卷？' : '交卷') : '提交并查看解析' }}
+          {{ confirmSubmit ? '确认交卷？' : '交卷' }}
         </button>
         <span v-if="!allAnswered" class="quiz-foot-hint">
           还有未作答的题目
         </span>
-        <span v-else-if="mode === 'exam' && confirmSubmit" class="quiz-foot-hint">
+        <span v-else-if="confirmSubmit" class="quiz-foot-hint">
           再点一次「确认交卷」提交；交卷后统一展示解析
         </span>
       </template>
@@ -609,6 +645,9 @@ function fmtDate(iso) {
   color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   padding: 10px 20px;
+}
+.quiz-confirm {
+  margin-top: 12px;
 }
 .quiz-btn:disabled {
   opacity: 0.45;
@@ -721,8 +760,11 @@ function fmtDate(iso) {
   border-radius: 8px;
   cursor: pointer;
 }
-.quiz-options label:hover {
+.quiz-options label:not(:has(input:disabled)):hover {
   border-color: var(--vp-c-brand-1);
+}
+.quiz-options label:has(input:disabled) {
+  cursor: default;
 }
 .quiz-options label.is-right {
   border-color: var(--vp-c-brand-1);
