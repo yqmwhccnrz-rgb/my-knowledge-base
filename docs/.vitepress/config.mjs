@@ -88,6 +88,7 @@ function featureCards() {
 // 每页独立的 description，避免全站共用一句站点描述（利于搜索结果与分享卡片）
 const PAGE_DESCRIPTIONS = {
   'index.md': '个人知识库：25 门课程精要笔记、4220 道习题、四六级英语阅读、75 段英语听力与 200 题听写训练，能读、能查、能练。',
+  'cpa-practice.md': 'CPA 六科按章节顺序或随机刷题，逐题判分、按需查看解析，自动保存进度。',
   'quiz.md': '按 25 门科目随机抽题，覆盖单选、多选、判断、填空、程序设计与计算分析题，提交后即时判分并查看解析。',
   'listening.md': '75 段英语听力真题，按章节与分段筛选，支持逐句高亮对照英文原文与中文翻译。',
   'reading.md': '英语练习：词组填空、词组短语背诵、短篇阅读、写作练习、翻译练习与听写训练六大板块，可按 CET-4 / CET-6 难度切换；词组短语支持遮盖自测，写作与翻译附参考范文与考点点拨，听写含 200 段盲听打字与逐词核对。'
@@ -194,6 +195,13 @@ export default defineConfig({
     if (rp === 'index.md' && pageData.frontmatter.layout === 'home') {
       pageData.frontmatter.noteCards = featureCards()
     }
+    if (rp === 'cpa-practice.md') {
+      const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))
+      pageData.frontmatter.cpaChapters = Object.fromEntries(subjects.filter(s => s.enabled && s.group === 'cpa').map(s => {
+        const raw = fs.readFileSync(path.join(notesDir, s.id + '.md'), 'utf8')
+        return [s.questionKey, Object.fromEntries([...raw.matchAll(/^## 第\s*(\d+)\s*章\s*(.+)$/gm)].map(m => [m[1], m[2].trim()]))]
+      }))
+    }
     const desc = pageDescription(rp)
     if (desc) return { description: cleanDescription(desc) }
   },
@@ -229,6 +237,7 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '笔记', link: notes[0]?.link ?? '/' },
       { text: '习题测试', link: '/quiz.html' },
+      { text: 'CPA 刷题', link: '/cpa-practice.html' },
       { text: '英语练习', link: '/reading.html' },
       { text: '英语听力', link: '/listening.html' }
     ],
@@ -265,6 +274,7 @@ export default defineConfig({
         text: '练习',
         items: [
           { text: '习题测试', link: '/quiz.html' },
+          { text: 'CPA 刷题', link: '/cpa-practice.html' },
           { text: '英语练习', link: '/reading.html' },
           { text: '英语听力', link: '/listening.html' }
         ]

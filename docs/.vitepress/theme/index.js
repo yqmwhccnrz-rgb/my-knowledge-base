@@ -1,7 +1,8 @@
 import DefaultTheme from 'vitepress/theme'
-import { h } from 'vue'
+import { h, defineAsyncComponent } from 'vue'
 import { useData } from 'vitepress'
 import Quiz from './Quiz.vue'
+const CpaPractice = defineAsyncComponent(() => import('./CpaPractice.vue'))
 import Listening from './Listening.vue'
 import Reading from './Reading.vue'
 import LogoutButton from './LogoutButton.vue'
@@ -29,6 +30,7 @@ export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
     app.component('Quiz', Quiz)
+    app.component('CpaPractice', CpaPractice)
     app.component('Listening', Listening)
     app.component('Reading', Reading)
     app.component('Mistakes', Mistakes)
