@@ -434,6 +434,25 @@ body.kb-resizing .VPDoc.has-aside .main {
   }
 }
 
+/* CPA 刷题：在无右侧目录的页面中给题目区留出更多空间，不影响其他笔记页。 */
+@media screen {
+  .VPDoc:has(.vp-doc._cpa-practice) {
+    --kb-content-max: 1040px;
+    padding-top: 24px;
+  }
+  .vp-doc._cpa-practice h1 {
+    font-size: 26px;
+    line-height: 1.3;
+  }
+}
+@media screen and (min-width: 768px) {
+  .VPDoc:has(.vp-doc._cpa-practice) { padding-top: 32px; }
+  .vp-doc._cpa-practice h1 { font-size: 30px; }
+}
+@media screen and (min-width: 1280px) {
+  .vp-doc._cpa-practice h1 { font-size: clamp(26px, 4.2cqw, 32px); }
+}
+
 /* 正文内容一律收在正文列内，杜绝字体裁切与横向溢出 */
 .vp-doc {
   min-width: 0;

@@ -293,11 +293,12 @@ function mathText(value) {
 </template>
 
 <style scoped>
-.cpa-practice { margin-top: 16px; max-width: 920px; color: var(--vp-c-text-1); }
+.cpa-practice { margin-top: 12px; width: 100%; max-width: 1040px; color: var(--vp-c-text-1); }
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
 .summary { margin-bottom: 10px; }
 .panel { padding: 18px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); border-radius: var(--kb-radius-lg); margin-bottom: 12px; box-shadow: var(--kb-shadow-sm); }
-.controls { padding: 12px 14px; }
+.controls { padding: 10px 14px; }
+.question { padding: 22px 24px; }
 .filters { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .filter { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--vp-c-text-2); font-size: 13px; }
 .filter > span { flex-shrink: 0; }
@@ -324,9 +325,9 @@ select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding:
 .progress { height: 3px; border-radius: 4px; background: var(--vp-c-divider); margin: 4px 0 0; overflow: hidden; }
 .progress > div { height: 100%; background: var(--vp-c-brand-1); }
 .stem,.explanation,.option-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
-.stem { font-weight: 500; font-size: 16px; line-height: 1.75; margin: 13px 0; }
+.stem { font-weight: 500; font-size: 17px; line-height: 1.75; margin: 14px 0; }
 .options { display: grid; gap: 7px; }
-.options label { padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer; border: 1px solid var(--vp-c-divider); border-radius: var(--kb-radius-md); background: var(--vp-c-bg); font-size: 14px; line-height: 1.65; }
+.options label { padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer; border: 1px solid var(--vp-c-divider); border-radius: var(--kb-radius-md); background: var(--vp-c-bg); font-size: 15px; line-height: 1.65; }
 .options input { margin-top: 5px; accent-color: var(--vp-c-brand-1); flex-shrink: 0; appearance: auto; }
 .options label.selected { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
 .options label.right { border-color: var(--vp-c-green-1); }
@@ -354,7 +355,8 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
   .quick { gap: 6px; margin-top: 8px; padding-top: 8px; }
   .quick button { padding: 5px 7px; }
   .range-count { margin-left: 0; }
-  .stem { font-size: 15px; }
+  .stem { font-size: 16px; }
+  .options label { font-size: 14px; }
   .navigation button { padding: 7px 9px; }
 }
 </style>
