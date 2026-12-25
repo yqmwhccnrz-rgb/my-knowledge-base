@@ -34,6 +34,42 @@ export function sessionIds(pool, random, rng = Math.random) {
   }
   return ids
 }
+// 随机按钮单次只返回一个 ID；当题库不止一题时避免紧接着重复同一题。
+export function drawQuestionId(pool, currentId, rng = Math.random) {
+  const ids = sessionIds(pool, false)
+  if (!ids.length) return null
+  const candidates = ids.length > 1 ? ids.filter(id => id !== currentId) : ids
+  return candidates[Math.floor(rng() * candidates.length)]
+}
+
+// 从旧版进度推断原来选择的科目和章节（旧版没有在 session 内记录筛选条件）。
+export function sessionScope(session, bank) {
+  if (!session?.ids?.length) return { subject: 'all', chapter: 'all' }
+  const byId = new Map(bank.map(q => [q.id, q]))
+  const items = session.ids.map(id => byId.get(id)).filter(Boolean)
+  if (!items.length) return { subject: 'all', chapter: 'all' }
+  if (session.subject && session.chapter &&
+      items.every(q => (session.subject === 'all' || q.note === session.subject) &&
+        (session.chapter === 'all' || chapterOf(q) === session.chapter))) {
+    return { subject: session.subject, chapter: session.chapter }
+  }
+  const subjects = new Set(items.map(q => q.note))
+  const chapters = new Set(items.map(chapterOf))
+  const subject = subjects.size === 1 ? items[0].note : 'all'
+  return { subject, chapter: subject !== 'all' && chapters.size === 1 ? chapterOf(items[0]) : 'all' }
+}
+
+export function restoreOrderedSession(saved, pool, subject, chapter) {
+  const restored = restoreSession(saved, pool)
+  const ids = sessionIds(pool, false)
+  if (!ids.length) return null
+  if (!restored) return { kind: 'order', subject, chapter, ids, index: 0, records: {} }
+  // 追加新增题；旧题游标和已提交记录不变。
+  const seen = new Set(restored.ids)
+  return { ...restored, kind: 'order', subject, chapter,
+    ids: restored.ids.concat(ids.filter(id => !seen.has(id))) }
+}
+
 export function hasAnswer(q, a) {
   if (q.type === 'essay' || q.type === 'fill') return typeof a === 'string' && a.trim().length > 0
   if (q.type === 'multi') return Array.isArray(a) && a.length > 0

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { cpaBank, chapterOf, poolFor, sessionIds, hasAnswer, resultFor, restoreSession } from '../docs/.vitepress/theme/cpa-practice.js'
+import { cpaBank, chapterOf, poolFor, sessionIds, drawQuestionId, sessionScope, restoreOrderedSession, hasAnswer, resultFor, restoreSession } from '../docs/.vitepress/theme/cpa-practice.js'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 const read = file => JSON.parse(fs.readFileSync(new URL('../docs/public/data/' + file + '.json', import.meta.url)))
 const subjects = read('subjects')
@@ -36,6 +36,25 @@ assert.equal(restored.index, 1)
 assert.equal(restored.ids.length, 2)
 assert.equal(restored.records[ordered[1]].submitted, true)
 assert.equal(restoreSession({ ids: ['gone'] }, bank), null)
+// 随机一题不创建整组题；单题范围可重复，多题范围不会连续抽中当前题。
+const accounting = poolFor(bank, 'Accounting', 'all')
+const ch1 = poolFor(bank, 'Accounting', '1')
+const currentId = ch1[0].id
+assert.ok(ch1.some(q => q.id === drawQuestionId(ch1, currentId, () => 0)))
+assert.notEqual(drawQuestionId(ch1, currentId, () => 0), currentId)
+assert.equal(drawQuestionId([ch1[0]], currentId, () => 0), currentId)
+assert.equal(drawQuestionId([], currentId), null)
+const legacySession = { kind: 'order', ids: sessionIds(accounting.slice(0, 12), false), index: 4, records: { [accounting[4].id]: { answer: 0, submitted: true, correct: false } } }
+const legacyFull = { ...legacySession, ids: sessionIds(accounting, false) }
+assert.deepEqual(sessionScope(legacyFull, bank), { subject: 'Accounting', chapter: 'all' })
+assert.deepEqual(sessionScope({ ids: sessionIds(ch1, false) }, bank), { subject: 'Accounting', chapter: '1' })
+const migrated = restoreOrderedSession(legacySession, accounting, 'Accounting', 'all')
+assert.equal(migrated.ids.length, accounting.length)
+assert.equal(migrated.ids[migrated.index], accounting[4].id)
+assert.deepEqual(migrated.records, legacySession.records)
+assert.equal(restoreOrderedSession(null, [], 'Accounting', '1'), null)
+console.log('逐题随机、旧版进度范围与顺序练习续刷测试通过')
+
 // 补充题必须标注来源性质并归入现有章节，且不能与原题重复。
 const supplements = bank.filter(q => q.source?.batch)
 const legacyStems = new Set(bank.filter(q => !q.source?.batch).map(q => q.question.trim()))

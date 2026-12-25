@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import katex from 'katex'
 import { listMistakes, recordMistake, markMastered } from './useMistakes.js'
-import { chapterOf, cpaBank, poolFor, sessionIds, hasAnswer, resultFor, restoreSession } from './cpa-practice.js'
+import { chapterOf, cpaBank, poolFor, sessionIds, drawQuestionId, sessionScope, restoreOrderedSession, hasAnswer, resultFor, restoreSession } from './cpa-practice.js'
 
 const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
@@ -16,7 +16,7 @@ const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const active = ref(false)
+const orderedSessions = ref({})
 const explanation = ref(false)
 const favorites = ref([])
 const history = ref({})
@@ -55,9 +55,17 @@ function chapterName(key) {
   return '第 ' + key + ' 章' + (name ? ' ' + name : '')
 }
 function refreshMistakes() { mistakes.value = listMistakes().map(m => m.id) }
+function scopeKey(s, c) { return s + ':' + c }
+function rememberOrder() {
+  if (session.value?.kind === 'order') {
+    const { subject: s, chapter: c } = session.value
+    orderedSessions.value[scopeKey(s, c)] = session.value
+  }
+}
 function save() {
+  rememberOrder()
   try {
-    localStorage.setItem(KEY, JSON.stringify({ subject: subject.value, chapter: chapter.value, mode: mode.value, session: session.value, favorites: favorites.value, history: history.value }))
+    localStorage.setItem(KEY, JSON.stringify({ subject: subject.value, chapter: chapter.value, mode: mode.value, session: session.value, orderedSessions: orderedSessions.value, favorites: favorites.value, history: history.value }))
   } catch { storageWarning.value = true }
 }
 async function load() {
@@ -75,26 +83,71 @@ async function load() {
       subject.value = subjects.value.some(s => s.questionKey === saved.subject) ? saved.subject : 'all'
       chapter.value = subject.value !== 'all' && chapters.value.some(([key]) => key === saved.chapter) ? saved.chapter : 'all'
       mode.value = saved.mode === 'random' ? 'random' : 'order'
+      const savedOrder = saved.orderedSessions
+      orderedSessions.value = savedOrder && typeof savedOrder === 'object' && !Array.isArray(savedOrder) ? savedOrder : {}
       session.value = restoreSession(saved.session, bank.value)
+      // 兼容之前的整组顺序练习：保留原游标、草稿与已答题，不用当前下拉框覆盖旧进度。
+      if (session.value?.kind === 'order') {
+        Object.assign(session.value, sessionScope(session.value, bank.value))
+        rememberOrder()
+      }
       favorites.value = Array.isArray(saved.favorites) ? saved.favorites.filter(id => byId.value.has(id)) : []
       history.value = saved.history && typeof saved.history === 'object' ? saved.history : {}
     } catch { storageWarning.value = true }
     refreshMistakes()
+    // 进入页面直接显示一题；旧随机整组会迁移成当前这一个题，历史正确率、收藏和错题仍保留。
+    if (session.value?.kind === 'random' && mode.value === 'random' && pool.value.some(q => q.id === question.value?.id)) {
+      const id = question.value.id
+      const entry = session.value.records[id]
+      session.value = { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: entry ? { [id]: entry } : {} }
+      save()
+    } else if (['latest', 'mistakes', 'favorites'].includes(session.value?.kind)) {
+      save()
+    } else {
+      showFiltered()
+    }
   } catch { error.value = '题库加载失败，请检查网络后重试。' }
   finally { loading.value = false }
 }
 onMounted(load)
 
-function selectSubject() { chapter.value = 'all'; save() }
-function start(kind = mode.value) {
-  const items = kind === 'mistakes' ? mistakePool.value : kind === 'favorites' ? favoritePool.value : kind === 'latest' ? latestPool.value : pool.value
-  if (!items.length) return
-  if (session.value && completed.value < session.value.ids.length && !window.confirm('开始新练习将替换当前未完成的进度，已答记录和收藏会保留。继续吗？')) return
-  session.value = { kind, ids: sessionIds(items, kind === 'random' || (kind === 'latest' && mode.value === 'random')), index: 0, records: {} }
-  active.value = true; explanation.value = false; save()
+function showFiltered() {
+  if (mode.value === 'random') drawRandom()
+  else startOrder()
 }
-function resume() { active.value = true; explanation.value = false }
-function home() { active.value = false; explanation.value = false; refreshMistakes(); save() }
+function selectSubject() { chapter.value = 'all'; showFiltered() }
+function selectChapter() { showFiltered() }
+function setSession(next) {
+  rememberOrder()
+  session.value = next
+  explanation.value = false
+  save()
+}
+function startOrder(restart = false) {
+  rememberOrder()
+  mode.value = 'order'
+  const key = scopeKey(subject.value, chapter.value)
+  // 再次按顺序刷题恢复对应科目/章节，不会被随机抽题清掉原有练习。
+  const next = restoreOrderedSession(restart ? null : orderedSessions.value[key], pool.value, subject.value, chapter.value)
+  setSession(next)
+}
+function drawRandom() {
+  const id = drawQuestionId(pool.value, question.value?.id)
+  mode.value = 'random'
+  setSession(id ? { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: {} } : null)
+}
+function specialPool(kind) {
+  return kind === 'mistakes' ? mistakePool.value : kind === 'favorites' ? favoritePool.value : latestPool.value
+}
+function startSpecial(kind, restart = false) {
+  const items = specialPool(kind)
+  if (!items.length || (!restart && session.value?.kind === kind)) return
+  setSession({ kind, ids: sessionIds(items, false), index: 0, records: {} })
+}
+function restartSequence() {
+  if (session.value?.kind === 'order') startOrder(true)
+  else if (session.value) startSpecial(session.value.kind, true)
+}
 function choose(a) {
   if (!question.value || submitted.value) return
   session.value.records[question.value.id] = { answer: a, submitted: false }
@@ -124,7 +177,7 @@ function move(offset) {
 function nextUnanswered() {
   const next = session.value.ids.findIndex(id => !session.value.records[id]?.submitted)
   if (next !== -1) { session.value.index = next; explanation.value = false; save() }
-  else home()
+  else restartSequence()
 }
 function favorite() {
   const id = question.value.id
@@ -160,43 +213,41 @@ function mathText(value) {
     <div v-else-if="error" class="panel" role="alert">{{ error }} <button @click="load">重试</button></div>
     <template v-else>
       <div v-if="storageWarning" class="warning" role="status">浏览器本地存储不可用或记录受损，部分进度可能无法保留。</div>
-      <template v-if="!active">
-        <div class="summary">{{ bank.length }} 道题 · 已答客观题 {{ stats.total }} 道 <span v-if="stats.total">· 正确率 {{ stats.accuracy }}%</span></div>
-        <div v-if="session && completed < session.ids.length" class="resume panel">
-          <span>上次练习 · 已完成 {{ completed }} / {{ session.ids.length }} 题</span>
-          <button class="primary" @click="resume">继续刷题</button>
-        </div>
-        <div class="panel setup">
-          <div class="mode" role="group" aria-label="刷题方式">
-            <button :class="{ chosen: mode === 'order' }" :aria-pressed="mode === 'order'" @click="mode = 'order'; save()">顺序刷题</button>
-            <button :class="{ chosen: mode === 'random' }" :aria-pressed="mode === 'random'" @click="mode = 'random'; save()">随机刷题</button>
-          </div>
-          <label for="cpa-subject">科目</label>
-          <select id="cpa-subject" v-model="subject" @change="selectSubject">
-            <option value="all">全部 CPA 科目</option>
-            <option v-for="s in subjects" :key="s.questionKey" :value="s.questionKey">{{ subjectName(s.questionKey) }}</option>
-          </select>
-          <template v-if="subject !== 'all'">
-            <label for="cpa-chapter">章节</label>
-            <select id="cpa-chapter" v-model="chapter" @change="save">
+      <div class="summary muted">{{ bank.length }} 道题 · 已答客观题 {{ stats.total }} 道 <span v-if="stats.total">· 正确率 {{ stats.accuracy }}%</span></div>
+      <div class="panel controls">
+        <div class="filters">
+          <label class="filter subject-filter" for="cpa-subject">
+            <span>科目</span>
+            <select id="cpa-subject" v-model="subject" @change="selectSubject">
+              <option value="all">全部</option>
+              <option v-for="s in subjects" :key="s.questionKey" :value="s.questionKey">{{ subjectName(s.questionKey) }}</option>
+            </select>
+          </label>
+          <label v-if="subject !== 'all'" class="filter chapter-filter" for="cpa-chapter">
+            <span>章节</span>
+            <select id="cpa-chapter" v-model="chapter" @change="selectChapter">
               <option value="all">全部章节</option>
               <option v-for="[key, count] in chapters" :key="key" :value="key">{{ chapterName(key) }}（{{ count }} 题）</option>
             </select>
-          </template>
-          <button class="primary start" :disabled="!pool.length" @click="start()">开始刷题 · {{ pool.length }} 题</button>
+          </label>
+          <div class="mode" role="group" aria-label="刷题方式">
+            <button :class="{ chosen: session?.kind === 'order' }" :aria-pressed="session?.kind === 'order'" :disabled="!pool.length" @click="startOrder()">顺序刷题</button>
+            <button :class="{ chosen: session?.kind === 'random' }" :aria-pressed="session?.kind === 'random'" :disabled="!pool.length" @click="drawRandom">随机一题</button>
+          </div>
         </div>
         <div class="quick">
-          <button v-if="latestBatch" :disabled="!latestPool.length" @click="start('latest')">最新补充题（{{ latestPool.length }}）</button>
-          <button :disabled="!mistakePool.length" @click="start('mistakes')">错题重做（{{ mistakePool.length }}）</button>
-          <button :disabled="!favoritePool.length" @click="start('favorites')">收藏题目（{{ favoritePool.length }}）</button>
+          <button v-if="latestBatch" :class="{ chosen: session?.kind === 'latest' }" :aria-pressed="session?.kind === 'latest'" :disabled="!latestPool.length" @click="startSpecial('latest')">最新补充题（{{ latestPool.length }}）</button>
+          <button :class="{ chosen: session?.kind === 'mistakes' }" :aria-pressed="session?.kind === 'mistakes'" :disabled="!mistakePool.length" @click="startSpecial('mistakes')">错题重做（{{ mistakePool.length }}）</button>
+          <button :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startSpecial('favorites')">收藏题目（{{ favoritePool.length }}）</button>
+          <span class="muted range-count">当前范围 {{ pool.length }} 题</span>
         </div>
-        <div class="muted">进度与收藏保存在当前浏览器；错题与站内错题本共用。</div>
-      </template>
-      <template v-else-if="question">
-        <div class="toolbar"><button @click="home">← 返回专区</button><span class="muted">已完成 {{ completed }} / {{ session.ids.length }}</span></div>
-        <div class="progress" role="progressbar" :aria-valuenow="completed" :aria-valuemax="session.ids.length" aria-valuemin="0" aria-label="已答进度"><div :style="{ width: (completed/session.ids.length*100) + '%' }"></div></div>
+      </div>
+      <template v-if="question">
         <div class="panel question" :key="question.id">
-          <div class="meta"><span>第 {{ session.index + 1 }} / {{ session.ids.length }} 题 · {{ typeNames[question.type] || question.type }}</span><button :aria-pressed="favorites.includes(question.id)" @click="favorite">{{ favorites.includes(question.id) ? '★ 已收藏' : '☆ 收藏' }}</button></div>
+          <div class="meta">
+            <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
+            <button class="favorite" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★ 已收藏' : '☆ 收藏' }}</button>
+          </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}<span v-if="question.source?.label"> · {{ question.source.label }}</span></div>
           <div class="stem" v-html="mathText(question.question)"></div>
           <div v-if="question.type === 'essay' || question.type === 'fill'">
@@ -208,7 +259,7 @@ function mathText(value) {
               <span>{{ letter(i) }}.</span><span class="option-text" v-html="mathText(option)"></span>
             </label>
           </div>
-          <button v-if="!submitted" class="primary start" :disabled="!hasAnswer(question, draft)" @click="submit">提交答案</button>
+          <button v-if="!submitted" class="primary submit-answer" :disabled="!hasAnswer(question, draft)" @click="submit">提交答案</button>
           <template v-else>
             <div class="result" :class="{ bad: record.correct === false, good: record.correct === true }" role="status">
               <strong>{{ record.correct === null ? '已提交 · 请自行核对' : record.correct ? '回答正确' : '回答错误' }}</strong>
@@ -223,58 +274,87 @@ function mathText(value) {
               <a v-if="question.source?.authorityUrl" :href="question.source.authorityUrl" target="_blank" rel="noopener noreferrer">查看官方依据 →</a>
             </div>
           </template>
-        </div>
-        <div class="toolbar">
-          <button :disabled="session.index === 0" @click="move(-1)">上一题</button>
-          <span class="muted">{{ completed === session.ids.length ? '本轮全部完成' : '' }}</span>
-          <button v-if="session.index < session.ids.length - 1" class="primary" @click="move(1)">下一题</button>
-          <button v-else-if="completed < session.ids.length" class="primary" @click="nextUnanswered">继续未答题</button>
-          <button v-else class="primary" @click="home">返回专区</button>
+          <div v-if="session.kind !== 'random'" class="navigation">
+            <button :disabled="session.index === 0" @click="move(-1)">上一题</button>
+            <div class="nav-progress">
+              <span class="muted">已完成 {{ completed }} / {{ session.ids.length }} 题</span>
+              <div class="progress" role="progressbar" :aria-valuenow="completed" :aria-valuemax="session.ids.length" aria-valuemin="0" aria-label="已答进度"><div :style="{ width: (completed/session.ids.length*100) + '%' }"></div></div>
+            </div>
+            <button v-if="session.index < session.ids.length - 1" @click="move(1)">下一题</button>
+            <button v-else-if="completed < session.ids.length" @click="nextUnanswered">继续未答题</button>
+            <button v-else :disabled="session.kind !== 'order' && !specialPool(session.kind).length" @click="restartSequence">{{ session.kind !== 'order' && !specialPool(session.kind).length ? '本轮完成' : '重新刷题' }}</button>
+          </div>
         </div>
       </template>
+      <div v-else class="panel muted">当前选题范围暂无题目，请更换科目或章节。</div>
+      <div class="muted storage-note">进度与收藏保存在当前浏览器；错题与站内错题本共用。</div>
     </template>
   </div>
 </template>
 
 <style scoped>
-.cpa-practice { margin-top: 24px; max-width: 820px; color: var(--vp-c-text-1); }
+.cpa-practice { margin-top: 16px; max-width: 920px; color: var(--vp-c-text-1); }
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
-.summary { margin-bottom: 16px; }
-.panel { padding: 20px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); border-radius: var(--kb-radius-lg); margin-bottom: 16px; box-shadow: var(--kb-shadow-sm); }
-.setup { display: grid; gap: 12px; }
-.setup label { font-size: 13px; color: var(--vp-c-text-2); }
-.mode,.quick,.toolbar,.meta,.resume { display:flex; align-items:center; gap: 10px; flex-wrap:wrap; }
-.mode > button,.quick > button { flex: 1; }
-.toolbar,.meta,.resume { justify-content: space-between; }
-.meta { font-size: 13px; margin-bottom: 8px; }
-button,select,textarea { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); color: var(--vp-c-text-1); border-radius: var(--kb-radius-md); padding: 9px 14px; font-size: 14px; }
-button { cursor:pointer; }
+.summary { margin-bottom: 10px; }
+.panel { padding: 18px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); border-radius: var(--kb-radius-lg); margin-bottom: 12px; box-shadow: var(--kb-shadow-sm); }
+.controls { padding: 12px 14px; }
+.filters { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.filter { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--vp-c-text-2); font-size: 13px; }
+.filter > span { flex-shrink: 0; }
+.subject-filter { flex: 1 1 155px; max-width: 255px; }
+.chapter-filter { flex: 2 1 225px; max-width: 420px; }
+.mode,.quick,.meta,.navigation { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.mode { flex-shrink: 0; }
+.quick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vp-c-divider); }
+.range-count { margin-left: auto; white-space: nowrap; }
+.meta,.navigation { justify-content: space-between; }
+.meta { font-size: 13px; margin-bottom: 6px; }
+button,select,textarea { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); color: var(--vp-c-text-1); border-radius: var(--kb-radius-md); padding: 7px 11px; font-size: 13px; line-height: 1.5; }
+button { cursor: pointer; min-height: 34px; white-space: nowrap; }
 button:not(:disabled):hover,button.chosen { border-color: var(--vp-c-brand-1); }
 button.chosen { background: var(--vp-c-brand-soft); font-weight: 600; }
 button.primary { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); color: var(--vp-c-on-brand); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-select { width:100%; appearance:auto; }
-.start { width:100%; margin-top:8px; }
-.quick { margin: 0 0 14px; }
-.progress { height: 5px; border-radius: 5px; background: var(--vp-c-divider); margin: 14px 0 18px; overflow:hidden; }
-.progress > div { height:100%; background:var(--vp-c-brand-1); }
-.stem,.explanation,.option-text { white-space: pre-wrap; overflow-wrap:anywhere; min-width:0; }
-.stem { font-weight:500; font-size:16px; line-height:1.8; margin:16px 0; }
-.options { display:grid; gap:8px; }
-.options label { padding:12px; display:flex; align-items:flex-start; gap:10px; cursor:pointer; border:1px solid var(--vp-c-divider); border-radius: var(--kb-radius-md); background:var(--vp-c-bg); font-size:14px; }
-.options input { margin-top:5px; accent-color:var(--vp-c-brand-1); flex-shrink:0; appearance:auto; }
-.options label.selected { border-color:var(--vp-c-brand-1); background:var(--vp-c-brand-soft); }
-.options label.right { border-color:var(--vp-c-green-1); }
-.options label.wrong { border-color:var(--vp-c-red-1); }
-textarea { resize:vertical; width:100%; min-height:130px; }
-.result { margin-top:16px; padding:12px; border-radius:var(--kb-radius-md); background:var(--vp-c-bg); display:flex; flex-wrap:wrap; gap:8px 16px; font-size:14px; }
-.result.good strong { color:var(--vp-c-green-1); }
-.result.bad strong,.warning { color:var(--vp-c-red-1); }
-.warning { margin-bottom:12px; font-size:13px; }
-.explain { margin-top:12px; }
-.explanation { margin-top:12px; border-top:1px solid var(--vp-c-divider); padding-top:12px; line-height:1.8; font-size:14px; }
-.explanation a { display:inline-block; margin-top:10px; }
-.answer { padding-bottom:12px; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding: 6px 8px; }
+.quick button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
+.favorite { min-height: 30px; padding: 4px 9px; }
+.submit-answer { margin-top: 12px; min-width: 112px; }
+.navigation { border-top: 1px solid var(--vp-c-divider); margin-top: 16px; padding-top: 12px; gap: 8px; }
+.nav-progress { flex: 1; min-width: 100px; max-width: 210px; text-align: center; }
+.progress { height: 3px; border-radius: 4px; background: var(--vp-c-divider); margin: 4px 0 0; overflow: hidden; }
+.progress > div { height: 100%; background: var(--vp-c-brand-1); }
+.stem,.explanation,.option-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.stem { font-weight: 500; font-size: 16px; line-height: 1.75; margin: 13px 0; }
+.options { display: grid; gap: 7px; }
+.options label { padding: 10px 12px; display: flex; align-items: flex-start; gap: 9px; cursor: pointer; border: 1px solid var(--vp-c-divider); border-radius: var(--kb-radius-md); background: var(--vp-c-bg); font-size: 14px; line-height: 1.65; }
+.options input { margin-top: 5px; accent-color: var(--vp-c-brand-1); flex-shrink: 0; appearance: auto; }
+.options label.selected { border-color: var(--vp-c-brand-1); background: var(--vp-c-brand-soft); }
+.options label.right { border-color: var(--vp-c-green-1); }
+.options label.wrong { border-color: var(--vp-c-red-1); }
+textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
+.result { margin-top: 12px; padding: 10px 12px; border-radius: var(--kb-radius-md); background: var(--vp-c-bg); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
+.result.good strong { color: var(--vp-c-green-1); }
+.result.bad strong,.warning { color: var(--vp-c-red-1); }
+.warning { margin-bottom: 10px; font-size: 13px; }
+.explain { margin-top: 10px; }
+.explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 14px; }
+.explanation a { display: inline-block; margin-top: 10px; margin-right: 12px; }
+.answer { padding-bottom: 12px; }
+.storage-note { font-size: 12px; }
 :deep(.katex-display) { overflow-x: auto; overflow-y: hidden; }
-@media(max-width:600px) { .panel { padding:14px; } .quick button { padding:9px; } .stem { font-size:15px; } }
+@media(max-width:600px) {
+  .cpa-practice { margin-top: 12px; }
+  .panel { padding: 13px; }
+  .controls { padding: 10px; }
+  .filters { gap: 7px; }
+  .subject-filter,.chapter-filter { max-width: none; flex: 1 1 100%; }
+  .filter > span { width: 28px; }
+  .mode { width: 100%; }
+  .mode button { flex: 1; }
+  .quick { gap: 6px; margin-top: 8px; padding-top: 8px; }
+  .quick button { padding: 5px 7px; }
+  .range-count { margin-left: 0; }
+  .stem { font-size: 15px; }
+  .navigation button { padding: 7px 9px; }
+}
 </style>
