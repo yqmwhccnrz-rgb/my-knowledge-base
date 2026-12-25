@@ -101,7 +101,7 @@ async function load() {
       const entry = session.value.records[id]
       session.value = { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: entry ? { [id]: entry } : {} }
       save()
-    } else if (['latest', 'mistakes', 'favorites'].includes(session.value?.kind)) {
+    } else if (session.value?.kind === 'favorites') {
       save()
     } else {
       showFiltered()
@@ -236,8 +236,6 @@ function mathText(value) {
           </div>
         </div>
         <div class="quick">
-          <button v-if="latestBatch" :class="{ chosen: session?.kind === 'latest' }" :aria-pressed="session?.kind === 'latest'" :disabled="!latestPool.length" @click="startSpecial('latest')">最新补充题（{{ latestPool.length }}）</button>
-          <button :class="{ chosen: session?.kind === 'mistakes' }" :aria-pressed="session?.kind === 'mistakes'" :disabled="!mistakePool.length" @click="startSpecial('mistakes')">错题重做（{{ mistakePool.length }}）</button>
           <button :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startSpecial('favorites')">收藏题目（{{ favoritePool.length }}）</button>
           <span class="muted range-count">当前范围 {{ pool.length }} 题</span>
         </div>
