@@ -1037,7 +1037,7 @@ int *p = a;        /* 不需要 & 取地址 */
 - `*` 运算符可以对指针做，也可以对数组做：`*a = 25;`
 - 数组名不能赋值（数组名会退化为指针，详见 6.7 数组与指针）
 
-**函数参数表中的数组实际上是指针**：`sizeof(a) == sizeof(int *)`，但是可以使用数组的运算符 `[ ]` 进行运算。
+**函数形参中的数组声明会调整为指针**：例如 `void f(int a[10])` 中 `sizeof(a) == sizeof(int *)`，下标仍可用；长度应另传。普通数组对象并非指针，作为 `sizeof` 或一元 `&` 的操作数时不会退化。
 
 ```c
 int isPrime(int x, int knownPrimes[], int numberofKnownPrimes) {

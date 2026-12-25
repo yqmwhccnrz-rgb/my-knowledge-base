@@ -1073,7 +1073,7 @@ OLS 遇到严重共线时系数方差被放大、极不稳定。正则化在损�
 
 $$
 \begin{aligned}
-&\text{岭回归} \; \text{(L2)} \; \text{：} \; \min \sum(y- X\beta)^{2}+ \lambda \cdot \sum \beta_{j}^{2} \to \; \text{系数缩小但不为} \; \text{0} \; \text{，稳住共线} \\
+&\text{岭回归} \; \text{(L2)} \; \text{：} \; \min \sum(y- X\beta)^{2}+ \lambda \cdot \sum \beta_{j}^{2} \to \; \text{通常收缩系数而非产生稀疏解，缓解共线} \\
 &\text{Lasso  (L1)} \; \text{：} \; \min \sum(y- X\beta)^{2}+ \lambda \cdot \sum|\beta_{j}| \to \; \text{部分系数恰为} \; \text{0} \; \text{，可自动选变量} \\
 &\text{弹性网：} \; L_1+L_2 \; \text{折中。} \; \lambda \; \text{由交叉验证选；量纲不同时使用前必须标准化自变量。}
 \end{aligned}

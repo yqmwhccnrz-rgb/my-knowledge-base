@@ -245,13 +245,15 @@ $\Delta Y= \Delta A \times(1+ b+ b^{2}+ \cdots)= \dfrac{\Delta A}{1- b}$，故 �
 | --- | --- | --- |
 | 投资乘数 $k_I$ | $\dfrac{1}{1-b}$ | 与政府购买乘数相同 |
 | 政府购买乘数 $k_G$ | $\dfrac{1}{1-b}$ | 直接构成总需求 |
-| 税收乘数 $k_T$ | $-\dfrac{b}{1-b}$ | 负号：增税减少收入；两部门中绝对值比 $k_G$ 小 1 |
+| 税收乘数 $k_T$ | $-\dfrac{b}{1-b}$ | 负号：增税减少收入；三部门定额税模型中绝对值比 $k_G$ 小 1 |
 | 转移支付乘数 $k_{TR}$ | $\dfrac{b}{1-b}$ | 先影响可支配收入再影响消费 |
-| **平衡预算乘数 $k_B$** | **两部门定额税下 $k_B=1$**；比例税下 $k_B=\dfrac{1}{1-b(1-t)}$ | $\Delta G=\Delta T$ 时，定额税下收入等额增加；比例税下乘数由政府购买乘数决定 |
+| **平衡预算乘数 $k_B$** | **三部门定额税下 $k_B=1$** | 当政府购买与实际税收等额增加（$\Delta G=\Delta T$），且转移支付、投资等不变时，封闭经济中 $\Delta Y=\Delta G$；比例税下须区分总税收 $T$ 与自主税 $T_0$ |
 | 对外贸易乘数 $k_F$ | $\dfrac{1}{\mathrm{MPS}+\mathrm{MPM}}$ | 开放后进口漏出使乘数变小 |
 | 三部门政府购买乘数 $k_G^{(3)}$ | $\dfrac{1}{1- b(1- t)}$ | 比例所得税削弱引致消费，乘数小于 $\dfrac{1}{1- b}$ |
 | 四部门政府购买乘数 $k_G^{(4)}$ | $\dfrac{1}{1- b(1- t)+ m}$ | 再叠加进口漏出 m |
 | 跨科提示 | $\sum b^t=1/(1-b)$ 是几何级数 | 计量长期乘数来自滞后系数求和；二者都要求收敛/调整过程稳定，见 [数学](/notes/math.html)、[计量经济学](/notes/econometrics.html) |
+
+在含比例税的三部门模型 $T=T_0+tY$ 中，$\Delta Y=(\Delta G-b\Delta T_0)/[1-b(1-t)]$。若 $t$ 不变且 $\Delta G=\Delta T_0$，则 $\Delta Y/\Delta G=(1-b)/[1-b(1-t)]$；这并不保证实际税收增量等于政府购买增量（还存在 $t\Delta Y$）。若题目要求真正的平衡预算变动 $\Delta G=\Delta T$，直接由 $\Delta Y=b(\Delta Y-\Delta T)+\Delta G$ 得 $\Delta Y=\Delta G$。政府购买乘数 $1/[1-b(1-t)]$ 则对应自主税和税率不变、仅改变 $G$。
 
 **乘数发挥作用的前提（易考简答）**：
 
@@ -264,7 +266,7 @@ $\Delta Y= \Delta A \times(1+ b+ b^{2}+ \cdots)= \dfrac{\Delta A}{1- b}$，故 �
 
 ### 3.7 易错点
 
-- 税收乘数 $k_T$ 为**负**；两部门定额税下其绝对值比政府购买乘数小 1，平衡预算乘数 $k_B=1$；比例税下平衡预算乘数为 $\dfrac{1}{1-b(1-t)}$。
+- 税收乘数 $k_T$ 为**负**；三部门定额税下其绝对值比政府购买乘数小 1，平衡预算乘数 $k_B=1$；比例税下须分清 $\Delta T_0$ 和 $\Delta T$，不能把政府购买乘数当作平衡预算乘数。
 - APC > MPC（因为 a/Y > 0）；$MPC+MPS=1$ 与 $APC+APS=1$ 是两组不同等式。
 - 未售出的产品计入**存货投资**而非从 GDP 中扣除。
 - 「投资」在宏观里指**实际资本形成**（厂房、设备、住宅、存货），买股票不算投资。
@@ -888,7 +890,7 @@ $$\Delta k= s \cdot f(k)-(n+ \delta) \cdot k$$
 | GDP 平减指数 | $\dfrac{\text{名义 }GDP}{\text{实际 }GDP}\times100$ |
 | 消费 / 储蓄函数 | $C = a + bY$；$S=- a+(1- b)Y$；$MPC + MPS = 1$|
 | 两部门均衡收入 | $Y= \dfrac{a+ I_{0}}{1- b}$ |
-| 各类乘数 | $k_G=k_I=\dfrac{1}{1-b}$；$k_T=-\dfrac{b}{1-b}$；$k_{TR}=\dfrac{b}{1-b}$；两部门定额税 $k_B=1$，比例税 $k_B=\dfrac{1}{1-b(1-t)}$；$k_G^{(3)}=\dfrac{1}{1-b(1-t)}$；$k_G^{(4)}=\dfrac{1}{1-b(1-t)+m}$ |
+| 各类乘数 | $k_G=k_I=\dfrac{1}{1-b}$；$k_T=-\dfrac{b}{1-b}$；$k_{TR}=\dfrac{b}{1-b}$；三部门实际税收与政府购买等额变动 $k_B=1$，若比例税下 $\Delta G=\Delta T_0$ 则乘数为 $(1-b)/[1-b(1-t)]$；$k_G^{(3)}=\dfrac{1}{1-b(1-t)}$；$k_G^{(4)}=\dfrac{1}{1-b(1-t)+m}$ |
 | IS 方程 | $r= \dfrac{a+ I_{0}}{d}-[\dfrac{1- b}{d}] \cdot Y$ |
 | LM 方程 | $r=\left(\dfrac{k}{h}\right) \cdot Y-\left(\dfrac{1}{h}\right) \cdot\left(\dfrac{M}{P}\right)$ |
 | 货币供给 | $M=Bm$；$m=\dfrac{1+c}{r_d+r_e+c}$（$c$ 通货比率，$r_d$、$r_e$ 法定与超额准备金率） |

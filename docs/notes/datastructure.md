@@ -592,14 +592,16 @@ void ShortestPath_DIJ(AMGraph G, int v0) {
         S[v] = false; D[v] = G.arcs[v0][v];
         Path[v] = (D[v] < MaxInt) ? v0 : -1;
     }
-    S[v0] = true; D[v0] = 0;
+    S[v0] = true; D[v0] = 0; Path[v0] = -1;
     for (i = 1; i < n; ++i) {                         // 其余 n-1 个顶点
-        min = MaxInt;
+        min = MaxInt; v = -1;
         for (w = 0; w < n; w++)
             if (!S[w] && D[w] < min) { v = w; min = D[w]; }
+        if (v == -1) break;                        // 剩余顶点都不可达
         S[v] = true;
         for (w = 0; w < n; w++)
-            if (!S[w] && D[v] + G.arcs[v][w] < D[w]) {
+            if (!S[w] && G.arcs[v][w] < MaxInt &&
+                (long long)D[v] + G.arcs[v][w] < D[w]) {
                 D[w] = D[v] + G.arcs[v][w]; Path[w] = v;
             }
     }
@@ -698,7 +700,7 @@ AOE 网（边表活动、边权＝工期），关键路径是"从源点到汇点
 :::
 
 ::: danger 易错 · 图
-- Dijkstra **不支持负权边**；有负权用 Bellman-Ford / SPFA；有负权回路则最短路无意义。
+- Dijkstra **不支持负权边**；有负权用 Bellman-Ford / SPFA；若负权回路从源点可达且能到达目标，则该目标没有有限最短距离；其他目标仍可能有有限最短距离。
 - 拓扑排序仅在 AOV 网（活动顶点、边表优先关系）上有意义；若输出顶点数 < n 说明有环。
 - 关键路径是"最长路径"（决定工期），不是最短；缩短非关键活动不缩短总工期。
 - 邻接矩阵无向图对称；邻接表空间与边数相关。
@@ -742,7 +744,7 @@ int Search_Bin(SSTable ST, KeyType key) {
 - **平衡二叉树 AVL**：任一结点左右子树深度差（平衡因子 BF）绝对值 ≤ 1。插入／删除后若失衡，通过 LL / RR / LR / RL 四种旋转调整，维持 $O(\log n)$。
 - **B-树（m 阶）**：平衡多路查找树，每个结点最多 m−1 个关键字、m 个孩子；用于**外存**索引；插入可能分裂、删除可能合并／借位，所有叶子在同一层。
   - **B+树**：非叶结点只作索引（关键字重复出现在叶子），叶子用指针串成有序链表，**范围查询／全表扫描高效**，是数据库索引主流。
-  - **红黑树**：自平衡二叉查找树（源自 Bayer 的对称二叉 B-树，1978 年由 Guibas/Sedgewick 提出），满足五条性质：① 结点非红即黑；② 根结点为黑；③ 红结点的孩子必为黑（无连续红结点）；④ 任一结点到其所有后代 NIL 叶子的路径上含相同数目的黑结点（黑高一致）；⑤ 叶子（NIL）为黑。由③④⑤可推：从根到叶的最长路径不超过最短路径的 2 倍，故树高 ≈ $2\log_{2}(n+1)$，查找／插入／删除均 **$O(\log n)$**。与 AVL 相比：AVL 平衡更严（查询略快），红黑树插入删除旋转更少（增删略快），工程实现（C++ STL `map`、Java `TreeMap`、Linux 内核）多选用红黑树。**伸展树（splay）** 则每次访问后将结点旋到根，均摊 $O(\log n)$，利于局部性访问。
+  - **红黑树**：自平衡二叉查找树（源自 Bayer 的对称二叉 B-树，1978 年由 Guibas/Sedgewick 提出），满足五条性质：① 结点非红即黑；② 根结点为黑；③ 红结点的孩子必为黑（无连续红结点）；④ 任一结点到其所有后代 NIL 叶子的路径上含相同数目的黑结点（黑高一致）；⑤ 叶子（NIL）为黑。由③④⑤可推：从根到叶的最长路径不超过最短路径的 2 倍，故树高 $h\le 2\log_{2}(n+1)$（上界，并非近似等式），查找／插入／删除均 **$O(\log n)$**。与 AVL 相比：AVL 平衡更严（查询略快），红黑树插入删除旋转更少（增删略快），工程实现（C++ STL `map`、Java `TreeMap`、Linux 内核）多选用红黑树。**伸展树（splay）** 则每次访问后将结点旋到根，均摊 $O(\log n)$，利于局部性访问。
 
 > **跨科提示**：B+树范围扫描依赖叶子链，节点通常落在 [操作系统](/notes/os.html) 页缓存/数据库 Buffer Pool；[组成原理](/notes/coa.html) 的 Cache 行局部性降低每页成本。
 
@@ -778,50 +780,72 @@ delete s;
 ```
 
 ::: tip AVL 四种失衡与旋转
-失衡结点 `BF=+2`（左重）→ 看左孩子 BF：左孩子 $BF \ge 0$ 用 **LL**（右旋）；左孩子 `BF<0` 用 **LR**（先左后右）。$BF=- 2$（右重）→ 看右孩子 BF：右孩子 $BF \le 0$ 用 **RR**（左旋）；右孩子 `BF>0` 用 **RL**（先右后左）。旋转后整树仍保持 BST 中序有序且高度降低。
+失衡结点 `BF=+2`（左重）→ 看左孩子 BF：左孩子 $BF \ge 0$ 用 **LL**（右旋）；左孩子 `BF<0` 用 **LR**（先左后右）。$BF=- 2$（右重）→ 看右孩子 BF：右孩子 $BF \le 0$ 用 **RR**（左旋）；右孩子 `BF>0` 用 **RL**（先右后左）。旋转后保持 BST 中序有序；插入引发的失衡修复后子树恢复到插入前的高度。删除时高度可能降低，也可能保持不变，须继续判断祖先是否失衡。
 :::
 
-**关键算法（AVL 旋转）**：
-```c
-// AVL 树：平衡因子 BF = 左子树高 − 右子树高，∈{−1,0,1}
+**关键算法（AVL 旋转与再平衡）**：以下采用记录子树高度的 C++ 实现（空树高为 0，叶高为 1）。BF 由左右子树高度计算，无需分别维护四种情形的 BF 更新表；插入或删除递归返回时，对每个沿途结点调用 `Rebalance` 即可。
+
+```cpp
+#include <algorithm>
 typedef struct AVLNode {
     ElemType data;
-    int bf;                       // 平衡因子
-    struct AVLNode *lchild, *rchild;
+    int height;
+    AVLNode *lchild, *rchild;
 } *AVLTree;
 
-// 右旋（处理 LL）：以 p 为轴，左孩子 lc 上升为根
-void R_Rotate(AVLTree &p) {
-    lc = p->lchild;
-    p->lchild = lc->rchild;       // lc 的右子树挂到 p 的左
-    lc->rchild = p;
-    p = lc;                        // lc 成为新根
+int Height(AVLTree p) { return p ? p->height : 0; }
+int BF(AVLTree p) {
+    return p ? Height(p->lchild) - Height(p->rchild) : 0;
+}
+void UpdateHeight(AVLTree p) {
+    p->height = 1 + std::max(Height(p->lchild), Height(p->rchild));
 }
 
-// 左旋（处理 RR）：以 p 为轴，右孩子 rc 上升为根
+// 右旋（LL）：左孩子上升，先更新旧根、再更新新根
+void R_Rotate(AVLTree &p) {
+    AVLTree lc = p->lchild;
+    p->lchild = lc->rchild;
+    lc->rchild = p;
+    UpdateHeight(p);
+    UpdateHeight(lc);
+    p = lc;
+}
+
+// 左旋（RR）：右孩子上升
 void L_Rotate(AVLTree &p) {
-    rc = p->rchild;
-    p->rchild = rc->lchild;       // rc 的左子树挂到 p 的右
+    AVLTree rc = p->rchild;
+    p->rchild = rc->lchild;
     rc->lchild = p;
+    UpdateHeight(p);
+    UpdateHeight(rc);
     p = rc;
 }
 
-// 左平衡（插入在左子树导致 p 失衡 BF=2）：再分 LL / LR
-void LeftBalance(AVLTree &p) {
-    lc = p->lchild;
-    if (lc->bf == 1) {             // LL 型：左孩子左重 → 直接右旋
-        p->bf = lc->bf = 0;
-        R_Rotate(p);
-    } else {                       // LR 型：左孩子右重 → 先左旋 lc 再右旋 p
-        rd = lc->rchild;
-        if (rd->bf == 1) { p->bf = -1; lc->bf = 0; }
-        else             { p->bf = 0;  lc->bf = 1; }
-        rd->bf = 0;
-        L_Rotate(lc); R_Rotate(p);
+void Rebalance(AVLTree &p) {
+    if (!p) return;
+    UpdateHeight(p);
+    if (BF(p) > 1) {
+        if (BF(p->lchild) < 0) L_Rotate(p->lchild); // LR：先左旋真正的左子树
+        R_Rotate(p);                              // LL / LR
+    } else if (BF(p) < -1) {
+        if (BF(p->rchild) > 0) R_Rotate(p->rchild); // RL：先右旋真正的右子树
+        L_Rotate(p);                              // RR / RL
     }
 }
-// 右平衡 RightBalance 对称（处理 RR / RL），此处略。
+
+void InsertAVL(AVLTree &p, const ElemType &e) {
+    if (!p) {
+        p = new AVLNode{e, 1, nullptr, nullptr};
+        return;
+    }
+    if (e.key < p->data.key) InsertAVL(p->lchild, e);
+    else if (e.key > p->data.key) InsertAVL(p->rchild, e);
+    else return; // 本例不保存重复关键字
+    Rebalance(p);
+}
 ```
+
+例如依次插入 30、10、20：30 的 BF 为 +2，左孩子 10 的 BF 为 −1，故对 30 的左孩子先左旋，再对 30 右旋，得到根 20、左子 10、右子 30。双旋时必须修改父结点的孩子指针，不能只旋转局部指针副本。删除也调用同一再平衡函数，子树 BF 为 0 时采用单旋。
 
 ![AVL 树四种失衡与旋转](/ds/ds-avl.svg)
 
@@ -842,7 +866,7 @@ void LeftBalance(AVLTree &p) {
 - **冲突处理**：
   - 开放定址：线性探测（易"聚集"）、二次探测、伪随机探测；
   - **链地址法**（同义词拉链）：不易聚集，装载因子 α 可 >1，常用。
-  - 二次探测增量序列 $d_{i}= 1^{2},- 1^{2},2^{2},- 2^{2}, \cdots$（表长为素数且 $m \equiv 3 \pmod 4$ 时可探遍至少半数位置）；冲突处理另有**再哈希法**与**建立公共溢出区**。
+  - 二次探测增量序列 $d_{i}= 1^{2},- 1^{2},2^{2},- 2^{2}, \cdots$（表长为素数且 $m \equiv 3 \pmod 4$ 时，交替正负平方可遍历所有位置（含初始位置）；只用正平方则至多覆盖约一半位置）；冲突处理另有**再哈希法**与**建立公共溢出区**。
 - **装填因子** $\alpha=\dfrac{\text{记录数}}{\text{表长}}$，决定 ASL；α 越大冲突越多。链地址法等概率**查找成功** $ASL \approx 1+\dfrac{\alpha}{2}$。
 
 **关键算法（线性探测查找）**：
@@ -1193,7 +1217,7 @@ void NQueens(int k, int n) {
 - 回溯 vs 分支限界：回溯深度优先求"全部/一个"解，分支限界（优先队列）求"一个最优"解、效率更高。
 - 分治要求子问题独立；若子问题重叠（如朴素 Fibonacci 递归）应改记忆化/DP，否则指数级。
 - 主定理先算 $c=\log_{b}a$，再与 `f(n)` 比阶；第 2 类别忘了 $\log^{k+1}n$。
-- 红黑树"黑高一致"保证高度 $\approx 2\log(n+1)$，是工程首选；AVL 更平衡但增删旋转多。
+- 红黑树"黑高一致"保证高度 $h\le 2\log_2(n+1)$，是工程首选；AVL 更平衡但增删旋转多。
 :::
 
 ---

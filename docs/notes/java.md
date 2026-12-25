@@ -503,7 +503,7 @@ Integer a = 100;        // 自动装箱 Integer.valueOf(100)
 int b = a;              // 自动拆箱 a.intValue()
 ```
 ::: danger 自动装箱缓存陷阱
-`Integer` 对 **-128 ~ 127** 做了缓存：`Integer.valueOf(127) == Integer.valueOf(127)` 为 `true`，但 `Integer.valueOf(128) == Integer.valueOf(128)` 为 `false`（超出缓存，新建对象，`==` 比地址）。**比较值永远用 `equals`**。`Long/Short/Byte` 同样缓存 -128~127，`Character` 缓存 0~127，`Boolean` 缓存 TRUE/FALSE；`Float/Double` 无缓存。
+`Integer` 对 **-128 ~ 127** 做了缓存：`Integer.valueOf(127) == Integer.valueOf(127)` 为 `true`，但 `Integer.valueOf(128) == Integer.valueOf(128)` 的结果**不受规范保证**（常见默认缓存下为 `false`，实现也可缓存更大范围；`==` 比较引用身份）。比较同类型包装对象的值用 `equals`；可能为 null 时用 `Objects.equals(a, b)`。`Long/Short/Byte` 同样缓存 -128~127，`Character` 缓存 0~127，`Boolean` 缓存 TRUE/FALSE；`Float/Double` 无缓存。
 :::
 
 ### 5.4 反射（★★，了解）

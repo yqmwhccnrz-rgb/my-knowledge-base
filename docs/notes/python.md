@@ -237,7 +237,7 @@ v[0] = 99
 print(a)          # [99  2  3]  视图修改会影响原数组
 print(c)          # [1 2 3]      副本不受影响
 ```
-Pandas 同理：`df2 = df` 是同一对象，`df2 = df.copy()` 才是独立副本；链式赋值 `df[df.a>0]['b']=1` 可能作用于临时视图而**不生效**，应改用 `df.loc[df.a>0, 'b']=1`。判断是否为视图可用 `df._is_view` 或 `np.shares_memory(a, v)`。
+pandas 中 `df2 = df` 仍指向同一对象；`df.copy()` 可显式创建独立表格。pandas 2.x 的传统模式下，链式赋值可能不生效；pandas 3.0 默认且唯一采用 Copy-on-Write（写时复制），链式赋值不能修改原表。应统一写为 `df.loc[df.a>0, 'b']=1`。NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依赖 pandas 私有属性 `_is_view` 判断赋值语义。
 :::
 
 
@@ -627,7 +627,7 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 扩展窗口 | `s.expanding().mean()` | 从首行起累计；与滚动区别在于窗口不固定 |
 | 重采样 | `s.resample('ME').sum()`（pandas 2.2+；旧版用 `'M'`） | 需 `DatetimeIndex`；`'QE'` 季度、`'YE'` 年 |
 | 分组变换 | `df.groupby('k')['v'].transform('mean')` | 返回与原表等长，可直接 `df['v_std']=...`；`agg` 是汇总、`apply` 更灵活 |
-| 缺失填充 | `df['v'].ffill()` / `bfill()`、`fillna(method='ffill')` | 时序前向填充；组内 `groupby('k')['v'].ffill()` |
+| 缺失填充 | `df['v'].ffill()` / `df['v'].bfill()`（避免旧版 `fillna(method=...)` 写法） | 时序前向填充；组内 `groupby('k')['v'].ffill()` |
 | 绘图中文 | `plt.rcParams['font.sans-serif']=['SimHei','Arial Unicode MS']`；`plt.rcParams['axes.unicode_minus']=False` | 解决中文方框与负号显示 |
 
 **易错**：`cut` 默认右闭（第一组可能不含最小值）；`rolling` 的首部 NaN 不是错误；`transform` 返回的是对齐原索引的 Series，不能直接赋值汇总表；`resample` 前必须把日期设为索引或使用 `on=` 参数。
