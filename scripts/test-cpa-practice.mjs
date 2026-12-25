@@ -1,9 +1,20 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { cpaBank, chapterOf, poolFor, sessionIds, hasAnswer, resultFor, restoreSession } from '../docs/.vitepress/theme/cpa-practice.js'
+import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 const read = file => JSON.parse(fs.readFileSync(new URL('../docs/public/data/' + file + '.json', import.meta.url)))
 const subjects = read('subjects')
-const bank = cpaBank(read('questions'), subjects)
+const allQuestions = read('questions')
+const bank = cpaBank(allQuestions, subjects)
+const ordinaryOptions = generalQuizOptions(subjects)
+const ordinary = generalQuizBank(allQuestions, [{key: 'all'}, ...ordinaryOptions])
+const cpaIds = new Set(bank.map(q => q.id))
+const cpaKeys = new Set(bank.map(q => q.note))
+assert.ok(ordinaryOptions.every(s => !cpaKeys.has(s.key)))
+assert.ok(ordinary.every(q => !cpaIds.has(q.id) && !cpaKeys.has(q.note)))
+assert.equal(ordinary.length + bank.length, allQuestions.length)
+assert.deepEqual(generalQuizBank(allQuestions, [{key: 'all'}]), [])
+console.log('普通习题与 CPA 题库完全分离：普通 ' + ordinary.length + ' 题，CPA ' + bank.length + ' 题')
 assert.equal(new Set(bank.map(q => q.note)).size, 6)
 assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
 for (const q of bank) {

@@ -46,3 +46,15 @@ export function matchesDifficulty(q, diff) {
   if (!diff || diff === 'all') return true
   return q.difficulty === diff
 }
+
+// 普通习题按课程注册表的非 CPA 科目白名单加载，避免「全部」模式抽到 CPA 题。
+export function generalQuizOptions(subjects) {
+  return subjects.filter(s => s.enabled && s.questionKey && s.group !== 'cpa')
+    .sort((a, b) => a.sort - b.sort)
+    .map(s => ({ key: s.questionKey, label: s.name }))
+}
+
+export function generalQuizBank(questions, options) {
+  const allowed = new Set(options.filter(s => s.key !== 'all').map(s => s.key))
+  return questions.filter(q => allowed.has(q.note))
+}

@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 import { recordMistake } from './useMistakes.js'
-import { isFillCorrect, multiStrict, gradeQuestion } from './quiz-grade.js'
+import { isFillCorrect, multiStrict, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
@@ -23,13 +23,7 @@ const FALLBACK_SUBJECTS = [
   { key: 'Python', label: 'Python 数据分析笔记' },
   { key: 'ML', label: 'Python 机器学习笔记' },
   { key: 'Matlab', label: 'Matlab 笔记' },
-  { key: 'Tax', label: '税法笔记（CPA）' },
-  { key: 'Accounting', label: '会计笔记（CPA）' },
-  { key: 'Strategy', label: '公司战略笔记（CPA）' },
-  { key: 'EconLaw', label: '经济法笔记（CPA）' },
-  { key: 'Audit', label: '审计笔记（CPA）' },
   { key: 'Finance', label: '金融学笔记' },
-  { key: 'FCM', label: '财务成本管理笔记（CPA）' },
   { key: 'Macro', label: '宏观经济学笔记' },
   { key: 'DataStructure', label: '数据结构笔记' },
   { key: 'Java', label: 'Java 程序设计笔记' },
@@ -45,7 +39,7 @@ const FALLBACK_SUBJECTS = [
   { key: 'Securities', label: '证券投资学笔记' },
   { key: 'Interest', label: '利息理论笔记' }
 ]
-const noteOptions = ref([{ key: 'all', label: '全部笔记' }, ...FALLBACK_SUBJECTS])
+const noteOptions = ref([{ key: 'all', label: '全部非 CPA 科目' }, ...FALLBACK_SUBJECTS])
 const selectedNote = ref('all')
 const size = ref(5)
 const picked = ref([])
@@ -66,7 +60,7 @@ function noteName(note) {
   return m ? m.label : note
 }
 
-// 按所选笔记 + 题型过滤题库；「全部笔记」展示所有题
+// 按所选笔记 + 题型过滤题库；全部模式也只使用非 CPA 题目
 const bankForNote = computed(() => {
   let list = selectedNote.value === 'all'
     ? bank.value
@@ -119,16 +113,13 @@ onMounted(async () => {
     const res = await fetch('/data/subjects.json')
     if (res.ok) {
       const subjects = await res.json()
-      const options = subjects
-        .filter((s) => s.enabled && s.questionKey)
-        .sort((a, b) => a.sort - b.sort)
-        .map((s) => ({ key: s.questionKey, label: s.name }))
-      if (options.length) noteOptions.value = [{ key: 'all', label: '全部笔记' }, ...options]
+      const options = generalQuizOptions(subjects)
+      noteOptions.value = [{ key: 'all', label: '全部非 CPA 科目' }, ...options]
     }
   } catch (e) {
     // 注册表加载失败时保留内置兜底列表，不影响答题功能
   }
-  bank.value = await bankPromise
+  bank.value = generalQuizBank(await bankPromise, noteOptions.value)
   bankReady.value = true
   start()
 })

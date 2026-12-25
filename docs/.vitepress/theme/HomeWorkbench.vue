@@ -11,7 +11,7 @@ const entries = [
   },
   {
     title: '习题测试',
-    desc: '4220 道题，覆盖 25 个科目、6 种题型，随机组卷即时判分',
+    desc: '2638 道非 CPA 题目，覆盖 19 个科目，随机组卷即时判分',
     link: '/quiz.html',
     icon: '✓',
     tag: '练习'
