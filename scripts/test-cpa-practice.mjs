@@ -88,17 +88,22 @@ const firstBatch = supplements.filter(q => q.source.batch === '2026-12-25')
 assert.equal(firstBatch.length, 120)
 for (const key of cpaKeys) assert.equal(firstBatch.filter(q => q.note === key).length, 20)
 const secondBatch = supplements.filter(q => q.source.batch === '2026-12-26')
-assert.equal(secondBatch.length, 150)
+assert.equal(secondBatch.length, 222)
 for (const key of cpaKeys) {
   const subjectBatch = secondBatch.filter(q => q.note === key)
-  assert.equal(subjectBatch.length, 25)
-  assert.equal(subjectBatch.filter(q => q.type === 'choice').length, 10)
-  assert.equal(subjectBatch.filter(q => q.type === 'multi').length, 10)
-  assert.equal(subjectBatch.filter(q => q.type === 'essay').length, 5)
+  assert.equal(subjectBatch.length, 37)
+  assert.equal(subjectBatch.filter(q => q.type === 'choice').length, 16)
+  assert.equal(subjectBatch.filter(q => q.type === 'multi').length, 14)
+  assert.equal(subjectBatch.filter(q => q.type === 'essay').length, 7)
   for (const q of subjectBatch) {
     assert.equal(q.source.kind, 'original-mock', q.id)
     if (q.type !== 'essay') assert.equal(new Set(q.options).size, 4, q.id)
-    if (q.type === 'multi') assert.ok(q.answer.length >= 2 && q.answer.length <= 4, q.id)
+    if (q.type !== 'essay') {
+      const keys = q.type === 'multi' ? q.answer : [q.answer]
+      if (q.type === 'multi') assert.ok(keys.length >= 2, q.id)
+      assert.equal(new Set(keys).size, keys.length, q.id)
+      assert.ok(keys.every(k => Number.isInteger(k) && k >= 0 && k < q.options.length), q.id)
+    }
     for (const value of [q.question, ...(q.options || []), q.explanation, ...(q.type === 'essay' ? [q.answer] : [])]) {
       const formulas = value.match(/\$[^$]+\$/g) || []
       assert.equal((value.match(/\$/g) || []).length, formulas.length * 2, q.id)
@@ -106,7 +111,7 @@ for (const key of cpaKeys) {
     }
   }
 }
-console.log('新增150题的题型配比、选项唯一性与KaTeX公式校验通过')
+console.log('新增222题的题型配比、选项唯一性与KaTeX公式校验通过')
 
 console.log('补充题来源、分章与题干去重校验通过：' + supplements.length + ' 题')
 console.log('CPA 题库、章节、判分、随机去重与进度恢复测试通过：' + bank.length + ' 题')
