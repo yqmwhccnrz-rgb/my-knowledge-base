@@ -4,23 +4,24 @@ import {withBase} from 'vitepress'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
-const groups = {
-  数理经济:'math interest econometrics micro macro',
-  金融:'finance securities',
-  CPA:'accounting audit tax econlaw finmgr strategy',
-  '408':'datastructure coa network os',
-  编程:'welcome java python matlab database',
-  数据科学:'datamining ml mltheory'
-}
+// 用数组固定标签顺序，避免数字键 408 排到 CPA 前面。
+const groups = [
+  { name: 'CPA', ids: ['accounting', 'audit', 'tax', 'econlaw', 'finmgr', 'strategy'] },
+  { name: '数学与经济金融', ids: ['math', 'interest', 'econometrics', 'micro', 'macro', 'finance', 'securities'] },
+  { name: '408', ids: ['datastructure', 'coa', 'network', 'os'] },
+  { name: '编程与数据科学', ids: ['welcome', 'java', 'python', 'matlab', 'database', 'datamining', 'ml', 'mltheory'] }
+]
 const entries = [
   ['练习','习题测试','quiz'],
   ['CPA','CPA 刷题','cpa-practice'],
   ['英语','英语练习','reading'],
   ['听力','英语听力','listening']
 ]
-const notes = computed(()=>props.cards.filter(c=>!c.link.endsWith('/overview.html')))
-const category = ref('全部')
-const visible = computed(()=>notes.value.filter(c=>category.value==='全部'||groups[category.value].split(' ').includes(c.link.split('/').pop().split('.')[0])))
+const category = ref(groups[0].name)
+const visible = computed(() => {
+  const group = groups.find(g => g.name === category.value)
+  return props.cards.filter(card => group.ids.some(id => card.link === '/notes/' + id + '.html'))
+})
 const recent = ref(null)
 const shortcut = ref('Ctrl K')
 const progress = ref('')
@@ -57,7 +58,7 @@ onMounted(()=>{
     <section class="study-library">
       <div class="study-heading"><h2>课程笔记</h2><a :href="withBase('/notes/overview.html')">全站导览</a></div>
       <div class="study-tabs" role="group" aria-label="课程分类">
-        <button v-for="group in ['全部',...Object.keys(groups)]" :key="group" :aria-pressed="category===group" @click="category=group">{{group}}</button>
+        <button v-for="group in groups" :key="group.name" :aria-pressed="category===group.name" @click="category=group.name">{{group.name}}</button>
       </div>
       <div class="study-list">
         <a v-for="c in visible" :key="c.link" :href="withBase(c.link)">
