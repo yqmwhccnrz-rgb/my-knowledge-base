@@ -334,3 +334,5 @@
   .vp-doc .kb-reveal[open] {padding-inline-start:10px}
   .vp-doc .katex-display {font-size:.94em}
 }
+
+.vp-doc a.listening-link, .vp-doc a.listening-link:hover { text-decoration: none; }
