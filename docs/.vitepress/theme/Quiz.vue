@@ -122,7 +122,10 @@ onMounted(async () => {
   }
   bank.value = generalQuizBank(await bankPromise, noteOptions.value)
   bankReady.value = true
-  start()
+  const requested = new URLSearchParams(location.search).get('subject')
+  if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
+    selectedNote.value = requested // watch 触发抽题
+  } else start()
 })
 
 function isSelected(q, i, k) {

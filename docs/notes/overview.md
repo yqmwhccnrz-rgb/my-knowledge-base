@@ -1,57 +1,16 @@
 ---
-summary: "25 门课程笔记与练习索引，按 CPA、数学与经济金融、408、编程与数据科学分类。"
+layout: page
+sidebar: false
+aside: false
+summary: "按 CPA、数学与经济金融、408、编程与数据科学查阅课程笔记和配套练习。"
 ---
+
+<script setup>
+import CourseGuide from '../.vitepress/theme/CourseGuide.vue'
+</script>
+
+<CourseGuide>
 
 # 全站导览
 
-## CPA（注册会计师六科）
-
-| 笔记 | 定位 |
-| --- | --- |
-| [会计](/notes/accounting.html) | 30 章：确认 → 计量 → 分录 → 列报，含分录速查与易错点 |
-| [审计](/notes/audit.html) | 审计流程、重要性、风险评估应对、各业务循环与职业道德 |
-| [税法](/notes/tax.html) | 18 个税种，按 2026《增值税法》口径，含税率与关键数字速查 |
-| [经济法](/notes/econlaw.html) | 12 章，按 2024 新《公司法》口径，含期限比例速查 |
-| [财务成本管理](/notes/finmgr.html) | 财报分析 → 价值评估 → 资本预算 → 资本结构 → 成本管理会计 |
-| [公司战略与风险管理](/notes/strategy.html) | 战略分析/选择/实施 → 公司治理 → 风险识别与应对 |
-
-## 数学与经济金融
-
-| 笔记 | 定位 |
-| --- | --- |
-| [高等数学](/notes/math.html) | 12 章：极限 → 导数 → 积分 → 微分方程 → 级数 → 场论，含全套演算格式 |
-| [利息理论](/notes/interest.html) | 利息度量 → 年金 → 收益率 → 债务偿还 → 债券 → 久期凸度与免疫 |
-| [微观经济学](/notes/micro.html) | 供求 → 消费者/生产者 → 市场结构 → 要素市场 → 福利 → 博弈 → 市场失灵 |
-| [宏观经济学](/notes/macro.html) | 国民收入 → IS-LM → AD-AS → 通胀失业 → 增长 → 宏观政策 → 开放经济 |
-| [计量经济学](/notes/econometrics.html) | OLS → 检验 → 异方差/自相关/内生性 → 时间序列 → 面板 → 离散选择 |
-| [金融学](/notes/finance.html) | 货币信用利率 → 金融市场机构 → 货币供求 → 通胀 → 货币政策 |
-| [证券投资学](/notes/securities.html) | 证券工具 → 市场 → 基本/技术分析 → 组合管理 → CAPM/APT/期权 → 业绩评价 |
-
-## 408 统考
-
-| 笔记 | 知识主线 | 重要度 |
-| --- | --- | --- |
-| [数据结构与算法](/notes/datastructure.html) | 线性表/栈队列 → 树与二叉树 → 图 → 查找排序 → 分治/贪心/回溯/DP | ★★★ |
-| [计算机组成与系统结构](/notes/coa.html) | 数据表示与运算 → 存储层次 → 指令系统 → CPU 数据通路 → 流水线 → 总线与 I/O | ★★★ |
-| [操作系统](/notes/os.html) | 进程线程 → 调度 → 同步与死锁 → 内存与虚存 → I/O → 文件与磁盘 → 虚拟化 | ★★★ |
-| [计算机网络](/notes/network.html) | 五层体系 → 物理层 → 数据链路 → 网络层 → 运输层 → 应用层 → 安全 | ★★★ |
-
-## 编程与数据科学
-
-| 笔记 | 定位 |
-| --- | --- |
-| [C 语言](/notes/welcome.html) | 数据类型与流程控制 → 函数 → 数组指针 → 字符串结构体 → 预处理与文件 |
-| [Java](/notes/java.html) | 面向对象基础与核心语法 |
-| [MATLAB](/notes/matlab.html) | 矩阵运算、绘图、数值计算与仿真 |
-| [数据库原理及应用](/notes/database.html) | 关系模型与 SQL → 事务并发 → 备份恢复 → 规范化设计 |
-| [Python 数据分析](/notes/python.html) | numpy / pandas 数据清洗、分组聚合与可视化 |
-| [Python 数据挖掘](/notes/datamining.html) | 描述统计 → 回归与综合评价 → 聚类主成分 → 时间序列与网络分析 |
-| [Python 机器学习](/notes/ml.html) | scikit-learn 流程、特征工程、Pipeline、模型评估 |
-| [机器学习原理与方法](/notes/mltheory.html) | 从偏差方差到 SVM/树/神经网络/无监督/强化/生成模型的完整推导链 |
-
-## 练习入口
-
-- [习题测试](/quiz.html) · 练习模式逐题反馈，模拟测试交卷后查看解析。
-- [CPA 刷题](/cpa-practice.html) · 按科目、章节顺序练习，或随机抽取一题。
-- [英语练习](/reading.html) · 词组、阅读、写作、翻译、长难句与听写。
-- [英语听力](/listening.html) · 分段播放，对照原文与译文。
+</CourseGuide>

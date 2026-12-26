@@ -6,19 +6,7 @@ import {getFavorites} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
-// 用数组固定标签顺序，避免数字键 408 排到 CPA 前面。
-const groups = [
-  { name: 'CPA', ids: ['accounting', 'audit', 'tax', 'econlaw', 'finmgr', 'strategy'] },
-  { name: '数学与经济金融', ids: ['math', 'interest', 'econometrics', 'micro', 'macro', 'finance', 'securities'] },
-  { name: '408', ids: ['datastructure', 'coa', 'network', 'os'] },
-  { name: '编程与数据科学', ids: ['welcome', 'java', 'python', 'matlab', 'database', 'datamining', 'ml', 'mltheory'] }
-]
-const entries = [
-  ['练习','习题测试','quiz'],
-  ['CPA','CPA 刷题','cpa-practice'],
-  ['英语','英语练习','reading'],
-  ['听力','英语听力','listening']
-]
+import { groups, entries } from './courseGroups.js'
 const category = ref(groups[0].name)
 const visible = computed(() => {
   const group = groups.find(g => g.name === category.value)

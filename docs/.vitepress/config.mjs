@@ -193,6 +193,18 @@ export default defineConfig({
     if (rp === 'index.md' && pageData.frontmatter.layout === 'home') {
       pageData.frontmatter.noteCards = featureCards()
     }
+    if (rp === 'notes/overview.md') {
+      const data = name => JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/' + name + '.json'), 'utf8'))
+      const counts = new Map()
+      for (const { note } of data('questions')) counts.set(note, (counts.get(note) || 0) + 1)
+      pageData.frontmatter.courses = data('subjects').filter(s => s.enabled && s.questionKey).map(s => {
+        const raw = fs.readFileSync(path.join(notesDir, path.basename(s.notePath, '.html') + '.md'), 'utf8')
+        const chapters = raw.match(/^## 第\s*\d+\s*章/gm)?.length || 0
+        const target = s.group === 'cpa' ? 'cpa-practice' : 'quiz'
+        return { path: s.notePath, chapters, count: counts.get(s.questionKey) || 0,
+          practice: '/' + target + '.html?subject=' + encodeURIComponent(s.questionKey) }
+      })
+    }
     if (rp === 'cpa-practice.md' || rp === 'quiz.md') {
       const paths = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/question-links.json'), 'utf8'))
       const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))

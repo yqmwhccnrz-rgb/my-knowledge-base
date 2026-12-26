@@ -98,6 +98,12 @@ async function load() {
       history.value = saved.history && typeof saved.history === 'object' ? saved.history : {}
     } catch { storageWarning.value = true }
     refreshMistakes()
+    const requested = new URLSearchParams(location.search).get('subject')
+    if (subjects.value.some(s => s.questionKey === requested)) {
+      subject.value = requested
+      selectSubject()
+      return
+    }
     // 进入页面直接显示一题；旧随机整组会迁移成当前这一个题，历史正确率、收藏和错题仍保留。
     if (session.value?.kind === 'random' && mode.value === 'random' && pool.value.some(q => q.id === question.value?.id)) {
       const id = question.value.id

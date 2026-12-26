@@ -2,6 +2,7 @@
 // 从 docs/notes/*.md 生成轻量检索索引：只含标题/章节/摘要/路由，不存全文。
 // 用法：node scripts/build-search-index.mjs
 import fs from 'node:fs'
+import { groups, descriptions, entries } from '../docs/.vitepress/theme/courseGroups.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -12,11 +13,21 @@ const out = path.join(root, 'docs', 'public', 'data', 'search-index.json')
 const subjects = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'public', 'data', 'subjects.json'), 'utf8'))
 const bySlug = new Map(subjects.map((s) => [path.basename(s.notePath, '.html'), s]))
 
+// 导览由 Vue 渲染，检索与问答共用页面的课程描述。
+function noteBody(slug, raw) {
+  if (slug !== 'overview') return raw.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const headings = { CPA: 'CPA（注册会计师六科）', '408': '408 统考' }
+  const sections = groups.map(({ name, ids }) =>
+    '## ' + (headings[name] || name) + '\n' + ids.map(id => descriptions[id].join('：')).join('。'))
+  return ['# 全站导览', ...sections, '## 练习入口',
+    entries.map(([, label, path]) => '[' + label + '](/' + path + '.html)').join(' · ')].join('\n')
+}
+
 const index = []
 for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()) {
   const slug = f.replace(/\.md$/, '')
   const raw = fs.readFileSync(path.join(notesDir, f), 'utf8')
-  const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const body = noteBody(slug, raw)
   const title = (body.match(/^#\s+(.+)$/m) || [])[1]?.trim() || slug
   // 摘要：优先 frontmatter summary，否则取笔记概要块首段，否则取正文首段
   const summary = (raw.match(/^summary:\s*["']?(.+?)["']?\s*$/m) || [])[1]
@@ -59,7 +70,7 @@ const chunks = []
 for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()) {
   const slug = f.replace(/\.md$/, '')
   const raw = fs.readFileSync(notesDir + '/' + f, 'utf8')
-  const body = raw.replace(/^---\n[\s\S]*?\n---\n/, '')
+  const body = noteBody(slug, raw)
   const s = bySlug.get(slug)
   // 按 H2/H3 切段
   const re = /^(#{2,3})\s+(.+)$/gm
