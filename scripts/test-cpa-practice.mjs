@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
+import katex from 'katex'
 import { cpaBank, chapterOf, poolFor, sessionIds, drawQuestionId, sessionScope, restoreOrderedSession, hasAnswer, resultFor, restoreSession } from '../docs/.vitepress/theme/cpa-practice.js'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 const read = file => JSON.parse(fs.readFileSync(new URL('../docs/public/data/' + file + '.json', import.meta.url)))
@@ -71,5 +72,26 @@ for (const q of supplements) {
 const firstBatch = supplements.filter(q => q.source.batch === '2026-12-25')
 assert.equal(firstBatch.length, 120)
 for (const key of cpaKeys) assert.equal(firstBatch.filter(q => q.note === key).length, 20)
+const secondBatch = supplements.filter(q => q.source.batch === '2026-12-26')
+assert.equal(secondBatch.length, 150)
+for (const key of cpaKeys) {
+  const subjectBatch = secondBatch.filter(q => q.note === key)
+  assert.equal(subjectBatch.length, 25)
+  assert.equal(subjectBatch.filter(q => q.type === 'choice').length, 10)
+  assert.equal(subjectBatch.filter(q => q.type === 'multi').length, 10)
+  assert.equal(subjectBatch.filter(q => q.type === 'essay').length, 5)
+  for (const q of subjectBatch) {
+    assert.equal(q.source.kind, 'original-mock', q.id)
+    if (q.type !== 'essay') assert.equal(new Set(q.options).size, 4, q.id)
+    if (q.type === 'multi') assert.ok(q.answer.length >= 2 && q.answer.length <= 4, q.id)
+    for (const value of [q.question, ...(q.options || []), q.explanation, ...(q.type === 'essay' ? [q.answer] : [])]) {
+      const formulas = value.match(/\$[^$]+\$/g) || []
+      assert.equal((value.match(/\$/g) || []).length, formulas.length * 2, q.id)
+      for (const formula of formulas) katex.renderToString(formula.slice(1, -1), { throwOnError: true, strict: 'ignore' })
+    }
+  }
+}
+console.log('新增150题的题型配比、选项唯一性与KaTeX公式校验通过')
+
 console.log('补充题来源、分章与题干去重校验通过：' + supplements.length + ' 题')
 console.log('CPA 题库、章节、判分、随机去重与进度恢复测试通过：' + bank.length + ' 题')
