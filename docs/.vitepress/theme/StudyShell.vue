@@ -45,9 +45,6 @@ function update() {
   lastY = 0
   close()
   setFocus(false)
-  if (isNote.value && path.value !== 'notes/overview.md') {
-    try { localStorage.setItem('kb-last-note', path.value) } catch {}
-  }
 }
 watch(path, update)
 onMounted(() => {

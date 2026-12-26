@@ -46,16 +46,18 @@ export default {
     app.component('Favorites', Favorites)
   },
   Layout: () => {
-    const { frontmatter } = useData()
+    const { frontmatter, page } = useData()
     return h(DefaultTheme.Layout, null, {
       'home-hero-after': () => h(HomeWorkbench, {cards: frontmatter.value.noteCards}),
       // 收藏与导出共用一个 flex 行，保证两个按钮高度、基线、间距完全一致
       'doc-top': () => h('div', { class: 'kb-doc-actions' }, [h(FavoriteButton), h(ExportPdf)]),
       // 左侧边栏顶部：收藏夹（VitePress 侧边栏槽位名为 sidebar-nav-before）
-      'sidebar-nav-before': () => h(Favorites),
+      'sidebar-nav-before': () => [h('div', {id:'kb-outline-slot'}), h(Favorites)],
+      'aside-top': () => page.value.relativePath.startsWith('notes/')
+        ? h(OutlineToggle, {key:page.value.relativePath, path:page.value.relativePath}) : null,
       'nav-bar-content-after': () => h(StudyShell),
       'nav-screen-content-after': () => h('div', {class:'kb-mobile-tools'}, [h(InstallApp), h(LogoutButton)]),
-      'layout-bottom': () => [h(LayoutFix), h(ColumnResizer), h(OutlineToggle)]
+      'layout-bottom': () => [h(LayoutFix), h(ColumnResizer)]
     })
   }
 }
