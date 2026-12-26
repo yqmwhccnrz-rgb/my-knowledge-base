@@ -1,22 +1,10 @@
 <script setup>
 import QuestionNote from './QuestionNote.vue'
-import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
-import { recordMistake } from './useMistakes.js'
+import { ref, computed, watch, onMounted } from 'vue'
 import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
-const authExpired = ref(false)
-function relogin() {
-  window.location.reload()
-}
-function onAuthExpired() {
-  authExpired.value = true
-}
-onMounted(() => window.addEventListener('kb-auth-expired', onAuthExpired))
-onBeforeUnmount(() => window.removeEventListener('kb-auth-expired', onAuthExpired))
-
 // 课程科目统一从 subjects.json 注册表生成；内置列表仅作数据文件加载失败时的兜底，
 // 保证题库页在静态资源异常时仍可使用。注册表新增课程后这里无需再手工补写。
 const FALLBACK_SUBJECTS = [
@@ -171,8 +159,7 @@ function confirmQuestion(i) {
   const q = picked.value[i]
   if (mode.value !== 'practice' || !q || isRevealed(i) || !hasAnswer(q, i)) return
   confirmed.value.add(i)
-  if (q.type !== 'essay' && !isRight(q, i)) recordMistake(q, answers.value[i])
-  // 最后一题确认时自动汇总成绩，不再要求整组交卷，也不重复记错题。
+  // 最后一题确认后允许重新作答，不再要求整组交卷。
   if (confirmed.value.size === picked.value.length) submitted.value = true
 }
 
@@ -257,12 +244,6 @@ function submit() {
   if (mode.value !== 'exam' || submitted.value || !allAnswered.value) return
   // 模拟模式：交卷需二次确认，避免误触
   if (!confirmSubmit.value) { confirmSubmit.value = true; return }
-  // 错题本：只记录可判分题（essay 不计分）中答错的题，以稳定 questionId 关联。
-  // 存储失败（隐私模式/配额满）不影响答题，仅静默跳过。
-  picked.value.forEach((q, i) => {
-    if (q.type === 'essay' || isRight(q, i)) return
-    recordMistake(q, answers.value[i])
-  })
   submitted.value = true
   confirmSubmit.value = false
 }
@@ -273,84 +254,12 @@ function retry() {
   confirmed.value = new Set()
   submitted.value = false
   confirmSubmit.value = false
-  savedMsg.value = ''
 }
 
-// ---- 答题记录（B 后端：Cloudflare Pages Functions + KV）----
-const saving = ref(false)
-const savedMsg = ref('')
-const showRecords = ref(false)
-const recordsList = ref([])
-
-function visitorId() {
-  let id = localStorage.getItem('kb_visitor_id')
-  if (!id) {
-    id = 'v_' + (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2))
-    localStorage.setItem('kb_visitor_id', id)
-  }
-  return id
-}
-
-async function saveRecord() {
-  if (!submitted.value) return
-  saving.value = true
-  savedMsg.value = ''
-  try {
-    // 走统一封装：识别 Access 会话过期，避免把登录失效误报成后端未配置
-    await fetchJson('/api/records', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-visitor-id': visitorId() },
-      body: JSON.stringify({
-        note: selectedNote.value,
-        score: score.value,
-        // 计算分析题不计分，满分应为可判分题数，否则记录里会出现「4 / 5」这种永远拿不到的满分
-        total: gradableCount.value
-      })
-    })
-    savedMsg.value = '已保存本次成绩'
-    await loadRecords()
-  } catch (e) {
-    if (e instanceof LoginExpiredError) {
-      notifyAuthExpired()
-      authExpired.value = true
-      savedMsg.value = '登录已过期，请重新登录'
-    } else {
-      savedMsg.value = '保存失败（离线或后端未配置）'
-    }
-  } finally {
-    saving.value = false
-  }
-}
-
-async function loadRecords() {
-  try {
-    recordsList.value = await fetchJson('/api/records', { headers: { 'x-visitor-id': visitorId() } })
-  } catch (e) {
-    // 登录过期：给出明确提示，而不是让成绩区默默空白
-    if (e instanceof LoginExpiredError) {
-      notifyAuthExpired()
-      authExpired.value = true
-    }
-    recordsList.value = []
-  }
-}
-
-function toggleRecords() {
-  showRecords.value = !showRecords.value
-  if (showRecords.value) loadRecords()
-}
-
-function fmtDate(iso) {
-  const d = new Date(iso)
-  if (isNaN(d.getTime())) return iso
-  const p = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`
-}
 </script>
 
 <template>
     <div class="quiz">
-      <p v-if="authExpired" style="font-size:12px;line-height:1.5;color:var(--vp-c-text-2,#626463);margin:8px 0 12px">登录已过期，<a href="#" @click.prevent="relogin" style="color:var(--vp-c-brand-1,#3f403f);text-decoration:underline">点此重新登录</a>后成绩与收藏会恢复</p>
       <div class="quiz-bar">
       <label>
         选择笔记
@@ -555,11 +464,8 @@ function fmtDate(iso) {
       <QuestionNote v-if="isRevealed(i)" :question="q" />
     </div>
 
-    <div class="quiz-footer">
-      <template v-if="!submitted && mode === 'practice'">
-        <span v-if="picked.length" class="quiz-foot-hint">已完成 {{ confirmed.size }} / {{ picked.length }} 题 · 每题独立查看答案</span>
-      </template>
-      <template v-else-if="!submitted">
+    <div v-if="submitted || mode === 'exam'" class="quiz-footer">
+      <template v-if="!submitted">
         <button
           class="quiz-btn primary"
           type="button"
@@ -576,8 +482,8 @@ function fmtDate(iso) {
         </span>
       </template>
       <template v-else>
-        <div class="quiz-score">
-          {{ mode === 'exam' ? '交卷成绩' : '本次得分' }} <strong>{{ score }} / {{ gradableCount }}</strong>
+        <div v-if="mode === 'exam'" class="quiz-score">
+          交卷成绩 <strong>{{ score }} / {{ gradableCount }}</strong>
           <span class="quiz-acc">正确率 {{ accuracy }}%</span>
           <span v-if="picked.length > gradableCount" class="quiz-acc">
             计算分析题仅展示参考答案，不计分
@@ -586,27 +492,10 @@ function fmtDate(iso) {
         <button class="quiz-btn" type="button" @click="retry">
           重新作答
         </button>
-        <button class="quiz-btn" type="button" :disabled="saving" @click="saveRecord">
-          {{ saving ? '保存中…' : '保存成绩' }}
-        </button>
-        <button class="quiz-btn" type="button" @click="toggleRecords">
-          {{ showRecords ? '隐藏记录' : '我的记录' }}
-        </button>
-        <span v-if="savedMsg" class="quiz-saved">{{ savedMsg }}</span>
       </template>
     </div>
 
-    <div v-if="showRecords" class="quiz-records">
-      <h2 class="quiz-records-title">我的答题记录</h2>
-      <p v-if="!recordsList.length" class="quiz-records-empty">暂无记录</p>
-      <ul v-else class="quiz-records-list">
-        <li v-for="(r, idx) in recordsList" :key="idx">
-          <span class="rk-note">{{ noteName(r.note) }}</span>
-          <span class="rk-score">{{ r.score }} / {{ r.total }}</span>
-          <span class="rk-date">{{ fmtDate(r.date) }}</span>
-        </li>
-      </ul>
-    </div>
+
   </div>
 </template>
 
@@ -876,59 +765,6 @@ function fmtDate(iso) {
   font-size: 13px;
   color: var(--vp-c-text-2);
 }
-.quiz-saved {
-  font-size: 12px;
-  color: var(--vp-c-brand-1);
-}
-.quiz-records {
-  margin-top: 22px;
-  padding: 16px 18px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-}
-.quiz-records-title {
-  margin: 0 0 10px;
-  font-size: 14px;
-  color: var(--vp-c-text-1);
-}
-.quiz-records-empty {
-  margin: 0;
-  font-size: 13px;
-  color: var(--vp-c-text-2);
-}
-.quiz-records-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.quiz-records-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px;
-  font-size: 13px;
-  background: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-.rk-note {
-  color: var(--vp-c-brand-1);
-  white-space: nowrap;
-}
-.rk-score {
-  font-weight: 600;
-  color: var(--vp-c-text-1);
-}
-.rk-date {
-  margin-left: auto;
-  color: var(--vp-c-text-2);
-  white-space: nowrap;
-}
-
 @media (max-width: 640px) {
   .quiz { margin-top: 16px; }
   .quiz-bar { padding: 12px; gap: 10px; }
@@ -938,7 +774,5 @@ function fmtDate(iso) {
   .quiz-footer { gap: 10px; }
   .quiz-score { width: 100%; box-sizing: border-box; }
   .quiz-acc { display: inline-block; margin: 4px 0 0; }
-  .quiz-records-list li { flex-wrap: wrap; gap: 6px; }
-  .rk-date { width: 100%; margin-left: 0; }
 }
 </style>

@@ -15,7 +15,6 @@ import InstallApp from './InstallApp.vue'
 import Favorites from './Favorites.vue'
 import StudyShell from './StudyShell.vue'
 import HomeWorkbench from './HomeWorkbench.vue'
-import Mistakes from './Mistakes.vue'
 import KnowledgeSearch from './KnowledgeSearch.vue'
 import Projects from './Projects.vue'
 import './tokens.css'
@@ -26,11 +25,16 @@ import 'katex/dist/katex.min.css'
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
+    if (!import.meta.env.SSR) {
+      try {
+        localStorage.removeItem('kb_mistakes_v1')
+        localStorage.removeItem('kb_mistakes_v2')
+      } catch { /* 浏览器可能禁用本地存储 */ }
+    }
     app.component('Quiz', Quiz)
     app.component('CpaPractice', CpaPractice)
     app.component('Listening', Listening)
     app.component('Reading', Reading)
-    app.component('Mistakes', Mistakes)
     app.component('KnowledgeSearch', KnowledgeSearch)
     app.component('Projects', Projects)
     app.component('FavoriteButton', FavoriteButton)

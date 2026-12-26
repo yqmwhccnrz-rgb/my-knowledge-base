@@ -7,7 +7,6 @@
 | API | 身份来源 | 数据隔离 | 输入校验 |
 | --- | --- | --- | --- |
 | `GET/POST /api/favorites` | `_helpers.js:getUserId()` | KV key = `fav:<userId>` | id 正则、`action` 白名单、上限 200 条 |
-| `GET/POST /api/records` | 同上 | KV key = `rec:<userId>` | note 正则、score/total 类型与范围、上限 50 条 |
 
 代码层已确认的安全措施：
 - `getUserId()` 优先取 `Cf-Access-Authenticated-User-Email`，缺失时回退 `x-visitor-id`，且后者经正则校验，非法值统一回退 `anon`
@@ -28,7 +27,7 @@
 
 ## 三、必须人工核实的部署项（Cloudflare 控制台）
 
-1. **Access 是否覆盖 `/api/favorites` 与 `/api/records`**（最关键）
+1. **Access 是否覆盖 `/api/favorites`**（最关键）
    - 打开 Cloudflare Zero Trust → Access → Applications，确认应用规则包含 `my-knowledge-base-e0h.pages.dev/api/*`，而不只是站点根路径
    - 若只保护页面、未保护 Functions 路径，则 T1 成立：任何人可直接 POST 带伪造邮箱头读写他人 KV
    - 检查是否存在绕过 Access 的部署域名（如 `*.pages.dev` 预览域名）
@@ -64,7 +63,7 @@ curl -s -H 'x-visitor-id: ../../etc/passwd' \
 1. **已认证用户**：存在合法格式的 `Cf-Access-Authenticated-User-Email` → `email:<邮箱>`。该头由 Cloudflare Access 注入；**安全性依赖第三节要求的人工核实**（Access 覆盖 `/api/*` 且剥离外部同名头）。代码层额外做邮箱格式校验。
 2. **可信匿名用户**：读 `HttpOnly` Cookie `kb_sid`，HMAC 验签通过 + 未过期 + scope 匹配 → `vid:<payload.v>`。Cookie 由服务端签发，前端 JS 无法读写，故客户端无法指定他人身份。
 3. **首次匿名 / 兼容认领**：无有效 Cookie 时，才读 `x-visitor-id`：
-   - 若为合法格式，且 KV 中**该 vid 尚未被认领**（`claim:<vid>` 不存在）→ 认领该 vid（写入 claim），签发 Cookie，身份 `vid:<vid>`。旧收藏/记录因 key 不变而自动延续。
+   - 若为合法格式，且 KV 中**该 vid 尚未被认领**（`claim:<vid>` 不存在）→ 认领该 vid（写入 claim），签发 Cookie，身份 `vid:<vid>`。旧收藏因 key 不变而自动延续。
    - 若该 vid 已被认领但请求无有效 Cookie → **401 拒绝**（攻击者拿到受害者 vid 也无法再次认领）。
    - 若无 header → 服务端生成新 `v_<uuid>`，签发 Cookie。
    - KV 未绑定（本地预览）时跳过认领检查，仅按 header 签发，便于本地开发。

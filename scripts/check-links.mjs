@@ -13,7 +13,6 @@ const publicDir = path.join(docsDir, 'public')
 const ALLOW = new Set([
   // Cloudflare Pages Functions 接口，本地静态构建不存在，线上由 CF 提供
   '/api/favorites',
-  '/api/records',
   '/api/logout'
 ])
 

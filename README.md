@@ -1,6 +1,6 @@
 # 我的知识库
 
-把大学课程笔记、CPA 备考和英语训练放在一起。按章节查知识点，做题后看解析，随时回看错题。
+把大学课程笔记、CPA 备考和英语训练放在一起。按章节查知识点，做题后看解析。
 
 [访问网站](https://my-knowledge-base-e0h.pages.dev/) · [课程笔记](docs/notes/) · [CPA 刷题](https://my-knowledge-base-e0h.pages.dev/cpa-practice) · [英语练习](https://my-knowledge-base-e0h.pages.dev/reading)
 
@@ -20,7 +20,6 @@
 
 - **课程练习** · 25 门课程共 4,632 道题。普通题库 2,638 道，支持逐题练习和模拟测试。
 - **CPA 刷题** · 独立题库 1,994 道，按科目和章节顺序练习，或每次随机抽一题。可查看解析、收藏题目。
-- **错题本** · 查看答案与解析，按科目筛选。错题保存在当前浏览器，换设备前请先导出。
 
 ## 本地运行
 
@@ -39,7 +38,7 @@ npm run dev
 - **笔记** · 直接编辑 [docs/notes](docs/notes/)，公式使用 KaTeX。不要用 `scripts/notes_source/` 的历史归档覆盖正文。请勿上传 CPA 原始教材、讲义、习题答案或文本提取件。
 - **数据** · [课程注册表](docs/public/data/subjects.json) 管理科目，[题库](docs/public/data/questions.json) 保存习题。英语材料位于同目录的 `reading.json`、`listening.json` 和 `dictation.json`。
 - **部署** · VitePress + Vue 3。Cloudflare Pages 从 `main` 分支执行 `npm run build`，发布目录为 `docs/.vitepress/dist/`。
-- **云端功能** · 笔记收藏与答题记录依赖 Pages Functions。本地静态预览不运行这些接口。生产环境需绑定 `KB_KV`、配置 `ANON_SECRET` 并确认 Cloudflare Access 覆盖 `/api/*`。
+- **云端功能** · 笔记收藏依赖 Pages Functions。本地静态预览不运行这些接口。生产环境需绑定 `KB_KV`、配置 `ANON_SECRET` 并确认 Cloudflare Access 覆盖 `/api/*`。
 
 [内容审查记录](CONTENT-AUDIT.md) · [部署安全检查](SECURITY-AUDIT.md)
 

@@ -3,8 +3,7 @@ import QuestionNote from './QuestionNote.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import katex from 'katex'
-import { listMistakes, recordMistake, markMastered } from './useMistakes.js'
-import { chapterOf, cpaBank, poolFor, sessionIds, drawQuestionId, sessionScope, restoreOrderedSession, hasAnswer, resultFor, restoreSession } from './cpa-practice.js'
+import { chapterOf, cpaBank, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
 
 const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
@@ -17,10 +16,7 @@ const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const orderedSessions = ref({})
 const favorites = ref([])
-const history = ref({})
-const mistakes = ref([])
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
 const byId = computed(() => new Map(bank.value.map(q => [q.id, q])))
 const chapters = computed(() => {
@@ -32,24 +28,13 @@ const chapters = computed(() => {
   return [...items].sort(([a], [b]) => a === 'other' ? 1 : b === 'other' ? -1 : Number(a) - Number(b))
 })
 const pool = computed(() => poolFor(bank.value, subject.value, chapter.value))
-// 补充题仍属于原科目和章节；单独入口便于已有旧题进度的用户练习最新批次。
-const latestBatch = computed(() => bank.value.map(q => q.source?.batch).filter(Boolean).sort().at(-1))
-const latestPool = computed(() => pool.value.filter(q => latestBatch.value && q.source?.batch === latestBatch.value))
 const question = computed(() => byId.value.get(session.value?.ids[session.value.index]))
 const record = computed(() => question.value && session.value?.records[question.value.id])
 const draft = computed(() => record.value?.answer ?? (question.value?.type === 'multi' ? [] : question.value?.type === 'essay' ? '' : null))
 const submitted = computed(() => record.value?.submitted === true)
-// 已答记录按当前题库答案展示，避免旧答案修订后仍显示旧的对错结果。
 const feedbackCorrect = computed(() => submitted.value && question.value && hasAnswer(question.value, record.value.answer)
   ? resultFor(question.value, record.value.answer) : record.value?.correct ?? null)
-const completed = computed(() => Object.values(session.value?.records || {}).filter(r => r.submitted).length)
-const stats = computed(() => {
-  const results = Object.entries(history.value).filter(([id, r]) => byId.value.has(id) && typeof r.correct === 'boolean')
-  const correct = results.filter(([, r]) => r.correct).length
-  return { total: results.length, correct, accuracy: results.length ? Math.round(correct / results.length * 100) : 0 }
-})
 const favoritePool = computed(() => bank.value.filter(q => favorites.value.includes(q.id)))
-const mistakePool = computed(() => bank.value.filter(q => mistakes.value.includes(q.id)))
 function subjectInfo(key) { return subjects.value.find(s => s.questionKey === key) }
 function subjectName(key) { return subjectInfo(key)?.name.replace('笔记（CPA）', '') || key }
 function chapterName(key) {
@@ -57,18 +42,9 @@ function chapterName(key) {
   const name = frontmatter.value.cpaChapters?.[subject.value]?.[key] || ''
   return '第 ' + key + ' 章' + (name ? ' ' + name : '')
 }
-function refreshMistakes() { mistakes.value = listMistakes().map(m => m.id) }
-function scopeKey(s, c) { return s + ':' + c }
-function rememberOrder() {
-  if (session.value?.kind === 'order') {
-    const { subject: s, chapter: c } = session.value
-    orderedSessions.value[scopeKey(s, c)] = session.value
-  }
-}
-function save() {
-  rememberOrder()
+function saveFavorites() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ subject: subject.value, chapter: chapter.value, mode: mode.value, session: session.value, orderedSessions: orderedSessions.value, favorites: favorites.value, history: history.value }))
+    localStorage.setItem(KEY, JSON.stringify({ favorites: favorites.value }))
   } catch { storageWarning.value = true }
 }
 async function load() {
@@ -83,38 +59,14 @@ async function load() {
     bank.value = cpaBank(all, registry)
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
-      subject.value = subjects.value.some(s => s.questionKey === saved.subject) ? saved.subject : 'all'
-      chapter.value = subject.value !== 'all' && chapters.value.some(([key]) => key === saved.chapter) ? saved.chapter : 'all'
-      mode.value = saved.mode === 'random' ? 'random' : 'order'
-      const savedOrder = saved.orderedSessions
-      orderedSessions.value = savedOrder && typeof savedOrder === 'object' && !Array.isArray(savedOrder) ? savedOrder : {}
-      session.value = restoreSession(saved.session, bank.value)
-      // 兼容之前的整组顺序练习：保留原游标、草稿与已答题，不用当前下拉框覆盖旧进度。
-      if (session.value?.kind === 'order') {
-        Object.assign(session.value, sessionScope(session.value, bank.value))
-        rememberOrder()
+      if (Array.isArray(saved.favorites)) {
+        favorites.value = saved.favorites.filter(id => byId.value.has(id))
+        if (saved.session || saved.history || saved.orderedSessions) saveFavorites()
       }
-      favorites.value = Array.isArray(saved.favorites) ? saved.favorites.filter(id => byId.value.has(id)) : []
-      history.value = saved.history && typeof saved.history === 'object' ? saved.history : {}
     } catch { storageWarning.value = true }
-    refreshMistakes()
     const requested = new URLSearchParams(location.search).get('subject')
-    if (subjects.value.some(s => s.questionKey === requested)) {
-      subject.value = requested
-      selectSubject()
-      return
-    }
-    // 进入页面直接显示一题；旧随机整组会迁移成当前这一个题，历史正确率、收藏和错题仍保留。
-    if (session.value?.kind === 'random' && mode.value === 'random' && pool.value.some(q => q.id === question.value?.id)) {
-      const id = question.value.id
-      const entry = session.value.records[id]
-      session.value = { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: entry ? { [id]: entry } : {} }
-      save()
-    } else if (session.value?.kind === 'favorites') {
-      save()
-    } else {
-      showFiltered()
-    }
+    if (subjects.value.some(s => s.questionKey === requested)) subject.value = requested
+    showFiltered()
   } catch { error.value = '题库加载失败，请检查网络后重试。' }
   finally { loading.value = false }
 }
@@ -127,39 +79,31 @@ function showFiltered() {
 function selectSubject() { chapter.value = 'all'; showFiltered() }
 function selectChapter() { showFiltered() }
 function setSession(next) {
-  rememberOrder()
   session.value = next
-  save()
 }
 function startOrder(restart = false) {
-  rememberOrder()
+  if (!restart && session.value?.kind === 'order' && session.value.subject === subject.value && session.value.chapter === chapter.value) return
   mode.value = 'order'
-  const key = scopeKey(subject.value, chapter.value)
-  // 再次按顺序刷题恢复对应科目/章节，不会被随机抽题清掉原有练习。
-  const next = restoreOrderedSession(restart ? null : orderedSessions.value[key], pool.value, subject.value, chapter.value)
-  setSession(next)
+  setSession(pool.value.length ? { kind: 'order', subject: subject.value, chapter: chapter.value, ids: sessionIds(pool.value, false), index: 0, records: {} } : null)
 }
 function drawRandom() {
   const id = drawQuestionId(pool.value, question.value?.id)
   mode.value = 'random'
   setSession(id ? { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: {} } : null)
 }
-function specialPool(kind) {
-  return kind === 'mistakes' ? mistakePool.value : kind === 'favorites' ? favoritePool.value : latestPool.value
-}
-function startSpecial(kind, restart = false) {
-  const items = specialPool(kind)
+function startFavorites(restart = false) {
+  const kind = 'favorites'
+  const items = favoritePool.value
   if (!items.length || (!restart && session.value?.kind === kind)) return
   setSession({ kind, ids: sessionIds(items, false), index: 0, records: {} })
 }
 function restartSequence() {
   if (session.value?.kind === 'order') startOrder(true)
-  else if (session.value) startSpecial(session.value.kind, true)
+  else if (session.value?.kind === 'favorites') startFavorites(true)
 }
 function choose(a) {
   if (!question.value || submitted.value) return
   session.value.records[question.value.id] = { answer: a, submitted: false }
-  save()
 }
 function selected(i) { return Array.isArray(draft.value) ? draft.value.includes(i) : draft.value === i }
 function toggle(i) {
@@ -172,25 +116,16 @@ function submit() {
   const correct = resultFor(q, draft.value)
   const entry = { answer: draft.value, submitted: true, correct }
   session.value.records[q.id] = entry
-  history.value[q.id] = { correct }
-  if (correct === false && !recordMistake(q, entry.answer)) storageWarning.value = true
-  if (correct === true && session.value.kind === 'mistakes' && mistakes.value.includes(q.id) && !markMastered(q.id)) storageWarning.value = true
-  refreshMistakes(); save()
 }
 function move(offset) {
   const next = session.value.index + offset
   if (next < 0 || next >= session.value.ids.length) return
-  session.value.index = next; save()
-}
-function nextUnanswered() {
-  const next = session.value.ids.findIndex(id => !session.value.records[id]?.submitted)
-  if (next !== -1) { session.value.index = next; save() }
-  else restartSequence()
+  session.value.index = next
 }
 function favorite() {
   const id = question.value.id
   favorites.value = favorites.value.includes(id) ? favorites.value.filter(x => x !== id) : [...favorites.value, id]
-  save()
+  saveFavorites()
 }
 const letter = i => String.fromCharCode(65 + i)
 function correctText(q) {
@@ -220,10 +155,10 @@ function mathText(value) {
     <div v-if="loading" class="muted">正在加载 CPA 题库…</div>
     <div v-else-if="error" class="panel" role="alert">{{ error }} <button @click="load">重试</button></div>
     <template v-else>
-      <div v-if="storageWarning" class="warning" role="status">浏览器本地存储不可用或记录受损，部分进度可能无法保留。</div>
+      <div v-if="storageWarning" class="warning" role="status">无法读取或保存本地收藏。</div>
       <div class="summary muted">
-        <span>当前 {{ pool.length }} 题 · 已答客观题 {{ stats.total }} 道<span v-if="stats.total"> · 正确率 {{ stats.accuracy }}%</span></span>
-        <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startSpecial('favorites')">收藏 ({{ favoritePool.length }})</button>
+        <span>当前 {{ pool.length }} 题</span>
+        <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startFavorites()">收藏 ({{ favoritePool.length }})</button>
       </div>
       <div class="panel controls">
         <div class="filters">
@@ -282,18 +217,12 @@ function mathText(value) {
           </template>
           <div v-if="session.kind !== 'random'" class="navigation">
             <button :disabled="session.index === 0" @click="move(-1)">上一题</button>
-            <div class="nav-progress">
-              <span class="muted">已完成 {{ completed }} / {{ session.ids.length }} 题</span>
-              <div class="progress" role="progressbar" :aria-valuenow="completed" :aria-valuemax="session.ids.length" aria-valuemin="0" aria-label="已答进度"><div :style="{ width: (completed/session.ids.length*100) + '%' }"></div></div>
-            </div>
             <button v-if="session.index < session.ids.length - 1" @click="move(1)">下一题</button>
-            <button v-else-if="completed < session.ids.length" @click="nextUnanswered">继续未答题</button>
-            <button v-else :disabled="session.kind !== 'order' && !specialPool(session.kind).length" @click="restartSequence">{{ session.kind !== 'order' && !specialPool(session.kind).length ? '本轮完成' : '重新刷题' }}</button>
+            <button v-else :disabled="session.kind !== 'order' && !favoritePool.length" @click="restartSequence">{{ session.kind !== 'order' && !favoritePool.length ? '本轮完成' : '重新刷题' }}</button>
           </div>
         </div>
       </template>
       <div v-else class="panel muted">当前选题范围暂无题目，请更换科目或章节。</div>
-      <div class="muted storage-note">进度与收藏保存在当前浏览器；错题与站内错题本共用。</div>
     </template>
   </div>
 </template>
@@ -327,9 +256,6 @@ select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding:
 .favorite:hover { background: var(--vp-c-bg-soft); }
 .submit-answer { margin-top: 12px; min-width: 112px; }
 .navigation { border-top: 1px solid var(--vp-c-divider); margin-top: 16px; padding-top: 12px; gap: 8px; }
-.nav-progress { flex: 1; min-width: 100px; max-width: 210px; text-align: center; }
-.progress { height: 3px; border-radius: 4px; background: var(--vp-c-divider); margin: 4px 0 0; overflow: hidden; }
-.progress > div { height: 100%; background: var(--vp-c-brand-1); }
 .stem,.explanation,.option-text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
 .stem { font-weight: 500; font-size: 17px; line-height: 1.75; margin: 14px 0; }
 .options { display: grid; gap: 7px; }
@@ -347,7 +273,6 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
 .explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 14px; }
 .explanation a { display: inline-block; margin-top: 10px; margin-right: 12px; }
 .answer { padding-bottom: 12px; }
-.storage-note { font-size: 12px; }
 :deep(.katex-display) { overflow-x: auto; overflow-y: hidden; }
 @media(max-width:600px) {
   .cpa-practice { margin-top: 4px; }

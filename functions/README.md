@@ -1,6 +1,6 @@
 # Cloudflare Pages Functions 与 KV 绑定说明
 
-本目录下的 `functions/` 为站点提供后端能力（收藏笔记、保存答题记录），
+本目录下的 `functions/` 为站点提供后端能力（收藏笔记），
 随 GitHub 推送由 Cloudflare Pages 自动部署，**无需额外构建**。
 
 ## 你只需做一步（一次性）
@@ -17,8 +17,6 @@
 
 - `GET  /api/favorites` —— 取当前用户的收藏笔记 ID 列表
 - `POST /api/favorites` —— 收藏/取消收藏，body：`{ "id": "welcome", "action": "add" | "remove" }`
-- `GET  /api/records`   —— 取当前用户的答题记录
-- `POST /api/records`   —— 保存一条记录，body：`{ "note": "C", "score": 8, "total": 10 }`
 
 ## 用户身份（P0-2 安全加固）
 
@@ -28,7 +26,7 @@
    安全性依赖生产环境确认 Access 覆盖 `/api/*` 且剥离外部同名头。
 2. **匿名用户**：服务端签发 `HttpOnly` Cookie `kb_sid`（HMAC 签名，30 天有效）。
    前端 JS 无法读写，客户端**无法伪造他人身份**。
-3. **首次访问**：服务端根据 `x-visitor-id` 一次性认领旧匿名 ID（KV key 不变，历史收藏/记录
+3. **首次访问**：服务端根据 `x-visitor-id` 一次性认领旧匿名 ID（KV key 不变，历史收藏
    自动兼容）；同一 vid 被认领后，无有效 Cookie 的再次请求一律 401 拒绝，防止越权。
 
 环境变量（生产必配）：
