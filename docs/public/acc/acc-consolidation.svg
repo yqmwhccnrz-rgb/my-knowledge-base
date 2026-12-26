@@ -4,14 +4,14 @@
   <text x="28" y="58" font-size="11" fill="#626463">合并范围以「控制」为基础；抵销的是集团内部交易，不改变集团对外财务状况</text>
 
   <rect x="28" y="76" width="844" height="46" rx="7" fill="#eef0f4" stroke="rgba(0,0,0,.1)"/>
-  <text x="42" y="96" font-size="12" font-weight="600" fill="#2e2f2e">前提：统一会计政策与期间 → 将子公司个别报表按购买日公允价值调整 → 长投由成本法调整为权益法</text>
-  <text x="42" y="114" font-size="11" fill="#626463">同一控制下：按被合并方在最终控制方合并报表中的账面价值入账，不产生新商誉；非同一控制下：按购买日公允价值，差额确认为商誉</text>
+  <text x="42" y="96" font-size="12" font-weight="600" fill="#2e2f2e">前提：统一会计政策与期间 → 非同一控制按购买日可辨认净资产公允价值调整 → 长投由成本法调整为权益法</text>
+  <text x="42" y="114" font-size="11" fill="#626463">同控：按最终控制方合并报表账面价值，不产生新商誉；非同控：合并成本超过可辨认净资产公允价值份额的部分确认为商誉</text>
 
   <text x="28" y="150" font-size="13" font-weight="600" fill="#3f403f">四类核心抵销分录</text>
   <g font-size="11" fill="#2e2f2e">
     <rect x="28" y="160" width="412" height="72" rx="8" fill="#eef2f0" stroke="rgba(0,0,0,.1)"/>
     <text x="42" y="182" font-size="12" font-weight="600">① 长投 ↔ 子公司所有者权益</text>
-    <text x="42" y="202">借：股本 / 资本公积 / 盈余公积 / 未分配利润 / 商誉</text>
+    <text x="42" y="202">借：股本、各项公积、其他综合收益、未分配利润、商誉等</text>
     <text x="42" y="220" fill="#626463">贷：长期股权投资、少数股东权益</text>
 
     <rect x="456" y="160" width="416" height="72" rx="8" fill="#eef2f0" stroke="rgba(0,0,0,.1)"/>

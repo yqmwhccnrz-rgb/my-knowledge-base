@@ -19,8 +19,8 @@
     <text x="342" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#92400e">保留意见</text>
     <text x="252" y="176" font-size="11" fill="#78350f">错报重大但不具有广泛性；</text>
     <text x="252" y="194" font-size="11" fill="#78350f">或范围受限可能重大但不广泛</text>
-    <text x="252" y="218" font-size="11" fill="#78350f">用「除……可能产生的影响外」</text>
-    <text x="252" y="236" font-size="11" fill="#78350f">表述，并在基础段说明原因</text>
+    <text x="252" y="218" font-size="11" fill="#78350f">已知错报用「产生的影响」</text>
+    <text x="252" y="236" font-size="11" fill="#78350f">受限用「可能产生的影响」</text>
   </g>
   <g>
     <rect x="460" y="124" width="205" height="122" rx="10" fill="#fee2e2" stroke="#fca5a5"/>
@@ -35,8 +35,8 @@
     <text x="780" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#6b21a8">无法表示意见</text>
     <text x="692" y="176" font-size="11" fill="#581c87">范围受限重大且广泛，未能</text>
     <text x="692" y="194" font-size="11" fill="#581c87">获取充分适当证据</text>
-    <text x="692" y="218" font-size="11" fill="#581c87">不发表意见，报告中不沟通</text>
-    <text x="692" y="236" font-size="11" fill="#581c87">关键审计事项</text>
+    <text x="692" y="218" font-size="11" fill="#581c87">除法规另有要求外不列示</text>
+    <text x="692" y="236" font-size="11" fill="#581c87">关键审计事项及其他信息</text>
   </g>
 
   <rect x="20" y="262" width="860" height="34" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
@@ -55,10 +55,10 @@
   <rect x="460" y="310" width="420" height="142" rx="10" fill="#fef3c7" stroke="#fcd34d"/>
   <text x="476" y="336" font-size="13" font-weight="700" fill="#92400e">审计报告基本要素（第 20 章）</text>
   <g font-size="11" fill="#78350f">
-    <text x="476" y="358">标题（含「独立」）、收件人、审计意见、形成意见基础</text>
+    <text x="476" y="358">标题「审计报告」、收件人、审计意见、形成意见基础</text>
     <text x="476" y="376">关键审计事项、其他信息</text>
     <text x="476" y="398">管理层与治理层对财务报表的责任</text>
-    <text x="476" y="416">注册会计师责任、项目合伙人签名与事务所盖章地址</text>
+    <text x="476" y="416">注册会计师责任、注册会计师签章、事务所名称地址及盖章</text>
     <text x="476" y="440">报告日期不早于获取充分适当证据并完成复核之日</text>
   </g>
 </svg>

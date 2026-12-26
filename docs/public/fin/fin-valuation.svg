@@ -13,13 +13,13 @@
   <rect x="40" y="140" width="270" height="95" rx="8" fill="#eff6ff" stroke="#1d4ed8"/>
   <text x="175" y="162" text-anchor="middle" font-size="13" font-weight="600" fill="#1e3a8a">实体价值 / 股权价值</text>
   <text x="175" y="184" text-anchor="middle" font-size="12" fill="#334155">实体现金流量 / 股权现金流量</text>
-  <text x="175" y="204" text-anchor="middle" font-size="12" fill="#334155">÷（加权平均 / 股权）资本成本</text>
+  <text x="175" y="204" text-anchor="middle" font-size="12" fill="#334155">分别用 WACC、股权资本成本折现</text>
   <text x="175" y="224" text-anchor="middle" font-size="12" fill="#334155">永续增长与两阶段模型</text>
 
   <rect x="370" y="140" width="270" height="95" rx="8" fill="#ecfdf5" stroke="#15803d"/>
   <text x="505" y="162" text-anchor="middle" font-size="13" font-weight="600" fill="#14532d">市盈率 / 市净率 / 市销率</text>
-  <text x="505" y="184" text-anchor="middle" font-size="12" fill="#334155">目标企业价值 = 可比企业乘数</text>
-  <text x="505" y="204" text-anchor="middle" font-size="12" fill="#334155">× 目标企业相关指标</text>
+  <text x="505" y="184" text-anchor="middle" font-size="12" fill="#334155">目标股价 = 可比股权乘数</text>
+  <text x="505" y="204" text-anchor="middle" font-size="12" fill="#334155">× 目标企业每股指标</text>
   <text x="505" y="224" text-anchor="middle" font-size="12" fill="#334155">修正的市价 / 净利比、市价 / 净资产比</text>
 
   <text x="340" y="275" text-anchor="middle" font-size="13" fill="#475569">企业价值评估（第 7 章）= 第 3 章货币时间价值 + 第 4 章资本成本的综合运用</text>

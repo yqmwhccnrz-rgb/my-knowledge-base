@@ -18,7 +18,7 @@
   <line x1="550" y1="100" x2="550" y2="155" stroke="#94a3b8"/>
 
   <rect x="30" y="155" width="620" height="40" rx="8" fill="#fffbeb" stroke="#b45309"/>
-  <text x="340" y="180" text-anchor="middle" font-size="13" fill="#78350f">互斥项目：投资额不同 / 期限不同时，IRR 可能误导，应以 NPV 为准；IRR 与 NPV 结论冲突时选 NPV。</text>
+  <text x="340" y="180" text-anchor="middle" font-size="13" fill="#78350f">互斥项目同寿命时优先比较 NPV。寿命不同且可重复更新时，用共同年限法或等额年金法。</text>
 
   <text x="340" y="225" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2937">现金流估计要点</text>
   <rect x="40" y="240" width="290" height="110" rx="8" fill="#eff6ff" stroke="#cbd5e1"/>

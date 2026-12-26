@@ -14,7 +14,7 @@
   <line x1="500" y1="105" x2="500" y2="145" stroke="#94a3b8" stroke-width="1.2"/>
 
   <rect x="30" y="145" width="620" height="70" rx="8" fill="#eff6ff" stroke="#cbd5e1"/>
-  <text x="40" y="170" font-size="12.5" fill="#334155">权衡理论（权衡理论）：负债的抵税收益 V 与财务困境成本相权衡 → 存在最优资本结构，使</text>
+  <text x="40" y="170" font-size="12.5" fill="#334155">权衡理论比较债务税盾与预期财务困境成本的现值。永久固定债务假设下，</text>
   <text x="40" y="192" font-size="12.5" fill="#334155">V_L = V_U + T·D − 预期财务困境成本现值；代理理论与优序融资理论进一步补充：</text>
   <text x="40" y="212" font-size="12.5" fill="#334155">优序融资理论（Pecking Order）认为融资偏好为 内部留存 &gt; 债务 &gt; 股权。</text>
 
