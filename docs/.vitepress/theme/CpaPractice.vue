@@ -17,7 +17,6 @@ const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
 const orderedSessions = ref({})
-const explanation = ref(false)
 const favorites = ref([])
 const history = ref({})
 const mistakes = ref([])
@@ -39,6 +38,9 @@ const question = computed(() => byId.value.get(session.value?.ids[session.value.
 const record = computed(() => question.value && session.value?.records[question.value.id])
 const draft = computed(() => record.value?.answer ?? (question.value?.type === 'multi' ? [] : question.value?.type === 'essay' ? '' : null))
 const submitted = computed(() => record.value?.submitted === true)
+// 已答记录按当前题库答案展示，避免旧答案修订后仍显示旧的对错结果。
+const feedbackCorrect = computed(() => submitted.value && question.value && hasAnswer(question.value, record.value.answer)
+  ? resultFor(question.value, record.value.answer) : record.value?.correct ?? null)
 const completed = computed(() => Object.values(session.value?.records || {}).filter(r => r.submitted).length)
 const stats = computed(() => {
   const results = Object.entries(history.value).filter(([id, r]) => byId.value.has(id) && typeof r.correct === 'boolean')
@@ -120,7 +122,6 @@ function selectChapter() { showFiltered() }
 function setSession(next) {
   rememberOrder()
   session.value = next
-  explanation.value = false
   save()
 }
 function startOrder(restart = false) {
@@ -172,11 +173,11 @@ function submit() {
 function move(offset) {
   const next = session.value.index + offset
   if (next < 0 || next >= session.value.ids.length) return
-  session.value.index = next; explanation.value = false; save()
+  session.value.index = next; save()
 }
 function nextUnanswered() {
   const next = session.value.ids.findIndex(id => !session.value.records[id]?.submitted)
-  if (next !== -1) { session.value.index = next; explanation.value = false; save() }
+  if (next !== -1) { session.value.index = next; save() }
   else restartSequence()
 }
 function favorite() {
@@ -187,10 +188,10 @@ function favorite() {
 const letter = i => String.fromCharCode(65 + i)
 function correctText(q) {
   if (q.type === 'essay') return q.answer || '暂无参考答案'
-  if (q.type === 'multi') return q.answer.map(letter).join('、')
+  if (q.type === 'multi') return q.answer.map(i => letter(i) + '. ' + q.options[i]).join('\n')
   if (q.type === 'judge') return q.options[q.answer]
   if (q.type === 'fill') return [].concat(q.answer || []).join(' / ')
-  return letter(q.answer)
+  return letter(q.answer) + '. ' + q.options[q.answer]
 }
 const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 // 用户题库是纯文本 + LaTeX。仅允许 KaTeX 生成的 HTML，其余内容一律转义。
@@ -259,13 +260,16 @@ function mathText(value) {
           </div>
           <button v-if="!submitted" class="primary submit-answer" :disabled="!hasAnswer(question, draft)" @click="submit">提交答案</button>
           <template v-else>
-            <div class="result" :class="{ bad: record.correct === false, good: record.correct === true }" role="status">
-              <strong>{{ record.correct === null ? '已提交 · 请自行核对' : record.correct ? '回答正确' : '回答错误' }}</strong>
-              <span v-if="record.correct !== null">正确答案：<span v-html="mathText(correctText(question))"></span></span>
+            <div class="result" :class="{ bad: feedbackCorrect === false, good: feedbackCorrect === true }" role="status">
+              <strong>{{ feedbackCorrect === null ? '已提交 · 请自行核对' : feedbackCorrect ? '回答正确' : '回答错误' }}</strong>
+              <span v-if="question.type !== 'essay'">正确答案：<span v-html="mathText(correctText(question))"></span></span>
             </div>
-            <button class="explain" :aria-expanded="explanation" @click="explanation = !explanation">{{ explanation ? '收起解析' : question.type === 'essay' ? '查看参考答案与解析' : '查看解析' }}</button>
-            <div v-if="explanation" class="explanation">
-              <div v-if="question.type === 'essay'" class="answer" v-html="mathText(correctText(question))"></div>
+            <div class="explanation">
+              <template v-if="question.type === 'essay'">
+                <strong class="feedback-heading">参考答案</strong>
+                <div class="answer" v-html="mathText(correctText(question))"></div>
+              </template>
+              <strong class="feedback-heading">解析</strong>
               <div v-html="mathText(question.explanation || '暂无解析')"></div>
               <a v-if="subjectInfo(question.note)?.notePath" :href="withBase(subjectInfo(question.note).notePath)">查看原笔记 →</a>
               <a v-if="question.source?.referenceUrl" :href="question.source.referenceUrl" target="_blank" rel="noopener noreferrer">查看参考资料 →</a>
@@ -331,11 +335,11 @@ select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding:
 .options label.right { border-color: var(--vp-c-green-1); }
 .options label.wrong { border-color: var(--vp-c-red-1); }
 textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
-.result { margin-top: 12px; padding: 10px 12px; border-radius: var(--kb-radius-md); background: var(--vp-c-bg); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
+.result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; padding: 10px 12px; border-radius: var(--kb-radius-md); background: var(--vp-c-bg); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
 .result.good strong { color: var(--vp-c-green-1); }
 .result.bad strong,.warning { color: var(--vp-c-red-1); }
 .warning { margin-bottom: 10px; font-size: 13px; }
-.explain { margin-top: 10px; }
+.feedback-heading { display: block; margin-bottom: 5px; }
 .explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 14px; }
 .explanation a { display: inline-block; margin-top: 10px; margin-right: 12px; }
 .answer { padding-bottom: 12px; }

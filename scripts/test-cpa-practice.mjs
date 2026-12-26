@@ -19,11 +19,26 @@ console.log('普通习题与 CPA 题库完全分离：普通 ' + ordinary.length
 assert.equal(new Set(bank.map(q => q.note)).size, 6)
 assert.equal(new Set(bank.map(q => q.id)).size, bank.length)
 for (const q of bank) {
+  assert.ok(typeof q.explanation === 'string' && q.explanation.trim().length > 0, q.id + ': 缺少解析')
+  assert.doesNotMatch(q.explanation, /^(?:暂无解析|本题为计算分析题[，,].*(?:参考答案|结论|计算过程).*)$/u, q.id + ': 占位解析')
+  for (const content of [q.question, ...(q.options || []), q.explanation, ...(q.type === 'essay' ? [q.answer] : [])]) {
+    for (const match of content.matchAll(/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g)) {
+      katex.renderToString(match[1] ?? match[2], { throwOnError: true, strict: 'ignore' })
+    }
+  }
   assert.ok(hasAnswer(q, q.answer), q.id)
   assert.equal(resultFor(q, q.answer), q.type === 'essay' ? null : true, q.id)
   assert.equal(hasAnswer(q, null), false, q.id)
   if (q.type === 'multi') assert.equal(resultFor(q, [...q.answer].reverse()), true, q.id)
 }
+// 已修订的旧题：校验判分与计算结果，避免之后重新导题覆盖。
+const byQuestionId = new Map(bank.map(q => [q.id, q]))
+assert.deepEqual(byQuestionId.get('tax388').answer, [1, 2, 3])
+assert.equal(byQuestionId.get('tax514').options[byQuestionId.get('tax514').answer], '18400')
+assert.match(byQuestionId.get('tax185').answer, /20×0\.025=9\.59/)
+assert.match(byQuestionId.get('tax326').answer, /300×2%=6 万元/)
+assert.match(byQuestionId.get('acc262').answer, /原材料入账=137×20\/100=27\.4/)
+console.log('CPA 全题库解析非空、无旧占位解析、公式可渲染，关键修订题回归通过')
 assert.ok(bank.filter(q => q.note === 'FCM').every(q => chapterOf(q) !== 'other'))
 assert.ok(poolFor(bank, 'Accounting', '1').every(q => q.note === 'Accounting' && chapterOf(q) === '1'))
 const ordered = sessionIds(bank, false)
