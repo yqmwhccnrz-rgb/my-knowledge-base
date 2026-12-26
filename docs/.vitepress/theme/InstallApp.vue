@@ -92,7 +92,8 @@ onBeforeUnmount(() => {
       <span>安装 App</span>
     </button>
 
-    <div v-if="showHelp" class="install-mask" @click="closeHelp">
+    <Teleport v-if="showHelp" to="body">
+    <div class="install-mask" @click="closeHelp">
       <div ref="modal" class="install-modal" role="dialog" aria-modal="true" aria-label="将本站安装到设备" :aria-labelledby="'install-title'" @click.stop>
         <h3 id="install-title" class="install-title">将本站安装到设备</h3>
         <p class="install-desc">
@@ -120,6 +121,7 @@ onBeforeUnmount(() => {
         <button ref="closeBtn" class="install-close" type="button" @click="closeHelp">知道了</button>
       </div>
     </div>
+    </Teleport>
   </div>
 </template>
 

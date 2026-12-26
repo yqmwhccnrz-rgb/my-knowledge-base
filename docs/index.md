@@ -1,20 +1,4 @@
 ---
 layout: home
-
-hero:
-  name: 我的知识库
-  text: 笔记 · 习题测试 · 英语练习 · 英语听力
-  tagline: 把散落的资料排成能读、能查、能练的样子
-  actions:
-    - theme: brand
-      text: 开始阅读
-      link: /notes/overview.html
-    - theme: alt
-      text: 习题测试
-      link: /quiz.html
-    - theme: alt
-      text: 英语练习
-      link: /reading.html
-
-# 首页笔记卡片由 config.mjs 自动生成（noteCards），以左右滑动轮播展示，无需手改
+title: 我的知识库
 ---

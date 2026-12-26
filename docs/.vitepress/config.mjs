@@ -188,7 +188,7 @@ export default defineConfig({
   },
   // 首页笔记卡片由 docs/notes 自动生成，新增笔记后无需手改首页；
   // 数据写入 noteCards（而非默认的 features），这样 VitePress 默认网格不渲染，
-  // 改由自定义 HomeNotes 组件以左右滑动轮播形式展示，一次显示一张。
+  // 改由首页工作台按课程分类展示。
   // 同时为每页写入独立 description（SSR 与客户端路由都会用到）
   transformPageData(pageData) {
     const rp = pageData.relativePath || ''
