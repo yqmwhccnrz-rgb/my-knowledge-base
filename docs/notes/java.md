@@ -1829,20 +1829,20 @@ class Key {
     @Override public boolean equals(Object o) {            // 只重写 equals
         return o instanceof Key k && k.id == id;
     }
-    // 故意不重写 hashCode → 使用 Object 的地址派生哈希
+    // 故意不重写 hashCode → 沿用 Object 的默认哈希
 }
 Set<Key> set = new HashSet<>();
 Key a = new Key(1);
 set.add(a);
 System.out.println(a.equals(new Key(1)));     // true   —— 逻辑上相等
-System.out.println(set.contains(new Key(1))); // false  —— 哈希码不同，落到别的桶
+System.out.println(set.contains(new Key(1))); // 可能为 false，逻辑相等不保证默认哈希相同
 set.add(new Key(1));
-System.out.println(set.size());               // 2      —— 两个「相等」对象同时存在
+System.out.println(set.size());               // 可能为 2 —— 两个「相等」对象同时存在
 ```
 
 `HashSet.contains` / `HashMap.get` 是先按 hashCode 定位桶，再在桶内用 equals 逐个比。哈希码不一致时根本不会调用 `equals`，所以"相等却找不到"。补上 `@Override public int hashCode() { return Integer.hashCode(id); }` 后输出变为 `true / true / 1`。
 
-**实现清单**：① 用 `@Override` 让编译器校验签名（参数是 `Object`，不是具体类型）；② `equals` 与 `hashCode` 必须用**同一组字段**；③ 引用字段用 `Objects.equals`，数组用 `Arrays.equals`/`deepEquals`，浮点用 `Double.compare`；④ `hashCode` 用 `Objects.hash(...)`；⑤ 参与比较的字段最好声明 `final`；⑥ 有继承时，`getClass()` 严格同类型能保对称但拒绝子类，`instanceof` 允许子类但要小心子类新增字段破坏对称性。
+**实现清单**：① 用 `@Override` 让编译器校验签名（参数是 `Object`，不是具体类型）；② `equals` 与 `hashCode` 须保证相等对象的哈希码一致，通常使用相同字段；③ 引用字段用 `Objects.equals`，数组用 `Arrays.equals`/`deepEquals`，浮点用 `Double.compare`；④ `hashCode` 可用 `Objects.hash(...)`，按数组内容比较时应配套使用 `Arrays.hashCode` 或 `Arrays.deepHashCode`；⑤ 参与比较的字段最好声明 `final`；⑥ 有继承时，`getClass()` 严格同类型能保对称但拒绝子类，`instanceof` 允许子类但要小心子类新增字段破坏对称性。
 
 ---
 
@@ -1953,7 +1953,7 @@ class CalculatorTest {
 4. `String` 不可变；`+` 循环拼接性能差，用 `StringBuilder`。
 5. `==` 比引用、`equals` 比内容（字符串/包装/对象）。
 6. 自动装箱 `-128~127` 缓存导致 `==` 表现"诡异"，一律用 `equals`。
-7. 重写 `equals` 必须重写 `hashCode`，且用同一组字段。
+7. 重写 `equals` 必须重写 `hashCode`，确保相等对象的哈希码相同。
 8. 覆盖（override）≠ 重载（overload）：override 签名一致、静态方法不参与多态。
 9. 多态调用看"实际对象类型"；向下转型前用 `instanceof`。
 10. 接口默认方法冲突必须显式解决；接口无实例字段。

@@ -18,7 +18,7 @@
     "test:rag": "node scripts/test-rag.mjs",
     "test:cpa": "node scripts/test-cpa-practice.mjs",
     "test:path": "node scripts/test-path.mjs",
-    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:sm2 && npm run test:grade && npm run test:rag && npm run test:path && npm run test:cpa"
+    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:sm2 && npm run test:grade && npm run test:rag && npm run test:path && npm run test:cpa && node scripts/test-note-examples.mjs"
   },
   "devDependencies": {
     "vitepress": "^1.6.4"
