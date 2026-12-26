@@ -438,12 +438,12 @@ print(long)
 ::: tip 数据预处理三板斧：缺失、编码、标准化
 - **缺失值**：`dropna()` 删除（缺失少且非 MNAR 时）、`fillna(均值/中位数/众数)`、`interpolate()`（时序插值）、或建缺失指示列；填补必须在训练集内拟合（见 4.8 节数据泄露）。
 - **分类变量编码**：定类变量用**独热编码** `pd.get_dummies()` / `OneHotEncoder`（无序，避免引入虚假大小）；有序等级可用标签编码 `map` 成 $1,2,3 \cdots$；高基数类别可考虑目标编码（防泄露须交叉拟合）。
-- **标准化/归一化**：`StandardScaler`（z 分数，量纲不同的回归/距离/PCA 前常用）与 `MinMaxScaler`（0–1 区间，对异常值敏感）；常见基于阈值分裂的树模型通常不需要特征标准化；距离、正则化敏感模型仍需要考虑尺度。 标准化在每个训练折内拟合，验证和测试只做 transform。
+- **标准化/归一化**：`StandardScaler`（z 分数，量纲不同的回归/距离/PCA 前常用）与 `MinMaxScaler`（默认将训练数据缩放到 0–1，对异常值敏感；新值超出训练范围时，默认可越界）；常见基于阈值分裂的树模型通常不需要特征标准化；距离、正则化敏感模型仍需要考虑尺度。 标准化在每个训练折内拟合，验证和测试只做 transform。
 - **离散化/分箱**：等宽（`pd.cut`）、等频（`pd.qcut`）、基于熵的离散化，把连续特征转成类别特征，可提高对异常值的稳健性并增强线性模型表达力；树模型通常无需分箱。
 :::
 
 ::: tip 关联规则挖掘（探索类任务常考）
-规则形如 $X \Rightarrow Y$（“买 $X$ 的人也买 $Y$”），用三个指标衡量：**支持度** $\operatorname{support}(X \Rightarrow Y)=P(X \cup Y)$（同时含 $X$ 与 $Y$ 的事务占比）；**置信度** $\operatorname{confidence}(X \Rightarrow Y)=P(Y \mid X)=\dfrac{\operatorname{support}(X \cup Y)}{\operatorname{support}(X)}$；**提升度** $\operatorname{lift}(X \Rightarrow Y)=\dfrac{\operatorname{confidence}(X \Rightarrow Y)}{\operatorname{support}(Y)}=\dfrac{P(X \cup Y)}{P(X) \cdot P(Y)}$。
+令 $A,B$ 分别表示交易包含项集 $X,Y$。规则形如 $X \Rightarrow Y$（“买 $X$ 的人也买 $Y$”），用三个指标衡量：**支持度** $\operatorname{support}(X \Rightarrow Y)=P(A \cap B)$（同时含 $X$ 与 $Y$ 的事务占比）；**置信度** $\operatorname{confidence}(X \Rightarrow Y)=P(B \mid A)=\dfrac{\operatorname{support}(X \cup Y)}{\operatorname{support}(X)}$；**提升度** $\operatorname{lift}(X \Rightarrow Y)=\dfrac{\operatorname{confidence}(X \Rightarrow Y)}{\operatorname{support}(Y)}=\dfrac{P(A \cap B)}{P(A) \cdot P(B)}$。
 - 提升度 >1 表示正相关、=1 独立、<1 负相关；挖掘时先用最小支持度 `min_support` 筛出**频繁项集**，再生成满足最小置信度的强规则。
 
 **高置信度也可能负相关**。100 笔交易中，20 笔含 X，90 笔含 Y，16 笔同时含两者。规则 X → Y 的支持度为 16%，置信度为 80%，提升度为 $0.80/0.90\approx0.889$。知道顾客买了 X 后，购买 Y 的概率反而低于总体基准。反向规则的置信度为 $16/90$，提升度不变。
