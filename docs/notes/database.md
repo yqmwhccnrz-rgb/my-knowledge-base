@@ -521,7 +521,7 @@ SELECT DISTINCT Sdept FROM Student ORDER BY Sdept ASC LIMIT 2;
 | `BETWEEN a AND b` / `IN(…)` / `LIKE '模式'` | 范围 / 集合 / 模糊匹配（`%` 任意串、`_` 单字符，`ESCAPE` 转义） |
 | `IS NULL` / `IS NOT NULL` | 判空 |
 | `COUNT / SUM / AVG / MAX / MIN` | 聚合函数，除 `COUNT(*)` 外都**忽略 `NULL`**；`SUM` 遇全 `NULL` 返回 `NULL` |
-| `AND / OR / NOT` | 三值逻辑：`TRUE` / `FALSE` / **`UNKNOWN`**，`NOT IN` 遇子查询含 `NULL` 会返回空结果 |
+| `AND / OR / NOT` | 三值逻辑：`TRUE` / `FALSE` / **`UNKNOWN`**，`WHERE` 只保留结果为 `TRUE` 的行 |
 | `CASE WHEN … THEN … ELSE … END` | 条件表达式（可实现行列转换、分组打标） |
 | `COALESCE / IFNULL` | 用默认值替换 `NULL` |
 
@@ -583,7 +583,7 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno = co.Cno);
 -- ③ 选修了全部课程的学生：完整两种写法见 2.4，本例结果为空集
 --    需要姓名时连接 Student 后投影 Sname（勿把学号查询与姓名查询混写）
 ```
-**易错**：`NOT IN` 的子查询只要含一个 NULL，整个结果恒为空（`x NOT IN (1,2,NULL)` → UNKNOWN）；应改用 `NOT EXISTS` 或给子查询加 `WHERE col IS NOT NULL`。
+**易错**。标量 `x NOT IN (1,2,NULL)` 等价于 `x<>1 AND x<>2 AND x<>NULL`。当 `x=1` 时是 `FALSE`，当 `x=3` 时为 `UNKNOWN`，单独作 `WHERE` 条件时两行都被过滤。空子查询则使 `NOT IN` 为真。查无匹配记录时可用相关 `NOT EXISTS`，若外层键也可为空，要明确是否加 `x IS NOT NULL`。
 :::
 
 ::: tip 查询优化与执行计划

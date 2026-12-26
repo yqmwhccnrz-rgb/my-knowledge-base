@@ -1039,6 +1039,8 @@ int *p = a;        /* 不需要 & 取地址 */
 
 **函数形参中的数组声明会调整为指针**：例如 `void f(int a[10])` 中 `sizeof(a) == sizeof(int *)`，下标仍可用；长度应另传。普通数组对象并非指针，作为 `sizeof` 或一元 `&` 的操作数时不会退化。
 
+例如函数外定义 `int a[10];`，此处 `sizeof a / sizeof a[0]` 等于 10。传入上述函数后，该表达式变成指针大小除以单个元素大小。在指针占 8 字节、`int` 占 4 字节的平台上得到 2。调用处应先求元素个数，再以 `size_t` 参数传入。
+
 ```c
 int isPrime(int x, int knownPrimes[], int numberofKnownPrimes) {
     int ret = 1;

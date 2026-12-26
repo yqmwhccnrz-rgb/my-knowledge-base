@@ -489,9 +489,9 @@ public class Manager extends Employee {      // is-a 关系（Employee 见 4.2�
 :::
 
 ### 5.2 Object 类（★★★）
-所有类都隐式继承 `java.lang.Object`，关键方法：
+除 `Object` 本身外，类都直接或间接继承 `java.lang.Object`，关键方法：
 - `equals(Object)`：默认比较引用（`==`）；**重写须同时重写 `hashCode`**（详见 13.6 节）。
-- `hashCode()`：默认返回对象地址派生值；相等对象必须有相等哈希码。
+- `hashCode()`：相等对象必须有相同的哈希码，反过来不成立。默认实现没有内存地址保证。例如字符串 `"FB"` 和 `"Ea"` 的哈希码均为 2236，但 `equals` 返回 `false`，在 `HashMap` 中可作为不同键。
 - `toString()`：默认 `类名@哈希`，建议覆盖为可读信息；`+` 拼接字符串时对象自动调 `toString`。
 - `getClass()`：返回运行时 `Class` 对象，用于反射与类型判断（`obj.getClass() == other.getClass()`）。
 - `clone()`：默认**浅拷贝**（嵌套引用字段仍指向同一对象），需实现 `Cloneable`；**深拷贝**须递归克隆引用字段（或序列化实现），工程上更推荐拷贝构造器；数组的 `clone()` 同样是浅拷贝。

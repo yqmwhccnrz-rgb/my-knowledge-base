@@ -445,6 +445,8 @@ print(long)
 ::: tip 关联规则挖掘（探索类任务常考）
 规则形如 $X \Rightarrow Y$（“买 $X$ 的人也买 $Y$”），用三个指标衡量：**支持度** $\operatorname{support}(X \Rightarrow Y)=P(X \cup Y)$（同时含 $X$ 与 $Y$ 的事务占比）；**置信度** $\operatorname{confidence}(X \Rightarrow Y)=P(Y \mid X)=\dfrac{\operatorname{support}(X \cup Y)}{\operatorname{support}(X)}$；**提升度** $\operatorname{lift}(X \Rightarrow Y)=\dfrac{\operatorname{confidence}(X \Rightarrow Y)}{\operatorname{support}(Y)}=\dfrac{P(X \cup Y)}{P(X) \cdot P(Y)}$。
 - 提升度 >1 表示正相关、=1 独立、<1 负相关；挖掘时先用最小支持度 `min_support` 筛出**频繁项集**，再生成满足最小置信度的强规则。
+
+**高置信度也可能负相关**。100 笔交易中，20 笔含 X，90 笔含 Y，16 笔同时含两者。规则 X → Y 的支持度为 16%，置信度为 80%，提升度为 $0.80/0.90\approx0.889$。知道顾客买了 X 后，购买 Y 的概率反而低于总体基准。反向规则的置信度为 $16/90$，提升度不变。
 - **Apriori 算法**：利用“频繁项集的任何子集也必频繁”（支持度的**向下封闭性**）逐层剪枝、反复扫描数据库；缺点是候选集爆炸。
 - **FP-growth 算法**：把数据库压缩成 FP 树，按条件模式基递归挖掘，只需两次扫描且**不产生候选集**，大数据下快于 Apriori。
 - Python 可用 `mlxtend.frequent_patterns` 的 `apriori()` 与 `association_rules()`（事务数据先做 one-hot 矩阵）。
