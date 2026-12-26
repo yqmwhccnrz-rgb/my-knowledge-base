@@ -348,13 +348,21 @@ $$Y^*=\dfrac{hA+dq}{D},\qquad r^*=\dfrac{kA-(1-b)q}{D},\qquad D=h(1-b)+dk.$$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-IS：$Y=\dfrac{200-50r}{0.2}=1000-250r$；LM：$0.5Y-100r=140\Rightarrow Y=280+200r$。
+**① 商品市场**　$Y=\dfrac{200-50r}{0.2}=1000-250r$。
 
-$1000-250r=280+200r\Rightarrow r^*=\dfrac{72}{45}=1.6$，$Y^*=280+200\times1.6=600$。
+**② 货币市场**　$0.5Y-100r=140\Rightarrow Y=280+200r$。
+
+**③ 联立求解**　$1000-250r=280+200r\Rightarrow r^*=\dfrac{72}{45}=1.6$，$Y^*=280+200\times1.6=600$。
 
 代回：IS $600=1000-250\times1.6$；LM $0.5\times600-100\times1.6=300-160=140$ ✓。
 
-通式复核：$D=100\times0.2+50\times0.5=45$，$Y^*=\dfrac{100\times200+50\times140}{45}=600$，$r^*=\dfrac{0.5\times200-0.2\times140}{45}=1.6$。
+**用通式复核**
+
+$D=100\times0.2+50\times0.5=45$。
+
+$Y^*=\dfrac{100\times200+50\times140}{45}=600$。
+
+$r^*=\dfrac{0.5\times200-0.2\times140}{45}=1.6$。
 
 </details>
 
@@ -689,11 +697,15 @@ $$\Delta k= s \cdot f(k)-(n+ \delta) \cdot k$$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-稳态条件 $0.3\sqrt{k^*}=0.1k^*\Rightarrow \sqrt{k^*}=3\Rightarrow k^*=9$，故 $y^*=3$、$c^*=3-0.1\times9=2.1$；验算 $\Delta k=0.3\times3-0.1\times9=0$。
+稳态条件 $0.3\sqrt{k^*}=0.1k^*\Rightarrow \sqrt{k^*}=3\Rightarrow k^*=9$，故 $y^*=3$、$c^*=3-0.1\times9=2.1$；
+
+验算 $\Delta k=0.3\times3-0.1\times9=0$。
 
 黄金律条件 $f'(k)=\dfrac{1}{2\sqrt{k}}=n+\delta=0.1\Rightarrow k_{gold}=25$、$y_{gold}=5$、$c_{gold}=5-0.1\times25=2.5$。
 
-对应储蓄率 $s_{gold}=\dfrac{(n+\delta)k_{gold}}{f(k_{gold})}=\dfrac{0.1\times25}{5}=0.5$；当前 $k^*=9<25$，故在达到黄金律之前提高储蓄率可提高稳态人均消费，但长期人均增长率仍为 0。
+对应储蓄率 $s_{gold}=\dfrac{(n+\delta)k_{gold}}{f(k_{gold})}=\dfrac{0.1\times25}{5}=0.5$；
+
+当前 $k^*=9<25$，故在达到黄金律之前提高储蓄率可提高稳态人均消费，但长期人均增长率仍为 0。
 
 </details>
 

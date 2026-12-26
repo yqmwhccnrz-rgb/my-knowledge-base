@@ -602,7 +602,9 @@ $\text{TP}=80,\ \text{FP}=20,\ \text{FN}=10,\ \text{TN}=90$（$N=200$）：
 
 准确率 $\dfrac{170}{200}=0.85$；精确率 $\dfrac{80}{100}=0.80$；召回率 $\dfrac{80}{90}\approx 0.8889$；
 
-$F1=\dfrac{2\times 80}{2\times 80+20+10}=\dfrac{160}{190}\approx 0.8421$；$\mathrm{FPR}=\dfrac{20}{110}\approx 0.1818$。
+$F1=\dfrac{2\times 80}{2\times 80+20+10}=\dfrac{160}{190}\approx 0.8421$；
+
+$\mathrm{FPR}=\dfrac{20}{110}\approx 0.1818$。
 
 若改变决策阈值，$P$ 与 $R$ 沿相反方向变化，F1 折中；AUC 不受单一阈值影响。
 
@@ -2108,7 +2110,15 @@ $$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-$Acc=\dfrac{170}{200}=0.85$；$P=\dfrac{80}{100}=0.80$；$R=\dfrac{80}{90} \approx 0.8889$；$F1=\dfrac{2 \times 80}{160+20+10}=\dfrac{160}{190} \approx 0.8421$；$FPR=\dfrac{20}{110} \approx 0.1818$。
+$Acc=\dfrac{170}{200}=0.85$；
+
+$P=\dfrac{80}{100}=0.80$；
+
+$R=\dfrac{80}{90} \approx 0.8889$；
+
+$F1=\dfrac{2 \times 80}{160+20+10}=\dfrac{160}{190} \approx 0.8421$；
+
+$FPR=\dfrac{20}{110} \approx 0.1818$。
 降低分类阈值会把更多样本判为正 → TP、FP 通常同增 → **R 升、P 降**；F1 折中，ROC-AUC 不随单一阈值改变。类别不平衡时应看 PR 曲线/AP 而非 accuracy。
 
 </details>
@@ -2120,9 +2130,13 @@ $Acc=\dfrac{170}{200}=0.85$；$P=\dfrac{80}{100}=0.80$；$R=\dfrac{80}{90} \appr
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-① 展开得 $\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt{2}\,x_{1}x_{2}\right)$，六维；核技巧让我们无需显式计算 $\phi$。
+① 展开得 $\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt{2}\,x_{1}x_{2}\right)$，六维；
 
-② $\gamma= \dfrac{2}{\|w\|}= \dfrac{2}{\sqrt{2}}= \sqrt{2} \approx 1.4142$；间隔边界 $w^{T}x+b=\pm 1$ 即 $x_{1}+x_{2}=2$ 与 $x_{1}+x_{2}=4$。
+核技巧让我们无需显式计算 $\phi$。
+
+② $\gamma= \dfrac{2}{\|w\|}= \dfrac{2}{\sqrt{2}}= \sqrt{2} \approx 1.4142$；
+
+间隔边界 $w^{T}x+b=\pm 1$ 即 $x_{1}+x_{2}=2$ 与 $x_{1}+x_{2}=4$。
 
 ③ C 增大 → 更不容忍错分 → 间隔变窄、边界更复杂 → **更易过拟合**；C 减小则相反。
 
@@ -2139,7 +2153,9 @@ $Acc=\dfrac{170}{200}=0.85$；$P=\dfrac{80}{100}=0.80$；$R=\dfrac{80}{90} \appr
 $\mathrm{Gini}(D_{1})=0.2188$、$\mathrm{Gini}(D_{2})=0.4444$ → $\mathrm{Gini}_{\text{index}}=0.3155$；
 $\mathrm{SplitInfo}=0.9852$ → $\mathrm{GR}\approx 0.2397$。
 
-② $\alpha= \dfrac{1}{2} \ln\left(\dfrac{0.7}{0.3}\right) \approx 0.4236$；错分样本权重乘 $e^\alpha \approx 1.5275$、正确样本乘 $e^{- \alpha} \approx 0.6547$。
+② $\alpha= \dfrac{1}{2} \ln\left(\dfrac{0.7}{0.3}\right) \approx 0.4236$；
+
+错分样本权重乘 $e^\alpha \approx 1.5275$、正确样本乘 $e^{- \alpha} \approx 0.6547$。
 
 ::: danger 答题要点
 信息增益/增益率取**最大**、基尼指数取**最小**；AdaBoost 通常要求 $\epsilon<0.5$，$\epsilon=0.5$ 时该轮无贡献，$\epsilon>0.5$ 时可停止或反转弱分类器。
@@ -2168,7 +2184,9 @@ $\mathrm{SplitInfo}=0.9852$ → $\mathrm{GR}\approx 0.2397$。
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-① 卷积 $\lfloor \dfrac{32- 5}{1}\rfloor +1=28$ → $28 \times 28 \times 6$，参数 $5 \times 5 \times 1 \times 6+6=156$；池化 $\lfloor \dfrac{28- 2}{2}\rfloor +1=14$ → $14 \times 14 \times 6$（无可训练参数）。
+① 卷积 $\lfloor \dfrac{32- 5}{1}\rfloor +1=28$ → $28 \times 28 \times 6$，参数 $5 \times 5 \times 1 \times 6+6=156$；
+
+池化 $\lfloor \dfrac{28- 2}{2}\rfloor +1=14$ → $14 \times 14 \times 6$（无可训练参数）。
 
 ② 因对分数矩阵逐行做 softmax，权重非负且归一；输出是 $V$ 各行的加权平均（例题结果见下）。除以 $\sqrt{d_{k}}$ 是为防止高维点积把 softmax 推入饱和区。
 
@@ -2410,7 +2428,9 @@ $$x_{3}=\sqrt{0.729} \times 2+ \sqrt{1- 0.729} \times 0.5 \approx 1.7076+0.2603 
 $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t\to\infty$ 时分布趋于 $N(0,I)$。
 
 ② $\log|\det J|=\sum s=0.4$，$|\det J|=e^{0.4} \approx 1.4918$。
-因 Jacobian 是三角阵，行列式等于对角元素之积，无需 $O(d^{3})$ 的一般行列式计算；逆变换也是解析的（$x_{2}=(y_{2}- t(y_{1}))\odot \exp(- s(y_{1}))$），故采样与密度估计都高效。
+因 Jacobian 是三角阵，行列式等于对角元素之积，无需 $O(d^{3})$ 的一般行列式计算；
+
+逆变换也是解析的（$x_{2}=(y_{2}- t(y_{1}))\odot \exp(- s(y_{1}))$），故采样与密度估计都高效。
 
 </details>
 
@@ -2426,9 +2446,13 @@ $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t\to\infty$ 时分
 
 ① 交叉熵是 Bernoulli 似然的负对数：$- \log[\hat{y}^y(1- \hat{y})^{1- y}]$。$\nabla L=X^{T}(\hat{y}- y)$、$H=X^{T}RX$（$R=\mathrm{diag}(\hat{y}(1-\hat{y}))$），牛顿步 $w \leftarrow w- H^{-1} \nabla L$。单样本 $x=1,y=1,w_{0}=0$：$\hat{y}=0.5$、$\nabla L=-0.5$、$H=0.25$ → $w_{1}=2.0$。
 
-② AdaBoost 是指数损失 $\exp(- yf)$ 上的前向分步加法模型：固定 $f_{t- 1}$ 后，样本权重 $w_{i}=\exp(- y_{i}f_{t- 1})$；先解出使加权误差最小的 $h_{t}$，再对 $\alpha$ 求导令零得 $-(1- \epsilon)e^{- \alpha}+\epsilon e^{\alpha}=0$ → $\alpha_{t}= \dfrac{1}{2} \ln\left(\dfrac{1-\epsilon_{t}}{\epsilon_{t}}\right)$。指数损失对错分样本惩罚随 $e^{|f|}$ 增长，故 AdaBoost 对噪声敏感。
+② AdaBoost 是指数损失 $\exp(- yf)$ 上的前向分步加法模型：固定 $f_{t- 1}$ 后，样本权重 $w_{i}=\exp(- y_{i}f_{t- 1})$；
 
-③ 最大化 $w^{T}Sw$（$\| w \|=1$）由拉格朗日条件得 $Sw=\lambda w$，取最大特征值；最小化 $\| X-Xww^{T}\|^{2}_{F}=\mathrm{tr}(S)-w^{T}Sw$ 也是最大化 $w^{T}Sw$。二者都归结为协方差矩阵的前 $m$ 个特征向量，最小重构误差为 $\sum_{j>m}\lambda_{j}$。
+先解出使加权误差最小的 $h_{t}$，再对 $\alpha$ 求导令零得 $-(1- \epsilon)e^{- \alpha}+\epsilon e^{\alpha}=0$ → $\alpha_{t}= \dfrac{1}{2} \ln\left(\dfrac{1-\epsilon_{t}}{\epsilon_{t}}\right)$。指数损失对错分样本惩罚随 $e^{|f|}$ 增长，故 AdaBoost 对噪声敏感。
+
+③ 最大化 $w^{T}Sw$（$\| w \|=1$）由拉格朗日条件得 $Sw=\lambda w$，取最大特征值；
+
+最小化 $\| X-Xww^{T}\|^{2}_{F}=\mathrm{tr}(S)-w^{T}Sw$ 也是最大化 $w^{T}Sw$。二者都归结为协方差矩阵的前 $m$ 个特征向量，最小重构误差为 $\sum_{j>m}\lambda_{j}$。
 
 ::: tip 答题要点
 这三条链的共同结构是「先写出目标函数，再对参数求导/求极值」——凡是课件只给结论的公式，几乎都能这样自己推出来。

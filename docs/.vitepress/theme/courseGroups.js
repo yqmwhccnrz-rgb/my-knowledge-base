@@ -6,7 +6,7 @@ export const groups = [
   { name: '编程与数据科学', ids: ['welcome', 'java', 'python', 'matlab', 'database', 'datamining', 'ml', 'mltheory'] }
 ]
 export const entries = [
-  ['练习','习题测试','quiz'],
+  ['练习','课程刷题','quiz'],
   ['CPA','CPA 刷题','cpa-practice'],
   ['英语','英语练习','reading'],
   ['听力','英语听力','listening']

@@ -308,9 +308,19 @@ $f(x)=x^{2}\sin\left(\dfrac{1}{x}\right)$（$x\ne0$）、$f(0)=0$ 的定义求�
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-① 把待证式看成某函数 $F$ 的导数等于 0；② 乘积分因子 $e^{g(x)}$ 得 $F(x)=e^{g(x)}f(x)$；③ 因 $F(a)=F(b)=0$，由罗尔定理得 $F'(\xi)=0$。再除以 $e^{g(\xi)}>0$ 即得。
+① 把待证式看成某函数 $F$ 的导数等于 0；
 
-常见模板：证 $f'(\xi)=k$ ⇒ $F=f- kx$；证 $\dfrac{f'(\xi)}{g'(\xi)}=k$ ⇒ 柯西；含 $f''$ ⇒ 两次罗尔或对 $f'$ 用拉格朗日；含积分 ⇒ 积分中值定理或变限函数。
+② 乘积分因子 $e^{g(x)}$ 得 $F(x)=e^{g(x)}f(x)$；
+
+③ 因 $F(a)=F(b)=0$，由罗尔定理得 $F'(\xi)=0$。再除以 $e^{g(\xi)}>0$ 即得。
+
+常见模板：证 $f'(\xi)=k$ ⇒ $F=f- kx$；
+
+证 $\dfrac{f'(\xi)}{g'(\xi)}=k$ ⇒ 柯西；
+
+含 $f''$ ⇒ 两次罗尔或对 $f'$ 用拉格朗日；
+
+含积分 ⇒ 积分中值定理或变限函数。
 
 </details>
 
@@ -607,7 +617,9 @@ $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sq
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-交点：$x^{2}=x\Rightarrow x=0,1$；在 $[0,1]$ 上 $x\ge x^{2}$，故 $S=\int_{0}^{1}(x- x^{2})\,dx=\left[\dfrac{x^{2}}{2}-\dfrac{x^{3}}{3}\right]_{0}^{1}=\dfrac12-\dfrac13=\dfrac16$。
+交点：$x^{2}=x\Rightarrow x=0,1$；
+
+在 $[0,1]$ 上 $x\ge x^{2}$，故 $S=\int_{0}^{1}(x- x^{2})\,dx=\left[\dfrac{x^{2}}{2}-\dfrac{x^{3}}{3}\right]_{0}^{1}=\dfrac12-\dfrac13=\dfrac16$。
 
 **易错**　①必须先求交点确定积分区间；②判断哪条曲线在上（用中点代入比较），面积取"上减下"的**绝对值**；③若图形跨多个区间上下关系变化，须分段积分再相加。
 

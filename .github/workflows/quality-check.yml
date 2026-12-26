@@ -16,23 +16,6 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci
-      - name: 校验课程注册表
-        run: npm run validate:subjects
-      - name: 校验题库（警告不阻断）
-        run: npm run validate:questions
-      - name: 校验知识图谱
-        run: npm run validate:graph
-      - name: 内链与资源路径检查
-        run: npm run validate:links
-      - name: 身份与数据隔离单元测试
-        run: npm run test:auth
-      - name: 间隔复习算法单元测试
-        run: npm run test:sm2
-      - name: 判分规则单元测试
-        run: npm run test:grade
-      - name: RAG 检索层单元测试
-        run: npm run test:rag
-      - name: 学习路径单元测试
-        run: npm run test:path
-      - name: 生产构建（含 VitePress 严格死链检查）
-        run: npm run build
+      - run: npm run validate
+      - run: npm run build
+      - run: node scripts/test-notes-html.mjs

@@ -145,7 +145,7 @@ cpaNotes.sort((a, b) => {
 
 export default defineConfig({
   title: '我的知识库',
-  description: '笔记与习题测试',
+  description: '笔记与课程刷题',
   lang: 'zh-CN',
   // 关掉「Last updated」：Cloudflare Pages 用浅克隆构建，git 时间等于构建时间，
   // 各页显示的日期都相同且失真，英文文案也与全站中文不一致，容易误导。
@@ -229,7 +229,7 @@ export default defineConfig({
   },
   // 社交分享卡片（Open Graph / Twitter）
   transformHead({ title, description, page }) {
-    const desc = cleanDescription(description || '笔记与习题测试')
+    const desc = cleanDescription(description || '笔记与课程刷题')
     // VitePress 的 transformHead 中 page 是字符串路径（如 notes/math.md），
     // 不是 PageData 对象；pageData.relativePath 才是对象形式，勿混用。
     const canonical = canonicalUrl(typeof page === 'string' ? page : '')
@@ -253,7 +253,7 @@ export default defineConfig({
     nav: [
       { text: '首页', link: '/' },
       { text: '笔记', link: '/notes/overview.html' },
-      { text: '习题测试', link: '/quiz.html' },
+      { text: '课程刷题', link: '/quiz.html' },
       { text: 'CPA 刷题', link: '/cpa-practice.html' },
       { text: '英语练习', link: '/reading.html' },
       { text: '英语听力', link: '/listening.html' }
@@ -272,7 +272,7 @@ export default defineConfig({
       {
         text: '练习',
         items: [
-          { text: '习题测试', link: '/quiz.html' },
+          { text: '课程刷题', link: '/quiz.html' },
           { text: 'CPA 刷题', link: '/cpa-practice.html' },
           { text: '英语练习', link: '/reading.html' },
           { text: '英语听力', link: '/listening.html' }

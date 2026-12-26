@@ -1,7 +1,6 @@
-// 错题本 v2（P1-1）：浏览器本地存储，不上传。升级为间隔复习（SM-2）。
+// 错题本 v2（P1-1）：浏览器本地存储，不上传。兼容旧版导出。
 // 数据模型：以题目稳定 id 为键；答案保留原始 JSON 类型，不 String() 化。
 // v1 -> v2 兼容迁移：读取旧 key 后补全新字段，不删除旧 key（可回滚）。
-import { review, isDue } from './sm2.js'
 
 const KEY = 'kb_mistakes_v2'
 const OLD_KEY = 'kb_mistakes_v1'
@@ -34,7 +33,7 @@ function read() {
         userAnswer: m.userAnswer, // 保留原类型（v1 里已被 String 化，无法还原，但不二次破坏）
         correctCount: m.correctCount || 0,
         lastReviewedAt: m.lastReviewedAt || null,
-        nextReviewAt: null, // 迁移后视为待复习
+        nextReviewAt: null,
         reviewHistory: [],
         repetitions: 0, interval: 0, ease: 2.5, lapses: 0
       }
@@ -91,34 +90,6 @@ export function recordMistake(q, userAnswer) {
   return write(trim(all))
 }
 
-/** 一次复习反馈：更新 SM-2 状态并记入 reviewHistory */
-export function reviewMistake(id, rating, correct = false) {
-  const all = read()
-  const m = all[id]
-  if (!m) return false
-  const result = review(m, rating)
-  m.repetitions = result.repetitions
-  m.interval = result.interval
-  m.ease = result.ease
-  m.lapses = result.lapses
-  m.mastered = result.mastered
-  m.lastReviewedAt = result.lastReviewedAt
-  m.nextReviewAt = result.nextReviewAt
-  m.correctCount = (m.correctCount || 0) + (correct ? 1 : 0)
-  m.reviewHistory = [...(m.reviewHistory || []), {
-    at: result.lastReviewedAt, rating, correct
-  }].slice(-30)
-  return write(all)
-}
-
-/** 今日待复习（到期且未掌握），可按科目筛选 */
-export function dueMistakes({ note = 'all', now = Date.now() } = {}) {
-  return Object.values(read())
-    .filter((m) => !m.mastered && isDue(m, now))
-    .filter((m) => note === 'all' || m.note === note)
-    .sort((a, b) => (a.nextReviewAt || a.lastWrongAt || '').localeCompare(b.nextReviewAt || b.lastWrongAt || ''))
-}
-
 /** 标记已掌握（仍保留记录，可从列表过滤） */
 export function markMastered(id) {
   const all = read()
@@ -152,15 +123,12 @@ export function listMistakes({ note = 'all', includeMastered = false } = {}) {
 }
 
 /** 统计（全部来自真实记录，无数据返回 0） */
-export function mistakeStats(now = Date.now()) {
+export function mistakeStats() {
   const values = Object.values(read())
-  const due = values.filter((m) => !m.mastered && isDue(m, now))
   return {
     total: values.length,
     active: values.filter((m) => !m.mastered).length,
     mastered: values.filter((m) => m.mastered).length,
-    due: due.length,
-    overdue: due.filter((m) => m.nextReviewAt && new Date(m.nextReviewAt) < now - 86400000).length,
     byNote: values.filter((m) => !m.mastered).reduce((acc, m) => {
       acc[m.note || '未分类'] = (acc[m.note || '未分类'] || 0) + 1
       return acc

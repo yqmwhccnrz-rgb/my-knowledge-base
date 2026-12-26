@@ -42,3 +42,11 @@ for (const {path, chapters, sections} of Object.values(links)) {
 console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')
 
 console.log('折叠解析检查通过：' + solutions + ' 处')
+
+const home = read('.vitepress/dist/index.html')
+for (const href of ['notes/overview','quiz','cpa-practice','reading']) {
+  assert.ok(home.includes('href="/'+href+'.html"'),href)
+}
+for (const page of ['qa','dashboard','graph','path']) {
+  assert.ok(!home.includes('href="/'+page+'.html"'),page)
+}

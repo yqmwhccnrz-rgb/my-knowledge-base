@@ -222,7 +222,11 @@ $TR: 5 \times 20= 100 \to 4 \times 30= 120$，降价增收 ✓ 与理论一致�
 
 **点弹性**：$Q= 50- 2P$，$\dfrac{dQ}{dP}=- 2$：
 
-$P=5 \Rightarrow Q=40, E_d=\dfrac{2 \times 5}{40}=0.25$；$P=12.5 \Rightarrow Q=25, E_d=1$；$P=20 \Rightarrow Q=10, E_d=4$。
+$P=5 \Rightarrow Q=40, E_d=\dfrac{2 \times 5}{40}=0.25$；
+
+$P=12.5 \Rightarrow Q=25, E_d=1$；
+
+$P=20 \Rightarrow Q=10, E_d=4$。
 
 可见**同一条线性需求曲线上弹性处处不同**：上半段富有、中点单位、下半段缺乏；$P=25$ 为纵截距（choke price），$Q \to 0$ 时 $E_d \to \infty$。
 
@@ -386,7 +390,9 @@ $$MRS= \frac{MUx}{MUy}= \frac{Y}{X}= \frac{Px}{Py}= 0.4 \Rightarrow Y= 0.4X$$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-$MU_X=1$、$MU_Y=\dfrac{2}{Y}$；内点条件 $\dfrac{MU_X}{P_X}=\dfrac{MU_Y}{P_Y}\Rightarrow \dfrac12=\dfrac{1}{2Y}\Rightarrow Y^*=1$。
+$MU_X=1$、$MU_Y=\dfrac{2}{Y}$；
+
+内点条件 $\dfrac{MU_X}{P_X}=\dfrac{MU_Y}{P_Y}\Rightarrow \dfrac12=\dfrac{1}{2Y}\Rightarrow Y^*=1$。
 
 代入预算 $2X^*+4\times1=30\Rightarrow X^*=13$，最大效用 $U^*=13+2\ln1=13$。
 
@@ -1142,7 +1148,9 @@ $$B= 0.2 \times[\frac{0+0.05}{2}+ \frac{0.05+0.15}{2}+ \frac{0.15+0.30}{2}+ \fra
 
 $A= 0.5- 0.31= 0.19$ ⇒ $G= \dfrac{0.19}{0.5}= 0.38$。
 
-也可用等价公式 $G=1-2B=1-\dfrac{1}{n}\sum_{i=1}^{n}(S_{i-1}+S_{i})$ 快速验证，其中 $S_i$ 为第 $i$ 组累计收入份额、$S_0=0$；注意分组数越多、算出的 $G$ 越精确，同一数据不同分组口径不可直接比较。
+也可用等价公式 $G=1-2B=1-\dfrac{1}{n}\sum_{i=1}^{n}(S_{i-1}+S_{i})$ 快速验证，其中 $S_i$ 为第 $i$ 组累计收入份额、$S_0=0$；
+
+注意分组数越多、算出的 $G$ 越精确，同一数据不同分组口径不可直接比较。
 
 </details>
 
@@ -1530,7 +1538,11 @@ $Qd= 50- 2P$，$Qs=- 10+ 3P$。
 
 ③ 征收单位税 $t=4$：$P_d=14.4,P_s=10.4,Q=21.2$；消费者负担 $2.4$、生产者负担 $1.6$。
 
-④ 税收收入 $= 4 \times 21.2= 84.8$；$DWL= \dfrac{1}{2} \times t \times(26- 21.2)= \dfrac{1}{2} \times 4 \times 4.8= 9.6$；$CS+PS$ 减少 `84.8 + 9.6 = 94.4`。
+④ 税收收入 $= 4 \times 21.2= 84.8$；
+
+$DWL= \dfrac{1}{2} \times t \times(26- 21.2)= \dfrac{1}{2} \times 4 \times 4.8= 9.6$；
+
+$CS+PS$ 减少 `84.8 + 9.6 = 94.4`。
 
 ⑤ 若改为对买方征税，`Pd、Ps、Q` 不变（仅名义报价口径改变）⇒ 归宿无关性。
 
@@ -1557,7 +1569,9 @@ X 的价格由 2 降至 1。求两次均衡，并按希克斯和斯勒茨基两�
 
 ⑤ 由 PCC 描出需求曲线：$X= \dfrac{I}{2Px}= \dfrac{50}{Px}$（双曲线），其**点弹性恒为 1**（C-D 效用的性质）。
 
-⑥ 计算 CV：新价格下达到 U0 的支出 $e(p_{1},U_{0})= 2\sqrt{250 \times 1 \times 5}= 2\sqrt{1250} \approx 70.71$；原支出 $100 \Rightarrow$ $CV= 100- 70.71= 29.29$（价格下降最多可拿走 29.29 而维持原效用）。
+⑥ 计算 CV：新价格下达到 U0 的支出 $e(p_{1},U_{0})= 2\sqrt{250 \times 1 \times 5}= 2\sqrt{1250} \approx 70.71$；
+
+原支出 $100 \Rightarrow$ $CV= 100- 70.71= 29.29$（价格下降最多可拿走 29.29 而维持原效用）。
 
 </details>
 

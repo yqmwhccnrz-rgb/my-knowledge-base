@@ -2,6 +2,8 @@
 aside: false
 ---
 
-# 习题测试
+# 课程刷题
+
+[错题本](/mistakes.html)
 
 <Quiz />

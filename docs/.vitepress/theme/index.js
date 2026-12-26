@@ -16,11 +16,7 @@ import Favorites from './Favorites.vue'
 import StudyShell from './StudyShell.vue'
 import HomeWorkbench from './HomeWorkbench.vue'
 import Mistakes from './Mistakes.vue'
-import KnowledgeGraph from './KnowledgeGraph.vue'
 import KnowledgeSearch from './KnowledgeSearch.vue'
-import Dashboard from './Dashboard.vue'
-import RagQA from './RagQA.vue'
-import LearningPath from './LearningPath.vue'
 import Projects from './Projects.vue'
 import './tokens.css'
 import './custom.css'
@@ -35,11 +31,7 @@ export default {
     app.component('Listening', Listening)
     app.component('Reading', Reading)
     app.component('Mistakes', Mistakes)
-    app.component('KnowledgeGraph', KnowledgeGraph)
     app.component('KnowledgeSearch', KnowledgeSearch)
-    app.component('Dashboard', Dashboard)
-    app.component('RagQA', RagQA)
-    app.component('LearningPath', LearningPath)
     app.component('Projects', Projects)
     app.component('FavoriteButton', FavoriteButton)
     app.component('InstallApp', InstallApp)

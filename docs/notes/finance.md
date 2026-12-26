@@ -888,7 +888,9 @@ m&=\dfrac{1+c}{c+rd+e+rt\cdot t}=\dfrac{1.20}{0.32}=3.75,\\
 \end{aligned}
 $$
 
-反向验算：$\Delta D=\dfrac{100}{0.32}=312.5\,\text{亿元}$，$\Delta C=0.20\times312.5=62.5\,\text{亿元}$，$\Delta R=0.12\times312.5=37.5\,\text{亿元}$；于是 $\Delta C+\Delta R=100\,\text{亿元}$（等于基础货币增量），$\Delta C+\Delta D=375\,\text{亿元}$（等于 M1 增量）。
+反向验算：$\Delta D=\dfrac{100}{0.32}=312.5\,\text{亿元}$，$\Delta C=0.20\times312.5=62.5\,\text{亿元}$，$\Delta R=0.12\times312.5=37.5\,\text{亿元}$；
+
+于是 $\Delta C+\Delta R=100\,\text{亿元}$（等于基础货币增量），$\Delta C+\Delta D=375\,\text{亿元}$（等于 M1 增量）。
 
 **政策传导链**：公开市场买入投放基础货币 → 银行可贷资金增加 → 市场利率下行 → 投资与消费增加 → 总需求、产出上升 → 物价面临上行压力；若经济处于流动性陷阱，利率与支出环节可能失效。
 

@@ -7,6 +7,7 @@ import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
 import { groups, entries } from './courseGroups.js'
+const shortcuts = [['笔记','全站导览','notes/overview'], ...entries.slice(0,3)]
 const category = ref(groups[0].name)
 const visible = computed(() => {
   const group = groups.find(g => g.name === category.value)
@@ -29,7 +30,7 @@ async function loadSaved() {
   savedNotes.value = ids.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean)
 }
 const shortcut = ref('Ctrl K')
-const progress = ref('')
+
 function search() {
   document.querySelector('.VPNavBar .DocSearch-Button')?.click()
 }
@@ -38,16 +39,12 @@ onMounted(()=>{
   recent.value = recentNotes().map(row => {
     const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
     return card && {...row, card}
-  }).filter(Boolean)
+  }).filter(Boolean).slice(0,3)
   loadSections()
   window.addEventListener("storage",loadSections)
   loadSaved().catch(()=>{})
   window.addEventListener('kb-fav-changed',loadSaved)
-  try {
-    const s = JSON.parse(localStorage.getItem('kb_cpa_practice_v1'))?.session
-    if(s?.ids?.length && (s.index>0 || Object.keys(s.records||{}).length))
-      progress.value = s.kind==='random' ? '随机一题' : '第 '+(s.index+1)+' / '+s.ids.length+' 题'
-  } catch {}
+
 })
 onBeforeUnmount(()=>{
   window.removeEventListener('kb-fav-changed',loadSaved)
@@ -61,12 +58,12 @@ onBeforeUnmount(()=>{
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
     <nav class="study-actions" aria-label="常用练习">
-      <a v-for="[icon,title,url] in entries" :key="url" :href="withBase('/'+url+'.html')">
+      <a v-for="[icon,title,url] in shortcuts" :key="url" :href="withBase('/'+url+'.html')">
         <StudyIcon :name="icon"/>{{title}}
       </a>
     </nav>
     <section class="study-library">
-      <div class="study-heading"><h2>课程笔记</h2><a :href="withBase('/notes/overview.html')">全站导览</a></div>
+      <div class="study-heading"><h2>课程笔记</h2></div>
       <div class="study-tabs" role="group" aria-label="课程分类">
         <button v-for="group in groups" :key="group.name" :aria-pressed="category===group.name" @click="category=group.name">{{group.name}}</button>
       </div>
@@ -76,21 +73,20 @@ onBeforeUnmount(()=>{
         </a>
       </div>
     </section>
-    <div v-if="recent.length || progress || saved.length" class="study-personal">
-      <section v-if="recent.length || progress">
-        <h2>最近学习</h2>
-        <a v-if="progress" :href="withBase('/cpa-practice.html')"><span>CPA 刷题</span><small>{{progress}}</small></a>
+    <div v-if="recent.length || saved.length" class="study-personal">
+      <section v-if="recent.length">
+        <h2>最近阅读</h2>
         <a v-for="row in recent" :key="row.path" :href="withBase(row.card.link)+(row.id?'#'+encodeURIComponent(row.id):'')" @click="requestResume($event,row)">
           <span>{{shortTitle(row.card.title)}}</span><small>{{row.title}}</small>
         </a>
       </section>
-      <section v-if="saved.length">
+      <section v-if="saved.length"><details><summary>我的收藏（{{saved.length}}）</summary>
         <div class="study-heading">
-          <h2>我的收藏</h2>
+
           <button v-if="saved.length>5" :aria-expanded="showAll" @click="showAll=!showAll">{{showAll?'收起':'查看全部'}}</button>
         </div>
         <a v-for="card in showAll?saved:saved.slice(0,5)" :key="card.link" :href="withBase(card.link)">{{shortTitle(card.title)}}<small v-if="card.section" :title="card.section">{{card.section}}</small><small v-else aria-hidden="true">›</small></a>
-      </section>
+      </details></section>
     </div>
   </div>
 </template>

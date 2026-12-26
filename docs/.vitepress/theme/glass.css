@@ -320,3 +320,17 @@
   .vp-doc .study-case td {min-width:4.5em}
   .vp-doc .study-case td[align=right] {white-space:nowrap}
 }
+
+@media screen {
+  .study-personal summary {cursor:pointer;font-weight:600;line-height:32px}
+  .vp-doc .kb-reveal[open] {border-inline-start:2px solid var(--vp-c-divider);padding-inline-start:14px}
+  .vp-doc .kb-reveal > summary {display:list-item;min-height:44px;line-height:1.6;padding-block:10px}
+  .vp-doc .katex-display, .vp-doc table {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+  .vp-doc .katex-display {overflow-y:hidden;padding-block:5px}
+  .vp-doc :is(.study-case,.kb-example,.kb-sol,.kb-reveal) {min-width:0;overflow-wrap:anywhere}
+}
+@media screen and (max-width:640px) {
+  .vp-doc table :is(th,td) {padding:8px 10px;line-height:1.6;min-width:5em}
+  .vp-doc .kb-reveal[open] {padding-inline-start:10px}
+  .vp-doc .katex-display {font-size:.94em}
+}
