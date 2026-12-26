@@ -6,6 +6,7 @@ const { page } = useData()
 const hint = ref(false)
 let hintTimer = null
 let savedTitle = ''
+let folded = []
 let busy = false
 let printMQ = null
 
@@ -15,12 +16,16 @@ const isNote = computed(() => (page.value.relativePath || '').startsWith('notes/
 // 打印时把页面标题换成笔记名：这样「另存为 PDF」默认文件名干净，页眉也显示笔记名
 function cleanTitle() {
   if (savedTitle) return
+  folded = Array.from(document.querySelectorAll('.vp-doc details.kb-reveal:not([open])'))
+  for (const item of folded) item.open = true
   savedTitle = document.title
   const t = (page.value.title || '笔记').replace(/[\\/:*?"<>|]/g, '').trim()
   document.title = t || '笔记'
 }
 function restoreTitle() {
   if (!savedTitle) return
+  for (const item of folded) item.open = false
+  folded = []
   document.title = savedTitle
   savedTitle = ''
 }

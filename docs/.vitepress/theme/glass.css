@@ -273,3 +273,26 @@
   .kb-tree a:hover,.kb-tree button:hover,#kb-outline-slot button:hover {background:var(--vp-c-brand-soft)}
   .kb-tree a[aria-current=location] {color:var(--kb-ink);background:var(--kb-tint)}
 }
+
+/* 正文使用主题文字色，辅助操作只在阅读位置附近出现。 */
+@media screen {
+  .Layout .VPDoc.has-aside .vp-doc .custom-block:is(.tip,.info) {
+    background:transparent;border-color:var(--kb-edge);padding:2px 0 2px 16px
+  }
+  .Layout .VPDoc.has-aside .vp-doc :is(h2,h3) {text-wrap:pretty}
+  .kb-mark {display:inline-grid;place-items:center;width:28px;height:28px;vertical-align:middle;margin-inline-start:5px;font-size:18px;color:var(--vp-c-text-2);border-radius:6px}
+  .kb-mark::before {content:'☆'}
+  .kb-mark[aria-pressed=true]::before {content:'★';color:var(--kb-ink)}
+  .kb-mark:hover {background:var(--kb-tint)}
+  .kb-save-error {position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--vp-c-bg);color:var(--vp-c-text-1);padding:12px;z-index:100}
+  .vp-doc .kb-reveal {margin:12px 0}
+  .vp-doc .kb-reveal>summary {cursor:pointer;color:var(--kb-ink);font-size:14px;line-height:2}
+  .vp-doc .kb-reveal>summary:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+  .vp-doc .kb-reveal[open]>summary {margin-bottom:8px}
+}
+@media (hover:hover) and (pointer:fine) {
+  .vp-doc :is(h2,h3):not(:hover):not(:focus-within) .kb-mark[aria-pressed=false] {opacity:0}
+}
+@media print {
+  .kb-mark,.kb-save-error,.kb-reveal>summary {display:none!important}
+}

@@ -61,3 +61,14 @@ for (const [id, result, digits] of [
   ['mlt177', 2*Math.sqrt(.729)+.5*Math.sqrt(1-.729), 4]
 ]) assert.equal(Number(bank.get(id).answer),Number(result.toFixed(digits)),id)
 console.log('调度、更新决策与数值填空复算通过')
+
+// 利息力平移时直接对各笔现金流折现，复核闭式表达式与压力测试表。
+const interest = read('notes/interest.md')
+const liability = 1000 / 1.06 ** 3
+assert.ok(interest.includes(String.raw`839.6193e^{-3h}\left[\cosh(h)-1\right]`))
+for (const h of [-.01, .01]) {
+  const asset = liability * (Math.exp(-2*h) + Math.exp(-4*h)) / 2
+  const debt = liability * Math.exp(-3*h)
+  assert.ok(Math.abs(asset - debt - debt * (Math.cosh(h) - 1)) < 1e-10)
+  assert.ok(interest.includes([asset, debt, asset - debt].map((v,i) => (i === 2 ? '+' : '') + v.toFixed(4)).join(' | ')))
+}

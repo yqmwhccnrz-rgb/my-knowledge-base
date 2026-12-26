@@ -1,6 +1,6 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
-import { saveReading, takeResume } from './readingHistory.js'
+import { saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
 
 const props = defineProps({ path: String })
 const collapsed = ref(false)
@@ -11,6 +11,18 @@ const opened = ref(new Set())
 const closed = ref('')
 const label = computed(() => collapsed.value ? '展开本页目录' : '收起本页目录')
 const nav = ref(null)
+const bookmarkTargets = shallowRef([])
+const marked = ref(new Set())
+const saveFailed = ref(false)
+function syncMarks(rows = sectionBookmarks()) {
+  marked.value = new Set(rows.filter(r => r.path === props.path).map(r => r.id))
+}
+function mark(h) {
+  const rows = toggleBookmark({ path:props.path, id:h.id, title:h.title })
+  saveFailed.value = !rows
+  if (rows) syncMarks(rows)
+}
+function onStorage() { syncMarks() }
 let headings = []
 let frame, timer, last
 const isOpen = id => opened.value.has(id) || (chapter.value === id && closed.value !== id)
@@ -90,6 +102,11 @@ onMounted(() => {
     } else roots.push(h)
   }
   tree.value = roots
+  if (props.path !== 'notes/overview.md') {
+    syncMarks()
+    bookmarkTargets.value = headings.filter(h => h.title !== '全书目录')
+    window.addEventListener('storage', onStorage)
+  }
   const row = takeResume(props.path)
   frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(() => {
@@ -108,6 +125,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
   clearTimeout(timer)
+  window.removeEventListener('storage', onStorage)
   flush()
   window.removeEventListener('scroll',schedule)
   window.removeEventListener('resize',schedule)
@@ -116,6 +134,11 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <Teleport v-for="h in bookmarkTargets" :key="h.id" :to="h.el">
+    <button class="kb-mark" :aria-label="'收藏章节 '+h.title" :aria-pressed="marked.has(h.id)"
+            :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"></button>
+  </Teleport>
+  <Teleport v-if="saveFailed" to="body"><button role="alert" class="kb-save-error" @click="saveFailed=false">浏览器无法保存书签，点击关闭</button></Teleport>
   <nav ref="nav" class="kb-tree" aria-label="本页目录">
     <div class="tree-head">
       <span>本页目录</span>

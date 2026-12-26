@@ -1,4 +1,5 @@
 <script setup>
+import QuestionNote from './QuestionNote.vue'
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 import { recordMistake } from './useMistakes.js'
@@ -548,6 +549,7 @@ function fmtDate(iso) {
           请选择一个答案
         </p>
       </template>
+      <QuestionNote v-if="isRevealed(i)" :question="q" />
     </div>
 
     <div class="quiz-footer">

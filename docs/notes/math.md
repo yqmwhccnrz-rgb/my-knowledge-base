@@ -200,6 +200,9 @@ $f(x)= \sum_{k=0}^{n}\dfrac{f^{(k)}(x_{0})(x- x_{0})^{k}}{k!}+ R_{n}(x)$：
 **例：** 求 $\displaystyle\lim_{n\to\infty}\dfrac{1+\dfrac{1}{2}+\cdots+\dfrac{1}{n}}{\ln n}$。
 
 </div>
+<details class="kb-reveal">
+<summary>查看解答</summary>
+
 <div class="kb-sol">
 
 取 $a_{n}=\sum_{k=1}^{n}\dfrac{1}{k}$、$b_{n}=\ln n$，则 $a_{n+1}-a_{n}=\dfrac{1}{n+1}$。对 $\ln x$ 在 $[n,n+1]$ 上用拉格朗日中值定理（$(\ln x)'=1/x$）：
@@ -209,6 +212,8 @@ $$\ln(n+1)-\ln n=\frac{1}{\xi_{n}},\qquad \xi_{n}\in(n,n+1)$$
 故由 Stolz 定理，原式 $=\lim\dfrac{1/(n+1)}{1/\xi_{n}}=\lim\dfrac{\xi_{n}}{n+1}$。由 $n<\xi_{n}<n+1$ 得 $\dfrac{n}{n+1}<\dfrac{\xi_{n}}{n+1}<1$，夹逼即知极限为 $1$。
 
 </div>
+
+</details>
 
 </div>
 
@@ -475,6 +480,9 @@ $$
 **例：** 计算 $I(x)=\displaystyle\int_{0}^{x}(x-t)e^{t}\,dt$，并求 $I'(x)$。
 
 </div>
+<details class="kb-reveal">
+<summary>查看解答</summary>
+
 <div class="kb-sol">
 
 令 $u=x-t$，则
@@ -482,6 +490,8 @@ $$I(x)=e^{x}\int_{0}^{x}u e^{-u}du=e^{x}\left[1-(x+1)e^{-x}\right]=e^{x}-x-1.$$
 验算：$I(0)=0$；由变限求导，$I'(x)=\int_{0}^{x}e^{t}dt+(x-x)e^{x}=e^{x}-1$，与 $e^{x}-x-1$ 的导数一致。
 
 </div>
+
+</details>
 
 </div>
 
@@ -590,6 +600,9 @@ $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sq
 **例：** 求 $y'+y=x e^{x}$ 的通解。
 
 </div>
+<details class="kb-reveal">
+<summary>查看解答</summary>
+
 <div class="kb-sol">
 
 积分因子 $\mu=e^{x}$，故 $(e^{x}y)'=x e^{2x}$。
@@ -598,6 +611,8 @@ $$e^{x}y=\int x e^{2x}dx=\left(\dfrac{x}{2}-\dfrac{1}{4}\right)e^{2x}+C
 验算：$y'+y=\left(\dfrac{x}{2}+\dfrac{1}{4}\right)e^x+\left(\dfrac{x}{2}-\dfrac{1}{4}\right)e^x=x e^x$，任意常数项相消。
 
 </div>
+
+</details>
 
 </div>
 

@@ -83,3 +83,32 @@ const out = {
 fs.writeFileSync(path.join(root, 'docs/public/data/knowledge-points.json'), JSON.stringify(out, null, 2))
 console.log(`生成 knowledge-points.json：${chapters.length} 章节 / ${knowledgePoints.length} 知识点 / ${relations.length} 关系`)
 if (anchorErrors) console.warn(`警告：${anchorErrors} 个锚点未通过产物校验（已跳过）`)
+
+// 与知识图谱共用构建产物的真实标题。按科目、章节限定同名考点的搜索范围。
+const { chapterOf } = await import('../docs/.vitepress/theme/cpa-practice.js')
+const questions = JSON.parse(fs.readFileSync(path.join(root, 'docs/public/data/questions.json'), 'utf8'))
+const links = {}
+let chapterCount = 0, sectionCount = 0
+for (const s of subjects.filter(s => s.enabled && s.questionKey)) {
+  const hs = headings(path.join(distNotes, path.basename(s.notePath)))
+  const clean = title => title.replace(/^\d+(?:\.\d+)+\s*/, '').replace(/（★.*?）/g, '').trim()
+  const chapters = {}, sections = {}
+  for (const h of hs) {
+    if (h.level !== 2) continue
+    const number = h.label.match(/^第\s*(\d+)\s*章/)?.[1]
+    if (number) chapters[number] = [h.id, h.label]
+  }
+  for (const q of questions.filter(q => q.note === s.questionKey)) {
+    const n = chapterOf(q)
+    const topic = q.topic?.split('·').at(-1).replace(/^第\s*\d+\s*章\s*/, '').trim()
+    const hits = topic?.length >= 2 ? hs.filter(h => h.level === 3 &&
+      (n === 'other' || h.label.startsWith(n+'.')) && clean(h.label) === topic) : []
+    if (hits.length === 1) {
+      sections[q.topic] = [hits[0].id, clean(hits[0].label)]
+      sectionCount++
+    } else if (chapters[n]) chapterCount++
+  }
+  links[s.questionKey] = { path:s.notePath, chapters, sections }
+}
+fs.writeFileSync(path.join(root, 'docs/public/data/question-links.json'), JSON.stringify(links, null, 2))
+console.log('题目回链：小节', sectionCount, '章', chapterCount, '科目', questions.length - sectionCount - chapterCount)

@@ -1,0 +1,27 @@
+// 先 npm run build，再 node scripts/test-notes-html.mjs。仅检查产物，不写入数据。
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
+const anchors = new Map()
+let linkCount = 0
+for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filter(f => f.endsWith('.md'))) {
+  const src = read('notes/' + name).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
+  const path = '/notes/' + name.replace(/\.md$/, '.html')
+  const html = read('.vitepress/dist' + path)
+  assert.doesNotMatch(html, /class="katex-error"/, name)
+  assert.doesNotMatch(src, /!\[[^\]]*\]\([^)]*\.svg\)|<img\s/i, name)
+  for (const level of [2,3]) {
+    const count = (src.match(new RegExp('^#{'+level+'} +','gm')) || []).length
+    assert.equal((html.match(new RegExp('<h'+level+' id=', 'g')) || []).length, count, name+' H'+level)
+  }
+  anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
+}
+const links = JSON.parse(read('public/data/question-links.json'))
+for (const {path, chapters, sections} of Object.values(links)) {
+  assert.ok(anchors.has(path), path)
+  for (const [id] of [...Object.values(chapters), ...Object.values(sections)]) {
+    assert.ok(anchors.get(path).has(id),path + '#' + id)
+    linkCount++
+  }
+}
+console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')

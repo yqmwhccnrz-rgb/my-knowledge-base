@@ -1,7 +1,7 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {withBase} from 'vitepress'
-import {recentNotes, requestResume} from './readingHistory.js'
+import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
 import {getFavorites} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
@@ -25,12 +25,20 @@ const visible = computed(() => {
   return props.cards.filter(card => group.ids.some(id => card.link === '/notes/' + id + '.html'))
 })
 const recent = ref([])
-const saved = ref([])
+const savedNotes = ref([])
+const savedSections = ref([])
+const saved = computed(() => [...savedSections.value, ...savedNotes.value])
+function loadSections() {
+  savedSections.value = sectionBookmarks().flatMap(row => {
+    const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
+    return card ? [{ title:card.title, section:row.title, link:card.link+'#'+encodeURIComponent(row.id) }] : []
+  })
+}
 const showAll = ref(false)
 const shortTitle = title => title.replace(/笔记(（.*）)?$/, '').trim()
 async function loadSaved() {
   const ids = await getFavorites()
-  saved.value = ids.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean)
+  savedNotes.value = ids.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean)
 }
 const shortcut = ref('Ctrl K')
 const progress = ref('')
@@ -43,7 +51,9 @@ onMounted(()=>{
     const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
     return card && {...row, card}
   }).filter(Boolean)
-  loadSaved()
+  loadSections()
+  window.addEventListener("storage",loadSections)
+  loadSaved().catch(()=>{})
   window.addEventListener('kb-fav-changed',loadSaved)
   try {
     const s = JSON.parse(localStorage.getItem('kb_cpa_practice_v1'))?.session
@@ -51,7 +61,10 @@ onMounted(()=>{
       progress.value = s.kind==='random' ? '随机一题' : '第 '+(s.index+1)+' / '+s.ids.length+' 题'
   } catch {}
 })
-onBeforeUnmount(()=>window.removeEventListener('kb-fav-changed',loadSaved))
+onBeforeUnmount(()=>{
+  window.removeEventListener('kb-fav-changed',loadSaved)
+  window.removeEventListener('storage',loadSections)
+})
 </script>
 <template>
   <div class="study-home">
@@ -88,7 +101,7 @@ onBeforeUnmount(()=>window.removeEventListener('kb-fav-changed',loadSaved))
           <h2>我的收藏</h2>
           <button v-if="saved.length>5" :aria-expanded="showAll" @click="showAll=!showAll">{{showAll?'收起':'查看全部'}}</button>
         </div>
-        <a v-for="card in showAll?saved:saved.slice(0,5)" :key="card.link" :href="withBase(card.link)">{{shortTitle(card.title)}}<small aria-hidden="true">›</small></a>
+        <a v-for="card in showAll?saved:saved.slice(0,5)" :key="card.link" :href="withBase(card.link)">{{shortTitle(card.title)}}<small v-if="card.section" :title="card.section">{{card.section}}</small><small v-else aria-hidden="true">›</small></a>
       </section>
     </div>
   </div>

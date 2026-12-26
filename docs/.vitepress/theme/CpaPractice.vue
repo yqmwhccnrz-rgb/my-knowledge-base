@@ -1,4 +1,5 @@
 <script setup>
+import QuestionNote from './QuestionNote.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
 import katex from 'katex'
@@ -270,9 +271,7 @@ function mathText(value) {
               </template>
               <strong class="feedback-heading">解析</strong>
               <div v-html="mathText(question.explanation || '暂无解析')"></div>
-              <a v-if="subjectInfo(question.note)?.notePath" :href="withBase(subjectInfo(question.note).notePath)">查看原笔记 →</a>
-              <a v-if="question.source?.referenceUrl" :href="question.source.referenceUrl" target="_blank" rel="noopener noreferrer">查看参考资料 →</a>
-              <a v-if="question.source?.authorityUrl" :href="question.source.authorityUrl" target="_blank" rel="noopener noreferrer">查看官方依据 →</a>
+              <QuestionNote :question="question" />
             </div>
           </template>
           <div v-if="session.kind !== 'random'" class="navigation">

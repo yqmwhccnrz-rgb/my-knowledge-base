@@ -2935,44 +2935,44 @@
       "notePath": "/notes/interest.html#_1-1-累积函数与实际利率-★★★"
     },
     {
-      "id": "kp:interest:_1-7-易错点",
-      "label": "1.7 易错点",
+      "id": "kp:interest:_1-2-单利与复利-★★★-辨析高频",
+      "label": "1.2 单利与复利（★★★ 辨析高频）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_1-7-易错点"
+      "notePath": "/notes/interest.html#_1-2-单利与复利-★★★-辨析高频"
     },
     {
-      "id": "kp:interest:_2-1-年金现值-★★★-全书地基",
-      "label": "2.1 年金现值（★★★ 全书地基）",
+      "id": "kp:interest:_1-3-贴现函数与实际贴现率-★★★",
+      "label": "1.3 贴现函数与实际贴现率（★★★）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_2-1-年金现值-★★★-全书地基"
+      "notePath": "/notes/interest.html#_1-3-贴现函数与实际贴现率-★★★"
     },
     {
-      "id": "kp:interest:_2-4-年金在任意时点上的值-★★★",
-      "label": "2.4 年金在任意时点上的值（★★★）",
+      "id": "kp:interest:_1-4-名义利率与名义贴现率-★★★",
+      "label": "1.4 名义利率与名义贴现率（★★★）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_2-4-年金在任意时点上的值-★★★"
+      "notePath": "/notes/interest.html#_1-4-名义利率与名义贴现率-★★★"
     },
     {
-      "id": "kp:interest:_3-1-递增年金-★★★",
-      "label": "3.1 递增年金（★★★）",
+      "id": "kp:interest:_1-5-利息力-★★★-计算高频",
+      "label": "1.5 利息力（★★★ 计算高频）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_3-1-递增年金-★★★"
+      "notePath": "/notes/interest.html#_1-5-利息力-★★★-计算高频"
     },
     {
-      "id": "kp:interest:_3-3-复递增年金-★★★",
-      "label": "3.3 复递增年金（★★★）",
+      "id": "kp:interest:_1-6-利率概念辨析-★★-简答",
+      "label": "1.6 利率概念辨析（★★ 简答）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_3-3-复递增年金-★★★"
+      "notePath": "/notes/interest.html#_1-6-利率概念辨析-★★-简答"
     },
     {
       "id": "kp:accounting:_1-1-财务报告目标、基本假设与会计基础",
@@ -4038,27 +4038,27 @@
     },
     {
       "from": "kp:interest:_1-1-累积函数与实际利率-★★★",
-      "to": "kp:interest:_1-7-易错点",
+      "to": "kp:interest:_1-2-单利与复利-★★★-辨析高频",
       "type": "related_to"
     },
     {
-      "from": "kp:interest:_1-7-易错点",
-      "to": "kp:interest:_2-1-年金现值-★★★-全书地基",
+      "from": "kp:interest:_1-2-单利与复利-★★★-辨析高频",
+      "to": "kp:interest:_1-3-贴现函数与实际贴现率-★★★",
       "type": "related_to"
     },
     {
-      "from": "kp:interest:_2-1-年金现值-★★★-全书地基",
-      "to": "kp:interest:_2-4-年金在任意时点上的值-★★★",
+      "from": "kp:interest:_1-3-贴现函数与实际贴现率-★★★",
+      "to": "kp:interest:_1-4-名义利率与名义贴现率-★★★",
       "type": "related_to"
     },
     {
-      "from": "kp:interest:_2-4-年金在任意时点上的值-★★★",
-      "to": "kp:interest:_3-1-递增年金-★★★",
+      "from": "kp:interest:_1-4-名义利率与名义贴现率-★★★",
+      "to": "kp:interest:_1-5-利息力-★★★-计算高频",
       "type": "related_to"
     },
     {
-      "from": "kp:interest:_3-1-递增年金-★★★",
-      "to": "kp:interest:_3-3-复递增年金-★★★",
+      "from": "kp:interest:_1-5-利息力-★★★-计算高频",
+      "to": "kp:interest:_1-6-利率概念辨析-★★-简答",
       "type": "related_to"
     },
     {

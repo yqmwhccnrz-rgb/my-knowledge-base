@@ -32,3 +32,23 @@ export function takeResume(path) {
     if (row?.path === path && Date.now() - row.time < 30000) return row
   } catch {}
 }
+
+// 站内收藏接口按整篇笔记存储。章节书签仅保存在当前浏览器，避免同一篇内互相覆盖。
+const BOOKMARKS = 'kb-section-bookmarks-v1'
+export function sectionBookmarks() {
+  try {
+    const rows = JSON.parse(localStorage.getItem(BOOKMARKS))
+    return Array.isArray(rows) ? rows.filter(r => r?.path && r.id && r.title) : []
+  } catch { return [] }
+}
+
+export function toggleBookmark(row) {
+  const rows = sectionBookmarks()
+  const index = rows.findIndex(item => item.path === row.path && item.id === row.id)
+  if (index < 0) rows.unshift(row)
+  else rows.splice(index, 1)
+  try {
+    localStorage.setItem(BOOKMARKS, JSON.stringify(rows))
+    return rows
+  } catch { return null }
+}

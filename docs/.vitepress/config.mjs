@@ -119,9 +119,7 @@ function cleanDescription(text) {
 
 const notes = noteLinks()
 
-// 408 统考四门（数据结构、计算机组成、操作系统、计算机网络）、CPA 笔记与
-// 程序类笔记（C/数据库/Python×3/Java/Matlab/机器学习原理）分别收进折叠分组，
-// 其余笔记保持扁平
+// 阅读页与首页使用相同的分组顺序。
 const slugs408 = ['datastructure', 'coa', 'os', 'network']
 const is408 = (n) => slugs408.some((s) => n.link === `/notes/${s}.html`)
 // 按 408 统考科目顺序整理，便于查阅
@@ -195,6 +193,13 @@ export default defineConfig({
     if (rp === 'index.md' && pageData.frontmatter.layout === 'home') {
       pageData.frontmatter.noteCards = featureCards()
     }
+    if (rp === 'cpa-practice.md' || rp === 'quiz.md') {
+      const paths = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/question-links.json'), 'utf8'))
+      const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))
+      pageData.frontmatter.questionLinks = Object.fromEntries(subjects
+        .filter(s => s.questionKey && (s.group === 'cpa') === (rp === 'cpa-practice.md'))
+        .map(s => [s.questionKey, paths[s.questionKey]]))
+    }
     if (rp === 'cpa-practice.md') {
       const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))
       pageData.frontmatter.cpaChapters = Object.fromEntries(subjects.filter(s => s.enabled && s.group === 'cpa').map(s => {
@@ -235,7 +240,7 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '笔记', link: notes[0]?.link ?? '/' },
+      { text: '笔记', link: '/notes/overview.html' },
       { text: '习题测试', link: '/quiz.html' },
       { text: 'CPA 刷题', link: '/cpa-practice.html' },
       { text: '英语练习', link: '/reading.html' },
@@ -246,28 +251,10 @@ export default defineConfig({
         text: '笔记',
         items: [
           { text: '<i class="kb-guide-dot"></i>全站导览', link: '/notes/overview.html' },
-          ...otherNotes,
-          // 「408」折叠分组：计算机统考四门，点击展开/收起，默认收起
-          {
-            text: '<i class="kb-408-dot"></i>408',
-            collapsible: true,
-            collapsed: true,
-            items: notes408
-          },
-          // 「程序类」折叠分组：C/Java/Matlab/数据库/Python 系/机器学习等编程类笔记
-          {
-            text: '<i class="kb-prog-dot"></i>程序类',
-            collapsible: true,
-            collapsed: true,
-            items: notesProg
-          },
-          // 「CPA」折叠分组：集中收纳全部 CPA 笔记，点击展开/收起
-          {
-            text: '<i class="kb-cpa-dot"></i>CPA',
-            collapsible: true,
-            collapsed: true,
-            items: cpaNotes
-          }
+          {text:'CPA', collapsed:true, items:cpaNotes},
+          {text:'数学与经济金融', collapsed:true, items:otherNotes},
+          {text:'408', collapsed:true, items:notes408},
+          {text:'编程与数据科学', collapsed:true, items:notesProg}
         ]
       },
       {
