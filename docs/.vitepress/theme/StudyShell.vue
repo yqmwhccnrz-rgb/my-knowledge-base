@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import InstallApp from './InstallApp.vue'
 import LogoutButton from './LogoutButton.vue'
+import { trackDock } from './dock.js'
 import StudyIcon from './StudyIcon.vue'
 
 const { page } = useData()
@@ -12,13 +13,9 @@ const focus = ref(false)
 const mounted = ref(false)
 const tools = ref(null)
 const hideDock = ref(false)
-let lastY = 0
-function scroll() {
-  const y = Math.max(0,window.scrollY)
-  if (Math.abs(y-lastY)<12 && y>60) return
-  hideDock.value = y>90 && y>lastY
-  lastY = y
-}
+const keyboard = ref(false)
+const retracted = computed(() => focus.value || keyboard.value || (path.value !== 'index.md' && hideDock.value))
+let tracker
 function active(key) {
   if (key==='notes/overview') return isNote.value
   if (key==='reading' && path.value==='listening.md') return true
@@ -42,7 +39,7 @@ function escape(e) {
 }
 function update() {
   hideDock.value = false
-  lastY = 0
+  tracker?.stop()
   close()
   setFocus(false)
 }
@@ -50,13 +47,15 @@ watch(path, update)
 onMounted(() => {
   mounted.value = true
   update()
-  window.addEventListener("scroll",scroll,{passive:true})
+  tracker = trackDock((motion, y, max) => {
+    if (!focus.value) hideDock.value = motion.move(hideDock.value, y, max)
+  }, visible => { keyboard.value = visible })
   document.addEventListener('click', outside)
   document.addEventListener('keydown', escape)
 })
 onUnmounted(() => {
   setFocus(false)
-  window.removeEventListener("scroll",scroll)
+  tracker?.dispose()
   document.removeEventListener('click', outside)
   document.removeEventListener('keydown', escape)
 })
@@ -67,10 +66,10 @@ onUnmounted(() => {
     <div class="kb-tool-list"><InstallApp/><LogoutButton/></div>
   </details>
   <Teleport to="body" v-if="mounted">
-    <button v-if="isNote" class="kb-focus-btn" :aria-pressed="focus" @click="setFocus(!focus)">
+    <button v-if="isNote && !keyboard" class="kb-focus-btn" :aria-pressed="focus" @click="setFocus(!focus)">
       <StudyIcon name="专注"/>{{focus ? '退出专注' : '专注'}}
     </button>
-    <nav class="kb-dock" :class="{retracted:hideDock}" aria-label="快捷导航">
+    <nav class="kb-dock" :class="{retracted}" :inert="retracted" aria-label="快捷导航">
       <a v-for="[label,key] in tabs" :key="key" :href="withBase(key==='index' ? '/' : '/'+key+'.html')"
         :aria-current="active(key)?'page':undefined">
         <StudyIcon :name="label"/>{{label}}
