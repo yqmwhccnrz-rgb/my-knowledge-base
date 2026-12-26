@@ -130,12 +130,24 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · 数值验证
+<div class="study-case">
+
+**例题 · 数值验证**
+
 设 $f=2$、$\sigma^{2}=1$，两个训练集给出 $\hat{f}=1.5$ 与 $2.5$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $E\hat{f}=2$ → $Bias=0$、$\operatorname{Var}=\dfrac{(- 0.5)^{2}+(0.5)^{2}}{2}=0.25$；
+
 总误差 $= 0 + 0.25 + 1 = 1.25$。
+
 若改用恒预测 $\hat{f} \equiv 1$：$Bias^{2}=1$、$\operatorname{Var}=0$ → 总误差为 2，反而更差——说明**适当增加方差能换取偏差下降**。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 分解前提
 该分解只在**平方损失**下严格成立；对 0-1 损失或交叉熵，偏差-方差不再可加分解（但仍有类似直观）。推导还要求噪声与 $\hat{f}$ 独立、且 $E[\epsilon]=0$。
@@ -351,15 +363,26 @@ for step in range(6):
     print(step + 1, round(w, 4))
 ```
 
-::: tip 工作例题 · 手算一步（无截距模型 $\hat{y}=wx$）
+<div class="study-case">
+
+**例题 · 手算一步（无截距模型 $\hat{y}=wx$）**
+
 样本 $(1,2)$、$(2,3)$，$w_{0}=0$、$\eta=0.1$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$L= \frac{1}{2}[(0- 2)^{2}+(0- 3)^{2}]= 6.5$$
 
 $\nabla L=(0- 2) \cdot 1+(0- 3) \cdot 2=- 8$ → $w_{1}= 0- 0.1 \times(- 8)= 0.8$。
+
 闭式解 $w^{*}= \dfrac{1 \times 2+2 \times 3}{1^{2}+2^{2}}= \dfrac{8}{5}= 1.6$，迭代会逐步逼近 $1.6$。
+
 （若 $\eta$ 取 0.3，一步即 $w=2.4$ 越过最优并开始震荡，说明学习率必须调。）
-:::
+
+</details>
+
+</div>
 
 ### 3.3 正则化：岭、Lasso 与贝叶斯解释
 
@@ -568,12 +591,24 @@ hinge、指数、logistic 损失都是 0-1 损失的**凸代理上界**：最小
 | ROC-AUC | TPR-FPR 曲线下面积 | 基于全部判别阈值的排序指标；随机排序的期望 AUC 为 $0.5$，只看排序不看校准 |
 | PR 曲线 / AP | Precision-Recall 曲线与平均精确率 | AP 是召回率增量对各阈值精确率的加权求和（与梯形积分 PR-AUC 不完全相同）；类别不平衡时比 ROC-AUC 更有信息 |
 
-::: tip 工作例题 · 手算全套指标
+<div class="study-case">
+
+**例题 · 手算全套指标**
+
 $\text{TP}=80,\ \text{FP}=20,\ \text{FN}=10,\ \text{TN}=90$（$N=200$）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 准确率 $\dfrac{170}{200}=0.85$；精确率 $\dfrac{80}{100}=0.80$；召回率 $\dfrac{80}{90}\approx 0.8889$；
+
 $F1=\dfrac{2\times 80}{2\times 80+20+10}=\dfrac{160}{190}\approx 0.8421$；$\mathrm{FPR}=\dfrac{20}{110}\approx 0.1818$。
+
 若改变决策阈值，$P$ 与 $R$ 沿相反方向变化，F1 折中；AUC 不受单一阈值影响。
-:::
+
+</details>
+
+</div>
 
 ::: tip 补充 · AUC 的概率解释与计算
 AUC 等价于「随机取一正一负样本，正样本得分更高的概率」，同分计半分；因此 $\mathrm{AUC}=0.5$ 是随机排序、$\mathrm{AUC}=1$ 是完美排序。有限样本下可用秩统计量计算（$\mathrm{rank}$ 按升秩，$M$、$N$ 分别为正、负样本数）：
@@ -709,15 +744,26 @@ Demographic parity（各组预测正率相同）、**Equalized odds**（各组 T
 
 由特征向量构造映射 $\phi : x \to \phi(x)$，定义核函数 $k(x,z)= \phi(x)^{T}\phi(z)$。核函数满足**对称性** $k(x,z)=k(z,x)$，且对任意样本集构成的 Gram 矩阵 $K_{ij}=k(x_{i},x_{j})$ 必须是**对称半正定**矩阵（Mercer 条件）——这是判断一个函数能否作核的充要条件。
 
-::: tip 工作例题 · 多项式核的显式特征映射（课件原例）
+<div class="study-case">
+
+**例题 · 多项式核的显式特征映射（课件原例）**
+
 二维情形取 $k(x,z)=(1+x^{T}z)^{2}$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 展开 $(1+x_{1}z_{1}+x_{2}z_{2})^{2}= 1+ 2x_{1}z_{1}+ 2x_{2}z_{2}+ x_{1}^{2}z_{1}^{2}+ x_{2}^{2}z_{2}^{2}+ 2x_{1}x_{2}z_{1}z_{2}$
+
 恰好等于 $\phi(x)^{T}\phi(z)$，其中
 
 $$\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt{2}\,x_{1}x_{2}\right)$$
 
 即二维输入被映射到**六维**特征空间；直接用核函数可省去显式构造 $\phi$ 的计算——这就是**核技巧**。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 核函数
 - 核函数必须半正定；sigmoid 型核 $\tanh(\gamma x^{T}z+c)$ 在部分参数下**不满足** Mercer 条件，不是合法核。
@@ -850,8 +896,14 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · 三种准则完整手算
+<div class="study-case">
+
+**例题 · 三种准则完整手算**
+
 14 个样本（9 正 / 5 负），按属性 A 分为 $D_{1}$（8 个：7 正 1 负）与 $D_{2}$（6 个：2 正 4 负）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$H(D)=-\left(\frac{9}{14}\right)\log_{2}\left(\frac{9}{14}\right)-\left(\frac{5}{14}\right)\log_{2}\left(\frac{5}{14}\right)= 0.9403$$
 
@@ -859,7 +911,10 @@ $$H(D)=-\left(\frac{9}{14}\right)\log_{2}\left(\frac{9}{14}\right)-\left(\frac{5
 - 信息增益 $G= 0.9403- 0.7042= 0.2361$；
 - $\mathrm{Gini}(D)=0.4592$、$\mathrm{Gini}(D_{1})=0.2188$、$\mathrm{Gini}(D_{2})=0.4444$ → **基尼指数 $0.3155$**；
 - $\mathrm{SplitInfo} = 0.9852$ → 增益率 $\mathrm{GR}= \dfrac{0.2361}{0.9852} \approx 0.2397$。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 划分准则方向
 信息增益/增益率**取最大**，基尼指数**取最小**，方向别弄反。连续特征须先排序、以相邻取值中点为候选切分点；「编号」这类唯一值特征的信息增益会虚高，正是 C4.5 引入增益率的原因。
@@ -954,12 +1009,24 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · 一次分裂增益
+<div class="study-case">
+
+**例题 · 一次分裂增益**
+
 $G_{L}=- 2,H_{L}=2$、$G_{R}=3,H_{R}=2$、$\lambda=1$、$\gamma=0$ → $G=1,H=4$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $\mathrm{Gain}= \dfrac{1}{2}[\dfrac{4}{3}+ \dfrac{9}{3}- \dfrac{1}{5}]= \dfrac{1}{2}[1.3333+3- 0.2] \approx 2.0667> 0$ → 值得分裂；
+
 最优叶权重 $w_{L}^{*}=- \dfrac{- 2}{3}= 0.6667$、$w_{R}^{*}=- \dfrac{3}{3}=- 1.0$。
+
 $\gamma$ 是「分裂最小收益门槛」，起预剪枝作用。
-:::
+
+</details>
+
+</div>
 
 ---
 
@@ -1098,12 +1165,24 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · LeNet 风格尺寸演算（课件 $\max pool 2 \times 2$）
+<div class="study-case">
+
+**例题 · LeNet 风格尺寸演算（课件 $\max pool 2 \times 2$）**
+
 输入 $32 \times 32 \times 1$，6 个 $5 \times 5$ 卷积核、$S=1$、$P=0$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $\lfloor \dfrac{32- 5}{1}\rfloor +1= 28$ → $28 \times 28 \times 6$，参数量 $5 \times 5 \times 1 \times 6+6= 156$；
+
 接 $2 \times 2$ max pooling、$S=2$：$\lfloor \dfrac{28- 2}{2}\rfloor +1= 14$ → $14 \times 14 \times 6$；
+
 后续再卷积+池化得 $5 \times 5 \times 16$，展平 400 维接全连接，最后 softmax 输出 10 类。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · CNN
 - 池化**不改变通道数**；「same」填充可保持尺寸不变。
@@ -1202,13 +1281,26 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · 3 个 token、$d=2$
+<div class="study-case">
+
+**例题 · 3 个 token、$d=2$**
+
 $$Q=K=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix},\qquad V=\begin{bmatrix}1&2\\3&4\\5&6\end{bmatrix}$$
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 分数矩阵与逐行 softmax 权重 $A$（每行和为 1）：
+
 $$\frac{QK^{T}}{\sqrt{2}}=\begin{bmatrix}0.707&0&0.707\\0&0.707&0.707\\0.707&0.707&1.414\end{bmatrix},\quad A=\begin{bmatrix}0.4011&0.1978&0.4011\\0.1978&0.4011&0.4011\\0.2483&0.2483&0.5035\end{bmatrix}$$
+
 输出 $AV$——每个位置都是 $V$ 各行的加权平均：
+
 $$AV=\begin{bmatrix}3.0&4.0\\3.4067&4.4067\\3.5105&4.5105\end{bmatrix}$$
-:::
+
+</details>
+
+</div>
 
 ::: tip 补充 · 长序列优化
 稀疏注意力（Longformer/BigBird）、线性注意力（核化或 Performer）、FlashAttention（IO 感知的精确注意力）、KV Cache（自回归推理加速）都是为缓解 $O(n^{2})$ 而生；课件 Part-3 只给到标准 Transformer 块 $\mathrm{Repeat}\times L$。
@@ -1411,10 +1503,20 @@ $$
 
 **结论**：最优的 $m$ 维子空间由 $S$ 的前 $m$ 个特征向量张成（Eckart–Young 定理），最小重构误差为被丢弃特征值之和 $\sum_{j>m}\lambda_{j}$。这就把「方差最大」「重构误差最小」「协方差特征分解」三句话统一成一个结论。
 
-::: tip 工作例题 · 贡献率与重构误差
+<div class="study-case">
+
+**例题 · 贡献率与重构误差**
+
 协方差特征值 $\lambda=(2.4, 0.9, 0.5, 0.2)$、$\sum \lambda=4$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 前 $2$ 个累计贡献率 $\dfrac{3.3}{4}=82.5\%$；被丢弃的方差 $0.5+0.2=0.7$，占总量 $17.5\%$，正是保留 $2$ 个主成分的最小重构误差。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · PCA 推导
 - 数据必须**中心化**（减均值）后协方差矩阵才等于 $S=\left(\dfrac{1}{N}\right)X^{T}X$；若还要消除量纲影响，需先标准化（此时 $S$ 实为相关矩阵）。
@@ -1448,12 +1550,24 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作例题 · 一次 E 步
+<div class="study-case">
+
+**例题 · 一次 E 步**
+
 一维两成分 $\pi=(0.5,0.5)$、$\mu=(0,4)$、$\sigma=1$，观测 $x=1$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $\pi_{1}N(1|0,1)=0.12099$、$\pi_{2}N(1|4,1)=0.00222$ →
+
 $\gamma(z_{1}=1|x)=0.9820$、$\gamma(z_{2}=1|x)=0.0180$。
+
 这是**软分配**；K-means 会直接把 x 硬分给成分 1（$\gamma \to(1,0)$）。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · GMM 实现
 分母须包含 $2\pi$ 归一化常数（比较同一 x 下各成分时可约掉，但写代码求概率时不能漏）；协方差接近奇异时加 $\sigma^{2}I$ 正则；EM 需多次随机重启避免局部极大。
@@ -1563,13 +1677,26 @@ $$
 
 值迭代的本质是**贝尔曼最优算子是不动点迭代**：算子是 $\gamma$-压缩映射，故从任意 $V_{0}$ 出发都收敛到唯一 $V^{*}$，误差按 $\gamma^{k}$ 衰减。这正是「$\gamma$ 越小收敛越快、但越短视」的数学根源。
 
-::: tip 工作例题 · 两状态 MDP 的值迭代（$\gamma=0.9$）
+<div class="study-case">
+
+**例题 · 两状态 MDP 的值迭代（$\gamma=0.9$）**
+
 设 $s_{1}$ 执行动作得 $r=1$ 并转移到 $s_{2}$；$s_{2}$ 执行动作得 $r=0$，以 $0.5$ 概率回到 $s_{1}$、$0.5$ 概率终止。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 递推式为 $V(s_{1})=1+0.9V(s_{2})$、$V(s_{2})=0.9 \times 0.5 \times V(s_{1})=0.45V(s_{1})$。
+
 从 $V_{0}=(0,0)$ 迭代：
+
 $k=1$：$(1.00000,\ 0)$ → $k=2$：$(1.00000,\ 0.45000)$ → $k=3$：$(1.40500,\ 0.45000)$ → $k=4$：$(1.40500,\ 0.63225)$ → $k=5$：$(1.56902,\ 0.63225)$ → $k=6$：$(1.56902,\ 0.70606)$ …
+
 解析解：把 $V(s_{2})=0.45V(s_{1})$ 代入第一式 → $V(s_{1})=\dfrac{1}{1- 0.9 \times 0.45}=\dfrac{1}{0.595} \approx 1.6807$，$V(s_{2}) \approx 0.7563$，与迭代极限一致。
-:::
+
+</details>
+
+</div>
 
 ```python
 # 值迭代的通用骨架（纯 Python，无第三方依赖）
@@ -1602,14 +1729,24 @@ print(k, round(V['s1'], 4), round(V['s2'], 4))   # ≈ 1.6807  0.7563
 
 $TD(\lambda)$ 用**资格迹**在 MC 与 TD(0) 之间插值：$\lambda=0$ 退化为单步 TD、$\lambda=1$ 近似 MC；实践中 $\lambda \in[0.8,0.95]$ 常取得更低误差。
 
-::: tip 工作例题 · 一次 TD 与 MC 的差别
+<div class="study-case">
+
+**例题 · 一次 TD 与 MC 的差别**
+
 轨迹 $s_0\xrightarrow{r=0}s_1\xrightarrow{r=1}\text{终止}$，$\gamma=0.9$，初始 $V(s_{0})=V(s_{1})=0.5$，终止状态值恒为 0。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 - **在 s1 处**：TD 目标 $= 1+ 0.9 \times 0= 1$，故 $\delta= 1- 0.5= 0.5$（一步即可修正）；
 - **在 s0 处**：TD 目标 $= 0+ 0.9 \times V(s_{1})= 0+ 0.9 \times 0.5= 0.45$，用的是**对 s1 的估计**（自举）；
 - **MC** 必须等回合结束，用实际回报 $G(s_{0})= 0+ 0.9 \times 1= 0.9$ 作目标。
 
 可见 TD 只需一步就能更新、方差更小，但目标里含尚未学准的 $V(s_{1})$，故有偏；MC 无偏却要等完整轨迹、方差更大。
-:::
+
+</details>
+
+</div>
 
 ### 11.6 DQN 的三大稳定化机制与改进
 
@@ -1932,117 +2069,182 @@ $$
 
 **题**：样本 $(1,2)$、$(2,3)$，无截距模型 $\hat{y}=wx$，$w_{0}=0$、$\eta=0.1$。求①初始损失与梯度；②一步更新后的 $w$；③闭式解；④若改加 $L_2$ 正则 $\lambda=2$，闭式解变为多少？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $L= \dfrac{1}{2}[(0- 2)^{2}+(0- 3)^{2}]=6.5$；$\nabla L=\sum(wx_{i}- y_{i})x_{i}=- 2- 6=- 8$；
+
 ② $w_{1}= 0- 0.1 \times(- 8)= 0.8$；
+
 ③ $w^{*}= \dfrac{\sum x_{i}y_{i}}{\sum x_{i}^{2}}= \dfrac{2+6}{1+4}= \dfrac{8}{5}= 1.6$；
+
 ④ 岭回归 $w^{*}= \dfrac{\sum x_{i}y_{i}}{\sum x_{i}^{2}+\lambda}= \dfrac{8}{5+2} \approx 1.1429< 1.6$，系数被缩小，正是 $L_2$ 的作用。
 
 ::: tip 解题要点
 正则化后分母多了 $\lambda$；$\lambda$ 越大越向 0 收缩，偏差上升、方差下降。
 :::
 
+</details>
+
 ### 综 2 逻辑回归、softmax 与交叉熵（第 2、4 章）
 
 **题**：① $w^{T}x=2$ 时二分类正类概率？② 三分类 logits $(2,1,0.1)$ 的 softmax？③ 真实为第 1 类、模型给 $0.9$ 与 $0.8$ 时的交叉熵？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $\sigma(2)=\dfrac{1}{1+e^{-2}} \approx 0.8808$ → 判正类；$w^{T}x=0$ 时恰为 $0.5$（决策边界）。
+
 ② $\mathrm{softmax}=(0.6590,0.2424,0.0986)$，和为 1，预测第 1 类。
+
 ③ $- \log 0.9 \approx 0.1054$、$- \log 0.8 \approx 0.2231$：概率降低 0.1，损失约翻倍，体现交叉熵对置信度的强惩罚。
+
+</details>
 
 ### 综 3 评估指标与阈值（第 5 章）
 
 **题**：$\text{TP}=80,\ \text{FP}=20,\ \text{FN}=10,\ \text{TN}=90$，求 Acc / P / R / F1 / FPR，并说明「提高召回率」通常如何操作及其代价。
 
-**解**：$Acc=\dfrac{170}{200}=0.85$；$P=\dfrac{80}{100}=0.80$；$R=\dfrac{80}{90} \approx 0.8889$；$F1=\dfrac{2 \times 80}{160+20+10}=\dfrac{160}{190} \approx 0.8421$；$FPR=\dfrac{20}{110} \approx 0.1818$。
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$Acc=\dfrac{170}{200}=0.85$；$P=\dfrac{80}{100}=0.80$；$R=\dfrac{80}{90} \approx 0.8889$；$F1=\dfrac{2 \times 80}{160+20+10}=\dfrac{160}{190} \approx 0.8421$；$FPR=\dfrac{20}{110} \approx 0.1818$。
 降低分类阈值会把更多样本判为正 → TP、FP 通常同增 → **R 升、P 降**；F1 折中，ROC-AUC 不随单一阈值改变。类别不平衡时应看 PR 曲线/AP 而非 accuracy。
+
+</details>
 
 ### 综 4 核映射与 SVM 间隔（第 6 章）
 
 **题**：①写出 $k(x,z)=(1+x^{T}z)^{2}$ 在二维下的显式特征映射；②$w=(1,1), b=- 3$ 的最大间隔是多少？③C 增大对间隔与过拟合有何影响？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① 展开得 $\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt{2}\,x_{1}x_{2}\right)$，六维；核技巧让我们无需显式计算 $\phi$。
+
 ② $\gamma= \dfrac{2}{\|w\|}= \dfrac{2}{\sqrt{2}}= \sqrt{2} \approx 1.4142$；间隔边界 $w^{T}x+b=\pm 1$ 即 $x_{1}+x_{2}=2$ 与 $x_{1}+x_{2}=4$。
+
 ③ C 增大 → 更不容忍错分 → 间隔变窄、边界更复杂 → **更易过拟合**；C 减小则相反。
+
+</details>
 
 ### 综 5 决策树准则与 AdaBoost 权重（第 7 章）
 
 **题**：14 个样本（9 正 5 负），按 A 分为 $D_{1}$（7 正 1 负）、$D_{2}$（2 正 4 负）。①求信息增益、基尼指数、增益率；②若 AdaBoost 某轮 $\epsilon=0.3$，求 $\alpha$ 与样本权重乘数。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $H(D)=0.9403$；$H(D_{1})=0.5436$、$H(D_{2})=0.9183$ → 条件熵 $0.7042$ → $\mathrm{Gain}=0.2361$；
 $\mathrm{Gini}(D_{1})=0.2188$、$\mathrm{Gini}(D_{2})=0.4444$ → $\mathrm{Gini}_{\text{index}}=0.3155$；
 $\mathrm{SplitInfo}=0.9852$ → $\mathrm{GR}\approx 0.2397$。
+
 ② $\alpha= \dfrac{1}{2} \ln\left(\dfrac{0.7}{0.3}\right) \approx 0.4236$；错分样本权重乘 $e^\alpha \approx 1.5275$、正确样本乘 $e^{- \alpha} \approx 0.6547$。
 
 ::: danger 答题要点
 信息增益/增益率取**最大**、基尼指数取**最小**；AdaBoost 通常要求 $\epsilon<0.5$，$\epsilon=0.5$ 时该轮无贡献，$\epsilon>0.5$ 时可停止或反转弱分类器。
 :::
 
+</details>
+
 ### 综 6 前向/反向传播与梯度消失（第 8 章）
 
 **题**：① $x=(1,2)$、$w=(0.5,-1)$、$b=0.3$，分别求 ReLU 与 sigmoid 输出；② $5$ 层网络每层反传因子 $0.5$，首层梯度约为多少？列出三条对策。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $z=0.5-2+0.3=-1.2$ → $\mathrm{ReLU}=0$、$\mathrm{sigmoid}\approx 0.2315$；
+
 ② $0.5^{5}=0.03125$，几乎消失（若为 2 则 $2^{5}=32$ 爆炸）。
 对策：ReLU 系激活、残差连接、批归一化、He/Xavier 初始化、梯度裁剪（针对爆炸）、LSTM 门控（序列）。
+
+</details>
 
 ### 综 7 CNN 尺寸与注意力计算（第 9 章）
 
 **题**：① 输入 $32\times 32\times 1$，$6$ 个 $5\times 5$ 卷积核（$S=1,\ P=0$）后的尺寸与参数量？再接 $2\times 2$ 最大池化（$S=2$）？② $3$ 个 token、$d=2$ 的自注意力权重为何每行和为 1？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① 卷积 $\lfloor \dfrac{32- 5}{1}\rfloor +1=28$ → $28 \times 28 \times 6$，参数 $5 \times 5 \times 1 \times 6+6=156$；池化 $\lfloor \dfrac{28- 2}{2}\rfloor +1=14$ → $14 \times 14 \times 6$（无可训练参数）。
+
 ② 因对分数矩阵逐行做 softmax，权重非负且归一；输出是 $V$ 各行的加权平均（例题结果见下）。除以 $\sqrt{d_{k}}$ 是为防止高维点积把 softmax 推入饱和区。
 
 $$AV=\begin{bmatrix}3.0&4.0\\3.4067&4.4067\\3.5105&4.5105\end{bmatrix}$$
+
+</details>
 
 ### 综 8 强化学习与生成模型辨析（第 11–12 章）
 
 **题**：①$Q=0.5,r=1,\gamma=0.9,\max Q(s', \cdot)=0.8,\alpha=0.1$ 求更新后的 Q；②比较 VAE、GAN、扩散三类生成模型在「似然、采样、稳定性」上的差别。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① TD 目标 $=1+0.9 \times 0.8=1.72$；$\delta=1.72- 0.5=1.22$；$Q \leftarrow 0.5+0.1 \times 1.22=0.622$。
+
 ② **VAE**：优化似然下界 ELBO，一次前向采样，训练稳但样本偏模糊；
 **GAN**：无显式似然，一次前向采样、样本清晰，但训练不稳、模式崩塌；
 **扩散**：变分下界/去噪目标，需多步迭代采样（慢），质量高且训练稳；
 归一化流则是唯一能算**精确似然**的一类，代价是变换必须可逆、维度不变。
 
+</details>
+
 ### 综 9 方案设计题（简答模板）
 
 **题**：给定带标签的用户流失数据（数值 + 类别混合特征，正负比 1:9），设计完整建模方案。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 **参考要点**：
+
 ① **业务理解**：定义流失口径、明确是「要概率排名」还是「要可解释规则」，代价矩阵（漏报 vs 误报）。
+
 ② **预处理**：数值标准化、类别独热/目标编码、缺失填补——**全部放进 Pipeline**；按时间或分层划分训练/验证/测试。
+
 ③ **基线**：逻辑回归（带 class_weight）+ 单棵决策树，交叉验证建立参照。
+
 ④ **模型**：随机森林 / GBDT（混合特征友好）→ 若需概率校准用 Platt/Isotonic；必要时上深度网络。
+
 ⑤ **评估**：因 1:9 不平衡，主看 PR 曲线/AP、Recall@固定 Precision、F1，辅以 ROC-AUC；分组检查公平性。
+
 ⑥ **调参与防泄露**：网格/贝叶斯搜索只在验证折进行；测试集最后一次性评估。
+
 ⑦ **上线**：输出概率与阈值、监控数据漂移、定期重训、记录特征重要性与可解释报告。
+
+</details>
 
 ### 综 10 正则化与偏差方差（第 1、3 章）
 
 **题**：沿用综 1 的样本 $(1,2)$、$(2,3)$，模型 $\hat{y}=wx$。①无正则闭式解？②加 $L_2$ 正则 $\lambda=2$ 后的解？③解释「$\lambda$ 增大时偏差/方差如何变化」；④说明何种迹象表明应该增大还是减小 $\lambda$。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $w^{*}=\dfrac{8}{5}=1.6$；
+
 ② 岭回归 $w^{*}=\dfrac{\sum xy}{\sum x^{2}+\lambda}=\dfrac{8}{5+2}\approx 1.1429$；
+
 ③ $\lambda ↑$ → 系数向 0 收缩 → 模型变简单 → **偏差上升、方差下降**；$\lambda ↓$ 反之。总误差是 U 形，最优 λ 由验证集/交叉验证选取。
+
 ④ 若训练误差与验证误差**都高**（欠拟合）→ 应减小 λ / 加特征；若训练误差很低但验证误差高（过拟合）→ 应增大 λ / 增数据 / 早停。
 
 ::: tip 解题要点
 不要把「正则化」与「归一化」混淆：前者改目标函数、后者改特征尺度。L2 使解稳定但不稀疏，L1 会给稀疏解。
 :::
 
+</details>
+
 ### 综 11 数据泄露辨析（第 5 章）
 
 **题**：某同学先对全量数据做标准化与 PCA 降维，再随机 5 折交叉验证调参，最后在留出测试集上报告 0.96 的 AUC。指出确定问题与条件风险，并给出正确流程。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 问题① 全量标准化用了验证/测试折的均值方差 → **泄露**；
 问题② 全量 PCA 同样把测试折信息泄漏进训练表征；
 问题③ 若曾反复看测试集调参，即使只调一次阈值也会破坏独立性；本题只报告一次时它不是确定错误，但全量预处理已足以构成泄露。
@@ -2052,40 +2254,64 @@ $$AV=\begin{bmatrix}3.0&4.0\\3.4067&4.4067\\3.5105&4.5105\end{bmatrix}$$
 若数据按时间产生，还必须把随机 K 折改为 `TimeSeriesSplit`；否则即便 Pipeline 正确，仍会用「未来」预测「过去」。
 :::
 
+</details>
+
 ### 综 12 核方法与维度（第 6 章）
 
 **题**：① 核验 $K=\begin{bmatrix}1&0.5\\0.5&1\end{bmatrix}$ 是否可作合法核矩阵；②二维输入下 $k(x,z)=(1+x^{T}z)^{2}$ 映射到几维？③若把次数升到 3，特征维度是多少？④说明为什么大样本下核方法慢。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① 对称且特征值 $1\pm 0.5$ 即 $1.5$ 与 $0.5$，均 $\ge 0$ → **半正定，合法**；
+
 ② 展开为 6 个单项式 → **6 维**（$1, x_{1}, x_{2}, x_{1}^{2}, x_{2}^{2}, x_{1}x_{2}$ 的带系数形式）；
+
 ③ $d$ 次多项式核在 $2$ 维输入下的特征维度为组合数 $\binom{2+d}{d}$，$d=3$ → $\binom{5}{3}=10$ 维（$d=2$ → $\binom{4}{2}=6$，与②一致）；
+
 ④ 需存储并计算 $N \times N$ 的 Gram 矩阵，训练复杂度约 $O(N^{2})- O(N^{3})$；N 很大时须用随机特征、Nyström 近似，或直接改用线性模型/神经网络。
 
 ::: tip 解题要点
 「合法核」看 Gram 矩阵半正定，不是看函数是否简单；核技巧的价值在于用 O(d) 的核计算替代 O(高维) 的显式映射。
 :::
 
+</details>
+
 ### 综 13 图像分类方案设计（第 5、8、9 章）
 
 **题**：10 类图像分类，训练集 5 万张、类别大致均衡，要求给出完整方案与过拟合应对措施。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 **参考要点**：
+
 ① **数据**：划分训练/验证/测试（分层）；训练集做数据增强（翻转、裁剪、色彩抖动），验证/测试**不做**随机增强；统一尺寸与归一化（用训练集统计量）。
+
 ② **基线**：先用简单模型或小型 CNN 建立参照（避免一上来就调大模型）。
+
 ③ **模型**：CNN（如 ResNet 风格残差块）；可复用预训练权重做迁移学习 + 微调（小数据尤其有效）。
+
 ④ **训练**：交叉熵 + softmax；AdamW 或小批量 SGD+动量；学习率 warmup + 余弦退火；ReLU/BN/残差；Dropout 与权重衰减；早停。
+
 ⑤ **评估**：准确率 + 混淆矩阵（看哪两类易混）+ 每类 P/R/F1；单张测试集只评估一次。
+
 ⑥ **过拟合应对**：增数据/增强、正则、Dropout、早停、减小模型；**欠拟合**则反向（训更久、加容量、减正则）。
+
 ⑦ **上线**：概率校准（若需置信度）、监控数据漂移与延迟、记录版本与随机种子、保留回滚。
 
 ::: tip 答题加分项
 提到「预训练+微调」「验证集不做随机增强」「监控分布漂移」「推理时关闭 Dropout 且 BN 用滑动平均」中的任意两条，通常能明显区别于背书式答案。
 :::
 
+</details>
+
 ### 综 14 端到端建模伪代码（综合全流程）
 
 **题**：写出一个规范的表格数据建模脚本骨架，需体现「防泄露、交叉验证、基线对比、独立测试集、复现性」五个要点。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 ```python
 import numpy as np
@@ -2135,40 +2361,58 @@ print(classification_report(y_te, best.predict(X_te)))
 先对全体 `StandardScaler().fit_transform(X)` 再切分；在测试集上调 `class_weight` 或阈值；用 `accuracy` 评价 1:9 的数据；未固定随机种子导致结果不可复现。
 :::
 
+</details>
+
 ### 综 15 值迭代手算（第 11 章推导题）
 
 **题**：两状态 MDP，$s_{1}$ 动作得 $r=1$ 转移到 $s_{2}$；$s_{2}$ 动作得 $r=0$，$0.5$ 回 $s_{1}$、$0.5$ 终止；$\gamma=0.9$。①写出贝尔曼最优方程组；②从 $V_{0}=(0,0)$ 迭代 3 轮；③求解析解并说明收敛依据。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $V(s_{1})=1+0.9V(s_{2})$，$V(s_{2})=0.9 \times 0.5 \times V(s_{1})=0.45V(s_{1})$；
+
 ② $k=1$：$(1.00000,\ 0)$ → $k=2$：$(1.00000,\ 0.45000)$ → $k=3$：$(1.40500,\ 0.45000)$（依次代入前一轮 $V$）；继续 $k=4$：$(1.40500,\ 0.63225)$、$k=5$：$(1.56902,\ 0.63225)$；
+
 ③ 代入消元：$V(s_{1})=1+0.9 \times 0.45V(s_{1})$ → $V(s_{1})=\dfrac{1}{0.595} \approx 1.6807$，$V(s_{2}) \approx 0.7563$。
 收敛依据：$\gamma<1$ 使贝尔曼最优算子为压缩映射，误差按 $\gamma^{k}$ 衰减，且不动点唯一。
+
+</details>
 
 ### 综 16 VAE 与 GAN 的两个经典推导（第 12 章证明题）
 
 **题**：①从 $\log p_\theta(x)$ 出发用 Jensen 不等式推导 ELBO，并说明何时取等；② 固定 $G$ 求 GAN 的最优判别器 $D^{*}$，代入后说明目标等价于什么散度、最小值是多少。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $\log p(x)=\log E_{q}[\dfrac{p(x|z)p(z)}{q(z)}] \ge E_{q}[\log p(x|z)]- D_{KL}(q(z|x) \| p(z))= ELBO$。
 等价形式 $\log p(x)=ELBO+ D_{KL}(q \| p(z|x))$，故当 $q(z|x)=p_\theta(z|x)$（真实后验）时 KL=0、界取等。
+
 ② $V(D,G)=\int p_{\text{data}}\log D+\int p_g\log(1-D)$，对 $D$ 逐点求导令零：
 $\dfrac{p_{\text{data}}}{D}-\dfrac{p_g}{1-D}=0$ → $D^{*}(x)=\dfrac{p_{\text{data}}}{p_{\text{data}}+p_g}$。
 代回得 $V(D^{*},G)=2\,\mathrm{JS}(p_{\text{data}}\|p_g)-2\log 2$，故最优时 $p_g=p_{\text{data}}$、$D^{*}=0.5$、目标值 $-2\log 2\approx-1.3863$。
 若两分布支撑集不重叠，JS 恒为 $\log 2$、生成器可能梯度消失 → WGAN 等可提供更平滑的梯度信号。
 
+</details>
+
 ### 综 17 扩散前向闭式与归一化流行列式（第 12 章计算题）
 
 **题**：①设 $\alpha_{t} \equiv 0.9$，求 $\bar{\alpha}_{1} \cdots \bar{\alpha}_{5}$；取 $x_{0}=2, \epsilon=0.5, t=3$ 求 $x_{3}$。②某归一化流耦合层输出 $s=(0.2,- 0.3,0.5)$，求 $\log|\det J|$ 与 $|\det J|$，并说明为何耦合层高效。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① $\bar{\alpha}_{t}=\prod_{s=1}^{t}\alpha_{s}$ → $(0.9,\ 0.81,\ 0.729,\ 0.6561,\ 0.5905)$；
 
 $$x_{3}=\sqrt{0.729} \times 2+ \sqrt{1- 0.729} \times 0.5 \approx 1.7076+0.2603 \approx 1.9679$$
 
 $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t\to\infty$ 时分布趋于 $N(0,I)$。
+
 ② $\log|\det J|=\sum s=0.4$，$|\det J|=e^{0.4} \approx 1.4918$。
 因 Jacobian 是三角阵，行列式等于对角元素之积，无需 $O(d^{3})$ 的一般行列式计算；逆变换也是解析的（$x_{2}=(y_{2}- t(y_{1}))\odot \exp(- s(y_{1}))$），故采样与密度估计都高效。
+
+</details>
 
 ### 综 18 三条推导链的综合辨析（第 2、7、10 章）
 
@@ -2177,14 +2421,20 @@ $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t\to\infty$ 时分
 ② AdaBoost 的 $\alpha_{t}= \dfrac{1}{2} \ln\left(\dfrac{1-\epsilon_{t}}{\epsilon_{t}}\right)$ 从何而来？
 ③ 为什么说「PCA 最大化投影方差」与「PCA 最小化重构误差」是同一问题？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ① 交叉熵是 Bernoulli 似然的负对数：$- \log[\hat{y}^y(1- \hat{y})^{1- y}]$。$\nabla L=X^{T}(\hat{y}- y)$、$H=X^{T}RX$（$R=\mathrm{diag}(\hat{y}(1-\hat{y}))$），牛顿步 $w \leftarrow w- H^{-1} \nabla L$。单样本 $x=1,y=1,w_{0}=0$：$\hat{y}=0.5$、$\nabla L=-0.5$、$H=0.25$ → $w_{1}=2.0$。
+
 ② AdaBoost 是指数损失 $\exp(- yf)$ 上的前向分步加法模型：固定 $f_{t- 1}$ 后，样本权重 $w_{i}=\exp(- y_{i}f_{t- 1})$；先解出使加权误差最小的 $h_{t}$，再对 $\alpha$ 求导令零得 $-(1- \epsilon)e^{- \alpha}+\epsilon e^{\alpha}=0$ → $\alpha_{t}= \dfrac{1}{2} \ln\left(\dfrac{1-\epsilon_{t}}{\epsilon_{t}}\right)$。指数损失对错分样本惩罚随 $e^{|f|}$ 增长，故 AdaBoost 对噪声敏感。
+
 ③ 最大化 $w^{T}Sw$（$\| w \|=1$）由拉格朗日条件得 $Sw=\lambda w$，取最大特征值；最小化 $\| X-Xww^{T}\|^{2}_{F}=\mathrm{tr}(S)-w^{T}Sw$ 也是最大化 $w^{T}Sw$。二者都归结为协方差矩阵的前 $m$ 个特征向量，最小重构误差为 $\sum_{j>m}\lambda_{j}$。
 
 ::: tip 答题要点
 这三条链的共同结构是「先写出目标函数，再对参数求导/求极值」——凡是课件只给结论的公式，几乎都能这样自己推出来。
 :::
+
+</details>
 
 ---
 

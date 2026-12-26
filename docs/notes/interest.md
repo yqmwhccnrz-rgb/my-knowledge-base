@@ -70,7 +70,7 @@ $$i_{t}=\frac{a(t)-a(t-1)}{a(t-1)}=\frac{A(t)-A(t-1)}{A(t-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -110,7 +110,7 @@ $$\frac{a(3)}{a(2)}=\frac{1.728+0.15}{1.44+0.10}=\frac{1.878}{1.54}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -134,9 +134,14 @@ $$\frac{a(3)}{a(2)}=\frac{1.728+0.15}{1.44+0.10}=\frac{1.878}{1.54}$$
 
 **例 3**：2014-6-14 存 10 000 元，2015-2-7 取出，年单利 8%。实际天数 238：
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 - 实际/365：$\dfrac{10000 \times 0.08 \times 238}{365}=521.6\,\text{元}$
 - 实际/360：$\dfrac{10000 \times 0.08 \times 238}{360}=528.9\,\text{元}$
 - 30/360：天数 = $360 \times 1+30 \times(2- 6)+(7- 14)= 233$，利息 = **517.8 元**
+
+</details>
 
 </div>
 
@@ -165,7 +170,14 @@ $$\frac{a(3)}{a(2)}=\frac{1.728+0.15}{1.44+0.10}=\frac{1.878}{1.54}$$
 
 <div class="kb-example">
 
-**例 4**：一年期零息债券面值 100 元、发行价 90 元。利率 $=\dfrac{10}{90}=11.11\%$，贴现率 $=\dfrac{10}{100}=10\%$。
+**例 4**：一年期零息债券面值 100 元、发行价 90 元。比较利率和贴现率。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+利率 $=\dfrac{10}{90}=11.11\%$，贴现率 $=\dfrac{10}{100}=10\%$。
+
+</details>
 
 </div>
 
@@ -259,7 +271,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -278,7 +290,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -369,7 +381,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -409,7 +421,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -438,7 +450,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -457,7 +469,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -497,7 +509,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -517,7 +529,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -570,7 +582,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -590,7 +602,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -624,7 +636,12 @@ $$\int_{0}^{n} v^{t}\,\mathrm{d}t=\frac{1-v^{n}}{\delta}$$
 
 **例 16**：i = 10%，每年支付 1 元的 20 年期年金现值随支付频率变化：
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 每年 1 次 8.5136 → 每季 8.8265 → 每月 8.8971 → 每天 8.9313 → 连续 8.9325（= $\dfrac{a_{20} \times i}{\delta}= \dfrac{8.5136 \times 0.1}{\ln 1.1}$）。
+
+</details>
 
 </div>
 <div class="kb-example">
@@ -635,7 +652,7 @@ $$\int_{0}^{n} v^{t}\,\mathrm{d}t=\frac{1-v^{n}}{\delta}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -668,7 +685,7 @@ $$\int_{0}^{n} v^{t}\,\mathrm{d}t=\frac{1-v^{n}}{\delta}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -728,7 +745,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -749,7 +766,7 @@ $600a_{20}+ 50(Ia)_{20}= 600 \times 11.4699+ \dfrac{50 \times(\ddot{a}_{20}- 20v
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -787,7 +804,7 @@ $$(Da)_{n}= \frac{n- a_{n}}{i}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -829,7 +846,7 @@ $$(Ia)_{n}+v^{n}(Da)_{n-1}=a_{n}\cdot\ddot{a}_{n}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -848,7 +865,7 @@ $$(Ia)_{n}+v^{n}(Da)_{n-1}=a_{n}\cdot\ddot{a}_{n}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -878,7 +895,7 @@ $$(Ia)_{n}+v^{n}(Da)_{n-1}=a_{n}\cdot\ddot{a}_{n}$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -931,7 +948,7 @@ $$FV_{c}= \int_{a}^{b} p(t)\,\exp\!\left[\int_{t}^{c}\delta(s)\,\mathrm{d}s\righ
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -951,7 +968,7 @@ $PV=- 50 \int e^u du=- 50[e^{- 0.055}- 1]=2.68\,\text{元}$（教材例 3-22，�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1007,7 +1024,7 @@ $PV=- 50 \int e^u du=- 50[e^{- 0.055}- 1]=2.68\,\text{元}$（教材例 3-22，�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1055,7 +1072,7 @@ $PV=- 50 \int e^u du=- 50[e^{- 0.055}- 1]=2.68\,\text{元}$（教材例 3-22，�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1086,7 +1103,18 @@ $PV=- 50 \int e^u du=- 50[e^{- 0.055}- 1]=2.68\,\text{元}$（教材例 3-22，�
 
 <div class="kb-example">
 
-**例 29**（教材例 4-8 精髓）：A 基金 2013 年 $1000 \to 2000$ 万（+100%），2014 年初新增 2 亿后 $22000 \to 22000$ 万（0%）；两年时间加权 = $\sqrt{2 \times 1}- 1=41.4\%$，但币值加权只有 **4.5%**（大资金恰好买在「不涨」的年份）。B 基金相反：时间加权 3.9% < 币值加权 15.6%。结论：高点或随后低迷时追加投资会拉低币值加权收益率；低点加仓则可能拉高。时间加权收益率才反映经理真实水平。
+**例 29**（教材例 4-8 精髓）：A 基金 2013 年 $1000 \to 2000$ 万（+100%），2014 年初新增 2 亿后 $22000 \to 22000$ 万（0%）。比较两种年化收益率。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+两年时间加权 = $\sqrt{2 \times 1}- 1=41.4\%$，但币值加权只有 **4.5%**（大资金恰好买在「不涨」的年份）。
+
+时间加权排除外部资金进出规模的影响；
+
+币值加权体现投资者资金实际参与各期收益的程度。
+
+</details>
 
 </div>
 
@@ -1104,12 +1132,32 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 <div class="kb-example">
 
-**例 30**：期初投 10 000，以后 3 年每年末收入 4000。IRR = 9.7%；若收入只能按 5% 再投资：$10000(1+MIRR)^{3}= 4000\left.s_{3}\right\rvert_{0.05}= 12\,610 \to MIRR= 8.04\%$。（EXCEL：=MIRR({-10000,4000,4000,4000}, 0, 5%)）
+**例 30**：期初投 10 000，以后 3 年每年末收入 4000。再投资利率 5%，比较 IRR 与 MIRR。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+IRR = 9.7%；
+
+若收入只能按 5% 再投资：$10000(1+MIRR)^{3}= 4000\left.s_{3}\right\rvert_{0.05}= 12\,610 \to MIRR= 8.04\%$。
+
+（EXCEL：=MIRR({-10000,4000,4000,4000}, 0, 5%)）
+
+</details>
 
 </div>
 <div class="kb-example">
 
-**例 31**（债券比较）：债券 A 5 年期利率 8%、债券 B 8 年期利率 7%，均到期一次还本付息。A 到期后 3 年再投资利率需 > **5.354%** 才优于 B：$(1.08)^{5}(1+i)^{3}=(1.07)^{8}$。期限不同的项目比较必须考虑再投资利率。
+**例 31**（债券比较）：债券 A 5 年期利率 8%、债券 B 8 年期利率 7%，均到期一次还本付息。均按年复利。A 到期后的再投资利率达到多少可与 B 持平？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+A 到期后 3 年再投资利率需 > **5.354%** 才优于 B：$(1.08)^{5}(1+i)^{3}=(1.07)^{8}$。
+
+期限不同的项目比较必须考虑再投资利率。
+
+</details>
 
 </div>
 
@@ -1132,7 +1180,7 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1184,7 +1232,16 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 <div class="kb-example">
 
-**例 33**：10 万元贷款 5 年、i=6%、每年末等额偿还。$R= \dfrac{100000}{a_{5}}= \dfrac{100000 \times 0.06}{1- 1.06^{-5}}=23\,739.64\,\text{元}$。第 3 年：利息 = $23739.64 \times(1- 1.06^{-3})= 3807.38$，本金 = 19 932.26，余额 $L_{3}= R \cdot a_{2}=43\,524.08\,\text{元}$。
+**例 33**：10 万元贷款 5 年、i=6%、每年末等额偿还。求每期还款额。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$R= \dfrac{100000}{a_{5}}= \dfrac{100000 \times 0.06}{1- 1.06^{-5}}=23\,739.64\,\text{元}$。
+
+第 3 年：利息 = $23739.64 \times(1- 1.06^{-3})= 3807.38$，本金 = 19 932.26，余额 $L_{3}= R \cdot a_{2}=43\,524.08\,\text{元}$。
+
+</details>
 
 </div>
 <div class="kb-example">
@@ -1195,7 +1252,7 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1226,12 +1283,30 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 <div class="kb-example">
 
-**例 35**：10 万贷款 5 年、贷款利率 10%、基金利率 8%。$D= \left.\dfrac{100000}{s_{5}}\right\rvert_{0.08}= \dfrac{100000}{5.8666}=17\,045.65$；年总付款 = 10000+17045.65 = **27 045.65** > 分期偿还法的 26 379.75。第 2 年末净额 = $100000- 17045.65 \times \left.s_{2}\right\rvert_{0.08}=64\,545.06\,\text{元}$。
+**例 35**：10 万贷款 5 年、贷款利率 10%、基金利率 8%。求每年末偿债基金存款及年支出。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$D= \left.\dfrac{100000}{s_{5}}\right\rvert_{0.08}= \dfrac{100000}{5.8666}=17\,045.65$；
+
+年总付款 = 10000+17045.65 = **27 045.65** > 分期偿还法的 26 379.75。
+
+第 2 年末净额 = $100000- 17045.65 \times \left.s_{2}\right\rvert_{0.08}=64\,545.06\,\text{元}$。
+
+</details>
 
 </div>
 <div class="kb-example">
 
-**例 36**（两笔贷款等价）：贷款一（偿债基金法：i=6%，j=5%）与贷款二（分期偿还，利率 r）等价时：$10000 \times 0.06+ \left.\dfrac{10000}{s_{5}}\right\rvert_{0.05}= \left.\dfrac{10000}{a_{5}}\right\rvert_{r} \to r=6.552\%$（近似公式给 6.5%）。
+**例 36**（两笔贷款等价）：贷款一（偿债基金法：i=6%，j=5%）与贷款二（分期偿还，利率 r），本金均为 10,000，期限均为 5 年，每年末支付。求等价利率 r。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$10000 \times 0.06+ \left.\dfrac{10000}{s_{5}}\right\rvert_{0.05}= \left.\dfrac{10000}{a_{5}}\right\rvert_{r} \to r=6.552\%$（近似公式给 6.5%）。
+
+</details>
 
 </div>
 
@@ -1249,7 +1324,7 @@ $$(1+\mathrm{MIRR})^{n}=\frac{\text{流入按再投资利率 } j \text{ 计算�
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1286,7 +1361,7 @@ $$13310=605+2.1X\;\Longrightarrow\;X=6050$$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1326,7 +1401,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1348,7 +1423,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1414,12 +1489,36 @@ $$
 
 <div class="kb-example">
 
-**例 40**：面值 1000、息票率 6%、3 年期、YTM 5%。$P= 1000[1+(0.06- 0.05)a_{3}]= 1000 \times(1+0.01 \times 2.7232)=1027.23\,\text{元}$（溢价 27.23）。第 1 年：应得利息 = $1027.23 \times 0.05= 51.36$，实得息票 60，溢价分摊 8.64，年末账面值 **1018.59**；第 2 年分摊 $9.07 \to 1009.52$；第 3 年分摊 $9.52 \to 1000$。分摊之和 = 溢价总额。
+**例 40**：面值 1000、息票率 6%、3 年期、YTM 5%。按年付息，求价格及溢价摊销。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$P= 1000[1+(0.06- 0.05)a_{3}]= 1000 \times(1+0.01 \times 2.7232)=1027.23\,\text{元}$（溢价 27.23）。
+
+第 1 年：应得利息 = $1027.23 \times 0.05= 51.36$，实得息票 60，溢价分摊 8.64，年末账面值 **1018.59**；
+
+第 2 年分摊 $9.07 \to 1009.52$；
+
+第 3 年分摊 $9.52 \to 1000$。
+
+分摊之和 = 溢价总额。
+
+</details>
 
 </div>
 <div class="kb-example">
 
-**例 41**：同上但 YTM 8% → P = **948.46**（折价 51.54）；账面值 $948.46 \to 964.34 \to 981.49 \to 1000$（折价累积 15.88/17.15/18.52）。
+**例 41**：面值 1,000 元、票面利率 6%、3 年期、每年末付息， YTM 8%。求价格与各期账面价值。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+P = **948.46**（折价 51.54）；
+
+账面值 $948.46 \to 964.34 \to 981.49 \to 1000$（折价累积 15.88/17.15/18.52）。
+
+</details>
 
 </div>
 
@@ -1456,7 +1555,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1487,7 +1586,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -1560,14 +1659,24 @@ $$D^{M}= \frac{\sum_{t}t\,R_{t}e^{-\delta t}}{P(\delta)}=-\frac{P'(\delta)}{P(\d
 
 **例 44**：3 年期债券面值 1000、息票率 10%、年收益率 10%（平价）。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $D^{M}= \dfrac{1 \times 90.91+ 2 \times 82.64+ 3 \times 826.45}{1000}=2.74\,\text{年}$。平价债券（r=i）可直接用 $\ddot{a}_{3}= \dfrac{1- 1.1^{-3}}{d}=2.74$。
+
+</details>
 
 </div>
 <div class="kb-example">
 
 **例 45**：15 年期按月等额偿还贷款，每月复利一次年名义利率 12%（月利率 1%，n=180）。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 用教材式 $D^{M}= \dfrac{1+i}{i}- \dfrac{n \cdot v^{n}}{1- v^{n}}$：$v^{180}= 1.01^{-180} \approx 0.1668$，代入得 $101- \dfrac{180 \times 0.1668}{0.8332}= 64.97$ **月 ≈ 5.4 年**（与教材值一致）。
+
+</details>
 
 </div>
 
@@ -1587,12 +1696,24 @@ $D^{M}= \dfrac{1 \times 90.91+ 2 \times 82.64+ 3 \times 826.45}{1000}=2.74\,\tex
 
 **例 46**：2 年期零息债券，$i^{(12)}= 12$%。$D^{M}= 2$。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 基于名义收益率：$D = 2/(1+\dfrac{0.12}{12})$= **1.98**；基于年实际收益率 12.68%：$D= \dfrac{2}{1.1268}=1.77$。
+
+</details>
 
 </div>
 <div class="kb-example">
 
-**例 47**：债券价格 115.92、YTM 7%、修正久期 8.37，YTM 升到 7.05% 时价格 $\approx 115.92\times(1-8.37\times 0.0005)=115.92\times(1-0.42\%)=115.43\,\text{元}$（精确值还要加凸度修正）。
+**例 47**：债券价格 115.92、YTM 7%、修正久期 8.37，YTM 升到 7.05%。用修正久期估算新价格。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+价格  $\approx 115.92\times(1-8.37\times 0.0005)=115.92\times(1-0.42\%)=115.43\,\text{元}$（精确值还要加凸度修正）。
+
+</details>
 
 </div>
 
@@ -1615,7 +1736,12 @@ $P_{+}$、$P_{-}$ 分别为收益率升/降 $\Delta y$ 后的价格。可赎回�
 
 **例 48**：可赎回债券 $P_{0}=100$，收益率 ±100bp 时 $P_{+}=95.87$、$P_{-}=104.76$。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $D^{E}= \dfrac{104.76- 95.87}{2 \times 100 \times 0.01}=4.445$。收益率升 50bp 时价格 ≈ $100 \times(1- 4.445 \times 0.005)=97.78\,\text{元}$（只用久期；加凸度修正后 97.86）。
+
+</details>
 
 </div>
 
@@ -1644,19 +1770,37 @@ $m=1$ 时 $C=\dfrac{\sum_{t}t(t+1)R_{t}(1+i)^{-t-2}}{P}$。
 
 <div class="kb-example">
 
-**例 49**：10 年期年金每年末付 1、i=5%。$P= a_{10}= 7.7217$；修正久期 D = 4.86；$C= \dfrac{\sum t(t+1)v^{t+2}}{P}= \dfrac{274.91}{7.72}=35.61$；$C^{M}= \dfrac{\sum t^{2}v^{t}}{P}= \dfrac{263.72}{7.72}=34.16$。
+**例 49**：10 年期年金每年末付 1、i=5%。计算现值、久期与凸度。
 
-验证年实际口径关系式 $C=(D^{M}+C^{M})(1+i)^{-2}$：$D^{M}=D(1+i)=5.10$，$(5.10+34.16)/1.1025=39.26/1.1025=\mathbf{35.6}$ ✓。
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$P= a_{10}= 7.7217$；
+
+修正久期 D = 4.86；
+
+$C= \dfrac{\sum t(t+1)v^{t+2}}{P}= \dfrac{274.91}{7.7217}\approx35.60$；
+
+$C^{M}= \dfrac{\sum t^{2}v^{t}}{P}= \dfrac{263.72}{7.7217}\approx34.15$。
+
+验证年实际口径关系式 $C=(D^{M}+C^{M})(1+i)^{-2}$：$D^{M}=D(1+i)=5.10$，$(5.10+34.15)/1.1025=39.25/1.1025=\mathbf{35.6}$ ✓。
+
+</details>
 
 </div>
 <div class="kb-example">
 
 **例 50**：期初付永续年金（i 常数）：$P(\delta)= \ddot{a}_{\infty}= \dfrac{1}{1- e^{- \delta}}$。令 $x= v= e^{- \delta}$，则 $P= \dfrac{1}{1- x}$：
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 - 一阶：$D^{M}=- \dfrac{P'(\delta)}{P(\delta)}= \dfrac{1}{i}$
 - 二阶：$P''(\delta)=\dfrac{x(1+x)}{(1-x)^{3}}$ $C^{M}= \dfrac{x(1+x)}{(1- x)^{2}}= \dfrac{v(1+v)}{d^{2}}= \dfrac{2+i}{i^{2}}$
 
 验证 $C^{M}=(D^{M})^{2}+ \sigma^{2}$：$\sigma^{2}= \dfrac{v}{d^{2}}$（如 i=5% 时 $C^{M}= 820$、$(D^{M})^{2}= 400$、$\sigma^{2}= 420$ ✓）。
+
+</details>
 
 </div>
 
@@ -1671,9 +1815,26 @@ $m=1$ 时 $C=\dfrac{\sum_{t}t(t+1)R_{t}(1+i)^{-t-2}}{P}$。
 
 <div class="kb-example">
 
-**例 51**：15 年期债券面值 1000、息票率 11%、YTM 12%。$P= 110a_{15}+1000v^{15}=931.89$；$D^{M}= \dfrac{7220.86}{931.89}=7.75$；$D = \dfrac{7.75}{1.12}$= **6.92**；$C = \dfrac{69585.71}{931.89}$= **74.67**。
+**例 51**：15 年期债券面值 1000、息票率 11%、YTM 12%。按年付息，估计收益率上升 50 bp 的影响。
 
-YTM 升 50bp 到 12.5%：真实价格 900.51（$-3.37\%$）；只用久期：$-6.92\times0.005=-3.46\%$（高估跌幅、低估价格）；久期+凸度：$-3.46\%+\tfrac12\times74.67\times0.005^{2}=-3.46\%+0.093\%=-3.37\%$ ✓（几乎精确）。
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+$P= 110a_{15}+1000v^{15}=931.89$；
+
+$D^{M}= \dfrac{7220.86}{931.89}=7.75$；
+
+$D = \dfrac{7.75}{1.12}$= **6.92**；
+
+$C = \dfrac{69585.71}{931.89}$= **74.67**。
+
+YTM 升 50bp 到 12.5%：真实价格 900.51（$-3.37\%$）；
+
+只用久期：$-6.92\times0.005=-3.46\%$（高估跌幅、低估价格）；
+
+久期+凸度：$-3.46\%+\tfrac12\times74.67\times0.005^{2}=-3.46\%+0.093\%=-3.37\%$ ✓（几乎精确）。
+
+</details>
 
 </div>
 
@@ -1714,9 +1875,14 @@ YTM 升 50bp 到 12.5%：真实价格 900.51（$-3.37\%$）；只用久期：$-6
 
 **例 52**（教材例 7-20 精髓）：负债现值 200 万、10 年后到期（按利率 6% 计，第 10 年末需支付 $200\times1.06^{10}=358.17$ 万；$D_L=10$，麦考利凸度 $=100$）。以 200 万购入下列债券之一：A（10 年、息票 6.7%、$D^{M}=7.67$）、B（15 年、息票 6.988%、$D^{M}=10$、$C^{M}=126.5$）、C（30 年、息票 5.9%、$D^{M}=14.64$）。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 - 只有 **B 满足久期匹配**（$D^{M}=10$）且 $C^{M}=126.5> 100$ 无论利率升降第 10 年末累积值 ≥ 358.17 万（免疫 ✓）
 - 利率降到 5% 时：A 累积 350.49 万（不足！）、B 358.61、C 376.04
 - **A+C 组合**：令 A 占 $p$，由久期匹配 $7.67p+14.64(1-p)=10$ 解得 $p=0.665$（即 66.5%A + 33.5%C）；组合凸度 $=0.665\times68.73+0.335\times318.11\approx152.27>126.5$（B）→ 同样免疫且凸度更大、抗利率变动能力更强（**杠铃策略优于子弹策略**：把久期集中在短端+长端，比集中在中端获得更大凸度）
+
+</details>
 
 </div>
 
@@ -1731,7 +1897,12 @@ YTM 升 50bp 到 12.5%：真实价格 900.51（$-3.37\%$）；只用久期：$-6
 
 **例 53**：10 年末负债 2000 万，持有 5 年期零息债（到期值 620.92 万）+ 15 年期零息债（到期值 1610.51 万），i=10%。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 按未取整的到期值计算，两笔资产各占负债现值的一半，即 $1000/1.1^{10}≈385.54$ 万元。总现值约 771.09 万元，久期为 $(5+15)/2=10$ 年，且 $5<10<15$，满足单笔负债的完全免疫条件。若平坦年利率从 10% 变为 12%，资产现值减负债现值约为 2.62 万元。非平行的期限结构变化不在这一保证内。
+
+</details>
 
 </div>
 
@@ -1790,9 +1961,14 @@ $$
 
 **例 54**（教材例 7-22）：负债（万元）：第 1–5 年 4090/6790/3550/36550/5250。可选：2 年期 20% 息票、4 年期 10%、5 年期 5%（面值均 100）。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 - 第 5 年末负债 5250 ÷ 5 年债到期现金流 105 = **50 万份** 5 年期债（其息票每年 250 抵减前 4 年负债）
 - 剩余负债最远在第 4 年末 36300 ÷ 110 = **330 万份** 4 年期债（息票每年 3300）
 - 剩余最远第 2 年末 3240 ÷ 120 = **27 万份** 2 年期债 → 全部配比完成
+
+</details>
 
 </div>
 

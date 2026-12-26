@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 const anchors = new Map()
-let linkCount = 0
+let linkCount = 0, solutions = 0
 for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filter(f => f.endsWith('.md'))) {
   const src = read('notes/' + name).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
   const path = '/notes/' + name.replace(/\.md$/, '.html')
@@ -13,6 +13,21 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   for (const level of [2,3]) {
     const count = (src.match(new RegExp('^#{'+level+'} +','gm')) || []).length
     assert.equal((html.match(new RegExp('<h'+level+' id=', 'g')) || []).length, count, name+' H'+level)
+  }
+  const answers = [...html.matchAll(/<details class="kb-reveal">\s*<summary>查看解析<\/summary>([\s\S]*?)<\/details>/g)]
+  assert.equal(answers.length, src.split('<summary>查看解析</summary>').length - 1, name + ' 解析折叠')
+  for (const [,body] of answers) {
+    assert.ok(body.trim(), name + ' 空解析')
+    assert.doesNotMatch(body, /<details|<h[23] |\$\$|&lt;\/details&gt;/, name + ' 解析边界或公式')
+  }
+  solutions += answers.length
+  if (name === 'accounting.md') {
+    const example = html.split('例题 · 权益法核算')[1]?.split('</details>')[0] || ''
+    const [prompt, solution] = example.split('<details class="kb-reveal">')
+    assert.match(prompt, /具有重大影响/)
+    assert.equal(solution.match(/<table[ >]/g)?.length, 2)
+    assert.match(solution, /长投——损益调整/)
+    assert.match(solution, /1\\,105/)
   }
   anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
 }
@@ -25,3 +40,5 @@ for (const {path, chapters, sections} of Object.values(links)) {
   }
 }
 console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')
+
+console.log('折叠解析检查通过：' + solutions + ' 处')

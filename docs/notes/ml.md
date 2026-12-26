@@ -731,7 +731,15 @@ grid.fit(X_train, y_train)
 
 这样每一折内部都会**重新 fit 缩放器**，避免缩放器使用验证折信息。
 
-::: tip 补充 · Pipeline + 分层交叉验证 + 网格调参完整示例
+<div class="study-case">
+
+**例题 · 分层交叉验证与网格调参**
+
+如何在每一折中独立拟合标准化器，并为逻辑回归选择正则化参数 C？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 以下 API 已按 scikit-learn 1.9.1 官方文档核对。使用本地内置的乳腺癌数据，无需联网；`LogisticRegression.penalty` 自 1.8 起弃用、计划 1.10 移除，这里保持默认 L2（`l1_ratio=0`），只搜索 `C`。
 
 ```python
@@ -787,7 +795,10 @@ print(classification_report(y_test, search.predict(X_test)))
 - 每折只在训练折内拟合 `StandardScaler`，因此缩放不泄漏验证折信息。
 - `refit=True` 用最佳参数在完整训练集上重拟合；`best_score_` 是训练集内部的平均交叉验证 F1，不是测试集分数。
 - 测试集只在最后评估一次；`search.predict` 调用的是已重拟合的最佳管道。
-:::
+
+</details>
+
+</div>
 
 ### 6.4 通用管道接口
 

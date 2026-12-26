@@ -800,8 +800,16 @@ end
 4. 向量为空时循环体**一次也不执行**（如 `1:-2:10`）。
 5. 循环变量还可以是**列向量**：`for v = A` 时每次取 A 的**一列**。
 
+<div class="study-case">
+
+**例题 · 循环控制**
+
+求 [100,200] 之间第一个能被 21 整除的整数
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```matlab
-% 例：求 [100,200] 之间第一个能被 21 整除的整数
 for n = 100:200
     if rem(n,21) ~= 0
         continue        % 跳过本轮剩余语句，进入下一轮
@@ -810,6 +818,12 @@ for n = 100:200
     break               % 跳出整个循环
 end
 ```
+
+首次命中 105，随后 `break` 结束循环。
+
+</details>
+
+</div>
 
 
 **while 语句**：循环次数不确定时用。
@@ -820,8 +834,16 @@ while 条件
 end
 ```
 
+<div class="study-case">
+
+**例题 · 循环控制**
+
+输入若干数，输入 0 结束，求和与平均
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```matlab
-% 例：输入若干数，输入 0 结束，求和与平均
 total = 0; n = 0;                 % 避免覆盖内置 sum / mean
 x = input('Enter a number (end in 0): ');
 while x ~= 0
@@ -834,10 +856,22 @@ if n > 0
 end
 ```
 
+</details>
+
+</div>
+
 break / continue / 循环嵌套：`break` 终止循环，`continue` 跳过本轮剩余语句。嵌套循环中 `break` **只跳出它所在的最内层循环**。
 
+<div class="study-case">
+
+**例题 · 循环控制**
+
+求 [1,500] 内全部完数（一个数等于其真因子之和）
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```matlab
-% 例：求 [1,500] 内全部完数（一个数等于其真因子之和）
 for m = 1:500
     s = 0;
     for k = 1:floor(m/2)
@@ -850,6 +884,10 @@ for m = 1:500
     end
 end
 ```
+
+</details>
+
+</div>
 
 
 

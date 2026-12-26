@@ -237,7 +237,15 @@ print(a)                  # 不受影响，仍是 [0 999 2 3 4 5]
 如果确实想要一份独立副本，用 `a.copy()`。
 :::
 
-::: tip 工作例题 · 视图与拷贝的赋值陷阱
+<div class="study-case">
+
+**例题 · 视图与拷贝的赋值陷阱**
+
+对数组 `a = np.array([1, 2, 3])` 分别创建视图和副本。修改视图首元素后，原数组和副本如何变化？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```python
 import numpy as np
 a = np.array([1, 2, 3])
@@ -247,8 +255,16 @@ v[0] = 99
 print(a)          # [99  2  3]  视图修改会影响原数组
 print(c)          # [1 2 3]      副本不受影响
 ```
-pandas 中 `df2 = df` 仍指向同一对象；`df.copy()` 可显式创建独立表格。pandas 2.x 的传统模式下，链式赋值可能不生效；pandas 3.0 默认且唯一采用 Copy-on-Write（写时复制），链式赋值不能修改原表。应统一写为 `df.loc[df.a>0, 'b']=1`。NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依赖 pandas 私有属性 `_is_view` 判断赋值语义。 pandas 3.0 的子集逻辑上类似独立副本，底层可以延迟复制；对同一对象的别名（`df2 = df`）仍会共享对象。由 `to_numpy()` 得到的数组若共享数据可能只读，需要独立可写数组时用 `to_numpy(copy=True)`。
-:::
+
+pandas 中 `df2 = df` 仍指向同一对象；`df.copy()` 可显式创建独立表格。
+
+pandas 2.x 的传统模式下，链式赋值可能不生效；pandas 3.0 默认且唯一采用 Copy-on-Write（写时复制），链式赋值不能修改原表。应统一写为 `df.loc[df.a>0, 'b']=1`。
+
+NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依赖 pandas 私有属性 `_is_view` 判断赋值语义。 pandas 3.0 的子集逻辑上类似独立副本，底层可以延迟复制；对同一对象的别名（`df2 = df`）仍会共享对象。由 `to_numpy()` 得到的数组若共享数据可能只读，需要独立可写数组时用 `to_numpy(copy=True)`。
+
+</details>
+
+</div>
 
 
 ---
@@ -410,7 +426,15 @@ df = pd.DataFrame({'a': [1, 2], 'b': [3, 4]},
                   columns=['a', 'b'])
 ```
 
-::: tip 工作例题 · DataFrame 的创建与基本操作
+<div class="study-case">
+
+**例题 · DataFrame 的创建与基本操作**
+
+用 pandas 创建 A、B、C 三人成绩表（85、92、78），计算均分，筛选超过 80 分的行，并将 90 分及以上标为 A，其余标为 B。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```python
 import pandas as pd
 df = pd.DataFrame({'name': ['A', 'B', 'C'], 'score': [85, 92, 78]})
@@ -419,9 +443,20 @@ print(df['score'].mean())  # 85.0
 print(df[df.score > 80])   # 筛选：A、B 两行
 df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
 ```
-要点：①`DataFrame` 由列字典构建，每列是一个 `Series`；②布尔索引 `df[条件]` 筛选行；③`apply` 对列逐元素变换；④新增列直接赋值即可。
-易错：①`df['score']` 返回 Series，`df[['score']]` 返回 DataFrame；②筛选时多个条件需用 `&`/`|` 并加括号，**不能用** `and`/`or`；③`apply` 默认按列（axis=0），按行需指定 `axis=1`。
-:::
+
+**要点**　①`DataFrame` 由列字典构建，每列是一个 `Series`；②布尔索引 `df[条件]` 筛选行；③`apply` 对列逐元素变换；④新增列直接赋值即可。
+
+**易错**　
+
+① `df['score']` 返回 Series，`df[['score']]` 返回 DataFrame
+
+② 筛选时多个条件需用 `&`/`|` 并加括号，**不能用** `and`/`or`
+
+③ `apply` 默认按列（axis=0），按行需指定 `axis=1`。
+
+</details>
+
+</div>
 
 
 ### 5.2 属性与访问数据

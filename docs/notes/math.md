@@ -156,12 +156,25 @@ $f(x)= \sum_{k=0}^{n}\dfrac{f^{(k)}(x_{0})(x- x_{0})^{k}}{k!}+ R_{n}(x)$：
 | $(1+x)^\alpha$ | $1+ \alpha x+ \dfrac{\alpha(\alpha- 1)x^{2}}{2!}+ \cdots$ |
 | $\arctan x$ | $x- \dfrac{x^{3}}{3}+ \dfrac{x^{5}}{5}- \cdots$ |
 
-::: tip 工作例题 · 展开到几阶
-分母是 $x^{m}$，就把分子展开到「首个非零项恰为 $x^{m}$」：
-- $\dfrac{e^{x}- 1- x}{x^{2}}$：$e^{x}= 1+x+\dfrac{x^{2}}{2}+o(x^{2})$ ⇒ 分子 $= \dfrac{x^{2}}{2}+ o(x^{2})$ ⇒ 极限 $\dfrac{1}{2}$。
-- $\dfrac{\tan x- \sin x}{x^{3}}$：$\tan x= x+ \dfrac{x^{3}}{3}$，$\sin x= x- \dfrac{x^{3}}{6}$ ⇒ 差 $= \dfrac{x^{3}}{2}$ ⇒ 极限 $\dfrac{1}{2}$。
-由展开式还可直接读出 $f^{(n)}(0)= n! \cdot a_{n}$；判极值时看「首个非零偶数阶导数」。
-:::
+<div class="study-case">
+
+**例题 · 展开到几阶**
+
+求 $x\to0$ 时以下两个式子的极限：$\dfrac{e^x-1-x}{x^2}$、$\dfrac{\tan x-\sin x}{x^3}$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+分子展开到分母对应的阶数，先合并抵消项，再取极限。
+
+- $e^x-1-x=\tfrac12 x^2+o(x^2)$，除以 $x^2$ 得极限 **1/2**。
+- $\tan x=x+x^3/3+o(x^3)$，$\sin x=x-x^3/6+o(x^3)$。两式相减得 $x^3/2+o(x^3)$，故极限也是 **1/2**。
+
+泰勒系数满足 $f^{(n)}(0)=n!a_n$。若首个非零导数是偶数阶，其符号决定极小或极大；奇数阶则无极值。
+
+</details>
+
+</div>
 
 **补充 · 严格性说明**：$f$ 有任意阶导数并不保证其泰勒级数收敛到 $f$（经典反例 $f(x)=e^{- \dfrac{1}{x^{2}}}$（$x\ne0$）、$f(0)=0$，在 0 处各阶导数全为 0）。收敛到原函数需拉格朗日余项趋于 0，即函数**解析**。教材多只给展开式，此处补足条件。
 
@@ -201,7 +214,7 @@ $f(x)= \sum_{k=0}^{n}\dfrac{f^{(k)}(x_{0})(x- x_{0})^{k}}{k!}+ R_{n}(x)$：
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -286,11 +299,22 @@ $f(x)=x^{2}\sin\left(\dfrac{1}{x}\right)$（$x\ne0$）、$f(0)=0$ 的定义求�
 
 **逻辑链**：罗尔（特殊）→ 拉格朗日（罗尔 + 辅助函数）→ 柯西（参数形式）→ 泰勒（高阶），而**柯西是洛必达法则的证明基础**。
 
-::: tip 工作例题 · 辅助函数构造三步
-证 $\exists \xi : f'(\xi)+ f(\xi)g'(\xi)= 0$：
-① 把待证式看成某函数 $F$ 的导数等于 0；② 乘积分因子 $e^{g(x)}$ 得 $F(x)=e^{g(x)}f(x)$；③ 对 $F$ 用罗尔定理。
+<div class="study-case">
+
+**例题 · 辅助函数构造三步**
+
+设 $f,g$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f(a)=f(b)=0$。证明存在 $\xi\in(a,b)$ 使 $f'(\xi)+f(\xi)g'(\xi)=0$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+① 把待证式看成某函数 $F$ 的导数等于 0；② 乘积分因子 $e^{g(x)}$ 得 $F(x)=e^{g(x)}f(x)$；③ 因 $F(a)=F(b)=0$，由罗尔定理得 $F'(\xi)=0$。再除以 $e^{g(\xi)}>0$ 即得。
+
 常见模板：证 $f'(\xi)=k$ ⇒ $F=f- kx$；证 $\dfrac{f'(\xi)}{g'(\xi)}=k$ ⇒ 柯西；含 $f''$ ⇒ 两次罗尔或对 $f'$ 用拉格朗日；含积分 ⇒ 积分中值定理或变限函数。
-:::
+
+</details>
+
+</div>
 
 **洛必达法则**。以 $x\to a^+$ 为例，若 $f,g$ 同趋于 0 或其绝对值均趋于无穷，在 $a$ 的某个右侧开区间内可导且 $g'\ne0$，并且 $f'/g'$ 趋于有限值或正负无穷，则 $f/g$ 有相同极限。左极限可单独判断。连续使用时，每次都要重新检查未定式和可导条件。
 反例：$\lim_{x \to \infty}\dfrac{x+\sin x}{x}= 1$，但 $f'/g'= 1+\cos x$ 极限不存在，洛必达给不出结论。
@@ -481,7 +505,7 @@ $$
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -553,10 +577,20 @@ $$I(x)=e^{x}\int_{0}^{x}u e^{-u}du=e^{x}\left[1-(x+1)e^{-x}\right]=e^{x}-x-1.$$
 
 **物理应用**：变力做功 $W= \int F(x)dx$；液体侧压力 $P= \int \rho g h(x)w(x)dx$；质心 $\bar{x}= \dfrac{\int x dm}{\int dm}$；函数平均值 $\bar{f}=\left(\dfrac{1}{b- a}\right) \int_{a}^{b} f dx$；均方根 $\sqrt{\left(\dfrac{1}{b- a}\right) \int f^{2}dx}$（交流电有效值）。
 
-::: tip 工作例题 · 几何题合并演算
-$y=x^{2}$ 绕 $x$ 轴的体积、$y=\sin x$ 的面积与星形线弧长统一见「演 6」。抛物线 $y=x^{2}$ 在 $[0,1]$ 上的弧长为
+<div class="study-case">
+
+**例题 · 几何题合并演算**
+
+$y=x^{2}$ 绕 $x$ 轴的体积、$y=\sin x$ 的面积与星形线弧长统一见「演 6」。抛物线 $y=x^{2}$ 在 $[0,1]$ 上的弧长是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sqrt{5}\right).$$
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 微元法
 - 面积必须加绝对值（或先求交点分段），否则上下曲线交叉时正负抵消。
@@ -564,11 +598,22 @@ $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sq
 - 弧长公式中 $\sqrt{1+y'^{2}}$ 不能写成 `1+y′`；物理量的单位与坐标系要一致。
 :::
 
-::: tip 工作例题 · 定积分求面积
+<div class="study-case">
+
+**例题 · 定积分求面积**
+
 求曲线 $y=x^{2}$ 与直线 $y=x$ 围成的图形面积。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 交点：$x^{2}=x\Rightarrow x=0,1$；在 $[0,1]$ 上 $x\ge x^{2}$，故 $S=\int_{0}^{1}(x- x^{2})\,dx=\left[\dfrac{x^{2}}{2}-\dfrac{x^{3}}{3}\right]_{0}^{1}=\dfrac12-\dfrac13=\dfrac16$。
-易错：①必须先求交点确定积分区间；②判断哪条曲线在上（用中点代入比较），面积取"上减下"的**绝对值**；③若图形跨多个区间上下关系变化，须分段积分再相加。
-:::
+
+**易错**　①必须先求交点确定积分区间；②判断哪条曲线在上（用中点代入比较），面积取"上减下"的**绝对值**；③若图形跨多个区间上下关系变化，须分段积分再相加。
+
+</details>
+
+</div>
 
 
 ---
@@ -601,7 +646,7 @@ $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sq
 
 </div>
 <details class="kb-reveal">
-<summary>查看解答</summary>
+<summary>查看解析</summary>
 
 <div class="kb-sol">
 
@@ -830,8 +875,15 @@ $f=x^{2}y+\sin(xy)$ 的梯度、方向导数与最值方向统一见「演 9(1)�
 
 **补充 · 二元泰勒与最小二乘**：二元泰勒 $f(x_{0}+h,y_{0}+k)= f+(h \partial_{x}+k \partial_{y})f+ \dfrac{1}{2}(h \partial_{x}+k \partial_{y})^{2}f+ \cdots$，是极值充分条件的证明基础；教材「最小二乘法」一节即令残差平方和对参数偏导为零，本质是本章的无条件极值。
 
-::: tip 工作例题 · 拉格朗日乘数法 ↔ 微观效用最大化（跨科联动）
+<div class="study-case">
+
+**例题 · 拉格朗日乘数法 ↔ 微观效用最大化（跨科联动）**
+
 消费者在预算约束 $p_{x}x+p_{y}y=m$ 下最大化效用 $U(x,y)=x^{\alpha}y^{\beta}$（$\alpha,\beta>0$）。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 取 $L=x^{\alpha}y^{\beta}+\lambda(m-p_{x}x-p_{y}y)$，一阶条件：
 
 $$
@@ -843,8 +895,11 @@ $$
 
 **$\lambda$ 的经济含义 = 影子价格**：由包络定理 $\dfrac{dU^{*}}{dm}=\lambda$，即预算每增加 1 元带来的最大效用增量，故称"收入的边际效用"。生产问题中 $\lambda$ 则是资源的影子价格（约束放宽一单位带来的目标增量）。
 
-要点：① 一阶条件只是候选点，需结合凹性（$U$ 为凹函数、约束线性 ⇒ 该驻点即全局最大）；② 不等式约束（如 $x\ge0$）要用 KKT 条件补查边界；③ 多个约束时各约束梯度须线性无关（约束规格）。
-:::
+**要点**　① 一阶条件只是候选点，需结合凹性（$U$ 为凹函数、约束线性 ⇒ 该驻点即全局最大）；② 不等式约束（如 $x\ge0$）要用 KKT 条件补查边界；③ 多个约束时各约束梯度须线性无关（约束规格）。
+
+</details>
+
+</div>
 
 ### 9.4 多元微分「四个概念」的反例库
 
@@ -904,10 +959,20 @@ $$\iint_{[a,b]\times[c,d]}g(x)h(y)\,dxdy=\left(\int_{a}^{b}g\,dx\right)\left(\in
 
 **φ 是与 z 轴正向的夹角**（$0 \le \phi \le \pi$），$\theta \in[0,2\pi]$；常见错误是把 $\sin \phi$ 写成 $\cos \phi$、或把 $\phi$ 当成与 $xOy$ 面的夹角。
 
-::: tip 工作例题 · 三重积分
-球体与上半球见「演 10(4)–(5)」。圆柱 $\Omega:x^{2}+y^{2}\le1,\ 0\le z\le1$ 内
+<div class="study-case">
+
+**例题 · 三重积分**
+
+球体与上半球见「演 10(4)–(5)」。圆柱 $\Omega:x^{2}+y^{2}\le1,\ 0\le z\le1$ 内，求 $\iiint_\Omega (x^2+y^2)\,dV$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$\iiint_{\Omega}(x^{2}+y^{2})\,dV=\int_{0}^{2\pi}d\theta\int_{0}^{1}r^{3}\,dr\int_{0}^{1}dz=\frac{\pi}{2}.$$
-:::
+
+</details>
+
+</div>
 
 **应用**：曲面面积 $A= \iint _{D_{xy}} \sqrt{1+z_{x}^{2}+z_{y}^{2}} dxdy$（$z=z(x,y)$）；平面薄片质量 $M=\iint \rho d\sigma$、质心 $\bar{x}=\iint x\rho \dfrac{d\sigma}{M}$、转动惯量 $I_{z}=\iint (x^{2}+y^{2})\rho d\sigma$；万有引力按分量积分。
 
@@ -1663,11 +1728,14 @@ $$e^{ix}=[1- \frac{x^{2}}{2!}+ \frac{x^{4}}{4!}- \cdots]+ i[x- \frac{x^{3}}{3!}+
 
 题：设 $f(x)$ 在 $x=0$ 二阶可导，$\lim_{x \to 0}\left[\dfrac{f(x)}{x}+ \dfrac{\sin x}{x^{2}}\right]= 1$，求 $f(0)$、$f'(0)$，并讨论 $f''(0)$ 能否确定。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{(1)} \; \text{通分：} \; \lim \frac{x f(x)+ \sin x}{x^{2}}= 1 \; \text{（有限）} \; \Rightarrow \; \text{分子必须为} \; O(x^{2}) \\
-&\text{(2)} \; x \to 0 \; \text{时} \; x f(x) \sim f(0)x \; \text{，而} \; \sin x \sim x \Rightarrow \; \text{分子} \sim (f(0)+1)x \\
-&\text{要使其为} \; O(x^{2}) \; \text{必须} \; f(0)=- 1 \\
+&x f(x)+\sin x=(f(0)+1)x+o(x) \\
+&\text{一次项系数必须为零，故 }f(0)=-1 \\
 &\text{(3)} \; \text{泰勒：} \; f(x)=- 1+ f'(0)x+ \frac{1}{2} f''(0)x^{2}+ o(x^{2}) \; \text{，} \; \sin x= x- \frac{x^{3}}{6}+ o(x^{3}) \\
 &\text{分子} \; = x[- 1+ f'(0)x+ \frac{1}{2} f''(0)x^{2}+ o(x^{2})]+ x- \frac{x^{3}}{6}+ o(x^{3}) \\
 &= f'(0)x^{2}+[ \frac{1}{2} f''(0)- \frac{1}{6}]x^{3}+ o(x^{3}) \\
@@ -1678,9 +1746,14 @@ $$
 $$
 **方法要点**：分式极限存在且分母为 $x^{m}$ ⇒ 分子低于 $x^{m}$ 阶的系数必须全为 0，$x^{m}$ 阶系数等于极限值；**高于** $x^{m}$ 阶的系数不受该极限约束。本题只「探到」二阶系数 $f'(0)$，探不到 $f''(0)$——判断条件究竟能确定几阶信息，是这类题的真正考点。
 
+</details>
+
 ### 综 2 · 积分上限函数与微分方程（第 2、5、7 章）
 
 题：设 $f(x)$ 连续且 $f(x)= e^{x}+ \int_{0}^{x}(x- t)f(t)dt$，求 $f(x)$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1699,9 +1772,14 @@ $$
 $$
 **方法要点**：变限积分方程 → 求导化为微分方程 → 从原方程提取初始条件（这一步最易漏）。
 
+</details>
+
 ### 综 3 · 二重积分 → 反常积分（第 5、10 章）
 
 题：用二重积分计算泊松积分 $I= \int_{0}^\infty e^{- x^{2}}dx$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1713,9 +1791,14 @@ $$
 $$
 **推广**：$\int_{- \infty}^\infty e^{- x^{2}}dx= \sqrt{\pi}$（高斯积分，概率论正态分布归一化常数的来源）；$\Gamma\left(\dfrac{1}{2}\right)=\sqrt{\pi}$ 由此得。
 
+</details>
+
 ### 综 4 · 傅里叶级数 → 数项级数（第 12 章）
 
 题：由 $x=2\sum\dfrac{(-1)^{n+1}\sin(nx)}{n}$（$x \in(- \pi, \pi)$）导出 $\sum\dfrac{1}{(2k-1)^{2}}=\dfrac{\pi^{2}}{8}$，并说明为何取 $x=\dfrac{\pi}{2}$ 得 $\dfrac{\pi}{4}$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1731,9 +1814,14 @@ $$
 $$
 **方法要点**：傅里叶级数既能「求和函数」也能「求数项和」；本例逐项积分后系数含 $1/n^{2}$，所得级数绝对收敛。
 
+</details>
+
 ### 综 5 · 多元极值 ↔  条件极值 ↔  经济学（第 3、9 章）
 
 题：在 $x^{2}+y^{2}+z^{2}=1$ 下求 $f=xyz$ 的最大值，并说明与微观经济学条件极值的关系。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1749,9 +1837,14 @@ $$
 $$
 **方法要点**：条件极值求出的只是候选点，还要比较边界/退化情形（本题 $xyz=0$）。
 
+</details>
+
 ### 综 6 · 三大公式的选择（第 10、11 章）
 
 题：计算 $\oiint _{\Sigma} x^{3} dydz+ y^{3} dzdx+ z^{3} dxdy$，$\Sigma$ 为球面 $x^{2}+y^{2}+z^{2}=R^{2}$ 外侧。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1764,9 +1857,14 @@ $$
 $$
 **选择规则**：闭曲面且偏导连续 ⇒ 高斯；闭曲线平面 ⇒ 格林；空间闭曲线 ⇒ 斯托克斯；非闭 ⇒ 先补面/补线；有奇点 ⇒ 挖洞。
 
+</details>
+
 ### 综 7 · 幂级数解微分方程（第 7、12 章）
 
 题：用幂级数求 $y'=y, y(0)=1$ 的解。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1778,6 +1876,8 @@ $$
 \end{aligned}
 $$
 **意义**：把微分方程化为系数的递推关系；教材第十二章「微分方程的幂级数解法」即此，也是非初等函数（贝塞尔、勒让德）的定义方式。
+
+</details>
 
 ### 综 8 · 答题模板：证明题四步法
 

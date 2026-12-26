@@ -296,3 +296,29 @@
 @media print {
   .kb-mark,.kb-save-error,.kb-reveal>summary {display:none!important}
 }
+
+/* 题干和解题步骤共用一个阅读区，表格在窄屏内独立滚动。 */
+.vp-doc .study-case {
+  margin: 22px 0;
+  padding: 16px 20px;
+  border: 1px solid var(--kb-edge, var(--vp-c-divider));
+  border-radius: 12px;
+  min-width: 0;
+  background: var(--kb-paper, var(--vp-c-bg));
+}
+.vp-doc .study-case > p:first-child {margin-top:0;color:var(--kb-ink, var(--vp-c-brand-1));font-size:15px}
+.vp-doc .study-case > details.kb-reveal {margin:10px 0 0}
+.vp-doc details.kb-reveal > summary {min-height:36px;line-height:36px}
+.vp-doc .study-case details[open] > summary {border-bottom:1px solid var(--vp-c-divider);padding-bottom:6px}
+.vp-doc .study-case p,.vp-doc .kb-reveal > p {margin:10px 0;line-height:1.8}
+.vp-doc .study-case details > :last-child {margin-bottom:0}
+.vp-doc .study-case table {margin:12px 0;max-width:100%;overflow-x:auto}
+.vp-doc .study-case :is(th,td) {padding:7px 12px;line-height:1.6;font-variant-numeric:tabular-nums}
+.vp-doc .kb-reveal .katex-display {overflow-x:auto;overflow-y:hidden;padding:5px 0;margin:10px 0}
+@media(max-width:640px){
+  .vp-doc .study-case {padding:12px;margin:16px 0}
+  .vp-doc .study-case :is(th,td) {padding:6px 8px;font-size:13px;word-break:normal}
+  .vp-doc .study-case table {display:block}
+  .vp-doc .study-case td {min-width:4.5em}
+  .vp-doc .study-case td[align=right] {white-space:nowrap}
+}

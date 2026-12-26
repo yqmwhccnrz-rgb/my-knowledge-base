@@ -147,9 +147,18 @@ $\text{通胀率}=\dfrac{\text{当期价格指数}-\text{上期价格指数}}{\t
 - 失业率 = 失业人口 ÷ 劳动力人口 × 100%；
 - 劳动参与率 = 劳动力人口 ÷ 劳动年龄人口 × 100%。
 
-<div class="kb-example">
+<div class="study-case">
 
-**例**：1.9 亿成年人中 1.2 亿就业、0.1 亿找工作、0.45 亿不找工作 → 劳动力 = 1.3 亿，失业率 ≈ 7.7%，劳动参与率 ≈ 68.4%。
+**例题 · 劳动力市场**
+
+1.9 亿成年人中 1.2 亿就业、0.1 亿找工作、其余 0.6 亿不参与劳动市场。求失业率与劳动参与率。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+劳动力 = 1.3 亿，失业率 ≈ 7.7%，劳动参与率 ≈ 68.4%。
+
+</details>
 
 </div>
 
@@ -330,13 +339,26 @@ $$Y=\dfrac{A-dr}{1-b}\Longleftrightarrow(1-b)Y+dr=A,\qquad kY-hr=q.$$
 在 $D=h(1-b)+dk>0$ 下联立得
 $$Y^*=\dfrac{hA+dq}{D},\qquad r^*=\dfrac{kA-(1-b)q}{D},\qquad D=h(1-b)+dk.$$
 
-::: tip 例题 · IS-LM 联立求均衡
+<div class="study-case">
+
+**例题 · IS-LM 联立求均衡**
+
 设 $a=100,I_{0}=100,b=0.8,d=50,k=0.5,h=100,q=140$（$r$ 按百分数数值计）。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 IS：$Y=\dfrac{200-50r}{0.2}=1000-250r$；LM：$0.5Y-100r=140\Rightarrow Y=280+200r$。
+
 $1000-250r=280+200r\Rightarrow r^*=\dfrac{72}{45}=1.6$，$Y^*=280+200\times1.6=600$。
+
 代回：IS $600=1000-250\times1.6$；LM $0.5\times600-100\times1.6=300-160=140$ ✓。
+
 通式复核：$D=100\times0.2+50\times0.5=45$，$Y^*=\dfrac{100\times200+50\times140}{45}=600$，$r^*=\dfrac{0.5\times200-0.2\times140}{45}=1.6$。
-:::
+
+</details>
+
+</div>
 
 | 冲击 | Y | r |
 | --- | --- | --- |
@@ -344,15 +366,30 @@ $1000-250r=280+200r\Rightarrow r^*=\dfrac{72}{45}=1.6$，$Y^*=280+200\times1.6=6
 | LM 右移（扩张货币） | ↑ | ↓ |
 | 两者同时右移 | 大幅 ↑ | 不确定 |
 
-::: tip 工作例题 · IS-LM 联立求均衡（自洽验算）
+<div class="study-case">
+
+**例题 · IS-LM 联立求均衡（自洽验算）**
+
 设 $C=100+0.8Y_d$，$Y_d=Y-T$，$T=50$；$I=150-10r$（$r$ 以百分数计）；$G=100$；货币需求 $L=0.2Y-10r$，实际货币供给 $M/P=200$。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 **IS**：$Y=C+I+G=100+0.8(Y-50)+150-10r+100=310+0.8Y-10r$
+
 $\Rightarrow 0.2Y=310-10r \Rightarrow Y=1550-50r$。
+
 **LM**：$0.2Y-10r=200 \Rightarrow Y=1000+50r$。
+
 **联立**：$1550-50r=1000+50r \Rightarrow 550=100r \Rightarrow r=5.5$，$Y=1000+50\times5.5=1275$。
+
 **验算**：$C=100+0.8(1275-50)=1080$；$I=150-10\times5.5=95$；$C+I+G=1080+95+100=1275=Y$ ✓；$L=0.2\times1275-10\times5.5=255-55=200=M/P$ ✓。
+
 **提示**：简单乘数 $k=1/(1-0.8)=5$ 只适用于利率不变的收入-支出模型；IS-LM 中政府支出增加会抬高 $r$、挤出部分投资，故实际 $\Delta Y<5\Delta G$。
-:::
+
+</details>
+
+</div>
 
 
 ### 4.4 政策效果分析（★ 图形必考）
@@ -643,12 +680,24 @@ $$\Delta k= s \cdot f(k)-(n+ \delta) \cdot k$$
 
 **黄金律（稳态人均消费最大）**：$c= f(k)-(n+ \delta)k$，最大化条件 $f'(k_{gold})= n+ \delta$，即 $MPK= n+ \delta$（有技术进步时为 $n+ g+ \delta$）。若稳态资本超过黄金律水平，则存在**动态无效率**（储蓄过多、消费反而更少）。
 
-::: tip 例题 · 索洛稳态与黄金律
+<div class="study-case">
+
+**例题 · 索洛稳态与黄金律**
+
 设 $f(k)=\sqrt{k}$，$s=0.3$，$n=0.02$，$\delta=0.08$（无技术进步）。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 稳态条件 $0.3\sqrt{k^*}=0.1k^*\Rightarrow \sqrt{k^*}=3\Rightarrow k^*=9$，故 $y^*=3$、$c^*=3-0.1\times9=2.1$；验算 $\Delta k=0.3\times3-0.1\times9=0$。
+
 黄金律条件 $f'(k)=\dfrac{1}{2\sqrt{k}}=n+\delta=0.1\Rightarrow k_{gold}=25$、$y_{gold}=5$、$c_{gold}=5-0.1\times25=2.5$。
+
 对应储蓄率 $s_{gold}=\dfrac{(n+\delta)k_{gold}}{f(k_{gold})}=\dfrac{0.1\times25}{5}=0.5$；当前 $k^*=9<25$，故在达到黄金律之前提高储蓄率可提高稳态人均消费，但长期人均增长率仍为 0。
-:::
+
+</details>
+
+</div>
 
 > 资料勘误（原框架前后矛盾，此处已修正）：
 > 1. 原框架在「引入技术进步」处同时写了「稳态时 $\text{人均产出增长率}=0$」和「$\text{人均产出增长率}=g$」，二者矛盾。**正确的是**：无技术进步时，稳态$\text{人均产出增长率}=0$、$\text{总产出增长率}=n$；引入劳动增进型技术进步（$Y=F(K,AL)$，$A$ 以 $g$ 增长）后，稳态$\text{单位有效劳动产出增长率}=0$、$\text{人均产出增长率}=g$、$\text{总产出增长率}=n+g$。人均生活水平持续提高的**唯一源泉是技术进步**。

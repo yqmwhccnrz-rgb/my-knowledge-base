@@ -87,8 +87,15 @@ summary: "计算机组成与系统结构 全面详解笔记，共 9 章：计算
 
 **性能三要素**：指令数 $IC$（编译器与 ISA）、$CPI$（微体系结构）、时钟周期 $T$（工艺与流水线深度）。三者相互制约——提高主频可能增大 $CPI$，减少指令数可能增大 $CPI$。
 
-::: tip 工作示例 · CPU 时间（教材习题风格）
+<div class="study-case">
+
+**例题 · CPU 时间（教材习题风格）**
+
 某机器主频 `4 GHz`，程序 P 的指令数 $8 \times 10^{9}$ 条，平均 $CPI=1.25$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{CPU} \; \text{时间} \; = IC \times \frac{CPI}{f}= 8 \times 10^{9} \times \frac{1.25}{4 \times 10^{9}}= \frac{10 \times 10^{9}}{4 \times 10^{9}}= 2.5 s \\
@@ -96,19 +103,35 @@ $$
 &\text{若改用优化编译使指令数降为} \; 7 \times 10^{9} \; \text{但} \; \text{CPI} \; \text{升到} \; 1.5 \to \; \text{时间} \; = \frac{10.5 \times 10^{9}}{4 \times 10^{9}}= 2.625 s \; \text{（反而变慢）}
 \end{aligned}
 $$
-结论：不能只看主频或单一指标，必须综合 $IC \times \dfrac{CPI}{f}$。
-:::
 
-::: tip 工作示例 · 加权 CPI 与两台机器比较
+**结论**　不能只看主频或单一指标，必须综合 $IC \times \dfrac{CPI}{f}$。
+
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · 加权 CPI 与两台机器比较**
+
 程序在某机器上 50% ALU 指令（$CPI=1$）、20% Load（$CPI=5$）、20% Store（$CPI=5$）、10% 分支（$CPI=3$）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 CPI= 0.5 \times 1+ 0.2 \times 5+ 0.2 \times 5+ 0.1 \times 3= 0.5+ 1+ 1+ 0.3= 2.8
 $$
+
 又设 M1 主频 1 GHz、$CPI=4$；M2 主频 1.2 GHz、$CPI=2$，同一程序指令数相同：
+
 $$
 \text{M1} \; \text{时间} \; = \frac{IC \times 4}{1 \times 10^{9}}= 4IC ns \; \text{；M2} \; \text{时间} \; = \frac{IC \times 2}{1.2 \times 10^{9}} \approx 1.67IC ns \to M2 \; \text{约快} \; \text{2.4} \; \text{倍}
 $$
-:::
+
+</details>
+
+</div>
 
 #### 1.5.2 Amdahl 定律与加速比
 
@@ -117,15 +140,26 @@ $$
 $$
 其中 $F$ 是被改进部分在**原总时间**中所占比例，$S_{\text{局部}}$ 是该部分自身的加速倍数。
 
-::: tip 工作示例 · Amdahl 定律
+<div class="study-case">
+
+**例题 · Amdahl 定律**
+
 某程序中浮点运算占执行时间的 `40%`，若把浮点部件加速 `10` 倍：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 S= \frac{1}{(1- 0.4)+ \frac{0.4}{10}}= \frac{1}{0.6+ 0.04}= \frac{1}{0.64} \approx 1.5625
 $$
+
 即使把浮点部件加速到无穷大（$\dfrac{0.4}{\infty} \to 0$），整体加速比上限也只有 $\dfrac{1}{0.6} \approx 1.67$。**结论：优化必须针对占比最大的部分**；"只优化一小块代码"收益有限。
 
 对比 **Gustafson 定律**：若问题规模随处理器数增大（保持并行时间不变），可扩展加速比 $S= p- \alpha(p- 1)$，其中 $\alpha$ 为串行占比；它说明扩大问题规模时并行仍有价值。
-:::
+
+</details>
+
+</div>
 
 #### 1.5.3 基准程序与 MIPS 陷阱
 
@@ -257,8 +291,15 @@ Amdahl 的 $f$ 是**单机**上的串行时间占比，Gustafson 的 $s$ 是**�
 | $E=255, M=0$ | $\pm\infty$ |
 | $E= 255, M \ne 0$ | **NaN**（非数，如 $0/0$、$\sqrt{-1}$） |
 
-::: tip 工作示例 · 十进制转 IEEE 754 单精度
+<div class="study-case">
+
+**例题 · 十进制转 IEEE 754 单精度**
+
 把 $- 12.75$ 编码为 32 位浮点：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
 ① 转二进制：12.75 = 1100.11₂ = 1.10011₂ × 2³
 ② 符号 S = 1（负数）
@@ -267,8 +308,12 @@ Amdahl 的 $f$ 是**单机**上的串行时间占比，Gustafson 的 $s$ 是**�
 ⑤ 拼接：1 | 10000010 | 10011000000000000000000
         = 1100 0001 0100 1100 0000 0000 0000 0000 = 0xC14C0000
 ```
+
 反向：`0x41200000` → `S=0, E=130→指数3, M=010…0 → 1.01₂ × 2³ = 1.25×8 = 10.0`。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 浮点数
 - **浮点运算不满足结合律**：`(a+b)+c` 与 `a+(b+c)` 可能不同，因为对阶右移会丢失低位。
@@ -299,13 +344,24 @@ Amdahl 的 $f$ 是**单机**上的串行时间占比，Gustafson 的 $s$ 是**�
 | **海明码** | 多重奇偶校验，校验位放在 $2^{i}$ 位置 | 可**纠 1 位错 / 检 2 位错**（SEC-DED 加总校验位） |
 | CRC | 模 2 除法生成冗余码 | 检多位突发错，用于磁盘、网络 |
 
-::: tip 工作示例 · 海明码校验位数
+<div class="study-case">
+
+**例题 · 海明码校验位数**
+
 数据 `n = 8` 位，需校验位 k 满足 $2^{k} \ge n+ k+ 1$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \text{k=3: } 2^{3}=8 < 8+3+1=12 \; \text{不满足；k=4: } 2^{4}=16 \ge 8+4+1=13 \checkmark \; \to \; \text{需} \; \text{4} \; \text{位校验位，总} \; \text{12} \; \text{位}
 $$
+
 校验位放在第 `1, 2, 4, 8` 位；接收端由各校验组重算得到"指错字"，其值就是出错位的位置（全 0 表示无错）。主存常用 **ECC（SEC-DED）** 内存，能纠 1 位、检 2 位错。
-:::
+
+</details>
+
+</div>
 
 ### 2.7 编码细节与现代浮点格式
 
@@ -396,8 +452,15 @@ $$
 | **补码一位乘法（Booth）** | 乘数末位补一个 0，按相邻两位 `y_i y_(i+1)` 判断：`00/11` 只右移；`01` 加 `[X]补`；`10` 减 `[X]补`；最后一步不右移 | 直接对补码运算、对连续 1 有压缩效果，适合有符号数 |
 | 快速乘法器 | 阵列乘法器（并行产生所有部分积）、Wallace 树压缩、Booth 编码 + 进位保留加法器 | 面积大但一周期或数周期出结果 |
 
-::: tip 工作示例 · 原码一位乘法
+<div class="study-case">
+
+**例题 · 原码一位乘法**
+
 `X = 0.1101`（13/16），`Y = 0.1011`（11/16），求 $X \times Y$（符号均为 0）。取双符号位部分积 P 初值 `00.0000`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{y3(} \; \text{最低位} \; \text{)=1 → P += 00.1101 = 00.1101 →} \; \text{右移} \; \text{1} \; \text{位} \; \text{= 00.0110 1} \\
@@ -408,10 +471,20 @@ $$
 &\text{验证：} \; \frac{13}{16} \times \frac{11}{16}= \frac{143}{256} \checkmark
 \end{aligned}
 $$
-:::
 
-::: tip 工作示例 · Booth 规则速记
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · Booth 规则速记**
+
 设乘数低位补 $y_{- 1}= 0$，逐位比较 $(y_{i}, y_{i- 1})$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{00、11} \to \; \text{部分积不变，仅算术右移} \; \text{1} \; \text{位} \\
@@ -419,8 +492,12 @@ $$
 &10 \to \; \text{部分积} \; +[- X] \; \text{补，再右移}
 \end{aligned}
 $$
+
 最后一步只运算不右移；n 位乘数做 n 次判断、n−1 次移位，结果为 2n 位补码。
-:::
+
+</details>
+
+</div>
 
 ### 3.4 定点数除法运算（★★）
 
@@ -439,8 +516,15 @@ $$
 
 **浮点乘除**：阶码相加/相减（并修正 bias）、尾数相乘/相除，之后同样规格化、舍入、判溢出。
 
-::: tip 工作示例 · 需要右规的浮点加法
+<div class="study-case">
+
+**例题 · 需要右规的浮点加法**
+
 设 $X= 0.1101 \times 2^{2}$（= 3.25）、$Y= 0.1011 \times 2^{3}$（= 5.5），尾数用 4 位小数：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{(1)} \; \text{对阶：} \; \Delta E= 3- 2= 1 \; \text{，} \; \text{X} \; \text{尾数右移} \; \text{1} \; \text{位} \; \to 0.01101 \times 2^{3} \; \text{（保留保护位）} \\
@@ -451,7 +535,10 @@ $$
 &\text{(5)} \; \text{阶码} \; \text{4} \; \text{未溢出。注意：右规只可能右移} \; \text{1} \; \text{位，左规则可能移多位}
 \end{aligned}
 $$
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 浮点运算
 - 对阶永远是**小阶向大阶看齐**（尾数右移），不能反过来（左移会丢失高位有效数字）。
@@ -528,8 +615,15 @@ $$
 - **地址复用**：DRAM 用同一组引脚分两次送行地址（RAS）与列地址（CAS），减少引脚数；现代 SDRAM/DDR 用多 Bank 并行与突发传送提高带宽。
 - **主存与 CPU 连接**：地址线 → 译码/片选，数据线双向，控制线（读/写/片选/就绪）；扩展方式见下。
 
-::: tip 工作示例 · 存储器芯片扩展（必考）
+<div class="study-case">
+
+**例题 · 存储器芯片扩展（必考）**
+
 用 `1K × 4 位` 的 SRAM 芯片构成 `4K × 8 位` 主存：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{字扩展：} \; \frac{4K}{1K}= 4 \; \text{组；位扩展：} \; \frac{8}{4}= 2 \; \text{片} \; \text{/} \; \text{组} \; \to \; \text{共} \; 4 \times 2= 8 \; \text{片} \\
@@ -537,11 +631,22 @@ $$
 &\text{高} \; \text{2} \; \text{位经} \; \text{2-4} \; \text{译码器产生} \; \text{4} \; \text{个片选信号；每组} \; \text{2} \; \text{片分别接数据总线高} \; \text{4} \; \text{位} \; \text{/} \; \text{低} \; \text{4} \; \text{位}
 \end{aligned}
 $$
-一般公式：所需片数 = `(目标字数 / 芯片字数) × (目标字长 / 芯片字长)`。
-:::
 
-::: tip 工作示例 · DRAM 刷新安排
+一般公式：所需片数 = `(目标字数 / 芯片字数) × (目标字长 / 芯片字长)`。
+
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · DRAM 刷新安排**
+
 设 DRAM 内部 `128 行`、要求 `2 ms` 内全部刷新一遍，存取周期 $0.5 \mu s$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{异步刷新：每隔} \; \frac{2 ms}{128}= 15.625 \mu s \; \text{刷新一行（每次占用} \; \text{1} \; \text{个存取周期）} \\
@@ -549,7 +654,10 @@ $$
 &\text{分散刷新：每个存取周期都附带一次刷新，存取周期变为} \; 1 \mu s \; \text{，无死区但整体变慢}
 \end{aligned}
 $$
-:::
+
+</details>
+
+</div>
 
 #### 4.2.1 双端口存储器与多模块交叉存储器（★★★）
 
@@ -604,17 +712,33 @@ $$
 $$
 :::
 
-::: tip 工作示例 · 命中判断
+<div class="study-case">
+
+**例题 · 命中判断**
+
 访问地址 `0x1234 5678`（32 位），上例直接映射：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
 块内偏移 = 低 7 位；行号 = 接下来的 9 位；Tag = 高 16 位
 取出该行的 Tag 与有效位比较：有效位=1 且 Tag 相同 → 命中，按块内偏移取数
 否则缺失，从主存调入该地址所在的整块（128 B）到该行
 ```
-:::
 
-::: tip 工作示例 · 直接映射逐访问验算（4 行、每行 4 B）
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · 直接映射逐访问验算（4 行、每行 4 B）**
+
 主存按字节编址、地址 8 位，Cache 初始全无效。块内偏移 2 位、行号 2 位、Tag 4 位，行号 = 块号 mod 4。访问序列为 `00,04,08,0C,00,04,08,0C,10,14,18,1C,10,14,18,1C`（均为十六进制字节地址）。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 | 访问 | 地址 | 块号 | 行号 | Tag | 结果 | 替换后该行 Tag |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -636,7 +760,10 @@ $$
 | 16 | `1C` | 7 | 3 | 1 | 命中 | 1 |
 
 验算：缺失 8 次、命中 8 次，命中率 $\dfrac{8}{16}=50\%$；最终 0~3 行分别缓存块 4~7，Tag 均为 1。若命中耗时 1 周期、缺失总耗时 10 周期，则 $AMAT=0.5\times1+0.5\times10=5.5$ 周期。
-:::
+
+</details>
+
+</div>
 
 #### 4.4.2 替换算法、写策略与一致性
 
@@ -666,8 +793,15 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作示例 · AMAT 与 CPI 综合（必考）
+<div class="study-case">
+
+**例题 · AMAT 与 CPI 综合（必考）**
+
 设理想 `CPI = 2`，指令 Cache 缺失率 `2%`，数据 Cache 缺失率 `5%`，访存指令占全部指令 `30%`，缺失代价均为 `100` 个时钟周期：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{每条指令的指令缺失停顿} \; = 2\% \times 100= 2 \; \text{周期} \\
@@ -676,11 +810,16 @@ $$
 &\text{若把缺失代价降到} \; 50 \to \; \text{实际} \; \text{CPI = 2 + 1 + 0.75 = 3.75}
 \end{aligned}
 $$
+
 另：L1 命中 `1 ns`、L1 缺失率 `5%`、L2 命中 `10 ns`、L2 缺失率 `20%`、主存 `100 ns`：
+
 $$
 AMAT= 1+ 0.05 \times(10+ 0.20 \times 100)= 1+ 0.05 \times 30= 2.5 ns
 $$
-:::
+
+</details>
+
+</div>
 
 ### 4.5 虚拟存储器（★★★）
 
@@ -709,8 +848,15 @@ $$
 缺页率 p 与分配给进程的**驻留集**大小强相关；p 过高引发 **抖动（thrashing）**——CPU 大部分时间花在换页上。
 :::
 
-::: tip 工作示例 · 页表容量与地址变换
+<div class="study-case">
+
+**例题 · 页表容量与地址变换**
+
 `32 位`虚拟地址、页大小 `4 KB`、物理内存 `256 MB`、PTE `4 B`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{页内偏移} \; = \log_{2}4096= 12 bit \; \text{；} \; VPN= 32- 12= 20 bit \; \text{；} \; PFN= 28- 12= 16 bit \\
@@ -719,18 +865,32 @@ $$
 &VA= 0x12345678 \to VPN= 0x12345 \; \text{，} \; \text{offset = 0x678} \; \text{；若} \; PFN= 0xABCD \to PA= 0xABCD678
 \end{aligned}
 $$
-:::
 
-::: tip 工作示例 · 有效访问时间（含缺页）
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · 有效访问时间（含缺页）**
+
 设串行查找 TLB 耗时 10 ns，查一级页表和读目标数据各需 100 ns。无缺页时 TLB 命中率为 98%。缺页概率为 $p=0.001$，发生缺页时从访问开始到重试完成共耗时 10 ms。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &T_{\text{无缺页}}=0.98(10+100)+0.02(10+100+100)=112\,\mathrm{ns}\\
 &EAT=(1-p)\times112\,\mathrm{ns}+p\times10\,\mathrm{ms}=10.111888\,\mu\mathrm{s}
 \end{aligned}
 $$
+
 TLB 命中只省去查页表的时间，仍需读取数据。若只问地址转换，才是 12 ns。缺页率必须极低，否则磁盘访问会吞掉所有 CPU 性能——这靠程序局部性、合理的页面置换（LRU/Clock）与足够的驻留集保证。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 虚存 vs Cache
 | | Cache | 虚拟存储器 |
@@ -765,8 +925,15 @@ TLB 命中只省去查页表的时间，仍需读取数据。若只问地址转�
 | 页表 | x86-64 常用 4~5 级页表、**大页 2 MB/1 GB** 降低 TLB 压力、**ASID/PCID** 避免上下文切换时全刷 TLB、页表遍历缓存 |
 | 安全 | 页表隔离（KPTI）、地址空间布局随机化 ASLR、推测执行侧信道（Meltdown/Spectre）与缓存计时攻击 |
 
-::: tip 工作示例 · 多级 Cache 综合
+<div class="study-case">
+
+**例题 · 多级 Cache 综合**
+
 理想 CPI = 1.5，L1 命中时间 1 周期、L1 缺失率 8%，L2 命中时间 10 周期、L2 缺失率（相对 L1 缺失）25%，主存缺失代价 120 周期，访存指令占 35%：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{L1} \; \text{缺失代价} \; = 10+ 0.25 \times 120= 40 \; \text{周期} \\
@@ -775,7 +942,10 @@ $$
 &\text{实际} \; CPI \approx 1.5+ 4.32= 5.82 \to \; \text{存储层次是性能瓶颈，优化数据布局} \; \text{/} \; \text{局部性收益最大}
 \end{aligned}
 $$
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 存储层次
 - `AMAT = 命中时间 + 缺失率 × 缺失代价`，**命中时间始终要算**，不能只算缺失部分。
@@ -810,8 +980,15 @@ $$
 
 **思想**：地址码字段多的指令（如三地址）用**短操作码**，地址码少的指令用**长操作码**；用若干"扩展标志"编码串接，从而在固定字长内获得更多指令条数。原则：**使用频度高的指令分配短操作码**（类似 Huffman 编码思想）。
 
-::: tip 工作示例 · 扩展操作码经典演算
+<div class="study-case">
+
+**例题 · 扩展操作码经典演算**
+
 指令字长 `16 位`、每个地址码 `4 位`。若三地址指令 `15` 条、二地址 `15` 条、一地址 `15` 条，零地址最多多少条？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
 ① 三地址格式：OP(4) | A1(4) | A2(4) | A3(4)。OP 共 16 种，用 15 种（0000~1110），
    留下 1111 作为「扩展标志」，表示该指令格式不是三地址
@@ -819,8 +996,12 @@ $$
 ③ 一地址：1111 1111 | OP''(4) | A1(4)。OP'' 用 15 种，留 1111 1111 1111
 ④ 零地址：1111 1111 1111 | OP'''(4) → 2⁴ = 16 条
 ```
+
 若一地址只用 14 条，则多留一个扩展前缀，零地址可增至 $2 \times 16= 32$ 条 —— 每少用一条短格式指令，可多换得 `2^剩余地址码位数` 条长格式指令。
-:::
+
+</details>
+
+</div>
 
 ### 5.2 寻址方式（★★★）
 
@@ -992,8 +1173,15 @@ CPU 四大功能：**指令控制**（按程序顺序取指、控制指令流向
 
 控制器本质是**组合逻辑**：输入 `op`（+ `funct`），输出上述控制信号；因此单周期 CPU 不需要状态机（无"当前处于第几拍"的概念）。
 
-::: tip 工作示例 · 时钟周期由最慢指令决定
+<div class="study-case">
+
+**例题 · 时钟周期由最慢指令决定**
+
 设各部件延迟：PC 读出 `2 ns`、指令存储器 `8 ns`、译码与控制 `3 ns`、寄存器堆读 `5 ns`、ALU `8 ns`、数据存储器 `10 ns`、寄存器堆写 `5 ns`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{lw} \; \text{路径} \; = 2+ 8+ 3+ 5+ 8+ 10+ 5= 41 ns \to \; \text{时钟周期至少} \; \text{41 ns} \; \text{（主频} \; \le \; \text{约} \; \text{24 MHz} \; \text{）} \\
@@ -1001,8 +1189,12 @@ $$
 &beq \approx 2+ 8+ 3+ 5+ 8= 26 ns \to \; \text{浪费更多}
 \end{aligned}
 $$
-结论：单周期设计硬件简单、CPI=1，但**所有指令都被最慢者拖慢**；这正是引入多周期与流水线的动机。
-:::
+
+**结论**　单周期设计硬件简单、CPI=1，但**所有指令都被最慢者拖慢**；这正是引入多周期与流水线的动机。
+
+</details>
+
+</div>
 
 ::: danger 易错 · 单周期
 - 单周期 CPU 必须**分离的指令存储器与数据存储器**（或双端口），否则 IF 与 MEM 在同一周期内争用同一部件，产生结构冒险。
@@ -1044,15 +1236,25 @@ $$
 - **字段间接编码 / 混合编码**：进一步压缩，但需额外译码级。
 **微地址形成**：`下地址字段` 显式给出、或由 `OP` 经映射逻辑得到微程序入口、或由状态标志（如 Zero）分支选择。
 
-::: tip 工作示例 · 微程序条数与控存容量
+<div class="study-case">
+
+**例题 · 微程序条数与控存容量**
+
 某机器有 `64` 条机器指令，每条平均 `4` 条微指令，微指令字长 `32 bit`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{微指令总数} \; = 64 \times 4= 256 \; \text{条} \; \to \; \text{需} \; \text{8} \; \text{位微地址} \\
 &\text{控存容量} \; = 256 \times 32 bit= 8192 bit= 1 KB
 \end{aligned}
 $$
-:::
+
+</details>
+
+</div>
 
 ### 6.6 异常与中断处理（★★★）
 
@@ -1089,8 +1291,15 @@ $$
 | **推测执行** | 在预测路径上提前执行；预测失败则冲刷并回滚（也是 Meltdown/Spectre 的根源） |
 | **多核与同时多线程 SMT** | 一个物理核上共享执行资源、呈现多个逻辑处理器 |
 
-::: tip 工作示例 · 多周期 CPI
+<div class="study-case">
+
+**例题 · 多周期 CPI**
+
 某程序指令混合：`40%` ALU（4 周期）、`25%` lw（5 周期）、`15%` sw（4 周期）、`20%` beq（3 周期）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{平均} \; CPI= 0.40 \times 4+ 0.25 \times 5+ 0.15 \times 4+ 0.20 \times 3= 1.6+ 1.25+ 0.6+ 0.6= 4.05 \\
@@ -1099,8 +1308,12 @@ $$
 &\text{把周期再降到} \; 8 ns \to 32.4 IC \; \text{，才体现出多周期优势}
 \end{aligned}
 $$
+
 说明：多周期必须让**时钟周期显著缩短**（各阶段延迟尽量均衡）才有收益。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · CPU 设计
 - 单周期控制器是组合逻辑、无状态；多周期控制器必须有**状态机**与暂存寄存器。
@@ -1135,8 +1348,15 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作示例 · 理想加速比
+<div class="study-case">
+
+**例题 · 理想加速比**
+
 `k = 5`、`n = 100` 条指令、每段 `1 ns`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &T_{\text{非}} = 100 \times 5 \times 1= 500\,\text{ns} \\
@@ -1144,7 +1364,9 @@ $$
 &S= \frac{500}{104} \approx 4.81 \; \text{（理论上限} \; \text{5} \; \text{，} \; \text{n} \; \text{越大越接近）}
 \end{aligned}
 $$
+
 若各段时间不等：`IF 2 / ID 1 / EX 2 / MEM 2 / WB 1 ns`，锁存器开销 `0.5 ns`：
+
 $$
 \begin{aligned}
 &\text{时钟周期} \; \text{= max(} \; \text{各段} \; \text{) +} \; \text{锁存} \; \text{= 2 + 0.5 = 2.5 ns} \\
@@ -1152,8 +1374,12 @@ $$
 &\text{流水} \; =(5+ 100- 1) \times 2.5= 260 ns \to S \approx 3.08
 \end{aligned}
 $$
-结论：各段不均衡 + 寄存器开销 + 冒险停顿使实际加速比明显低于段数 k；单纯增加段数（超流水线）会因锁存开销与冒险惩罚而收益递减。
-:::
+
+**结论**　各段不均衡 + 寄存器开销 + 冒险停顿使实际加速比明显低于段数 k；单纯增加段数（超流水线）会因锁存开销与冒险惩罚而收益递减。
+
+</details>
+
+</div>
 
 ### 7.3 流水线冒险（★★★）
 
@@ -1182,8 +1408,15 @@ I2 的 EX 需要新 `$t0`，而 I1 的结果在 EX 结束时已算出（写回�
 - **Load-Use 情形**（`lw $t0, 0($t1)` 紧跟使用 `$t0` 的指令）：数据要到 MEM 结束才可用，转发后仍需 **1 个停顿**，编译器可插入无关指令填充该槽。
 :::
 
-::: tip 工作示例 · 五级流水线数据冒险完整手算
+<div class="study-case">
+
+**例题 · 五级流水线数据冒险完整手算**
+
 单发射、按序执行，寄存器堆前半拍写/后半拍读，支持 EX/MEM → EX 转发：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
 I1: add  $t0,$t1,$t2
 I2: sub  $t3,$t0,$t4
@@ -1192,6 +1425,7 @@ I4: and  $t7,$t5,$t8
 I5: or   $t9,$t7,$t8
 I6: addi $s0,$s0,1
 ```
+
 I2 依赖 I1、I5 依赖 I4，均可用转发消除停顿；I4 紧跟 I3 的 load，存在 Load-Use，停 1 拍。
 
 | 周期 | IF | ID | EX | MEM | WB |
@@ -1209,10 +1443,20 @@ I2 依赖 I1、I5 依赖 I4，均可用转发消除停顿；I4 紧跟 I3 的 loa
 | 11 | — | — | — | — | I6 |
 
 验算：6 条指令理想需 $5+6-1=10$ 拍；仅新增 1 个 Load-Use 气泡，总计 **11 拍**。I1 的结果在 EX 末产生并于下一拍转发给 I2，I4 同理转发给 I5，因此没有额外停顿。
-:::
 
-::: tip 工作示例 · 分支预测对 CPI 的影响
+</details>
+
+</div>
+
+<div class="study-case">
+
+**例题 · 分支预测对 CPI 的影响**
+
 设分支指令占 `20%`、预测准确率 `90%`、预测失败惩罚 `3` 个时钟周期：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{平均控制停顿} \; = 0.20 \times(1- 0.90) \times 3= 0.06 \; \text{周期} \; \text{/} \; \text{指令} \\
@@ -1220,8 +1464,12 @@ $$
 &\text{若准确率降到} \; 70\% \to \; \text{停顿} \; = 0.20 \times 0.30 \times 3= 0.18 \to CPI= 1.18
 \end{aligned}
 $$
+
 在深流水线（如教材提到的 Pentium 4 达 20+ 级）中失败惩罚可达十几~几十周期，**分支预测准确率的权重极大**。
-:::
+
+</details>
+
+</div>
 
 ### 7.4 高级流水线技术（★★）
 
@@ -1246,8 +1494,15 @@ $$
 \end{aligned}
 $$
 
-::: tip 工作示例 · 综合 CPI
+<div class="study-case">
+
+**例题 · 综合 CPI**
+
 某 5 级流水线：理想 CPI = 1；`lw` 占 25%，其中 `Load-Use` 冲突占 `lw` 的 40%（每次停顿 1 拍）；分支占 15%，预测失败率 20%（惩罚 3 拍）；指令 Cache 缺失率 2%（缺失代价 20 拍）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{Load-Use} \; \text{停顿} \; = 0.25 \times 0.40 \times 1= 0.10 \; \text{周期} \; \text{/} \; \text{指令} \\
@@ -1256,8 +1511,12 @@ $$
 &\text{实际} \; \text{CPI = 1 + 0.10 + 0.09 + 0.40 = 1.59}
 \end{aligned}
 $$
+
 可见存储缺失往往比冒险更贵，呼应第 4 章的 AMAT 分析。
-:::
+
+</details>
+
+</div>
 
 #### 7.5.2 设计约束清单
 
@@ -1317,8 +1576,15 @@ $$
 \text{总线带宽} \; \left(\frac{B}{s}\right)= \; \text{总线宽度} \; \frac{bit}{8} \times \; \text{总线工作频率} \; (Hz) \times \; \text{每周期传送次数}
 $$
 
-::: tip 工作示例 · 总线带宽
+<div class="study-case">
+
+**例题 · 总线带宽**
+
 同步总线宽 `64 bit`、频率 `100 MHz`、每周期传 1 次：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{带宽} \; = \frac{64}{8} \times 100 \times 10^{6}= 8 \times \frac{10^{8} B}{s}= \frac{800 MB}{s} \\
@@ -1326,8 +1592,12 @@ $$
 &\text{若改为} \; \text{32 bit} \; \text{、} \; \text{200 MHz} \; \text{、每周期} \; \text{2} \; \text{次} \; \to 4 \times 2 \times 200 \times 10^{6}= \frac{1.6 GB}{s} \; \text{（同等带宽的不同组合）}
 \end{aligned}
 $$
+
 一次总线事务若要传 `128 B` 数据，64 bit 总线需 $\dfrac{128}{8}= 16$ 个数据周期；若每个事务还有 1 个地址周期，则**有效带宽** = `128 B / (17 周期 × 10 ns) ≈ 753 MB/s`，低于理论峰值。
-:::
+
+</details>
+
+</div>
 
 ### 8.4 总线接口单元与总线标准（★★）
 
@@ -1351,16 +1621,27 @@ $$
 
 ### 8.5 带宽、裁决与事务综合例题
 
-::: tip 工作示例 · 多主设备争用
+<div class="study-case">
+
+**例题 · 多主设备争用**
+
 设总线上有 CPU 与一个 DMA 控制器，总线周期 `20 ns`，一次 DMA 传送 `1 KB`（每次占 4 B 数据 + 1 周期地址开销）：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{数据周期数} \; = \frac{1024}{4}= 256 \; \text{；总占用} \; \approx 256 \times 2= 512 \; \text{周期（若每次都含地址期）} \\
 &\text{占用时间} \; \approx 512 \times 20 ns= 10.24 \mu s \; \text{；期间} \; \text{CPU} \; \text{若需访存，只能靠周期窃取} \; \text{/} \; \text{等待}
 \end{aligned}
 $$
+
 可见 DMA 虽减少 CPU 干预，但仍与 CPU **争用总线与主存带宽**；这是"周期窃取"名称的由来。
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · 总线
 - 总线带宽公式中的"宽度"是**数据线位数**；地址线宽度决定的是寻址空间，不能代入带宽公式。
@@ -1393,8 +1674,15 @@ $$
 - 结构：盘片 → 磁道（同心圆）→ **扇区**（传统 512 B，现代 4 KB）→ 柱面（各盘面同一半径的磁道集合）；寻址用 `柱面号 | 盘面号（磁头）| 扇区号`。
 - 存取时间 = 寻道时间 + 旋转延迟 + 传输时间 + 控制器开销。
 
-::: tip 工作示例 · 磁盘平均存取时间
+<div class="study-case">
+
+**例题 · 磁盘平均存取时间**
+
 磁盘 `7200 rpm`、平均寻道 `8 ms`、持续传输率 `100 MB/s`、读一个 `4 KB` 块：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{平均旋转延迟} \; = \frac{\frac{60 s}{7200}}{2}= 4.167 ms \; \text{（平均转半圈）} \\
@@ -1402,8 +1690,12 @@ $$
 &\text{总存取时间} \; \approx 8+ 4.167+ 0.041+ \; \text{控制器开销} \; \approx 12.2 ms
 \end{aligned}
 $$
+
 对比主存约 `50~100 ns`、SSD 约 $50 \sim 100 \mu s$ —— 机械盘的**毫秒级**延迟主要来自机械运动，因此 OS 要做电梯调度、预读与页缓存来减少寻道次数。
-:::
+
+</details>
+
+</div>
 
 #### 9.2.2 RAID（廉价磁盘冗余阵列）
 
@@ -1453,16 +1745,27 @@ $$
 
 - **通道三种类型**：字节多路通道（多台低速设备按字节交叉传送）、数组多路通道（多台设备按数据块交叉传送）、选择通道（一段时间内独占方式为一个高速设备服务）。
 
-::: tip 工作示例 · 中断方式 vs DMA 的 CPU 开销
+<div class="study-case">
+
+**例题 · 中断方式 vs DMA 的 CPU 开销**
+
 某设备以 `100 KB/s` 输入，每次中断传送 `1 B`、中断服务开销 $10 \mu s$：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{中断频率} \; = 100 \times 10^{3} \; \text{次} \; s \to CPU \; \text{开销} \; = 100 \times 10^{3} \times 10 \mu s= \frac{1 s}{s} \to CPU \; \text{完全被占满！} \\
 &\text{改用} \; \text{DMA} \; \text{：每} \; \text{`1 KB`} \; \text{块中断一次} \; \to \; \text{中断次数} \; \text{= 100} \; \text{次} \; s \to \; \text{开销仅} \; \text{1 ms/s} \; \text{（} \; \text{0.1\%} \; \text{）}
 \end{aligned}
 $$
+
 这正是高速设备必须用 DMA、且还可在设备侧加缓冲的原因；现代网卡更进一步用**中断合并**与轮询（NAPI/io_uring）减少中断风暴。
-:::
+
+</details>
+
+</div>
 
 ### 9.5 中断处理的完整过程（★★★）
 
@@ -1491,8 +1794,15 @@ $$
 $$
 CPU 与 DMAC 分时使用主存的三种方式：停止 CPU 访存（成组传送，CPU 暂停）、**周期窃取**（DMA 使用空闲总线周期，最常用）、交替分时（按固定时隙划分，无需申请）。
 
-::: tip 工作示例 · DMA 传送时间
+<div class="study-case">
+
+**例题 · DMA 传送时间**
+
 DMA 传 `1 MB`、总线带宽 `100 MB/s`、预处理 `100` 周期、后处理中断 `200` 周期，CPU 主频 `1 GHz`：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{数据传送} \; = \dfrac{1 MB}{100 MB/s}= 10 ms \\
@@ -1500,7 +1810,10 @@ $$
 &\text{CPU} \; \text{占用率} \; \approx \frac{0.3 \mu s}{10 ms} \approx 0.003\% \; \text{（几乎可忽略，但总线} \; \text{/} \; \text{主存带宽被占用} \; \text{10 ms} \; \text{）}
 \end{aligned}
 $$
-:::
+
+</details>
+
+</div>
 
 ::: danger 易错 · I/O 与中断
 - 中断方式虽然让 CPU 不必轮询，但**每个字节/字仍要经 CPU 中转**；DMA 才是"数据不经过 CPU"。
@@ -1541,6 +1854,9 @@ $$
 
 **题目**：程序 P 在机器 M（主频 `2 GHz`）上执行需 `10 s`，共执行 $2 \times 10^{10}$ 条指令。编译器优化后指令数降为 $1.6 \times 10^{10}$，但 CPI 由 `1.0` 升为 `1.2`。① 求优化前后 CPI 与主频验证；② 判断优化是否划算；③ 若其中某模块原占总时间 `30%`、被加速 5 倍，求整体加速比。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \begin{aligned}
 &\text{(1)} \; \text{优化前：} \; \text{CPU} \; \text{时间} \; = IC \times \frac{CPI}{f} \to 2 \times 10^{10} \times \frac{1.0}{2 \times 10^{9}}= 10 s \checkmark \; \text{（与题给一致）} \\
@@ -1551,9 +1867,14 @@ $$
 \end{aligned}
 $$
 
+</details>
+
 ### 综合题 2 · 数据表示双向转换
 
 **题目**：① 求 $- 37$ 的 8 位原/反/补/移码；② 把 $- 37.25$ 编码为 IEEE 754 单精度并写成十六进制；③ 数据 16 位要配几位海明校验位。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1567,9 +1888,14 @@ $$
 \end{aligned}
 $$
 
+</details>
+
 ### 综合题 3 · 运算与溢出
 
 **题目**：8 位补码下计算 `100 + 40` 与 $- 100- 40$，判断是否溢出并写出结果；再用 Booth 规则说明 $X=- 3, Y=+5$ 的乘积符号与数值。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1583,9 +1909,14 @@ $$
 \end{aligned}
 $$
 
+</details>
+
 ### 综合题 4 · 存储系统联合计算
 
 **题目**：主存按字节编址、32 位地址；用 `1M×8 位` 芯片构成 `4M×32 位` 主存；Cache 容量 `64 KB`、块 `128 B`、**4 路组相联**；L1 命中 `1 ns`、缺失率 `5%`、L2 命中 `10 ns`、L2 局部缺失率 `20%`、主存 `100 ns`。求：① 芯片数与地址分配；② Cache 组数、Tag 位数；③ AMAT；④ 若理想 CPI=2、缺失代价折算 100 周期、访存指令占 30%，估算实际 CPI。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1598,9 +1929,14 @@ $$
 \end{aligned}
 $$
 
+</details>
+
 ### 综合题 5 · 指令、寻址与单周期 CPU
 
 **题目**：指令字长 16 位、地址码 4 位、扩展操作码；三地址 12 条、二地址 12 条、一地址 12 条，求零地址最多几条。另：PC=`0x0800`（指令长 4 B）、相对转移位移 $- 5$（按字计），求目标地址；最后给出单周期 CPU 的时钟周期估算。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1615,9 +1951,14 @@ $$
 \end{aligned}
 $$
 
+</details>
+
 ### 综合题 6 · 流水线、总线与 I/O 综合
 
 **题目**：5 级流水线执行 `200` 条指令，每段 `2 ns`、锁存器开销 `0.5 ns`；分支占 `20%`、预测失败率 `10%`、惩罚 `3` 拍；另有 64 bit / 100 MHz 总线以 DMA 方式传 `2 MB`（每周期 1 次）。求：① 时钟周期与理想流水时间；② 含分支停顿的实际 CPI 与总时间；③ 总线带宽与 DMA 传送时间。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1633,6 +1974,8 @@ $$
 ::: tip 解题模板
 遇到计算题先圈出**已知量的单位**（bit / B / 周期 / ns / MHz），再选公式。**凡是"率"都要看清是局部还是全局**；凡涉及地址都要先画出「Tag | 索引 | 偏移」或「VPN | 偏移」的位划分；凡涉及时间都要明确是"单条指令"还是"整段程序"。最后用数量级常识校验结果（磁盘毫秒、主存纳秒、CPU 亚纳秒）。
 :::
+
+</details>
 
 ## 附录 A 公式与结论速查
 

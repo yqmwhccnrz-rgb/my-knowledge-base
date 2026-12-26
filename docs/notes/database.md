@@ -214,8 +214,15 @@ $$
 | `R ÷ S` | 双重 `NOT EXISTS` 或 `GROUP BY + HAVING COUNT(DISTINCT)` |
 | $\gamma_{G, agg}(R)$ | `SELECT G, agg(…) FROM R GROUP BY G`（分组聚合是关系代数的扩展） |
 
-::: tip 工作示例 · 除运算的两种 SQL 写法
+<div class="study-case">
+
+**例题 · 除运算的两种 SQL 写法**
+
 查询「选修了全部课程的学生学号」：
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```sql
 -- 写法 A：双重否定（严格对应除运算）
 SELECT DISTINCT s.Sno FROM SC s
@@ -226,8 +233,12 @@ WHERE NOT EXISTS (
 SELECT Sno FROM SC GROUP BY Sno
 HAVING COUNT(DISTINCT Cno) = (SELECT COUNT(*) FROM Course);
 ```
+
 教学库上两种写法在本例都返回**空集**（无人选修全部 4 门课）。若把课程表只留 3 门，李勇（选 1、2、3）才会被选出。
-:::
+
+</details>
+
+</div>
 
 ---
 
@@ -1173,8 +1184,14 @@ $$
 F 的最小覆盖 $F_{min}$ 满足三条件：① 每个 FD 右部都是**单属性**；② 不存在可用其余 FD 推出的**冗余 FD**；③ 每个 FD 左部不含**冗余属性**（去掉任一属性后闭包不变）。求法：拆右部 → 逐个尝试删 FD → 逐个尝试删左部属性。最小覆盖是 3NF 保持依赖分解算法（综合模式法）的输入，也是「同一 F 的最小覆盖不唯一」这一判断题的来源。
 :::
 
-::: tip 工作示例 · 求候选码（含完整推导）
+<div class="study-case">
+
+**例题 · 求候选码（含完整推导）**
+
 设 `R(A,B,C,D,E)`，$F={AB \to C, C \to D, D \to E, E \to A}$，求候选码。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 $$
 \begin{aligned}
@@ -1188,8 +1205,12 @@ $$
 &\text{(4)} \; \text{故候选码为} \; \text{AB} \; \text{、} \; \text{BC} \; \text{、} \; \text{BD} \; \text{、} \; \text{BE} \; \text{（四个）；主属性} \; \text{= {A,B,C,D,E}} \; \text{全部，非主属性为空}
 \end{aligned}
 $$
+
 **结论**：R 中所有属性都是主属性 → 至少属于 3NF；再检查决定因素是否都含码（如 $C \to D$ 中 C 不是码）→ **不属于 BCNF**。
-:::
+
+</details>
+
+</div>
 
 ### 12.3 范式与分解（★★★）
 
@@ -1262,15 +1283,24 @@ $$
 $$
 作为对照，BCNF 分解 $STJ \to ST+ TJ$ 虽无损，却丢失 $(S,J) \to T$（不保持依赖）——这说明 BCNF 判决针对单个模式，而分解还需分别验证无损连接与保持依赖。
 
-::: tip 工作示例 · 属性闭包驱动的 BCNF 分解
+<div class="study-case">
+
+**例题 · 属性闭包驱动的 BCNF 分解**
+
 设 $R(A,B,C,D)$，$F=\{AB \to C,\ C \to B,\ C \to D\}$，只考虑非平凡依赖。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 1. **求闭包与候选码**：$(AB)^{+}=\{A,B,C,D\}$；$(C)^{+}=\{B,C,D\}$，不能推出 A，因此 C 不是超码。A 只出现在左侧，必属于候选码；候选码为 $AB$、$AC$。
 2. **判定 BCNF**：$C \to B$、$C \to D$ 的决定因素 C 不是超码（不含任何候选码），故 R 不满足 BCNF。
 3. **逐步分解**：先按 $C \to B$ 得 $R_{1}(B,C)$、$R_{2}(A,C,D)$。$R_{1}$ 的码为 C，满足 BCNF；$R_{2}$ 中码为 AC，但 $C \to D$ 仍违反 BCNF，再按 $C \to D$ 得 $R_{3}(C,D)$、$R_{4}(A,C)$。
 4. **无损验证**：$R \to R_{1}+R_{2}$ 的交集为 C 且 $C \to B$，无损；$R_{2} \to R_{3}+R_{4}$ 的交集为 C 且 $C \to D$，也无损。$R_{3}$ 的码为 C，$R_{4}$ 的码为 AC，最终均达 BCNF。
 5. **依赖保持**：$C \to B$、$C \to D$ 保留，但 $AB \to C$ 丢失；在 $\{C \to B,C \to D\}$ 下 $(AB)^{+}=\{A,B\}$，不能推出 C。因此该 BCNF 分解无损但不保持依赖。
-:::
+
+</details>
+
+</div>
 
 ---
 
@@ -1632,6 +1662,9 @@ except Exception:
 
 **题**：基于教学库 `Student / Course / SC`，写出 5 条查询并给出结果。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```sql
 -- ① CS 系年龄小于 20 的学生姓名与年龄
 SELECT Sname, Sage FROM Student WHERE Sdept='CS' AND Sage<20;
@@ -1661,9 +1694,14 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 ```
 **易错复盘**：④ 若写 `COUNT(*)` 会把补 NULL 的行也计入；若写 `COUNT(sc.Grade)` 则王敏那门（Grade 为 NULL）会被漏掉，得到 0。⑤ 若改用 `NOT IN (SELECT Cno FROM SC)` 恰好也成立（SC.Cno 无 NULL），但一旦子查询含 NULL 就会整体返回空集。
 
+</details>
+
 ### 综 2 · 从 1NF 分解到 BCNF（第 2、12 章）
 
 **题**：`SLC(Sno,Sdept,Sloc,Cno,Grade)`，$F={(Sno,Cno) \to Grade, Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc}$。指出范式级别、异常，给出分解并验证无损与保持依赖。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 **解**（完整函数依赖推导见 12.3，无损与保持依赖验证见 12.4）：
 1. 候选码为 `(Sno,Cno)`；`Sdept/Sloc` 部分依赖于 `Sno`，故原模式仅 1NF。
@@ -1674,32 +1712,49 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 
 **结论**：该分解同时满足无损连接、保持依赖与 BCNF，是理想结果；但并非所有模式都能三者兼得（BCNF 分解可能丢依赖，此时常停在 3NF）。
 
+</details>
+
 ### 综 3 · E-R 图转关系模式（第 11、13 章）
 
 **题**：图书借阅系统——`读者(借书证号, 姓名, 单位)`、`图书(书号, 书名, 作者, 库存)`；一个读者可借多本、一本可被多人借（**m:n**，联系含 `借期、还期`）；`单位(单位号, 名称)` 与读者是 **1:n**。给出关系模式集。
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
+
 ① 单位(单位号 PK, 名称)
+
 ② 读者(借书证号 PK, 姓名, 单位号 FK)            ← 1:n 把 1 端码并入 n 端（不单独建表）
+
 ③ 图书(书号 PK, 书名, 作者, 库存)
+
 ④ 借阅(借书证号 FK, 书号 FK, 借期, 还期,
         PRIMARY KEY(借书证号, 书号, 借期))      ← m:n 必须独立建表，联系属性不能丢
 ```
 **为什么主码要加借期**：同一读者可能多次借同一本书，仅 `(证号,书号)` 会冲突；若业务规定「同一时刻不能重复借」，也可用代理主码 `借阅ID` + 唯一约束。四类常见失分：1:n 单独建了表、m:n 没独立建表、漏了联系属性、没标 PK/FK。
 
+</details>
+
 ### 综 4 · 事务调度可串行化（第 9 章）
 
 **题**：判断调度 `S = R1(A) R2(A) W1(A) W2(A) R2(B) W2(B) R1(B) W1(B)` 是否冲突可串行化。
 
-**解**：与 9.4 为同一调度。A 上同时存在 $T2 \to T1$ 与 $T1 \to T2$，优先图含环，故不是冲突可串行化；完整冲突对推导见 9.4。
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+与 9.4 为同一调度。A 上同时存在 $T2 \to T1$ 与 $T1 \to T2$，优先图含环，故不是冲突可串行化；完整冲突对推导见 9.4。
 若要修正，可让 T1 与 T2 遵守**两段锁协议**（各自一次性申请所需 X 锁，事务结束统一释放），所得调度必可串行化，但可能出现死锁需要检测与回滚。
+
+</details>
 
 ### 综 5 · 并发异常与隔离级别（第 9 章）
 
 **题**：余额 `A=100`。T1、T2 都执行「读 A、减 10、写回」。若不加控制最终结果可能是多少？如何用隔离级别与锁避免？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 $$
 \text{不加控制：} \; \text{T1} \; \text{、} \; \text{T2} \; \text{同时读到} \; \text{100} \; \text{，各算出} \; \text{90} \; \text{并写回} \; \to \; \text{最终} \; \text{90} \; \text{（应} \; \text{80} \; \text{）} \; \Rightarrow \; \text{丢失修改}
 $$
@@ -1710,40 +1765,63 @@ $$
 - **乐观锁**：`UPDATE … SET bal=bal-10 WHERE id=1 AND bal=100`，检查 affected rows，失败则重试。
 - **隔离级别**：`READ UNCOMMITTED` 连脏读都允许；`SERIALIZABLE` 可完全避免但并发度最低。仅提高隔离级别并不能自动解决"读-改-写"型丢失修改（RR 下两个事务都能读到快照 100），必须配合行锁或原子更新——这是最常见的 misconceptions。
 
+</details>
+
 ### 综 6 · 索引与 EXPLAIN 诊断（第 6、7 章）
 
 **题**：`SC(Sno,Cno,Grade)` 上有联合索引 `idx(Sno,Grade)`，判断下列 4 条 SQL 能否用上索引，并说明如何改写。
 
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
+
 ① WHERE Sno='2021001' AND Grade>80        ✔ 最左列等值 + 第二列范围（用到两列）
+
 ② WHERE Grade>80                           ✘ 跳过最左列，退化为全索引/全表扫描
    → 改写：新建以 Grade 打头的索引，或补上 Sno 条件
+
 ③ WHERE SUBSTRING(Sno,1,4)='2021'         ✘ 对索引列用函数
    → 改写：Sno LIKE '2021%'（前缀匹配可用索引）或使用生成列 + 索引
+
 ④ SELECT Grade FROM SC WHERE Sno='2021001' ✔ 覆盖索引，Extra 显示 Using index，无需回表
 ```
 **诊断顺序**：慢查询日志定位 → `EXPLAIN` 看 `type/key/rows/Extra` → 检查是否违反最左前缀或列被函数包裹 → 补/改索引或改写 SQL → 复测。小表全表扫描是优化器的合理选择，不必强行加索引。
+
+</details>
 
 ### 综 7 · 备份与时间点恢复方案（第 10 章）
 
 **题**：某库每日 02:00 全量备份，binlog 保留 7 天。今日 14:30 误执行 `DROP TABLE orders`，如何恢复且尽量少丢数据？
 
-**解**：
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 ```text
+
 ① 立即停止写入 / 切流量，防止二次破坏；确认 binlog 文件未过期
+
 ② 在临时实例还原今日 02:00 的全量备份：mysql -u root -p < full_0200.sql
+
 ③ 用 mysqlbinlog 重放 02:00 之后到 14:29:59 的 binlog（跳过 DROP 语句）：
    mysqlbinlog --start-datetime="2026-11-13 02:00:00" \
                --stop-datetime="2026-11-13 14:29:59" mysql-bin.000003 | mysql -u root -p
    或按位点 --start-position / --stop-position 精确跳过误操作（更可靠）
+
 ④ 校验数据一致性后，导出 orders 表并回灌生产库
+
 ⑤ 复盘：加权限管控（应用账号不应有 DROP）、开启延迟从库、定期演练恢复
 ```
 **RPO / RTO**：相关 binlog 均已持久化（如 `sync_binlog=1`）时本方案 RPO $\approx 0$，可恢复到误操作前一刻；RTO 取决于全量备份体积与 binlog 回放时长。注意 TRUNCATE/DROP 是 DDL、隐式提交，无法用回滚或 undo 撤销。
 
+</details>
+
 ### 综 8 · 服务端编程与防注入综合（第 8、15、16、17 章）
 
 **题**：实现「插入一条选课记录，成绩须在 0~100，且写审计日志」，要求应用层参数化、数据库层校验与审计各司其职。
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
 
 ```sql
 -- 数据库层：BEFORE 触发器做域校验
@@ -1775,6 +1853,8 @@ finally:
     conn.close()
 ```
 **分工原则**：**结构完整性**（PK/FK/CHECK/触发器）放数据库层保证所有写入路径都受约束；**业务逻辑**尽量放应用层便于测试与版本管理；**参数化查询**在应用层杜绝注入；触发器与业务语句在同一事务，抛错即整体回滚。
+
+</details>
 
 ## 易混概念对照表（速记）
 

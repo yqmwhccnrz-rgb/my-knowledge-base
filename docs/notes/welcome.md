@@ -1554,13 +1554,24 @@ struct Node *reverse(struct Node *h) {
 
 结构体在内存中的大小**不一定等于**各成员之和。编译器会按实现规定的对齐要求摆放成员并填充 padding；常见平台让成员对齐到其类型大小的整数倍地址，但这不是 C 标准保证。
 
-::: tip 例题
+<div class="study-case">
+
+**例题 · 结构体对齐**
+
 ```c
 struct { char c; int i; };
 ```
 
+若 int 占 4 字节且按 4 字节对齐，结构体占多少字节？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
 在典型 32/64 位平台上大小是 **8** 而不是 5 —— `char` 之后填充了 3 个字节，让 `int` 对齐到 4 的整数倍地址。
-:::
+
+</details>
+
+</div>
 
 ::: tip 提示
 成员的排列顺序会影响结构体大小：把大的成员放前面通常更省空间。可以用 `sizeof` 查看实际大小。
