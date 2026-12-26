@@ -75,17 +75,15 @@
   .Layout .cpa-practice .options label.right {border-color:var(--vp-c-green-1);background:color-mix(in srgb,#30bd66 11%,var(--kb-paper))}
   .Layout .cpa-practice .options label.wrong {border-color:var(--vp-c-red-1);background:color-mix(in srgb,#ff5649 10%,var(--kb-paper))}
   .Layout .vp-doc:has(.cpa-practice) h1 {font-size:24px;line-height:1.35}
-  .Layout .cpa-practice .quick {border:0;margin-top:4px;padding-top:0}
   .Layout .cpa-practice .progress>div {background:var(--kb-ink)}
   .Layout .cpa-practice .explanation {font-size:15px}
   .Layout .cpa-practice .explanation a {color:var(--kb-ink)}
 }
 @media screen {
   body:has(.study-home) {background:var(--kb-page)}
-  .study-home {width:min(930px,90%);margin:0 auto;padding-top:clamp(24px,4vw,52px)}
+  .study-home {width:min(930px,90%);margin:0 auto;padding-top:clamp(18px,3vw,36px)}
   .study-head,.study-heading,.study-resume {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  .study-head h1 {font-size:clamp(25px,3vw,31px);line-height:1.35;font-weight:600;letter-spacing:-.02em}
-  .study-search {display:flex;align-items:center;gap:9px;padding:8px 15px;width:min(100%,295px);border-radius:22px;color:var(--vp-c-text-2);font-size:14px;background:var(--vp-c-brand-soft)}
+  .study-search {display:flex;align-items:center;gap:9px;padding:8px 15px;width:min(100%,420px);border-radius:22px;color:var(--vp-c-text-2);font-size:14px;background:var(--vp-c-brand-soft)}
   .study-search svg {width:17px}
   .study-search kbd {margin-left:auto;font:inherit;font-size:12px}
   .study-resume {justify-content:start;margin-top:24px;font-size:14px;gap:12px 24px}
@@ -95,7 +93,7 @@
     --action-icon:#426fa5;
     display:grid;
     grid-template-columns:repeat(4,minmax(0,1fr));
-    margin:25px 0 36px;
+    margin:18px 0 28px;
     padding:6px;
     background:var(--kb-paper);
     border:1px solid var(--kb-edge);
@@ -113,7 +111,7 @@
     font-size:15px;
     font-weight:500;
   }
-  .study-actions svg {width:20px;height:20px;flex:none;color:var(--action-icon)}
+  .study-actions svg {width:18px;height:18px;flex:none;color:var(--action-icon)}
   .study-actions a:active,.study-actions a:focus-visible {background:var(--kb-tint)}
   @media (hover:hover) {
     .study-actions a:hover {background:var(--vp-c-brand-soft)}
@@ -152,15 +150,23 @@
   .Layout .VPNavBar .wrapper {padding-right:18px}
   .Layout .VPSidebar {border-radius:0 14px 14px 0}
   .Layout .VPContent {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
-  .kb-dock {position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:34px;padding:5px;display:flex;width:min(92vw,420px);z-index:28}
-  .kb-dock a {flex:1;display:grid;place-items:center;gap:2px;font-size:11px;line-height:16px;padding:6px 0;border-radius:27px}
-  .kb-dock svg {width:20px;height:20px}
-  .kb-focus-btn {bottom:calc(86px + env(safe-area-inset-bottom));right:12px;font-size:12px;padding:7px 12px}
+  .kb-dock {position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:28px;padding:4px;display:flex;width:min(92vw,420px);z-index:28}
+  .kb-dock a {flex:1;display:grid;place-items:center;gap:2px;font-size:11px;line-height:16px;padding:4px 0;border-radius:22px}
+  .kb-dock svg {width:18px;height:18px}
+  /* 列表与答题页将快捷栏放在内容末尾，避免浮层截住选项。 */
+  body:has(.study-home,.cpa-practice,.quiz) .kb-dock {
+    position:static; transform:none; margin:0 auto calc(12px + env(safe-area-inset-bottom));
+  }
+  .Layout .VPContent:has(.study-home,.cpa-practice,.quiz) {padding-bottom:18px}
+  .Layout .VPHome:has(.study-home) {margin-bottom:0}
+  .Layout .VPDoc:has(.cpa-practice) {padding-top:16px;padding-bottom:16px}
+  .Layout .VPDoc:has(.cpa-practice) .content {padding-bottom:12px}
+  .kb-focus-btn {bottom:calc(76px + env(safe-area-inset-bottom));right:12px;font-size:12px;padding:7px 12px}
   .kb-focus .kb-focus-btn {bottom:calc(12px + env(safe-area-inset-bottom))}
   body:has(.VPNavScreen,.VPLocalSearchBox,.VPSidebar.open,textarea:focus,input:focus,.install-mask) :is(.kb-dock,.kb-focus-btn) {display:none}
   .study-actions {
     grid-template-columns:repeat(2,minmax(0,1fr));
-    margin:20px 0 24px;
+    margin:16px 0 22px;
     row-gap:2px;
     position:relative;
   }
@@ -213,7 +219,7 @@
   .Layout .VPNavBar .content-body {padding-right:0}
 }
 @media screen and (max-width:959px) {
-  .kb-dock.retracted:not(:focus-within) {transform:translate(-50%,calc(100% + 30px + env(safe-area-inset-bottom)))}
+  body:not(:has(.study-home,.cpa-practice,.quiz)) .kb-dock.retracted:not(:focus-within) {transform:translate(-50%,calc(100% + 30px + env(safe-area-inset-bottom)))}
   .kb-focus-btn:has(+.kb-dock.retracted) {bottom:calc(12px + env(safe-area-inset-bottom))}
   .kb-dock:focus-within {transform:translateX(-50%)}
 }

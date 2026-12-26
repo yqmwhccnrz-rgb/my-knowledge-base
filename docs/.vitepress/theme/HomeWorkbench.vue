@@ -42,7 +42,7 @@ onMounted(()=>{
 <template>
   <div class="study-home">
     <div class="study-head">
-      <h1>我的知识库</h1>
+      <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
     <section v-if="recent || progress" class="study-resume">

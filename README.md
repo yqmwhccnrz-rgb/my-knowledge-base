@@ -31,7 +31,7 @@ npm ci
 npm run dev
 ```
 
-默认访问 <http://localhost:5173>。提交前运行 `npm run validate` 和 `npm run build`，再用 `npm run preview` 预览静态页面。
+本地地址固定为 <http://localhost:5190>。提交前运行 `npm run validate` 和 `npm run build`。如需预览构建产物，先停止开发服务，再运行 `npm run preview`，两者共用同一端口。
 
 <details>
 <summary>内容维护与部署</summary>

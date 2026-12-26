@@ -214,7 +214,10 @@ function mathText(value) {
     <div v-else-if="error" class="panel" role="alert">{{ error }} <button @click="load">重试</button></div>
     <template v-else>
       <div v-if="storageWarning" class="warning" role="status">浏览器本地存储不可用或记录受损，部分进度可能无法保留。</div>
-      <div class="summary muted">{{ bank.length }} 道题 · 已答客观题 {{ stats.total }} 道 <span v-if="stats.total">· 正确率 {{ stats.accuracy }}%</span></div>
+      <div class="summary muted">
+        <span>当前 {{ pool.length }} 题 · 已答客观题 {{ stats.total }} 道<span v-if="stats.total"> · 正确率 {{ stats.accuracy }}%</span></span>
+        <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startSpecial('favorites')">收藏 ({{ favoritePool.length }})</button>
+      </div>
       <div class="panel controls">
         <div class="filters">
           <label class="filter subject-filter" for="cpa-subject">
@@ -235,10 +238,6 @@ function mathText(value) {
             <button :class="{ chosen: session?.kind === 'order' }" :aria-pressed="session?.kind === 'order'" :disabled="!pool.length" @click="startOrder()">顺序刷题</button>
             <button :class="{ chosen: session?.kind === 'random' }" :aria-pressed="session?.kind === 'random'" :disabled="!pool.length" @click="drawRandom">随机一题</button>
           </div>
-        </div>
-        <div class="quick">
-          <button :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startSpecial('favorites')">收藏题目（{{ favoritePool.length }}）</button>
-          <span class="muted range-count">当前范围 {{ pool.length }} 题</span>
         </div>
       </div>
       <template v-if="question">
@@ -295,21 +294,20 @@ function mathText(value) {
 </template>
 
 <style scoped>
-.cpa-practice { margin-top: 12px; width: 100%; max-width: 1040px; color: var(--vp-c-text-1); }
+.cpa-practice { margin-top: 4px; width: 100%; max-width: 1040px; color: var(--vp-c-text-1); }
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
-.summary { margin-bottom: 10px; }
+.summary { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+.summary .saved-filter { padding: 4px 8px; min-height:36px; }
 .panel { padding: 14px 0; margin-bottom: 12px; }
-.controls { padding: 4px 0 14px; border-bottom: 1px solid var(--vp-c-divider); }
+.controls { padding: 0 0 12px; border-bottom: 1px solid var(--vp-c-divider); }
 .question { padding: 0; }
 .filters { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .filter { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--vp-c-text-2); font-size: 13px; }
 .filter > span { flex-shrink: 0; }
 .subject-filter { flex: 1 1 155px; max-width: 255px; }
 .chapter-filter { flex: 2 1 225px; max-width: 420px; }
-.mode,.quick,.meta,.navigation { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.mode,.meta,.navigation { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .mode { flex-shrink: 0; }
-.quick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vp-c-divider); }
-.range-count { margin-left: auto; white-space: nowrap; }
 .meta,.navigation { justify-content: space-between; }
 .meta { font-size: 14px; font-weight: 550; }
 button,select,textarea { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); color: var(--vp-c-text-1); border-radius: var(--kb-radius-md); padding: 7px 11px; font-size: 13px; line-height: 1.5; }
@@ -319,7 +317,6 @@ button.chosen { background: var(--vp-c-brand-soft); font-weight: 600; }
 button.primary { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); color: var(--vp-c-on-brand); }
 button:disabled { opacity: .5; cursor: not-allowed; }
 select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding: 6px 8px; }
-.quick button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
 .favorite, .favorite.chosen { background: transparent; border: 0; font-size: 23px; min-height: 40px; width: 40px; padding: 0; color: var(--vp-c-text-2); }
 .favorite.chosen { color: var(--kb-ink); }
 .favorite:hover { background: var(--vp-c-bg-soft); }
@@ -348,7 +345,7 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
 .storage-note { font-size: 12px; }
 :deep(.katex-display) { overflow-x: auto; overflow-y: hidden; }
 @media(max-width:600px) {
-  .cpa-practice { margin-top: 12px; }
+  .cpa-practice { margin-top: 4px; }
 
   .controls { padding: 2px 0 12px; }
   .filters { gap: 7px; }
@@ -356,9 +353,6 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
   .filter > span { width: 28px; }
   .mode { width: 100%; }
   .mode button { flex: 1; }
-  .quick { gap: 6px; margin-top: 8px; padding-top: 8px; }
-  .quick button { padding: 5px 7px; }
-  .range-count { margin-left: 0; }
   .stem { font-size: 16px; }
   .options label { font-size: 14px; }
   .navigation button { padding: 7px 9px; }
