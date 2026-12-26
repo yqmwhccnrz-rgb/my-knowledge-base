@@ -91,9 +91,33 @@
   .study-resume {justify-content:start;margin-top:24px;font-size:14px;gap:12px 24px}
   .study-resume h2 {font-size:14px;color:var(--vp-c-text-2)}
   .study-resume a,.study-heading a {color:var(--kb-ink);font-size:14px}
-  .study-actions {display:flex;gap:12px 42px;margin:25px 0 36px;padding:10px 0;border-block:1px solid var(--kb-edge)}
-  .study-actions a {display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:500}
-  .study-actions svg {width:19px;color:var(--vp-c-text-2)}
+  .study-actions {
+    --action-icon:#426fa5;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    margin:25px 0 36px;
+    padding:6px;
+    background:var(--kb-paper);
+    border:1px solid var(--kb-edge);
+    border-radius:15px;
+  }
+  .dark .study-actions {--action-icon:#96b9e0;background:#28282a}
+  .study-actions a {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:48px;
+    padding:0 8px;
+    border-radius:9px;
+    font-size:15px;
+    font-weight:500;
+  }
+  .study-actions svg {width:20px;height:20px;flex:none;color:var(--action-icon)}
+  .study-actions a:active,.study-actions a:focus-visible {background:var(--kb-tint)}
+  @media (hover:hover) {
+    .study-actions a:hover {background:var(--vp-c-brand-soft)}
+  }
   .study-heading h2 {font-size:20px;font-weight:600}
   .study-tabs {display:flex;gap:24px;overflow:auto;margin:12px 0 4px;scrollbar-width:none;border-bottom:1px solid var(--kb-edge)}
   .study-tabs button {padding:10px 1px;font-size:14px;white-space:nowrap;color:var(--vp-c-text-2);border-bottom:2px solid transparent}
@@ -134,7 +158,21 @@
   .kb-focus-btn {bottom:calc(86px + env(safe-area-inset-bottom));right:12px;font-size:12px;padding:7px 12px}
   .kb-focus .kb-focus-btn {bottom:calc(12px + env(safe-area-inset-bottom))}
   body:has(.VPNavScreen,.VPLocalSearchBox,.VPSidebar.open,textarea:focus,input:focus,.install-mask) :is(.kb-dock,.kb-focus-btn) {display:none}
-  .study-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:20px 0 24px}
+  .study-actions {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    margin:20px 0 24px;
+    row-gap:2px;
+    position:relative;
+  }
+  .study-actions::before {
+    content:"";
+    position:absolute;
+    inset:50% 18px auto;
+    height:1px;
+    background:var(--kb-edge);
+    pointer-events:none;
+  }
+  .study-actions a {justify-content:flex-start;padding-inline:clamp(8px,3vw,24px);gap:9px}
   .study-search {width:100%}
   .study-search kbd {display:none}
   .study-list {grid-template-columns:1fr}
