@@ -1,6 +1,7 @@
 // 判分规则单元测试（P1-3）：node scripts/test-grade.mjs
 import assert from 'node:assert/strict'
-import { normalize, isFillCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
+import { readFileSync } from 'node:fs'
+import { fillAnswers, normalize, isFillCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
 
 let pass = 0
 function test(name, fn) {
@@ -19,6 +20,19 @@ test('填空多答案任一匹配即正确', () => {
   assert.equal(isFillCorrect(blank, '现值'), true)
   assert.equal(isFillCorrect(blank, 'PRESENT VALUE'), true)
   assert.equal(isFillCorrect(blank, '终值'), false)
+})
+
+test('题库填空答案均可显示和判分，兼容单值与别名', () => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
+  for (const q of bank.filter(q => q.type === 'fill')) {
+    const values = fillAnswers(q)
+    assert.ok(values.join(' / ').length, q.id)
+    for (const value of values) assert.equal(gradeQuestion(q, value), 1, q.id)
+    assert.equal(gradeQuestion(q, ''), 0, q.id)
+  }
+  assert.equal(gradeQuestion({type:'fill',answer:'12; 20'}, '12；20'), 1)
+  assert.equal(gradeQuestion({type:'fill',answer:'n−2'}, 'n - 2'), 1)
+  assert.equal(gradeQuestion({type:'fill',answer:'12; 20'}, '20;12'), 0)
 })
 
 test('多选严格匹配：顺序无关', () => {

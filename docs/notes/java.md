@@ -1,5 +1,5 @@
 ---
-summary: "Java 程序设计 详细笔记，全书 12 章 + 8 个进阶专题，覆盖 Java 平台与开发环境、基本程序结构、对象与类、继承、接口与 lambda、异常与日志、泛型、集合框架、GUI 事件、Swing、并发；并补充 JVM 内存模型与 GC、枚举与注解、java.time、Stream API、NIO.2 文件 I/O、equals/hashCode 契约、Java 8 → 25 新特性、工程常用工具等进阶知识。含 10 张自绘图（集合框架、异常体系、线程状态、JVM 内存、泛型擦除与 PECS、HashMap 底层、Stream 流水线、I/O 体系、线程池、对象契约）、大量可编译代码示例、工作示例、对比表、公式速查与易错点。"
+summary: "Java 程序设计 详细笔记，全书 12 章 + 8 个进阶专题，覆盖 Java 平台与开发环境、基本程序结构、对象与类、继承、接口与 lambda、异常与日志、泛型、集合框架、GUI 事件、Swing、并发；并补充 JVM 内存模型与 GC、枚举与注解、java.time、Stream API、NIO.2 文件 I/O、equals/hashCode 契约、Java 8 → 25 新特性、工程常用工具等进阶知识。含 大量可编译代码示例、工作示例、对比表、公式速查与易错点。"
 ---
 
 # Java 程序设计笔记
@@ -693,9 +693,9 @@ s.hello();                              // 打印：前置日志
 ## 第 7 章 异常、断言、日志与调试
 
 ### 7.1 异常分类（★★★）
-异常层次见下图（`Throwable` 为根）：
 
-![Java 异常体系](/java/java-exceptions.svg)
+
+Throwable 下分 Error 和 Exception。RuntimeException、Error 及其子类属于非受检异常，其余可抛出类型属于受检异常。多个 catch 从具体类型写到一般类型。
 
 - **Error**：系统级严重错误（如 `OutOfMemoryError`、`StackOverflowError`），通常无法恢复，**不应捕获**（也不该用 `catch (Throwable)` 把它吞掉）。
 - **Exception**：
@@ -845,7 +845,7 @@ JVM **没有泛型**——编译后泛型信息被"擦除"：
 - `List<? super Integer>`：**消费者（Consumer）**，只能写入 Integer 及其子类型（in），读取返回 `Object`——下界通配。
 - **PECS 原则**：Producer Extends, Consumer Super。例如 `Collections.copy(dest, src)` 中 `src` 是生产者用 `? extends`，`dest` 是消费者用 `? super`。
 
-![泛型擦除、桥方法与 PECS 通配符](/java/java-generic.svg)
+类型擦除后编译器可能生成桥方法以维持多态。按 PECS 原则，读取 T 的生产者用上界通配符，接收 T 的消费者用下界通配符。既读又写同一类型时通常直接使用 T。
 
 `Collections.copy` 的真实签名正好是 PECS 的教科书范例：
 
@@ -910,9 +910,9 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 ## 第 9 章 集合框架
 
 ### 9.1 框架总览（★★★）
-集合框架继承层次见下图：
 
-![Java 集合框架](/java/java-collections.svg)
+
+Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按队列规则取出。Map 单独按键映射值。需要排序、插入顺序或快速随机访问时再选择实现类。
 
 - **Collection**（继承 `Iterable`）三大分支：**List**（有序可重复）、**Set**（无序不重复）、**Queue/Deque**（队列/双端队列）。
 - **Map** 是独立的键值对根接口（不继承 Collection）。
@@ -954,7 +954,7 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 - `List.of(a,b,c)`、`Set.of(...)`、`Map.of(k,v,...)`（Java 9+，不可变）；可变用 `new ArrayList<>()`。
 - 集合 ↔  数组：`list.toArray(new String[0])`、`Arrays.asList(arr)`（返回**固定大小**的 List，不能 add/remove）。
 
-![HashMap 底层结构与扩容树化](/java/java-hashmap.svg)
+常见 OpenJDK 实现先扰动哈希值，再按容量掩码定位桶。冲突时比较键，相同则更新，否则插入。长链在容量足够时才树化，容量不足时优先扩容。
 
 ### 9.5 HashMap 全流程（★★★）
 
@@ -1149,9 +1149,9 @@ frame.add(new JScrollPane(list));                  // 放进滚动面板才自�
 ## 第 12 章 并发
 
 ### 12.1 线程与状态（★★★）
-并发让多个任务"看似"同时执行（多核则真并行）。线程状态转换见下图：
+并发允许多个任务交替推进，多核环境中也可并行执行。
 
-![Java 线程状态](/java/java-threadstates.svg)
+start 后进入 RUNNABLE，竞争内置监视器失败进入 BLOCKED，无限等待和限时等待分别为 WAITING、TIMED_WAITING。被通知的等待线程还需重新获得监视器，执行结束进入 TERMINATED。
 
 ```java
 Thread t = new Thread(() -> {          // 用 Runnable/lambda 创建
@@ -1343,7 +1343,7 @@ synchronized (queue) {
 
 ### 12.8 线程池参数与异步组合（★★★）
 
-![ThreadPoolExecutor 参数与任务执行流程](/java/java-threadpool.svg)
+线程池接收任务时，未达核心线程数先创建线程，否则尝试入队。队列满后尝试扩至最大线程数，仍不能接收则执行拒绝策略。无界队列通常使最大线程数难以发挥作用。
 
 | 参数 | 说明 |
 | --- | --- |
@@ -1480,7 +1480,7 @@ CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异
 - `OutOfMemoryError`：堆/元空间不足；`StackOverflowError`：栈深度超限（如无限递归）。**直接内存**（`DirectByteBuffer`，NIO 大量使用）不在堆内，由 `-XX:MaxDirectMemorySize` 控制，溢出表现为 native 内存不足。
 - **OOM / CPU 排查流程**：`jps` 定位 PID → `jstat -gcutil PID 1000` 看 GC 频率与各代占用 → `jmap -dump:live,format=b,file=heap.hprof PID` 导出堆 → MAT/VisualVM 按支配树找大对象；CPU 飙高则 `top -Hp PID` 找热线程 + `jstack PID` 对照线程栈。
 
-![JVM 运行时数据区、GC 分代与可达性分析](/java/java-jvm.svg)
+JVM 栈与程序计数器随线程存在，堆和方法区由线程共享。垃圾收集从根对象沿引用追踪，可达对象即使长期不用也可能占用内存。分代方式取决于收集器。
 
 #### 13.1.1 GC Roots 与分代回收流程
 
@@ -1660,7 +1660,7 @@ long count = words.parallelStream()
 - 中间操作（filter/map/sorted 等）返回新 Stream、惰性；终止操作（collect/count/forEach）才触发计算。
 - 注意 Stream **只能消费一次**；并行流 `parallelStream()` 适合大数据 CPU 密集计算，但须确保线程安全。
 
-![Stream 流水线与惰性求值](/java/java-stream.svg)
+从数据源开始，filter 筛选、map 转换等中间操作按需执行，终止操作触发求值。短路操作可能只消费部分元素，已消费的流不能再次使用。
 
 #### 13.4.1 中间操作 / 终止操作一览
 
@@ -1712,7 +1712,7 @@ try (Stream<String> s = Files.lines(path)) {            // 流式读，省内存
 - `java.nio.file.Path` / `Files` / `Paths` 是 NIO.2 现代 API，比老的 `File` 更强大（复制/移动/遍历/属性/监视）。
 - 字节流 `InputStream/OutputStream`、字符流 `Reader/Writer`；缓冲流 `BufferedReader/Writer` 提升性能；`try-with-resources` 自动关闭（见第 7 章）。
 
-![I/O 体系：字节流、字符流与 NIO.2](/java/java-io.svg)
+二进制数据用字节流，文本通过指定字符集解码为字符。缓冲减少底层调用。NIO.2 用 Path 表示路径、Files 执行文件操作，打开的资源须及时关闭。
 
 #### 13.5.1 NIO.2 常用 API
 
@@ -1793,7 +1793,7 @@ try (FileChannel ch = FileChannel.open(Path.of("a.txt"), StandardOpenOption.READ
 
 ### 13.6 equals 与 hashCode 契约精解（★★★）
 
-![equals/hashCode 契约与 HashSet 查找过程](/java/java-equals.svg)
+HashSet 先用哈希定位候选桶，再判等。相等对象必须有相同哈希值，反向不成立。入集合后若改变参与判等和哈希计算的字段，可能无法按原方式查回对象。
 
 这是面试高频且极易写错的点：
 1. **自反** `x.equals(x)` 为 true；

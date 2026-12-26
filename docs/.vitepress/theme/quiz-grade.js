@@ -3,9 +3,20 @@ export function normalize(s) {
   return String(s).trim().toLowerCase()
 }
 
+export function fillAnswers(blank) {
+  const value = blank.answer
+  return Array.isArray(value) ? value : value == null ? [] : [value]
+}
+
 export function isFillCorrect(blank, a) {
-  const got = normalize(a)
-  return (blank.answer || []).some((ans) => normalize(ans) === got)
+  const key = value => {
+    const text = normalize(value)
+    if (blank.type !== 'fill') return text
+    return text.replace(/−/g, '-').replace(/\s*[;；，、]\s*/g, ';')
+      .replace(/\s*([+\-*/=])\s*/g, '$1')
+  }
+  const got = key(a)
+  return got !== '' && fillAnswers(blank).some(ans => key(ans) === got)
 }
 
 // 多选题严格匹配：排序后比较（集合相等，不计顺序）

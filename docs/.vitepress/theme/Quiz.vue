@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 import { recordMistake } from './useMistakes.js'
-import { isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
+import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
 // 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
 const bankReady = ref(false)
@@ -173,10 +173,10 @@ function confirmQuestion(i) {
 }
 
 function correctText(q) {
-  if (q.type === 'fill') return (q.answer || []).join(' / ')
+  if (q.type === 'fill') return fillAnswers(q).join(' / ')
   if (q.type === 'program') {
     return (q.blanks || [])
-      .map((blk, b) => `空${b + 1}: ${(blk.answer || []).join(' / ')}`)
+      .map((blk, b) => `空${b + 1}: ${fillAnswers(blk).join(' / ')}`)
       .join('；')
   }
   if (q.type === 'multi') return (q.answer || []).map(letter).join('、')
@@ -493,7 +493,7 @@ function fmtDate(iso) {
         v-model="answers[i]"
         :disabled="isRevealed(i)"
         @input="confirmSubmit = false"
-        placeholder="请输入答案"
+        placeholder="请输入答案，多空用分号分隔"
       />
 
       <button

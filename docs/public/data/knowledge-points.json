@@ -10,46 +10,39 @@
   ],
   "chapters": [
     {
-      "id": "ch:overview:一、408-统考-计算机四门",
-      "label": "一、408 统考（计算机四门）",
+      "id": "ch:overview:cpa-注册会计师六科",
+      "label": "CPA（注册会计师六科）",
       "subjectId": "overview",
       "level": "chapter",
-      "notePath": "/notes/overview.html#一、408-统考-计算机四门"
+      "notePath": "/notes/overview.html#cpa-注册会计师六科"
     },
     {
-      "id": "ch:overview:二、程序类",
-      "label": "二、程序类",
+      "id": "ch:overview:数学与经济金融",
+      "label": "数学与经济金融",
       "subjectId": "overview",
       "level": "chapter",
-      "notePath": "/notes/overview.html#二、程序类"
+      "notePath": "/notes/overview.html#数学与经济金融"
     },
     {
-      "id": "ch:overview:三、cpa-注册会计师六科",
-      "label": "三、CPA（注册会计师六科）",
+      "id": "ch:overview:_408-统考",
+      "label": "408 统考",
       "subjectId": "overview",
       "level": "chapter",
-      "notePath": "/notes/overview.html#三、cpa-注册会计师六科"
+      "notePath": "/notes/overview.html#_408-统考"
     },
     {
-      "id": "ch:overview:四、数理与经济",
-      "label": "四、数理与经济",
+      "id": "ch:overview:编程与数据科学",
+      "label": "编程与数据科学",
       "subjectId": "overview",
       "level": "chapter",
-      "notePath": "/notes/overview.html#四、数理与经济"
+      "notePath": "/notes/overview.html#编程与数据科学"
     },
     {
-      "id": "ch:overview:五、证券投资",
-      "label": "五、证券投资",
+      "id": "ch:overview:练习入口",
+      "label": "练习入口",
       "subjectId": "overview",
       "level": "chapter",
-      "notePath": "/notes/overview.html#五、证券投资"
-    },
-    {
-      "id": "ch:overview:六、练习入口",
-      "label": "六、练习入口",
-      "subjectId": "overview",
-      "level": "chapter",
-      "notePath": "/notes/overview.html#六、练习入口"
+      "notePath": "/notes/overview.html#练习入口"
     },
     {
       "id": "ch:math:第-1-章-函数、极限与连续-★★★",
@@ -143,11 +136,11 @@
       "notePath": "/notes/math.html#典型计算题逐步演算-可照抄的解题格式"
     },
     {
-      "id": "ch:math:图形读图专题-18-张图怎么画、怎么读",
-      "label": "图形读图专题：18 张图怎么画、怎么读",
+      "id": "ch:math:作图与判读-18-类作图题",
+      "label": "作图与判读：18 类作图题",
       "subjectId": "math",
       "level": "chapter",
-      "notePath": "/notes/math.html#图形读图专题-18-张图怎么画、怎么读"
+      "notePath": "/notes/math.html#作图与判读-18-类作图题"
     },
     {
       "id": "ch:math:各章高频题型与解题套路",
@@ -283,11 +276,11 @@
       "notePath": "/notes/micro.html#典型计算题索引与增量验算-12-题"
     },
     {
-      "id": "ch:micro:图形读图专题-19-张图怎么画、怎么读",
-      "label": "图形读图专题：19 张图怎么画、怎么读",
+      "id": "ch:micro:作图与判读-19-类作图题",
+      "label": "作图与判读：19 类作图题",
       "subjectId": "micro",
       "level": "chapter",
-      "notePath": "/notes/micro.html#图形读图专题-19-张图怎么画、怎么读"
+      "notePath": "/notes/micro.html#作图与判读-19-类作图题"
     },
     {
       "id": "ch:micro:综合例题精讲-跨章",
@@ -2418,13 +2411,6 @@
       "notePath": "/notes/python.html#第2章-ndarray-的创建与访问"
     },
     {
-      "id": "ch:python:_2-4-视图与拷贝-极易踩坑",
-      "label": "2.4 视图与拷贝（极易踩坑）",
-      "subjectId": "python",
-      "level": "chapter",
-      "notePath": "/notes/python.html#_2-4-视图与拷贝-极易踩坑"
-    },
-    {
       "id": "ch:python:第3章-numpy-常用函数",
       "label": "第3章 numpy 常用函数",
       "subjectId": "python",
@@ -2444,13 +2430,6 @@
       "subjectId": "python",
       "level": "chapter",
       "notePath": "/notes/python.html#第5章-pandas-之-dataframe"
-    },
-    {
-      "id": "ch:python:_5-2-属性与访问数据",
-      "label": "5.2 属性与访问数据",
-      "subjectId": "python",
-      "level": "chapter",
-      "notePath": "/notes/python.html#_5-2-属性与访问数据"
     },
     {
       "id": "ch:python:第6章-数据分析实战",
@@ -2988,12 +2967,12 @@
       "notePath": "/notes/interest.html#_3-1-递增年金-★★★"
     },
     {
-      "id": "kp:interest:_4-1-收益率与净现值-★★★",
-      "label": "4.1 收益率与净现值（★★★）",
+      "id": "kp:interest:_3-3-复递增年金-★★★",
+      "label": "3.3 复递增年金（★★★）",
       "subjectId": "interest",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/interest.html#_4-1-收益率与净现值-★★★"
+      "notePath": "/notes/interest.html#_3-3-复递增年金-★★★"
     },
     {
       "id": "kp:accounting:_1-1-财务报告目标、基本假设与会计基础",
@@ -3020,6 +2999,14 @@
       "notePath": "/notes/accounting.html#_1-3-会计要素与计量属性"
     },
     {
+      "id": "kp:accounting:_1-4-可持续信息披露与人工智能-大纲补充",
+      "label": "1.4 可持续信息披露与人工智能（大纲补充）",
+      "subjectId": "accounting",
+      "level": "knowledge",
+      "type": "concept",
+      "notePath": "/notes/accounting.html#_1-4-可持续信息披露与人工智能-大纲补充"
+    },
+    {
       "id": "kp:accounting:_2-1-初始计量",
       "label": "2.1 初始计量",
       "subjectId": "accounting",
@@ -3034,14 +3021,6 @@
       "level": "knowledge",
       "type": "concept",
       "notePath": "/notes/accounting.html#_2-2-发出存货的计量"
-    },
-    {
-      "id": "kp:accounting:_2-3-期末计量与跌价准备",
-      "label": "2.3 期末计量与跌价准备",
-      "subjectId": "accounting",
-      "level": "knowledge",
-      "type": "concept",
-      "notePath": "/notes/accounting.html#_2-3-期末计量与跌价准备"
     },
     {
       "id": "kp:audit:_1-1-审计的概念与保证程度",
@@ -3228,12 +3207,12 @@
       "notePath": "/notes/finmgr.html#_1-5-跨国财务管理-★"
     },
     {
-      "id": "kp:finmgr:_2-1-财务比率分析-★★★",
-      "label": "2.1 财务比率分析（★★★）",
+      "id": "kp:finmgr:_1-6-可持续发展与数智化财务管理",
+      "label": "1.6 可持续发展与数智化财务管理",
       "subjectId": "finmgr",
       "level": "knowledge",
       "type": "concept",
-      "notePath": "/notes/finmgr.html#_2-1-财务比率分析-★★★"
+      "notePath": "/notes/finmgr.html#_1-6-可持续发展与数智化财务管理"
     },
     {
       "id": "kp:strategy:_1-1-公司战略的三种定义-★★",
@@ -4079,7 +4058,7 @@
     },
     {
       "from": "kp:interest:_3-1-递增年金-★★★",
-      "to": "kp:interest:_4-1-收益率与净现值-★★★",
+      "to": "kp:interest:_3-3-复递增年金-★★★",
       "type": "related_to"
     },
     {
@@ -4094,17 +4073,17 @@
     },
     {
       "from": "kp:accounting:_1-3-会计要素与计量属性",
+      "to": "kp:accounting:_1-4-可持续信息披露与人工智能-大纲补充",
+      "type": "related_to"
+    },
+    {
+      "from": "kp:accounting:_1-4-可持续信息披露与人工智能-大纲补充",
       "to": "kp:accounting:_2-1-初始计量",
       "type": "related_to"
     },
     {
       "from": "kp:accounting:_2-1-初始计量",
       "to": "kp:accounting:_2-2-发出存货的计量",
-      "type": "related_to"
-    },
-    {
-      "from": "kp:accounting:_2-2-发出存货的计量",
-      "to": "kp:accounting:_2-3-期末计量与跌价准备",
       "type": "related_to"
     },
     {
@@ -4204,7 +4183,7 @@
     },
     {
       "from": "kp:finmgr:_1-5-跨国财务管理-★",
-      "to": "kp:finmgr:_2-1-财务比率分析-★★★",
+      "to": "kp:finmgr:_1-6-可持续发展与数智化财务管理",
       "type": "related_to"
     },
     {

@@ -35,3 +35,29 @@ for (const capacity of [3, 4]) {
   assert.deepEqual(hits, capacity === 3 ? [8, 9, 12] : [5, 6])
 }
 console.log('利息理论逐笔复算及 FIFO 命中序列通过')
+
+// 用执行顺序复算周转时间，不从表中抄取各项结果。
+const jobs = { A:[0,3], B:[2,6], C:[4,4], D:[6,5], E:[8,2] }
+for (const [order, mean, weighted] of [['ABCDE','8.60','2.56'],['ABECD','7.60','1.84'],['ABCED','8.00','2.14']]) {
+  let end = 0, total = 0, scaled = 0
+  for (const key of order) {
+    const [arrival, duration] = jobs[key]
+    end = Math.max(arrival, end) + duration
+    total += end - arrival
+    scaled += (end - arrival) / duration
+  }
+  assert.equal((total / order.length).toFixed(2), mean)
+  assert.equal((scaled / order.length).toFixed(2), weighted)
+  assert.ok(read('notes/os.md').includes(mean) && read('notes/os.md').includes(weighted))
+}
+const npv = -147.5 + sum(5, t => (29.5 + (t === 5 ? 20 : 0)) / 1.1 ** t)
+assert.ok(read('notes/finmgr.md').includes(npv.toFixed(2) + '$ 万元'))
+for (const [id, result, digits] of [
+  ['os123', .9*120 + .1*220, 0], ['os125', 30000/7200, 2],
+  ['os127', 1/(.2+.8/8), 2], ['econ120', .5/(1-.6), 2],
+  ['econ121', 1/(1+Math.exp(-1)), 4], ['dm122', Math.sqrt(29.2/4), 4],
+  ['mlt125', .5+.1*(1+.9*.8-.5), 3], ['mlt126', .5*Math.log(.7/.3), 4],
+  ['mlt173', -2*Math.log(2), 4], ['mlt176', 1/(1-.45*.9), 4],
+  ['mlt177', 2*Math.sqrt(.729)+.5*Math.sqrt(1-.729), 4]
+]) assert.equal(Number(bank.get(id).answer),Number(result.toFixed(digits)),id)
+console.log('调度、更新决策与数值填空复算通过')
