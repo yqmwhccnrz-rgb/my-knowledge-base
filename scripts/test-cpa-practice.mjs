@@ -88,14 +88,14 @@ const firstBatch = supplements.filter(q => q.source.batch === '2026-12-25')
 assert.equal(firstBatch.length, 120)
 for (const key of cpaKeys) assert.equal(firstBatch.filter(q => q.note === key).length, 20)
 const secondBatch = supplements.filter(q => q.source.batch === '2026-12-26')
-assert.equal(secondBatch.length, 232)
+assert.equal(secondBatch.length, 292)
 for (const key of cpaKeys) {
   const subjectBatch = secondBatch.filter(q => q.note === key)
   const extraAccounting = key === 'Accounting'
-  assert.equal(subjectBatch.length, extraAccounting ? 47 : 37)
-  assert.equal(subjectBatch.filter(q => q.type === 'choice').length, extraAccounting ? 22 : 16)
-  assert.equal(subjectBatch.filter(q => q.type === 'multi').length, extraAccounting ? 16 : 14)
-  assert.equal(subjectBatch.filter(q => q.type === 'essay').length, extraAccounting ? 9 : 7)
+  assert.equal(subjectBatch.length, extraAccounting ? 57 : 47)
+  assert.equal(subjectBatch.filter(q => q.type === 'choice').length, extraAccounting ? 27 : 21)
+  assert.equal(subjectBatch.filter(q => q.type === 'multi').length, extraAccounting ? 19 : 17)
+  assert.equal(subjectBatch.filter(q => q.type === 'essay').length, extraAccounting ? 11 : 9)
   for (const q of subjectBatch) {
     assert.equal(q.source.kind, 'original-mock', q.id)
     if (q.type !== 'essay') assert.equal(new Set(q.options).size, 4, q.id)
@@ -112,7 +112,7 @@ for (const key of cpaKeys) {
     }
   }
 }
-console.log('新增232题的题型配比、选项唯一性与KaTeX公式校验通过')
+console.log('新增292题的题型配比、选项唯一性与KaTeX公式校验通过')
 
 console.log('补充题来源、分章与题干去重校验通过：' + supplements.length + ' 题')
 console.log('CPA 题库、章节、判分、随机去重与进度恢复测试通过：' + bank.length + ' 题')
