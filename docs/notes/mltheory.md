@@ -529,7 +529,7 @@ hinge、指数、logistic 损失都是 0-1 损失的**凸代理上界**：最小
 
 ::: danger 易错 · 校准
 - 校准必须在**独立验证集**上拟合，用训练集校准会得到虚好的指标。
-- 温度缩放 T>1 让分布更平滑（降置信），T&lt;1 更尖锐；它不改变排序，故 AUC 不变。
+- 温度缩放取正数 T，T>1 通常让 softmax 分布更平滑，0<T<1 更尖锐。二分类按同一温度缩放 logit 保持分数排序，ROC-AUC 不变；多分类仍保持单一样本内类别 argmax，但不同样本的某类 softmax 概率排序可能改变，故不能断言多分类 AUC 必然不变。
 - 深度网络常「过度自信」（尤其分布外样本），OOD 检测需额外方法（能量分数、Mahalanobis 距离）。
 :::
 
@@ -563,8 +563,8 @@ hinge、指数、logistic 损失都是 0-1 损失的**凸代理上界**：最小
 | 召回率 Recall / TPR | $\dfrac{\text{TP}}{\text{TP}+\text{FN}}$ | 「真的有多少被报出来」 |
 | F1 | $\dfrac{2PR}{P+R}=\dfrac{2\,\text{TP}}{2\,\text{TP}+\text{FP}+\text{FN}}$ | $P$ 与 $R$ 的调和平均 |
 | FPR | $\dfrac{\text{FP}}{\text{FP}+\text{TN}}$ | ROC 横轴 |
-| ROC-AUC | TPR-FPR 曲线下面积 | 与阈值无关；$0.5$ 为随机，只看排序不看校准 |
-| PR 曲线 / AP | Precision-Recall 曲线与平均精确率 | AP 是阶梯下面积；类别不平衡时比 ROC-AUC 更有信息 |
+| ROC-AUC | TPR-FPR 曲线下面积 | 基于全部判别阈值的排序指标；随机排序的期望 AUC 为 $0.5$，只看排序不看校准 |
+| PR 曲线 / AP | Precision-Recall 曲线与平均精确率 | AP 是召回率增量对各阈值精确率的加权求和（与梯形积分 PR-AUC 不完全相同）；类别不平衡时比 ROC-AUC 更有信息 |
 
 ::: tip 工作例题 · 手算全套指标
 $\text{TP}=80,\ \text{FP}=20,\ \text{FN}=10,\ \text{TN}=90$（$N=200$）：

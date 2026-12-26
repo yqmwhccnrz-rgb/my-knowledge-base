@@ -19,7 +19,7 @@ summary: "9 章 + 附录 Python 数据分析笔记：ndarray、numpy 函数、Se
 
 | 科目 | 衔接要点 |
 | --- | --- |
-| [C 语言](/notes/welcome.html) | `ndarray` 的同构连续存储、0 基索引与视图/拷贝可对照 C 数组和指针。 |
+| [C 语言](/notes/welcome.html) | `ndarray` 的同构、可通过步长访问（不一定连续存储）、0 基索引与视图/拷贝可对照 C 数组和指针。 |
 | [MATLAB](/notes/matlab.html) | NumPy `axis=0`↔MATLAB `dim=1`；注意 0/1 基与行列优先差异。 |
 | [数据挖掘](/notes/datamining.html) | pandas 清洗/聚合接 scipy/statsmodels；先推断还是先预测要分清。 |
 | [Python 机器学习](/notes/ml.html) | `DataFrame` → `X`/`y` → `Pipeline`；预处理只在训练折 `fit`。 |
@@ -210,7 +210,7 @@ print(y.mean(axis=1))
 ### 2.4 视图与拷贝（极易踩坑）
 
 ::: danger 易错点 · 切片返回「视图」
-numpy 里切片返回的是原数组的视图（view），共享同一块内存；而花式索引（整数数组）和布尔索引返回的是拷贝（copy），相互独立。改了视图，原数组也会跟着变——这常常让人困惑。
+numpy 里切片返回的是原数组的视图（view），共享同一块内存；而花式索引（整数数组）和布尔索引返回的是拷贝（copy），相互独立。改了视图，原数组也会跟着变——这常常让人困惑。 注意基本索引产生的切片是视图，但高级索引出现在赋值左侧时（如 `a[[0,2]] = 5`）会直接修改原数组；`reshape` 是否共享内存要视步长和连续性而定。
 
 ```python
 import numpy as np
@@ -237,7 +237,7 @@ v[0] = 99
 print(a)          # [99  2  3]  视图修改会影响原数组
 print(c)          # [1 2 3]      副本不受影响
 ```
-pandas 中 `df2 = df` 仍指向同一对象；`df.copy()` 可显式创建独立表格。pandas 2.x 的传统模式下，链式赋值可能不生效；pandas 3.0 默认且唯一采用 Copy-on-Write（写时复制），链式赋值不能修改原表。应统一写为 `df.loc[df.a>0, 'b']=1`。NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依赖 pandas 私有属性 `_is_view` 判断赋值语义。
+pandas 中 `df2 = df` 仍指向同一对象；`df.copy()` 可显式创建独立表格。pandas 2.x 的传统模式下，链式赋值可能不生效；pandas 3.0 默认且唯一采用 Copy-on-Write（写时复制），链式赋值不能修改原表。应统一写为 `df.loc[df.a>0, 'b']=1`。NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依赖 pandas 私有属性 `_is_view` 判断赋值语义。 pandas 3.0 的子集逻辑上类似独立副本，底层可以延迟复制；对同一对象的别名（`df2 = df`）仍会共享对象。由 `to_numpy()` 得到的数组若共享数据可能只读，需要独立可写数组时用 `to_numpy(copy=True)`。
 :::
 
 

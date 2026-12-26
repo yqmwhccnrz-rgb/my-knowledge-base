@@ -333,7 +333,7 @@ InnoDB 的四大特性：事务（ACID）、行级锁、外键、崩溃恢复（
 - 二级索引（普通索引）：叶子节点只存**索引列 + 主键值**，不存整行。
 - **回表**：用二级索引查到主键后，还要再查一次聚簇索引才能拿到完整行 → 两次 B+树查找。**覆盖索引**（查询列都包含在索引里，用 `EXPLAIN` 看到 `Using index`）能避免回表，是重要优化手段。
 
-**索引失效的常见情形**：对列做函数/运算、隐式类型转换、以通配符开头的 `LIKE '%x'`、不满足最左前缀、`OR` 连接非索引列。可用 `EXPLAIN` 看 `type` 列（system>const>eq_ref>ref>range>index>ALL）判断。
+**可能使普通 B+ 树范围查找无法利用索引的情形**：对列做函数/运算、隐式类型转换、以通配符开头的 `LIKE '%x'`、不满足最左前缀、`OR` 连接非索引列。可用 `EXPLAIN` 看 `type` 列（system>const>eq_ref>ref>range>index>ALL）判断，但不代表一定不能使用任何索引；函数索引、覆盖扫描、Index Merge、Skip Scan 等与版本和成本有关。
 
 **页与缓冲池**：InnoDB 默认页 16KB，数据按页读写；Buffer Pool 缓存热点页，命中则免磁盘 I/O。索引设计的核心就是**减少访问的页数**。
 :::
@@ -588,7 +588,7 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno = co.Cno);
 
 ::: tip 查询优化与执行计划
 `EXPLAIN SELECT …` 的关键列：`type`（`system > const > eq_ref > ref > range > index > ALL`，出现 **ALL 即全表扫描**）、`possible_keys / key`（候选与实际使用索引）、`rows`（预估扫描行数）、`Extra`（`Using index` 覆盖索引、`Using filesort` 需额外排序、`Using temporary` 用临时表）。
-索引失效的典型原因：对索引列做函数/运算（`WHERE YEAR(date)=2024`）、隐式类型转换（字符串列传数字）、`LIKE '%abc'` 前置通配、违反最左前缀、`OR` 连接非索引列、优化器判断全表扫描更便宜。改写目标：让条件能直接命中索引列本身。
+可能阻止高效索引范围定位的典型原因：对索引列做函数/运算（`WHERE YEAR(date)=2024`）、隐式类型转换（字符串列传数字）、`LIKE '%abc'` 前置通配、违反最左前缀、`OR` 连接非索引列、优化器判断全表扫描更便宜。改写目标：使谓词可索引化，并以实际执行计划验证；例如日期范围写为半开区间，不能把使用索引与执行一定更快画等号。
 
 经典查询处理步骤（教材视角）：查询分析 → 查询检查（语法/权限/视图消解）→ **查询优化** → 查询执行；优化分**代数优化**（改写表达式）与存取路径选择（选索引/连接算法）。启发式代数优化原则：① 尽早执行选择（先缩小中间结果）；② 把投影与选择结合同时进行；③ 把子查询尽可能**改写成连接**；④ 需要重复使用的中间结果先物化。
 :::
@@ -740,7 +740,7 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 **慢 SQL 调优五步法**：
 1. **定位**：开慢查询日志 `slow_query_log=ON`、`long_query_time=1`，用 `mysqldumpslow` / pt-query-digest 找出高频慢 SQL。
 2. **看计划**：对问题 SQL 跑 `EXPLAIN`（或 `EXPLAIN ANALYZE` 看真实执行统计），重点看 `type`、`rows`、`Extra`。
-3. **查索引**：按 WHERE / JOIN / ORDER BY 的列设计联合索引，遵守**最左前缀**；把高选择性列放前面；尽量用**覆盖索引**避免回表。
+3. **查索引**：按 WHERE / JOIN / ORDER BY 的列设计联合索引，遵守**最左前缀**；结合等值过滤、范围过滤、排序和覆盖需求决定列序，不应只看选择性；尽量用**覆盖索引**避免回表。
 4. **改写 SQL**：`SELECT *` 改成只取需要的列；大分页 `LIMIT 100000,20` 改为基于主键的游标分页 `WHERE id > last_id LIMIT 20`；避免 `OR` 拆成 `UNION ALL`；子查询改写为 JOIN。
 5. **验证与权衡**：再跑 EXPLAIN 对比 `rows` 是否下降；索引不是越多越好——每个索引都拖慢写操作并占空间，定期用 `sys.schema_unused_indexes` 清理无用索引。
 

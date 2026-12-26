@@ -302,7 +302,7 @@ $long \to float$、$int \to float$ 属于**可能丢失精度**的隐式转换�
 
 ```java
 String s = "Java";
-s += "17";               // 编译期常量拼接会折叠；但循环里 += 每轮都新建 StringBuilder
+s += "17";               // 常量表达式拼接可在编译期折叠；循环内反复拼接不可变 String 可能反复分配、复制；实际实现由编译器和 JDK 决定
 StringBuilder sb = new StringBuilder(32);   // 预估容量，减少扩容
 for (int k = 0; k < 100; k++) sb.append(k); // 正确做法
 String r = sb.toString();
@@ -454,7 +454,7 @@ System.out.println(p);            // Point[x=1, y=2]（自动 toString）
 System.out.println(p.x());        // 1 —— 访问器名就是字段名，没有 getX()
 ```
 
-`record` 自动生成：私有 final 字段、规范构造器、访问器、`equals`/`hashCode`/`toString`。它是 `final` 的、字段不可变，适合 DTO、坐标、键值对等纯数据载体；需要可变状态或继承时应使用普通类。
+`record` 自动生成：私有 final 字段、规范构造器、访问器、`equals`/`hashCode`/`toString`。它是 `final` 的、组件字段为 final、只具浅层不可变性（数组和可变集合仍可变；需要真正不可变时应在构造与访问时进行防御性复制），适合 DTO、坐标、键值对等纯数据载体；需要可变状态或继承时应使用普通类。
 
 ---
 
@@ -978,7 +978,7 @@ static final int hash(Object key) {
 | null | 允许 **1 个 null 键**（固定放桶 0）、多个 null 值 |
 
 ::: danger 易错 · 键的契约
-作为键的类必须同时正确重写 `equals` 和 `hashCode`，且参与比较的字段在对象放入 Map 后**不可再修改**，否则 `get` 时会定位到另一个桶 ——「存进去却找不到自己」。`HashMap` 完全非线程安全，并发写用 `ConcurrentHashMap`（JDK 8 起桶级 `synchronized` + CAS，不再使用分段锁）。
+自定义值语义键时应成对正确重写 `equals` 和 `hashCode`，且参与比较的字段在对象放入 Map 后**不可再修改**，否则 `get` 时会定位到另一个桶 ——「存进去却找不到自己」。`HashMap` 不是并发安全的集合，并发写用 `ConcurrentHashMap`（JDK 8 起桶级 `synchronized` + CAS，不再使用分段锁）。 ConcurrentHashMap 的单个操作线程安全不代表跨多个操作的复合逻辑自动原子；需要使用 `compute`、`merge` 等原子方法或额外同步。
 :::
 
 > **跨科提示**：`HashMap` 的 $O(1)$ 是均摊假设，依赖 `equals/hashCode` 与低冲突；树化/桶链见 [数据结构](/notes/datastructure.html)，数据库范围查询应选 B+树，见 [数据库](/notes/database.html)。
