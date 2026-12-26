@@ -245,7 +245,7 @@ function mathText(value) {
         <div class="panel question" :key="question.id">
           <div class="meta">
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
-            <button class="favorite" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★ 已收藏' : '☆ 收藏' }}</button>
+            <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}<span v-if="question.source?.label"> · {{ question.source.label }}</span></div>
           <div class="stem" v-html="mathText(question.question)"></div>
@@ -298,9 +298,9 @@ function mathText(value) {
 .cpa-practice { margin-top: 12px; width: 100%; max-width: 1040px; color: var(--vp-c-text-1); }
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
 .summary { margin-bottom: 10px; }
-.panel { padding: 18px; border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg-soft); border-radius: var(--kb-radius-lg); margin-bottom: 12px; box-shadow: var(--kb-shadow-sm); }
-.controls { padding: 10px 14px; }
-.question { padding: 22px 24px; }
+.panel { padding: 14px 0; margin-bottom: 12px; }
+.controls { padding: 4px 0 14px; border-bottom: 1px solid var(--vp-c-divider); }
+.question { padding: 0; }
 .filters { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
 .filter { display: flex; align-items: center; gap: 7px; min-width: 0; color: var(--vp-c-text-2); font-size: 13px; }
 .filter > span { flex-shrink: 0; }
@@ -311,7 +311,7 @@ function mathText(value) {
 .quick { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--vp-c-divider); }
 .range-count { margin-left: auto; white-space: nowrap; }
 .meta,.navigation { justify-content: space-between; }
-.meta { font-size: 13px; margin-bottom: 6px; }
+.meta { font-size: 14px; font-weight: 550; }
 button,select,textarea { border: 1px solid var(--vp-c-divider); background: var(--vp-c-bg); color: var(--vp-c-text-1); border-radius: var(--kb-radius-md); padding: 7px 11px; font-size: 13px; line-height: 1.5; }
 button { cursor: pointer; min-height: 34px; white-space: nowrap; }
 button:not(:disabled):hover,button.chosen { border-color: var(--vp-c-brand-1); }
@@ -320,7 +320,9 @@ button.primary { background: var(--vp-c-brand-1); border-color: var(--vp-c-brand
 button:disabled { opacity: .5; cursor: not-allowed; }
 select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding: 6px 8px; }
 .quick button { min-height: 30px; padding: 4px 9px; font-size: 12px; }
-.favorite { min-height: 30px; padding: 4px 9px; }
+.favorite, .favorite.chosen { background: transparent; border: 0; font-size: 23px; min-height: 40px; width: 40px; padding: 0; color: var(--vp-c-text-2); }
+.favorite.chosen { color: var(--kb-ink); }
+.favorite:hover { background: var(--vp-c-bg-soft); }
 .submit-answer { margin-top: 12px; min-width: 112px; }
 .navigation { border-top: 1px solid var(--vp-c-divider); margin-top: 16px; padding-top: 12px; gap: 8px; }
 .nav-progress { flex: 1; min-width: 100px; max-width: 210px; text-align: center; }
@@ -335,7 +337,7 @@ select { width: 100%; min-width: 0; appearance: auto; min-height: 34px; padding:
 .options label.right { border-color: var(--vp-c-green-1); }
 .options label.wrong { border-color: var(--vp-c-red-1); }
 textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
-.result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 12px; padding: 10px 12px; border-radius: var(--kb-radius-md); background: var(--vp-c-bg); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
+.result { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 16px; padding: 8px 0; border-radius: var(--kb-radius-md); background: var(--vp-c-bg); display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; }
 .result.good strong { color: var(--vp-c-green-1); }
 .result.bad strong,.warning { color: var(--vp-c-red-1); }
 .warning { margin-bottom: 10px; font-size: 13px; }
@@ -347,8 +349,8 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
 :deep(.katex-display) { overflow-x: auto; overflow-y: hidden; }
 @media(max-width:600px) {
   .cpa-practice { margin-top: 12px; }
-  .panel { padding: 13px; }
-  .controls { padding: 10px; }
+
+  .controls { padding: 2px 0 12px; }
   .filters { gap: 7px; }
   .subject-filter,.chapter-filter { max-width: none; flex: 1 1 100%; }
   .filter > span { width: 28px; }

@@ -1,29 +1,28 @@
 /* 控件的透光层和正文底色分开，打印仍走原有样式。 */
 @media screen {
   :root {
-    --vp-c-bg:#fcfcfd; --vp-c-bg-soft:#f1f3f7; --vp-c-text-1:#1d1d1f; --vp-c-text-2:#585e69;
-    --kb-ink:#0663bf; --kb-tint:#e4efff; --kb-page:#f5f6fa;
-    --kb-glass:rgba(253,254,255,.74); --kb-rail:rgba(239,243,250,.73);
-    --kb-shine:inset 0 1px 1px #ffffffed, inset 0 0 0 1px #ffffff90,0 0 0 1px #2030500a,0 5px 22px #263d6010;
-    --kb-paper:#fff; --kb-edge:rgba(36,58,93,.09); --kb-blur:24px;
+    --vp-c-bg:#fff; --vp-c-bg-soft:#f6f6f6; --vp-c-text-1:#1d1d1f; --vp-c-text-2:#636368;
+    --kb-ink:#0066cc; --kb-tint:#edf4fb; --kb-page:#f6f6f6;
+    --kb-glass:rgba(255,255,255,.83); --kb-rail:rgba(238,238,239,.8);
+    --kb-shine:0 0 0 1px #0000000c,0 2px 8px #00000006;
+    --kb-paper:#fff; --kb-edge:#00000019; --kb-blur:20px;
   }
   html.dark {
-    --vp-c-bg:#1c1c1e; --vp-c-bg-soft:#27282c; --vp-c-bg-elv:#25262b;
-    --vp-c-text-1:#f5f5f7; --vp-c-text-2:#bbbfc8; --vp-c-text-3:#a6abb5;
-    --kb-ink:#78baff; --kb-tint:#213951; --kb-page:#161618;
-    --kb-glass:rgba(43,45,51,.78); --kb-rail:rgba(36,38,44,.8);
-    --kb-shine:inset 0 1px 1px #ffffff25,inset 0 0 0 1px #ffffff0e,0 1px 2px #0002,0 8px 26px #0002;
-    --kb-paper:#242528; --kb-edge:#ffffff14;
+    --vp-c-bg:#222224; --vp-c-bg-soft:#2a2a2c; --vp-c-bg-elv:#303032;
+    --vp-c-text-1:#e8e8ea; --vp-c-text-2:#b0b0b6; --vp-c-text-3:#a1a1a6;
+    --kb-ink:#64afff; --kb-tint:#253547; --kb-page:#1c1c1e;
+    --kb-glass:rgba(41,41,43,.85); --kb-rail:rgba(39,39,41,.85);
+    --kb-shine:0 0 0 1px #ffffff12,0 2px 8px #00000012;
+    --kb-paper:#222224; --kb-edge:#ffffff1c;
   }
-  html body {background-image:none}
+  html body,html.dark body {background-image:none}
   .Layout .VPNavBar, .Layout .VPNavBar .content-body, .Layout .VPNavBar .title, .Layout .VPNavBar .divider-line {
     background:transparent!important; border:0!important; backdrop-filter:none; -webkit-backdrop-filter:none;
   }
   .Layout .VPNavBar::before {content:'';position:absolute;inset:6px 12px;border-radius:24px;z-index:-1}
-  .Layout .VPNavBar::before,.kb-dock,.kb-focus-btn,.kb-tool-list,.study-actions a,.study-search,
-  .Layout .vp-doc :is(.cpa-practice .controls,.quiz-bar,.rd-bar,.listen-bar),.Layout .VPLocalNav {
+  .Layout .VPNavBar::before,.kb-dock,.kb-focus-btn,.Layout .VPLocalNav {
     background:var(--kb-glass);box-shadow:var(--kb-shine);
-    -webkit-backdrop-filter:blur(var(--kb-blur)) saturate(145%);backdrop-filter:blur(var(--kb-blur)) saturate(145%);
+    -webkit-backdrop-filter:blur(var(--kb-blur)) saturate(112%);backdrop-filter:blur(var(--kb-blur)) saturate(112%);
   }
   .Layout .VPNavBar {isolation:isolate}
   .Layout .VPNavBar .VPNavBarMenuLink {align-self:center;height:36px;line-height:36px;border-radius:22px;padding:0 12px}
@@ -35,7 +34,7 @@
   .kb-tools summary {display:grid;place-items:center;width:36px;height:36px;border-radius:50%;cursor:pointer}
   .kb-tools summary::-webkit-details-marker {display:none}
   .kb-tools[open] summary,.kb-tools summary:hover {background:var(--vp-c-brand-soft)}
-  .kb-tool-list {position:absolute;right:0;top:48px;padding:10px;border-radius:20px;min-width:150px}
+  .kb-tool-list {position:absolute;right:0;top:48px;padding:10px;border-radius:12px;box-shadow:var(--kb-shine);min-width:150px}
   .kb-tool-list,.kb-mobile-tools {display:grid;gap:8px;justify-items:center}
   .Layout .logout-btn {position:static;opacity:1;font-size:14px;padding:8px 15px;background:transparent;border:0;box-shadow:none}
   .kb-dock {display:none}
@@ -48,23 +47,31 @@
   html.kb-focus .VPDoc .content {padding:0!important;max-width:900px!important;margin:auto}
   .Layout .VPSidebar {background:var(--kb-rail);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
   .Layout .VPSidebar .curtain {display:none}
-  .Layout .VPSidebarItem .item {padding:3px 10px;border-radius:12px}
+  .Layout .VPSidebarItem .item {padding:3px 10px;border-radius:7px}
   .Layout .VPSidebarItem.is-active>.item .text,.Layout .outline-link.active {color:var(--kb-ink)}
   .Layout .kb-fav-box {background:transparent;border:0;padding:10px;box-shadow:none}
   .Layout .vp-doc :is(p,li) {line-height:1.85}
   .Layout .vp-doc h2 {border-top:0;padding-top:0}
   .Layout .vp-doc :is(th,td) {border-color:var(--kb-edge)}
   .Layout .vp-doc th {background:var(--vp-c-bg-soft)}
-  .Layout .vp-doc .custom-block {border-radius:16px;border:0;box-shadow:inset 3px 0 var(--kb-edge)}
-  .Layout .vp-doc .custom-block.tip {background:color-mix(in srgb,var(--kb-tint) 58%,var(--vp-c-bg))}
-  .Layout .vp-doc .custom-block.warning {background:color-mix(in srgb,#ee9a24 10%,var(--vp-c-bg))}
-  .Layout .vp-doc .custom-block.danger {background:color-mix(in srgb,#fa605a 9%,var(--vp-c-bg))}
+  .Layout .vp-doc .custom-block {
+    border:0; border-left:2px solid var(--vp-c-border); border-radius:0;
+    background:var(--vp-c-bg-soft); box-shadow:none; padding:12px 18px;
+  }
+  .Layout .vp-doc .custom-block.warning {border-color:#be8837}
+  .Layout .vp-doc .custom-block.danger {border-color:#bc5955}
+  .Layout .vp-doc .custom-block.tip {border-color:var(--kb-ink)}
   .Layout .vp-doc .katex-display {padding-block:6px}
-  .Layout .vp-doc :is(.cpa-practice .controls,.quiz-bar,.rd-bar,.listen-bar) {border:0;border-radius:20px;--kb-blur:18px}
-  .Layout .vp-doc :is(.quiz-card,.cpa-practice .question) {background:var(--kb-paper);border:1px solid var(--kb-edge);box-shadow:0 5px 24px #16223b08;border-radius:22px}
-  .Layout .vp-doc :is(.quiz,.rd,.listen,.cpa-practice) :is(button,select) {border-radius:18px}
-  .Layout .cpa-practice .options label {border-radius:14px;background:var(--vp-c-bg-soft);border-color:transparent;padding:12px 15px}
-  .Layout .cpa-practice .options label.selected,.Layout .cpa-practice .chosen {background:var(--kb-tint);border-color:var(--kb-ink)}
+  .Layout .vp-doc :is(.quiz-bar,.rd-bar,.listen-bar,.quiz-card) {
+    background:var(--kb-paper);border:1px solid var(--kb-edge);box-shadow:none;border-radius:10px
+  }
+  .Layout .vp-doc :is(.quiz,.rd,.listen,.cpa-practice) :is(button,select,textarea) {border-radius:8px}
+  .Layout .cpa-practice .options label {
+    border-radius:8px;background:transparent;border-color:var(--vp-c-border);padding:11px 14px
+  }
+  .Layout .cpa-practice .options label:focus-within {outline:2px solid var(--kb-ink);outline-offset:2px}
+  .Layout .cpa-practice .options label.selected,.Layout .cpa-practice .controls .chosen {background:var(--kb-tint);border-color:var(--kb-ink)}
+  .Layout .cpa-practice .options input {accent-color:var(--kb-ink)}
   .Layout .cpa-practice .options label.right {border-color:var(--vp-c-green-1);background:color-mix(in srgb,#30bd66 11%,var(--kb-paper))}
   .Layout .cpa-practice .options label.wrong {border-color:var(--vp-c-red-1);background:color-mix(in srgb,#ff5649 10%,var(--kb-paper))}
   .Layout .vp-doc:has(.cpa-practice) h1 {font-size:24px;line-height:1.35}
@@ -74,44 +81,34 @@
   .Layout .cpa-practice .explanation a {color:var(--kb-ink)}
 }
 @media screen {
-  body:has(.study-home) {
-    background:radial-gradient(ellipse 58% 520px at 14% 0%,#66b6ff30,transparent),
-      radial-gradient(ellipse 54% 430px at 88% 4%,#a791ff30,transparent),var(--kb-page);
-    background-repeat:no-repeat;
-  }
-  .study-home {width:min(1040px,91%);margin:0 auto;padding-top:clamp(32px,6vw,78px)}
+  body:has(.study-home) {background:var(--kb-page)}
+  .study-home {width:min(930px,90%);margin:0 auto;padding-top:clamp(24px,4vw,52px)}
   .study-head,.study-heading,.study-resume {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-  .study-head h1 {font-size:clamp(30px,4vw,44px);line-height:1.3;font-weight:680;letter-spacing:-.035em}
-  .study-search {display:flex;align-items:center;gap:12px;padding:14px 20px;width:min(100%,400px);border-radius:32px;color:var(--vp-c-text-2);font-size:15px}
-  .study-search kbd {margin-left:auto;font:inherit;font-size:13px}
-  .study-resume {justify-content:start;margin-top:22px;font-size:14px}
-  .study-resume h2 {font-weight:600}
+  .study-head h1 {font-size:clamp(25px,3vw,31px);line-height:1.35;font-weight:600;letter-spacing:-.02em}
+  .study-search {display:flex;align-items:center;gap:9px;padding:8px 15px;width:min(100%,295px);border-radius:22px;color:var(--vp-c-text-2);font-size:14px;background:var(--vp-c-brand-soft)}
+  .study-search svg {width:17px}
+  .study-search kbd {margin-left:auto;font:inherit;font-size:12px}
+  .study-resume {justify-content:start;margin-top:24px;font-size:14px;gap:12px 24px}
+  .study-resume h2 {font-size:14px;color:var(--vp-c-text-2)}
   .study-resume a,.study-heading a {color:var(--kb-ink);font-size:14px}
-  .study-actions {display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:32px 0 44px}
-  .study-actions a {--hue:#3479ec;--kb-blur:16px;display:grid;gap:4px;padding:22px;border-radius:24px;position:relative;overflow:hidden}
-  .study-actions a:nth-child(2) {--hue:#7356df}
-  .study-actions a:nth-child(3) {--hue:#078779}
-  .study-actions a:nth-child(4) {--hue:#ca6927}
-  .study-actions a:after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse 80% 110% at 100% 0%,color-mix(in srgb,var(--hue) 12%,transparent),transparent);pointer-events:none}
-  .study-actions span {width:40px;height:40px;display:grid;place-items:center;border-radius:14px;color:white;background:linear-gradient(145deg,color-mix(in srgb,var(--hue) 66%,white),var(--hue) 70%);box-shadow:inset 0 1px 1px #fff7,0 4px 10px color-mix(in srgb,var(--hue) 19%,transparent);margin-bottom:14px}
-  .study-actions strong {font-size:18px;font-weight:600}
-  .study-actions small {font-size:14px;color:var(--vp-c-text-2)}
-  .study-heading h2 {font-size:23px;font-weight:630}
-  .study-tabs {display:flex;gap:4px;overflow:auto;margin:20px 0;scrollbar-width:none;padding:4px;background:var(--vp-c-brand-soft);width:fit-content;max-width:100%;border-radius:24px}
-  .study-tabs button {padding:6px 17px;font-size:14px;white-space:nowrap;border-radius:20px;color:var(--vp-c-text-2)}
-  .study-tabs button[aria-pressed=true] {background:var(--kb-paper);color:var(--kb-ink);box-shadow:var(--kb-shine);font-weight:600}
-  .study-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;background:var(--kb-paper);border-radius:24px;padding:4px 24px;box-shadow:0 1px 3px #17274709}
-  .study-list a {display:flex;align-items:center;gap:13px;padding:17px 0;border-bottom:1px solid var(--kb-edge);font-size:16px}
-  .study-list svg {color:var(--kb-ink);width:19px;flex:none}
-  .study-list b {margin-left:auto;font-size:22px;color:var(--vp-c-text-3);font-weight:400}
-  .study-list a:hover {color:var(--kb-ink)}
+  .study-actions {display:flex;gap:12px 42px;margin:25px 0 36px;padding:10px 0;border-block:1px solid var(--kb-edge)}
+  .study-actions a {display:flex;align-items:center;gap:9px;min-height:44px;font-size:15px;font-weight:500}
+  .study-actions svg {width:19px;color:var(--vp-c-text-2)}
+  .study-heading h2 {font-size:20px;font-weight:600}
+  .study-tabs {display:flex;gap:24px;overflow:auto;margin:12px 0 4px;scrollbar-width:none;border-bottom:1px solid var(--kb-edge)}
+  .study-tabs button {padding:10px 1px;font-size:14px;white-space:nowrap;color:var(--vp-c-text-2);border-bottom:2px solid transparent}
+  .study-tabs button[aria-pressed=true] {color:var(--kb-ink);border-color:currentColor;font-weight:550}
+  .study-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 50px}
+  .study-list a {display:flex;align-items:center;gap:10px;padding:14px 0;border-bottom:1px solid var(--kb-edge);font-size:16px}
+  .study-list b {margin-left:auto;font-size:18px;color:var(--vp-c-text-3);font-weight:400}
+  .study-list a:hover,.study-actions a:hover,.study-actions a:hover svg,.study-tabs button:hover {color:var(--kb-ink)}
   .Layout .vp-doc :is(.cpa-practice,.quiz,.rd,.listen) button:focus-visible,
   .study-home :focus-visible,.kb-dock a:focus-visible {outline:2px solid var(--kb-ink);outline-offset:-2px}
   .VPLocalSearchBox .backdrop {backdrop-filter:blur(8px)}
   .VPLocalSearchBox .shell {border-radius:22px}
 }
 @media screen and (min-width:960px) {
-  .Layout .VPSidebar {top:calc(var(--vp-nav-height) + 8px);bottom:12px;left:10px;width:calc(var(--vp-sidebar-width) - 20px);height:auto;padding:18px 14px 32px;border-radius:22px;box-shadow:var(--kb-shine);z-index:24}
+  .Layout .VPSidebar {top:calc(var(--vp-nav-height) + 8px);bottom:12px;left:10px;width:calc(var(--vp-sidebar-width) - 20px);height:auto;padding:18px 14px 32px;border-radius:14px;border:1px solid var(--kb-edge);z-index:24}
   .Layout .VPNavBar .content-body {padding-right:18px}
   .Layout .VPNavBar.has-sidebar .container>.title {padding-left:32px}
   .Layout .vp-doc {font-size:clamp(16px,1.15vw,17px)}
@@ -129,7 +126,7 @@
   .kb-tools {display:block}
   .Layout .VPNavBar::before {inset:6px 8px}
   .Layout .VPNavBar .wrapper {padding-right:18px}
-  .Layout .VPSidebar {border-radius:0 22px 22px 0}
+  .Layout .VPSidebar {border-radius:0 14px 14px 0}
   .Layout .VPContent {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   .kb-dock {position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:34px;padding:5px;display:flex;width:min(92vw,420px);z-index:28}
   .kb-dock a {flex:1;display:grid;place-items:center;gap:2px;font-size:11px;line-height:16px;padding:6px 0;border-radius:27px}
@@ -137,15 +134,11 @@
   .kb-focus-btn {bottom:calc(86px + env(safe-area-inset-bottom));right:12px;font-size:12px;padding:7px 12px}
   .kb-focus .kb-focus-btn {bottom:calc(12px + env(safe-area-inset-bottom))}
   body:has(.VPNavScreen,.VPLocalSearchBox,.VPSidebar.open,textarea:focus,input:focus,.install-mask) :is(.kb-dock,.kb-focus-btn) {display:none}
-  .study-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0 32px}
-  .study-actions a {padding:16px;border-radius:20px}
-  .study-actions span {margin-bottom:6px}
-  .study-actions small {font-size:12px}
+  .study-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 16px;margin:20px 0 24px}
   .study-search {width:100%}
   .study-search kbd {display:none}
-  .study-list {grid-template-columns:1fr;padding:2px 16px}
-  .study-tabs button {padding:8px 14px}
-  .Layout .cpa-practice .controls {padding:10px}
+  .study-list {grid-template-columns:1fr}
+  .study-tabs {gap:18px}
   .Layout .cpa-practice .filters {gap:8px}
   .Layout .cpa-practice .filter {flex:1 1 38%}
   .Layout .cpa-practice .chapter-filter {flex:1 1 56%}
@@ -156,9 +149,7 @@
   html {scroll-padding-bottom:100px}
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .study-actions a,.kb-dock a,.study-tabs button,.Layout .vp-doc button,.cpa-practice .options label {transition:background-color .18s,transform .16s,box-shadow .18s}
-  .study-actions a:hover {transform:translateY(-2px)}
-  .study-actions a:active,.Layout .vp-doc button:active,.kb-dock a:active {transform:scale(.97)}
+  .kb-dock a,.study-tabs button,.Layout .vp-doc button,.cpa-practice .options label {transition:background-color .14s,border-color .14s}
   .cpa-practice .explanation,.VPLocalSearchBox .shell,.kb-tool-list {animation:kb-enter .2s ease-out}
   @keyframes kb-enter {from {opacity:0;transform:translateY(4px)}}
 }
@@ -199,7 +190,7 @@
   .Layout .logout-btn {backdrop-filter:none;-webkit-backdrop-filter:none}
   .Layout .VPNavBar .title a {white-space:nowrap}
   .Layout .kb-tool-list {background:var(--kb-paper)}
-  .Layout .VPDoc .vp-doc .kb-example {border-radius:16px}
+  .Layout .VPDoc .vp-doc .kb-example {border-radius:0;background:transparent;box-shadow:none;border:0;border-block:1px solid var(--kb-edge);padding:16px 0}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   :root,html.dark {--kb-glass:var(--kb-paper);--kb-rail:var(--vp-c-bg-soft)}
