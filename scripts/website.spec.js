@@ -118,3 +118,34 @@ test('高数直达复用正文，全文搜索可打开章节', async ({ page }) 
   await expect(page.locator('.vp-doc .katex').first()).toBeAttached()
   await expect(page).toHaveURL(/\/notes\/math\.html#/)
 })
+
+test('导览双层导航、分类定位与离页样式恢复', async ({ page }) => {
+  await page.goto('/notes/overview.html#数学与经济金融')
+  const nav = page.locator('.guide nav')
+  const tabs = nav.locator('a')
+  await expect(nav.locator('.marker')).toBeVisible()
+  await expect(tabs.nth(1)).toHaveAttribute('aria-current', 'location')
+  for (const i of [2, 3, 0, 1]) {
+    await tabs.nth(i).click()
+    await expect(tabs.nth(i)).toHaveAttribute('aria-current', 'location')
+    await expect.poll(() => nav.evaluate(el => {
+      const rect = el.getBoundingClientRect()
+      const link = el.querySelector('[aria-current]').getBoundingClientRect()
+      const marker = el.querySelector('.marker').getBoundingClientRect()
+      const list = document.getElementById(decodeURIComponent(location.hash.slice(1)))
+      return rect.top === 0 && rect.bottom === 88 &&
+        document.documentElement.scrollWidth <= innerWidth &&
+        Math.abs(marker.left - link.left) <= 1 && Math.abs(marker.width - link.width) <= 1 &&
+        list.getBoundingClientRect().top >= rect.bottom
+    })).toBe(true)
+  }
+  await expect(page.locator('.guide .pinned h2')).toHaveCSS('opacity', '0')
+  await page.locator('.kb-focus-btn').click()
+  await expect(nav).toHaveCSS('height', '40px')
+  await page.locator('.kb-focus-btn').click()
+  await expect(nav).toHaveCSS('height', '88px')
+  await page.locator('.guide .pinned .practice').first().click()
+  await expect(page.locator('.quiz-card').first()).toBeVisible()
+  await expect(nav).toHaveCount(0)
+  await expect(page.locator('.VPNavBar')).not.toHaveCSS('height', '52px')
+})

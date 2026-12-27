@@ -357,3 +357,18 @@
     }
   }
 }
+
+/* 导览页由课程分类栏为两层导航提供连续的玻璃背景。 */
+@media screen {
+  .Layout:has(.guide) {--vp-nav-height:52px;--guide-tabs:40px}
+  html.kb-focus .Layout:has(.guide) {--vp-nav-height:0px}
+  .Layout:has(.guide) .VPNav {position:fixed}
+  .Layout:has(.guide) .VPContent {padding-top:calc(var(--vp-nav-height) + var(--guide-tabs))}
+  .Layout:has(.guide) .VPNavBar::before {display:none}
+  .Layout:has(.guide) .VPNavBarMenuLink.active {background:transparent}
+  .Layout:has(.guide) .VPNavBar .wrapper {position:relative;top:0}
+  .Layout:has(.guide.compact) .VPNavBar .wrapper {top:-2px}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .Layout:has(.guide) .VPNavBar .wrapper {transition:top .2s ease}
+}
