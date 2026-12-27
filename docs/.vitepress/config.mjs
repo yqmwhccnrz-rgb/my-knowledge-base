@@ -1,3 +1,4 @@
+import { reading } from './reading.mjs'
 import { compact } from './compact.mjs'
 import { courseGroups } from './theme/courseGroups.js'
 import { defineConfig } from 'vitepress'
@@ -122,6 +123,7 @@ export default defineConfig({
         }
       })
       md.use(katexPlugin, { katex, throwOnError: false, strict: false })
+      md.use(reading)
     }
   },
   // 首页笔记卡片由 docs/notes 自动生成，新增笔记后无需手改首页；

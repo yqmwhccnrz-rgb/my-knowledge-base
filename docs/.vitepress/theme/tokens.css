@@ -3,7 +3,7 @@
    新增组件与后续迭代优先使用这些 token，逐步收敛散落的重复值。
 
    颜色 token 沿用 VitePress 语义变量（--vp-c-* / --vp-c-on-brand），不在此重复定义。
-   布局 token（--kb-side-w / --kb-outline-w / --kb-content-max / --kb-doc-inset）
+   布局 token（--kb-side-w / --kb-outline-w / --kb-content-max）
    仍定义在 custom.css 的 :root，因为 ColumnResizer 会运行时覆盖它们。 */
 
 :root {

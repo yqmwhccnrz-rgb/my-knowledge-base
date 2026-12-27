@@ -37,12 +37,11 @@
   /* 一级目录 / 二级目录的默认宽度。ColumnResizer 拖拽时会覆盖这两个变量，
      侧栏字号、目录字号与正文标题字号都随之平滑收敛 */
   --kb-side-w: 272px;
-  --kb-outline-w: 220px;
-  /* 正文最大宽度。VitePress 默认 688px 偏窄、左右留白多，这里适度加宽；
-     收起目录时的居中公式也引用它，保持两处一致。 */
+  --kb-outline-w: 260px;
+  /* 普通文档宽度，课程笔记在阅读样式中单独设置。 */
   --kb-content-max: 860px;
-  /* 正文块左侧固定内偏移（VPDoc padding 32 + container 32），居中公式需扣除 */
-  --kb-doc-inset: 64px;
+  --kb-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --kb-dur: 0.34s;
 
   --kb-font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", Roboto, sans-serif;
@@ -148,16 +147,23 @@ body {
   -webkit-backdrop-filter: blur(14px) saturate(1.15);
 }
 
-/* 双级目录：把本页目录移到全部目录的右边（仅宽屏生效） */
-@media (min-width: 1280px) {
-  /* 让 VitePress 原生侧栏宽度跟随拖拽变量 */
-  :root {
-    --vp-sidebar-width: var(--kb-side-w);
+/* 笔记页的课程与章节共用左侧空间。 */
+@media screen and (min-width: 960px) {
+  :root { --vp-sidebar-width: var(--kb-side-w); }
+  .Layout:has(.VPDoc.has-aside) .VPLocalNav,
+  html:not(.kb-outline-collapsed) .Layout:has(.VPDoc.has-aside) .VPSidebar,
+  html:not(.kb-outline-collapsed) body:has(.VPDoc.has-aside) .kb-resizer-side,
+  html.kb-outline-collapsed .VPDoc.has-aside .aside,
+  html.kb-outline-collapsed .kb-resizer-outline { display: none; }
+  html:not(.kb-outline-collapsed,.kb-focus) .VPContent.has-sidebar:has(.VPDoc.has-aside) {
+    padding-left: var(--kb-outline-w) !important;
   }
+  .VPContent.has-sidebar { padding-left: var(--kb-side-w) !important; }
   .VPDoc.has-aside .aside {
     position: fixed;
     top: var(--vp-nav-height);
-    left: var(--kb-side-w);
+    display: block;
+    left: 0;
     width: var(--kb-outline-w);
     max-width: none;
     height: calc(100vh - var(--vp-nav-height));
@@ -198,58 +204,7 @@ body {
   .VPDoc.has-aside .VPDocAside {
     padding: 0;
   }
-  .VPDoc.has-aside .container {
-    justify-content: flex-start;
-  }
-  .VPDoc.has-aside .content-container {
-    margin-left: 0;
-  }
-  .VPContent.has-sidebar {
-    padding-left: calc(var(--kb-side-w) + var(--kb-outline-w)) !important;
-  }
-  .VPContent:has(.VPDoc:not(.has-aside)).has-sidebar {
-    padding-left: var(--kb-side-w) !important;
-  }
-}
-
-/* ===== 二级目录收起 / 展开 =====
-   点击目录右边缘的圆钮把「本页目录」收起，正文列随即变宽；正文字号由下方
-   cqw 规则跟随正文列宽度连续变化。状态 class 由 OutlineToggle.vue 写在 <html> 上。 */
-@media (min-width: 1280px) {
-  :root {
-    --kb-ease: cubic-bezier(0.4, 0, 0.2, 1);
-    --kb-dur: 0.34s;
-  }
-  .VPContent.has-sidebar {
-    transition: padding-left var(--kb-dur) var(--kb-ease);
-  }
-  /* 收起/展开时正文块平滑滑向剩余空间中央（纯 transform，GPU 加速不触发重排） */
-  .VPDoc.has-aside .main {
-    transform: translateX(0);
-    transition: transform var(--kb-dur) var(--kb-ease);
-    will-change: transform;
-  }
-  html.kb-outline-collapsed .VPDoc.has-aside .aside {
-    opacity: 0;
-    transform: translateX(-32px);
-    pointer-events: none;
-  }
-  html.kb-outline-collapsed .VPContent.has-sidebar {
-    padding-left: var(--kb-side-w) !important;
-  }
-  html.kb-outline-collapsed .VPDoc.has-aside .main {
-    /* 让正文在「侧栏右侧的可用区」内真正居中。
-       减去 --kb-doc-inset：VitePress 在正文块左侧还有 32px VPDoc padding +
-       32px container 内边距共 64px 固定偏移，不扣掉会整体右偏 64px
-       （表现为左留白比右留白多 128px）。 */
-    transform: translateX(max(0px, calc((100vw - var(--kb-side-w) - var(--kb-content-max)) / 2 - var(--kb-doc-inset))));
-  }
-  html.kb-outline-collapsed .kb-resizer-outline {
-    display: none;
-  }
-}
-@media (max-width: 1279px) {
-  .kb-outline-toggle { display: none; }
+  .VPDoc.has-aside .container { justify-content: center; }
 }
 body.kb-resizing .VPContent.has-sidebar,
 body.kb-resizing .VPDoc.has-aside .aside,
@@ -641,7 +596,7 @@ body.kb-resizing .VPDoc.has-aside .main {
 }
 /* 手柄位置跟随宽度变量，拖拽后无需重算样式 */
 .kb-resizer-side { left: calc(var(--kb-side-w) - 5px); }
-.kb-resizer-outline { left: calc(var(--kb-side-w) + var(--kb-outline-w) - 5px); }
+.kb-resizer-outline { left: calc(var(--kb-outline-w) - 5px); }
 .kb-grip {width:1px;height:100%;background:transparent}
 .kb-resizer:hover .kb-grip {background:var(--vp-c-border)}
 .kb-resizer.active .kb-grip {background:var(--kb-ink)}

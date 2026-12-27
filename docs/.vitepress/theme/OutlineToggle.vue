@@ -1,5 +1,6 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import StudyIcon from './StudyIcon.vue'
 import { saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
 
 const props = defineProps({ path: String })
@@ -9,8 +10,43 @@ const current = ref('')
 const chapter = ref('')
 const opened = ref(new Set())
 const closed = ref('')
-const label = computed(() => collapsed.value ? '展开章节目录' : '收起章节目录')
+const label = computed(() => collapsed.value ? '章节目录' : '切换课程')
+const focus = ref(false)
+const mounted = ref(false)
 const nav = ref(null)
+const dialog = ref(null)
+const showingTree = ref(false)
+const tucked = ref(false)
+let lastY = 0
+
+function setFocus(value) {
+  // 正文宽度变化时按可见段落定位，避免长文按原滚动像素跳到另一节。
+  const box = document.querySelector('.VPDoc .vp-doc').getBoundingClientRect()
+  let anchor
+  for (let y = 112; window.scrollY > 50 && !anchor && y < 270; y += 16) {
+    anchor = document.elementFromPoint(box.left + box.width / 2, y)
+      ?.closest('.vp-doc :is(p,li,h2,h3,tr,pre,summary)')
+  }
+  const top = anchor && anchor.getBoundingClientRect().top
+  focus.value = value
+  document.documentElement.classList.toggle('kb-focus', value)
+  nextTick(() => {
+    if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top - top, behavior:'instant'})
+    lastY = window.scrollY
+    tucked.value = false
+    schedule()
+  })
+}
+function showTree() {
+  showingTree.value = true
+  nextTick(() => {
+    dialog.value.showModal()
+    reveal()
+  })
+}
+function escape(e) {
+  if (focus.value && e.key === 'Escape' && !dialog.value.open && !document.querySelector('.VPLocalSearchBox')) setFocus(false)
+}
 const bookmarkTargets = shallowRef([])
 const marked = ref(new Set())
 const saveFailed = ref(false)
@@ -43,14 +79,14 @@ function setCollapsed(value) {
 }
 function toggle() {
   setCollapsed(!collapsed.value)
-  try { localStorage.setItem('kb-outline-collapsed', collapsed.value ? '1' : '0') } catch {}
+  document.querySelector('.VPSidebar').scrollTop = 0
   nextTick(() => {
     document.querySelector('.kb-outline-toggle')?.focus({preventScroll:true})
     if (!collapsed.value) reveal()
   })
 }
 function reveal() {
-  const pane = nav.value?.closest('.aside')
+  const pane = nav.value?.closest('dialog,.aside')
   const link = nav.value?.querySelector('[aria-current="location"]')
   if (!pane || !link || !pane.clientHeight) return
   const top = link.getBoundingClientRect().top - pane.getBoundingClientRect().top
@@ -82,6 +118,13 @@ function flush() {
   if (last) saveReading(last)
 }
 function schedule() {
+  if (focus.value && !showingTree.value) {
+    const y = window.scrollY
+    if (Math.abs(y - lastY) > 12 || y <= 60) {
+      tucked.value = y > 60 && y > lastY
+      lastY = y
+    }
+  }
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(measure)
 }
@@ -91,7 +134,8 @@ function heading(el) {
   return { id:el.id, title:copy.textContent.trim(), el, children:[] }
 }
 onMounted(() => {
-  try { setCollapsed(localStorage.getItem('kb-outline-collapsed') === '1') } catch {}
+  mounted.value = true
+  document.addEventListener('keydown', escape)
   const roots = []
   headings = Array.from(document.querySelectorAll('.VPDoc .vp-doc :is(h2,h3)[id]'), heading)
   for (const h of headings) {
@@ -130,7 +174,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('scroll',schedule)
   window.removeEventListener('resize',schedule)
   window.removeEventListener('pagehide',flush)
-  document.documentElement.classList.remove('kb-outline-collapsed')
+  document.removeEventListener('keydown', escape)
+  document.documentElement.classList.remove('kb-outline-collapsed','kb-focus')
 })
 </script>
 <template>
@@ -139,30 +184,44 @@ onBeforeUnmount(() => {
             :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"></button>
   </Teleport>
   <Teleport v-if="saveFailed" to="body"><button role="alert" class="kb-save-error" @click="saveFailed=false">浏览器无法保存书签，点击关闭</button></Teleport>
-  <nav ref="nav" class="kb-tree" aria-label="章节目录">
-    <div class="tree-head">
-      <span>章节目录</span>
-      <Teleport to="#kb-outline-slot" :disabled="!collapsed">
-        <button class="kb-outline-toggle" :title="label" :aria-label="label" :aria-expanded="!collapsed" @click="toggle">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-            <rect x="1.5" y="3" width="17" height="14" rx="3"/><path d="M8 3v14"/>
-            <path :d="collapsed ? 'M12 7l3 3-3 3' : 'M15 7l-3 3 3 3'"/>
-          </svg>
-          <span v-if="collapsed">展开章节目录</span>
-        </button>
-      </Teleport>
+  <Teleport v-if="mounted" :to="focus ? 'body' : '.kb-doc-actions'">
+    <div class="kb-reading-tools" :class="{tucked}" @focusin="tucked=false">
+      <button v-if="focus" class="kb-focus-btn" aria-haspopup="dialog" @click="showTree">章节目录</button>
+      <button class="kb-focus-btn" :aria-pressed="focus" @click="setFocus(!focus)">
+        <StudyIcon name="专注"/>{{focus ? '退出专注' : '专注'}}
+      </button>
     </div>
-    <div v-for="h in tree" :key="h.id" class="tree-group">
-      <div class="tree-row">
-        <button v-if="h.children.length" :aria-label="(isOpen(h.id)?'收起':'展开')+h.title" :aria-expanded="isOpen(h.id)" @click="changeChapter(h.id)">›</button>
-        <a :href="'#'+encodeURIComponent(h.id)" :aria-current="current===h.id?'location':undefined" @click="closed=''">{{h.title}}</a>
+  </Teleport>
+  <Teleport v-if="mounted" to="body">
+    <dialog ref="dialog" class="kb-chapters" aria-label="章节目录" @close="showingTree=false" @click.self="dialog.close()"></dialog>
+  </Teleport>
+  <Teleport v-if="dialog" :disabled="!showingTree" :to="dialog">
+    <nav ref="nav" class="kb-tree" aria-label="章节目录" @click="showingTree && $event.target.closest('a') && dialog.close()">
+      <div class="tree-head">
+        <span>章节目录</span>
+        <button v-if="showingTree" @click="dialog.close()">关闭</button>
+        <Teleport v-else to="#kb-outline-slot" :disabled="!collapsed">
+          <button class="kb-outline-toggle" :title="label" :aria-label="label" @click="toggle">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="1.5" y="3" width="17" height="14" rx="3"/><path d="M8 3v14"/>
+              <path :d="collapsed ? 'M12 7l3 3-3 3' : 'M15 7l-3 3 3 3'"/>
+            </svg>
+            <span>{{label}}</span>
+          </button>
+        </Teleport>
       </div>
-      <div v-if="h.children.length && isOpen(h.id)" class="tree-children">
-        <a v-for="child in h.children" :key="child.id" :href="'#'+encodeURIComponent(child.id)" :aria-current="current===child.id?'location':undefined">
-          <span v-if="/^\d+(\.\d+)+\s/.test(child.title)">{{child.title.split(/\s/)[0]}}</span>
-          <span>{{child.title.replace(/^\d+(\.\d+)+\s+/, '')}}</span>
-        </a>
+      <div v-for="h in tree" :key="h.id" class="tree-group">
+        <div class="tree-row">
+          <button v-if="h.children.length" :aria-label="(isOpen(h.id)?'收起':'展开')+h.title" :aria-expanded="isOpen(h.id)" @click="changeChapter(h.id)">›</button>
+          <a :href="'#'+encodeURIComponent(h.id)" :aria-current="current===h.id?'location':undefined" @click="closed=''">{{h.title}}</a>
+        </div>
+        <div v-if="h.children.length && isOpen(h.id)" class="tree-children">
+          <a v-for="child in h.children" :key="child.id" :href="'#'+encodeURIComponent(child.id)" :aria-current="current===child.id?'location':undefined">
+            <span v-if="/^\d+(\.\d+)+\s/.test(child.title)">{{child.title.split(/\s/)[0]}}</span>
+            <span>{{child.title.replace(/^\d+(\.\d+)+\s+/, '')}}</span>
+          </a>
+        </div>
       </div>
-    </div>
-  </nav>
+    </nav>
+  </Teleport>
 </template>

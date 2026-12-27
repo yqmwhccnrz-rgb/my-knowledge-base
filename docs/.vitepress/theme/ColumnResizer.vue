@@ -5,7 +5,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 // 相比旧版：抬高下限避免中文标题被压成竖排，放宽上限让字号变化有空间，
 // 并始终把正文留在 CONTENT_MIN 以上，防止正文被固定目录栏挤没。
 const SIDE_DEFAULT = 272
-const OUTLINE_DEFAULT = 220
+const OUTLINE_DEFAULT = 260
 const SIDE_MIN = 210
 const SIDE_MAX = 420
 const OUTLINE_MIN = 180
