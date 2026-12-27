@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "sync": "node scripts/sync-originals.mjs",
+    "sync": "node scripts/sync-originals.mjs && node scripts/split-questions.mjs",
     "dev": "npm run sync && vitepress dev docs --port 5190 --strictPort",
     "build": "npm run sync && node scripts/build-search-index.mjs && vitepress build docs",
     "preview": "vitepress preview docs --port 5190 --strictPort",
@@ -18,6 +18,7 @@
     "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:grade && npm run test:cpa && node scripts/test-note-examples.mjs && node scripts/test-dock.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "vitepress": "^1.6.4"
   },
   "dependencies": {

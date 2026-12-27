@@ -1,10 +1,10 @@
 import DefaultTheme from 'vitepress/theme'
 import { h, defineAsyncComponent } from 'vue'
 import { useData } from 'vitepress'
-import Quiz from './Quiz.vue'
+const Quiz = defineAsyncComponent(() => import('./Quiz.vue'))
 const CpaPractice = defineAsyncComponent(() => import('./CpaPractice.vue'))
-import Listening from './Listening.vue'
-import Reading from './Reading.vue'
+const Listening = defineAsyncComponent(() => import('./Listening.vue'))
+const Reading = defineAsyncComponent(() => import('./Reading.vue'))
 import LogoutButton from './LogoutButton.vue'
 import LayoutFix from './LayoutFix.vue'
 import ColumnResizer from './ColumnResizer.vue'
@@ -15,8 +15,8 @@ import InstallApp from './InstallApp.vue'
 import Favorites from './Favorites.vue'
 import StudyShell from './StudyShell.vue'
 import HomeWorkbench from './HomeWorkbench.vue'
-import KnowledgeSearch from './KnowledgeSearch.vue'
-import Projects from './Projects.vue'
+const KnowledgeSearch = defineAsyncComponent(() => import('./KnowledgeSearch.vue'))
+const Projects = defineAsyncComponent(() => import('./Projects.vue'))
 import './tokens.css'
 import './custom.css'
 import './glass.css'

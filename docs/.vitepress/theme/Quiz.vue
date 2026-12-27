@@ -1,9 +1,9 @@
 <script setup>
 import { readData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, computed, watch } from 'vue'
-import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
-const bank = ref([])
+import { ref, shallowRef, computed, watch } from 'vue'
+import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
+const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
 const size = ref(5)
@@ -67,9 +67,9 @@ function start() {
 watch([selectedNote, size, typeFilter, mode], start)
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  const [questions, subjects] = await Promise.all([readData('questions'), readData('subjects')])
+  const [questions, subjects] = await Promise.all([readData('questions-general'), readData('subjects')])
   noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
-  bank.value = generalQuizBank(questions, noteOptions.value)
+  bank.value = questions
   const requested = new URLSearchParams(location.search).get('subject')
   if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
     selectedNote.value = requested // watch 触发抽题

@@ -1,7 +1,7 @@
 <script setup>
 import { readData, useDataLoad } from './useDataLoad.js'
-import { ref, reactive, computed } from 'vue'
-import Dictation from './Dictation.vue'
+import { ref, reactive, computed, defineAsyncComponent } from 'vue'
+const Dictation = defineAsyncComponent(() => import('./Dictation.vue'))
 
 const phrases = ref([])
 const readings = ref([])

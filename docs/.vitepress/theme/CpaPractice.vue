@@ -1,14 +1,15 @@
 <script setup>
+import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { computed, onMounted, ref } from 'vue'
-import { useData, withBase } from 'vitepress'
+import { computed, onMounted, ref, shallowRef } from 'vue'
+import { useData } from 'vitepress'
 import katex from 'katex'
-import { chapterOf, cpaBank, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
+import { chapterOf, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
 
 const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
 const subjects = ref([])
-const bank = ref([])
+const bank = shallowRef([])
 const loading = ref(true)
 const error = ref('')
 const storageWarning = ref(false)
@@ -50,13 +51,9 @@ function saveFavorites() {
 async function load() {
   loading.value = true; error.value = ''
   try {
-    const [all, registry] = await Promise.all(['questions', 'subjects'].map(async name => {
-      const r = await fetch(withBase('/data/' + name + '.json'))
-      if (!r.ok) throw new Error('加载失败')
-      return r.json()
-    }))
+    const [all, registry] = await Promise.all([readData('questions-cpa'), readData('subjects')])
     subjects.value = registry.filter(s => s.enabled && s.group === 'cpa' && s.questionKey).sort((a,b) => a.sort-b.sort)
-    bank.value = cpaBank(all, registry)
+    bank.value = all
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
       if (Array.isArray(saved.favorites)) {
