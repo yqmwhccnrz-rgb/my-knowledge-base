@@ -2,7 +2,7 @@
 // 从 docs/notes/*.md 生成轻量检索索引：只含标题/章节/摘要/路由，不存全文。
 // 用法：node scripts/build-search-index.mjs
 import fs from 'node:fs'
-import { courseGroups, descriptions, entries } from '../docs/.vitepress/theme/courseGroups.js'
+import { courseGroups, descriptions } from '../docs/.vitepress/theme/courseGroups.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -20,8 +20,7 @@ function noteBody(slug, raw) {
   const headings = { CPA: 'CPA（注册会计师六科）', '408': '408 统考' }
   const sections = groups.map(({ name, ids }) =>
     '## ' + (headings[name] || name) + '\n' + ids.map(id => descriptions[id].join('：')).join('。'))
-  return ['# 全站导览', ...sections, '## 练习入口',
-    entries.map(([, label, path]) => '[' + label + '](/' + path + '.html)').join(' · ')].join('\n')
+  return ['# 全站导览', ...sections].join('\n')
 }
 
 const index = []

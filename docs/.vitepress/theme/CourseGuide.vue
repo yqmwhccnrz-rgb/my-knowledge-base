@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { entries, descriptions, anchors } from './courseGroups.js'
+import { descriptions, anchors } from './courseGroups.js'
 
 const { frontmatter } = useData()
 const courses = frontmatter.value.courses
@@ -67,17 +67,16 @@ onBeforeUnmount(() => {
         </li>
       </ul>
     </section>
-    <footer id="练习入口"><a v-for="[,label,path] in entries" :key="path" :href="withBase('/'+path+'.html')">{{ label }}</a></footer>
   </div>
 </template>
 
 <style scoped>
 .guide{max-width:980px;margin:0 auto;padding:32px 28px 68px;font-size:15px;font-variant-numeric:tabular-nums}
-header,nav,li,footer{display:flex;align-items:center}
+header,nav,li{display:flex;align-items:center}
 header{justify-content:space-between;margin-bottom:18px}
 header :deep(h1){font-size:30px;font-weight:650;line-height:1.4}
 header :deep(.header-anchor){display:none}
-span,small,nav,footer{color:var(--vp-c-text-2);font-size:14px}
+span,small,nav{color:var(--vp-c-text-2);font-size:14px}
 @media screen {
   nav{position:fixed;inset:0 0 auto;z-index:calc(var(--vp-z-index-nav) - 1);justify-content:center;gap:6px;padding:var(--vp-nav-height) 8px 0;
     background:var(--kb-glass);box-shadow:0 1px var(--kb-edge);backdrop-filter:blur(var(--kb-blur)) saturate(112%);-webkit-backdrop-filter:blur(var(--kb-blur)) saturate(112%)}
@@ -86,10 +85,10 @@ span,small,nav,footer{color:var(--vp-c-text-2);font-size:14px}
   nav [aria-current]{color:var(--kb-ink);font-weight:600}
   nav a:focus-visible{outline:2px solid var(--kb-ink);outline-offset:-3px}
   .marker{position:absolute;left:0;bottom:5px;height:30px;border-radius:18px;background:var(--kb-tint);pointer-events:none}
-  ul,footer,li a{scroll-margin-top:110px}
+  ul,li a{scroll-margin-top:110px}
   .pinned h2{opacity:0}
   /* 大屏上为倒数第二组留出定位空间，避免点击 408 时直接触底选中最后一组。 */
-  section:last-of-type{min-height:calc(100svh - 440px)}
+  section:last-of-type{min-height:calc(100svh - 380px)}
 }
 @media screen and (prefers-reduced-motion:no-preference){
   nav{transition:padding-top .2s ease}
@@ -109,11 +108,9 @@ li:focus-within,li:hover{background:var(--vp-c-bg-soft)}
 a:hover{color:var(--kb-ink)}
 .practice:hover{text-decoration:underline}
 li a:focus-visible{outline:2px solid var(--kb-ink);outline-offset:-3px}
-footer{justify-content:center;gap:32px;margin-top:34px}
 @media(max-width:760px){
 .guide{padding:26px 16px 32px}
 header :deep(h1){font-size:24px}
-footer{justify-content:space-between;gap:0;font-size:clamp(11px,3.45vw,14px)}
 nav{gap:0;font-size:clamp(11px,3.5vw,14px)}
 nav a{padding-inline:clamp(5px,2vw,13px)}
 h2{font-size:18px;margin:24px 0 10px}
