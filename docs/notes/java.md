@@ -7,7 +7,6 @@ summary: "Java 程序设计 详细笔记，全书 12 章 + 8 个进阶专题，�
 ::: info 笔记概要
 - **所属课程**：Java 程序设计（计算机类 / 软件工程等专业核心基础课，及软件开发方向通用语言课）。
 - **核心内容**：Java 以"一次编写、到处运行"的 JVM 平台 + 庞大类库著称。笔记按"语言基础 → 面向对象（类/继承/接口/泛型）→ 核心类库（集合/异常/I/O/并发）→ 图形界面"主线展开，覆盖第 1–12 章；并在文末补充教材相对单薄、但工程必备的进阶主题（JVM 内存与 GC、枚举/注解、java.time、Stream、NIO.2、对象契约）。
-- **学习建议**：Java 是"强类型 + 面向对象 + 自动内存管理"的语言，学习要抓住三条线——① 语法（类型/运算符/控制流/字符串）是否熟练；② 面向对象三要素（封装/继承/多态）与接口、泛型如何落地；③ 类库（集合、异常、并发、I/O）的 API 与适用场景。
 :::
 
 ## 全书目录
@@ -1292,6 +1291,15 @@ happens-before（JMM 的核心，判断"上一个写入能否被看到"）：
 | 线程终止 | 线程中所有操作 happens-before 其他线程成功返回的 `join()`，或检测到该线程已终止（如 `isAlive()` 返回 `false`） |
 | 传递性 | A hb B、$B hb C \Rightarrow A hb C$ |
 
+**例题 · 自增丢失**　共享变量 `volatile int count = 0;`，两个线程各执行一次 `count++`，主线程等两者结束后能否读到 1？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+可以。两个线程可能先后读到 0，各自计算出 1，再分别写回 1。单次 volatile 读或写有原子性与可见性保证，整个读、改、写序列仍可能交错。若用 `AtomicInteger.incrementAndGet()`，或用同一把锁保护每次自增，两次完成后结果为 2。
+
+</details>
+
 ```java
 // 死锁：两个线程以相反顺序获取两把锁（各持一把后互相等待）
 Object lockA = new Object(), lockB = new Object();
@@ -1945,7 +1953,7 @@ class CalculatorTest {
 | PECS | Producer `extends`、Consumer `super` |
 | 集合 | `ArrayList` 随机快、`LinkedList` 增删快；`HashMap` $O(1)$、`TreeMap` 有序 $O(\log n)$ |
 | 异常 | `RuntimeException` 未检查、其余 `Exception` 已检查；捕获子类在前 |
-| 并发 | `synchronized` 原子+可见；`volatile` 仅可见不原子；自增用 `AtomicInteger` |
+| 并发 | `synchronized` 在同一监视器上互斥并保证可见性。`volatile` 单次读写原子，但不保证复合操作原子性 |
 | 线程安全集合 | `ConcurrentHashMap`、阻塞队列、`CopyOnWriteArrayList` |
 | JVM 内存 | 堆+方法区（共享）、栈+PC+本地栈（私有）；GC 用可达性分析 |
 | `Stream` | 中间操作惰性、终止才触发；只能消费一次；`parallelStream` 可并行 |
@@ -1985,7 +1993,7 @@ class CalculatorTest {
 16. 遍历集合时删除要用 `Iterator.remove()`，不能直接 `list.remove()`（ConcurrentModificationException）。
 17. 捕获异常子类在前、父类在后；优先用 try-with-resources 关闭资源。
 18. 断言默认关闭，不能用于参数校验；用日志而非 `println`。
-19. `synchronized` 锁对象要一致；`volatile` 不保证原子性，自增用原子类。
+19. 保护同一状态的 `synchronized` 代码应使用同一把锁。`volatile` 无法单独保证 `i++` 的原子性。
 20. 不要 `new Thread` 裸用，用线程池 `ExecutorService`；`Future.get()` 会阻塞。
 21. `stop()/suspend()` 已废弃；死锁靠固定加锁顺序避免。
 22. `Stream` 只能消费一次；并行流注意线程安全。

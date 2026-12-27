@@ -7,7 +7,6 @@ summary: "9 章 + 附录 Python 数据分析笔记：ndarray、numpy 函数、Se
 ::: info 笔记概要
 - **所属课程**：Python 数据分析
 - **核心内容**：用 numpy 的 `ndarray` 与 pandas 的 `Series`/`DataFrame` 完成数据的创建、清洗、变形、聚合与可视化，并用 matplotlib / seaborn 绘图
-- **学习建议**：每个函数都要亲手敲一遍并观察返回值和形状（`shape`）；numpy 与 pandas 的「按位置」和「按标签」两种索引方式务必分清
 - **关键词**：numpy、ndarray、pandas、Series、DataFrame、数据清洗、分组聚合、可视化
 :::
 
@@ -796,6 +795,22 @@ squares = (x * x for x in range(5))       # 生成器表达式，惰性求值，
 - 含 `yield` 的函数是生成器函数，每次 `next()` 执行到下一个 `yield` 处暂停并交出值
 - 常见魔术方法：`__init__` `__str__` `__repr__` `__len__` `__getitem__` `__eq__`；`@property` 把方法变成属性访问
 - 迭代器需实现 `__iter__` 与 `__next__`；`for` 循环本质是不断调用 `next()` 直到 `StopIteration`
+
+**例题 · 再次遍历生成器**　下列三次调用分别得到什么？
+
+```python
+it = (n * n for n in range(3))
+print(next(it))
+print(list(it))
+print(list(it))
+```
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+依次输出 `0`、`[1, 4]` 和 `[]`。第一次调用已消费 0，第二次从当前位置读到末尾。耗尽后直接调用 `next(it)` 会引发 `StopIteration`，而 `next(it, None)` 返回默认值。若需多次遍历，可重新创建生成器，或在首次消费前转成列表。
+
+</details>
 
 ### A.5 环境与包管理
 

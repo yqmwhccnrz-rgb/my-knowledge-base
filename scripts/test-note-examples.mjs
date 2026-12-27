@@ -72,3 +72,54 @@ for (const h of [-.01, .01]) {
   assert.ok(Math.abs(asset - debt - debt * (Math.cosh(h) - 1)) < 1e-10)
   assert.ok(interest.includes([asset, debt, asset - debt].map((v,i) => (i === 2 ? '+' : '') + v.toFixed(4)).join(' | ')))
 }
+
+// 用逐期现金流同时校验题库与对应例题，题库选项顺序可变。
+function checkExample(id, example, value) {
+  check(id, value, 2)
+  const body = interest.split('**例 ' + example + '**')[1]?.split('</details>')[0]
+  assert.ok(body?.replaceAll('\\,', '').includes(value.toFixed(2)), id + ' 笔记与计算结果不符')
+}
+checkExample('int068', 20, sum(16, t => (280 + 20 * t) * 1.05 ** (16 - t)))
+checkExample('int078', 24, sum(120, t => (1900 + 100 * Math.ceil(t / 12)) / 1.05 ** (t / 12)))
+checkExample('int117', 37, sum(5, t => (22000 - 2000 * t) / 1.06 ** t))
+const discount = (n, rate) => sum(n, t => (1 + rate) ** (-t / 12))
+const paid = Number((100000 / discount(300, .08)).toFixed(2))
+let balance = 100000
+for (let month = 1; month <= 120; month++) balance = balance * 1.08 ** (1/12) - paid
+checkExample('int111', 34, balance / discount(180, .10) - paid)
+const convexity = sum(10, t => t * (t + 1) / 1.05 ** (t + 2)) / sum(10, t => 1.05 ** -t)
+checkExample('int147', 49, convexity)
+check('int120', 1000000 / discount(240, .08) * discount(90, .08) * 1.08 ** (1/36), 2)
+check('int129', sum(5, k => sum(k + 5, t => 10 / 1.06 ** t) + 205 / 1.06 ** (k + 5)), 2)
+check('int154', 100 * (14.64 - 10) / (14.64 - 7.67), 1)
+check('int167', sum(15, t => Math.max(160, 320 - 20 * t) / 1.05 ** t), 2)
+check('int168', 100 * (1.5 * 67 / 65 - 1 - 27 / (50 + 15 * 2/3 - 25 / 3)), 2)
+check('int169', 604 + (604 - 593.75) ** 2 / (2 * 593.75 - 604 - 582.45), 0)
+
+const ds = read('notes/datastructure.md').replaceAll(' ', '')
+for (const item of bank.values()) {
+  assert.doesNotMatch(item.question, /^(?:承|接|根据|沿用|在)?上(?:一)?题/, item.id + ' 随机抽题缺少条件')
+  if (item.note !== 'DataStructure') continue
+  assert.ok(ds.includes('##' + item.topic.replaceAll(' ', '') + '\n'), item.id + ' 章节不匹配')
+  if (item.type === 'choice') {
+    assert.equal(new Set(item.options).size, item.options.length, item.id + ' 选项重复')
+    assert.ok(item.options.every(s => !/^[，、()+]$/.test(s)), item.id + ' 选项疑似被拆分')
+  }
+}
+for (const [id, answer, reason] of [
+  ['ds23', '调用栈中的活动记录', '后进先出'],
+  ['ds50', 'n+1', '2n'],
+  ['ds74', 'm−1，m', 'k+1'],
+  ['ds81', 'Θ(n log n)', '每层'],
+  ['ds82', 'Θ(log n)', '减半']
+]) {
+  const item = bank.get(id)
+  assert.equal(item.options[item.answer], answer, id)
+  assert.ok(item.explanation.includes(reason), id + ' 解析与题意不符')
+}
+for (const note of ['Matlab', 'Interest']) {
+  const items = [...bank.values()].filter(t => t.note === note && t.type === 'choice')
+  const counts = [0,1,2,3].map(i => items.filter(t => t.answer === i).length)
+  assert.ok(counts.every(n => n > 0 && n < items.length / 2), note + ' 单选答案分布异常')
+}
+console.log('笔记例题复算、单题条件、数据结构章节及答案分布检查通过')

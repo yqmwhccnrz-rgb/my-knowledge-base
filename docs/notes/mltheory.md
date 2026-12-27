@@ -7,7 +7,6 @@ summary: "机器学习原理与方法 全面详解笔记，共 12 章：导论�
 ::: info 笔记概要
 - **所属课程**：机器学习（计算机类 / 人工智能 / 数据科学等专业核心课程）。
 - **核心内容**：以「表示 → 优化 → 泛化」为主线——先建立学习范式与统计优化基础（第 1–2 章），再讲回归、分类、评估三大基本问题（第 3–5 章），随后进入经典模型（第 6–7 章：核与 SVM、决策树与集成学习），然后系统展开神经网络与深度学习（第 8–9 章：MLP、反向传播、CNN、RNN、注意力与 Transformer），最后覆盖无监督学习、强化学习与深度生成模型（第 10–12 章）。重点抓三条线：① 每个算法的优化目标是什么（损失函数/约束）；② **如何求解**（闭式解、梯度下降、EM、对偶、动态规划）；③ **为什么能泛化**（偏差方差、正则化、验证策略）。
-- **学习建议**：每个方法都要能写出它的目标函数、给出一步手算、说清「什么时候不该用」。
 - **与站内其它笔记的关系**：站内另有[Python 机器学习](/notes/ml.html)（以 scikit-learn 实操为主）与[Python 数据挖掘](/notes/datamining.html)（以数据分析流程为主）；本笔记侧重**理论推导与模型机理**，三者互为补充。
 :::
 
@@ -786,7 +785,7 @@ $$
 \end{aligned}
 $$
 
-**KKT 互补松弛** $\alpha_{i}[y_{i}(w^{T}x_{i}+b)- 1]=0$ 说明：只有落在间隔边界上的样本（**支持向量**）才可能有 $\alpha_{i}>0$，其余样本对解无影响——这是 SVM 稀疏性与抗噪性的来源。
+**硬间隔的互补松弛**　$\alpha_i[y_i(w^Tx_i+b)-1]=0$。严格位于间隔之外的点满足 $\alpha_i=0$，不会出现在 $w$ 的展开中。边界上的点未必都有正乘子。硬间隔要求样本线性可分，异常点可能显著改变边界。
 
 ::: tip 工作例题 · 间隔计算
 $w=(1,1)$、$b=-3$ 给出决策面 $x_{1}+x_{2}=3$，两条间隔边界为 $x_{1}+x_{2}=2$ 与 $x_{1}+x_{2}=4$。
@@ -854,6 +853,8 @@ $$
 
 ### 6.5 SVM 对偶与 KKT 完整推导
 
+**硬间隔**　先对约束 $y_i(w^Tx_i+b)\ge1$ 建立拉格朗日函数。
+
 $$
 \begin{aligned}
 &L(w,b,\alpha)= \frac{1}{2} \| w \|^{2}- \sum_{i} \alpha_{i}[y_{i}(w^{T}x_{i}+b)- 1] \; \text{，} \; \alpha_{i} \ge 0 \\
@@ -862,11 +863,21 @@ $$
 &\text{代回并取} \; \max \; \text{得对偶：} \\
 &\max_\alpha \sum_{i}\alpha_{i}- \frac{1}{2} \sum_{ij} \alpha_{i}\alpha_{j}y_{i}y_{j} x_{i}^{T}x_{j},\quad \text{s.t.}\ \alpha_{i} \ge 0,\ \sum_{i}\alpha_{i}y_{i}= 0 \\
 &\text{把} \; x_{i}^{T}x_{j} \; \text{换成} \; k(x_{i},x_{j}) \; \text{即得核} \; \text{SVM} \; \text{（核技巧）} \\
-&b \; \text{由自由支持向量（} 0<\alpha_{j}<C \text{）满足} \; y_{j}\left(\sum_{i}\alpha_{i}y_{i}k(x_{i},x_{j})+b\right)=1 \; \text{解出}
+&b=y_j-\sum_i\alpha_i y_i k(x_i,x_j),\quad \alpha_j>0
 \end{aligned}
 $$
 
-**KKT 互补松弛** $\alpha_{i}[y_{i}(w^{T}x_{i}+b)- 1]=0$ 给出三类点：$\alpha_{i}=0$（间隔外或边界，不影响解）、$0<\alpha_{i}<C$（恰在间隔边界，支持向量）、$\alpha_{i}=C$（间隔内或错分，软间隔情形）。硬间隔时 $b$ 可由任一支持向量解出；软间隔时只能用 $0<\alpha_{j}<C$ 的**自由支持向量**（$\alpha_{j}=C$ 的点函数间隔不一定为 1），实践中常对全部自由支持向量取平均以提高数值稳定性。
+**软间隔**　采用线性松弛惩罚 $C\sum_i\xi_i$，约束为 $y_if_i\ge1-\xi_i$、$\xi_i\ge0$，其中 $f_i=w^Tx_i+b$。令非负乘子 $\mu_i$ 对应 $\xi_i\ge0$。对 $\xi_i$ 求偏导得 $C-\alpha_i-\mu_i=0$，因此对偶目标不变，乘子多了上界 $C$。
+
+$$\alpha_i(y_if_i-1+\xi_i)=0,\qquad(C-\alpha_i)\xi_i=0.$$
+
+| 乘子 | 函数间隔 | 对偏置的作用 |
+| --- | --- | --- |
+| $\alpha_i=0$ | $y_if_i\ge1$ | 可能在边界，不能据此断定取等 |
+| $0<\alpha_i<C$ | $y_if_i=1$ | 可代入上式求 $b$，多个自由支持向量可取均值 |
+| $\alpha_i=C$ | $y_if_i\le1$ | 可能在边界、间隔内或被错分 |
+
+例如 $y_if_i=0.6$ 时分类正确，但间隔不足，最优松弛量为 0.4，故 $\alpha_i=C$。如果没有自由支持向量，可用两端乘子对应的不等式确定 $b$ 的可行区间。
 
 ::: danger 易错
 「支持向量」在软间隔中**包括被错分的点**（$\alpha_{i}=C$），不只是恰好落在边界上的样本；硬间隔才只有边界点是支持向量。
@@ -2694,7 +2705,7 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 | 牛顿/IRLS | $\nabla L=X^{T}(\hat{y}- y)$、$H=X^{T}RX$ | $w \leftarrow w- H^{-1} \nabla L$ | 加权最小二乘迭代 |
 | 正规方程 | $\nabla_{w} \dfrac{1}{2} \| Xw- y \|^{2}=0$ | $X^{T}(Xw- y)=0$ | $w^{*}=(X^{T}X)^{-1}X^{T}y$ |
 | SVM 对偶 | 拉格朗日 $L= \dfrac{1}{2} \| w \|^{2}- \sum \alpha[yf- 1]$ | $\dfrac{\partial L}{\partial w}=0 \Rightarrow w=\sum \alpha yx$ | $\max \sum \alpha- \dfrac{1}{2} \sum \alpha \alpha yy k$ |
-| KKT 互补 | $\alpha_{i}(y_{i}f_{i}- 1)=0$ | 约束取等才 $\alpha>0$ | 支持向量稀疏性 |
+| KKT 互补 | 硬间隔 $\alpha_i(y_if_i-1)=0$，软间隔 $\alpha_i(y_if_i-1+\xi_i)=0$ | 软间隔另有 $(C-\alpha_i)\xi_i=0$ | 支持向量稀疏性 |
 | hinge $\leftrightarrow$ 软间隔 | $\dfrac{1}{2} \| w \|^{2}+C\sum \max(0,1- yf)$ | 间隔外梯度恒 0 | 稀疏解的来源 |
 | AdaBoost | 指数损失 + 前向分步 | 对 $\alpha$ 求导 $-(1- \epsilon)e^{- \alpha}+\epsilon e^{\alpha}=0$ | $\alpha= \dfrac{1}{2} \ln\left(\dfrac{1- \epsilon}{\epsilon}\right)$ |
 | XGBoost | 二阶泰勒 + $\Omega=\gamma T+ \dfrac{1}{2} \lambda \| w \|^{2}$ | 对叶权重求极值 | $w^{*}=- \dfrac{G}{H+\lambda}$ |
