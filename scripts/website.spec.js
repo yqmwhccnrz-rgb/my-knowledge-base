@@ -98,3 +98,23 @@ test('收藏失败重试、章节检索和导览', async ({ page }) => {
   await expect(page.locator('.guide .course')).toHaveCount(25)
   await expect(page.locator('.guide .course').nth(2)).toHaveAttribute('href', '/notes/tax.html')
 })
+
+test('高数直达复用正文，全文搜索可打开章节', async ({ page }) => {
+  const content = []
+  page.on('request', req => {
+    if (req.url().includes('/assets/content/')) content.push(req.url())
+  })
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  expect(content).toEqual([])
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-search').click()
+  await page.locator('.VPLocalSearchBox .search-input').fill('高等数学')
+  const result = page.locator('.VPLocalSearchBox .result[href*="/notes/math.html"]').first()
+  await expect(result).toBeVisible()
+  await result.click()
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  await expect(page.locator('.vp-doc .katex').first()).toBeAttached()
+  await expect(page).toHaveURL(/\/notes\/math\.html#/)
+})

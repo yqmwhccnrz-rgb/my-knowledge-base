@@ -1,6 +1,7 @@
 // 先 npm run build，再 node scripts/test-notes-html.mjs。仅检查产物，不写入数据。
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import decode from '../docs/.vitepress/decode.mjs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 const anchors = new Map()
 let linkCount = 0, solutions = 0
@@ -50,3 +51,25 @@ for (const href of ['notes/overview','quiz','cpa-practice','reading']) {
 for (const page of ['qa','dashboard','graph','path']) {
   assert.ok(!home.includes('href="/'+page+'.html"'),page)
 }
+
+// 检查磁盘上的真实字节数，包含构建插件额外生成的正文与检索分块。
+const assets = new URL('../docs/.vitepress/dist/assets/', import.meta.url)
+let largest = 0, compressed = 0
+for (const file of readdirSync(assets, { recursive: true })) {
+  if (!file.endsWith('.js')) continue
+  const url = new URL(file, assets)
+  const size = statSync(url).size
+  assert.ok(size <= 500000, file + ' 超过 500 kB')
+  largest = Math.max(largest, size)
+  const note = file.match(/^notes_(.+)\.md\.[\w-]+\.js$/)
+  if (!note) continue
+  const code = readFileSync(url, 'utf8')
+  const parts = [...code.matchAll(/import part\d+ from "([^"]+)"/g)]
+  if (!parts.length) continue
+  const encoded = await Promise.all(parts.map(async m => (await import(new URL(m[1], url))).default))
+  const body = decode(encoded.join(''))
+  assert.ok(body.startsWith('<div>') && read('.vitepress/dist/notes/' + note[1] + '.html').includes(body),
+    file + ' 解压正文与直达页不一致')
+  compressed++
+}
+console.log('最大 JS 文件', largest, '字节，压缩正文比对通过', compressed, '篇')

@@ -1,3 +1,4 @@
+import { compact } from './compact.mjs'
 import { courseGroups } from './theme/courseGroups.js'
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
@@ -73,6 +74,7 @@ function cleanDescription(text) {
 }
 
 export default defineConfig({
+  vite: { plugins: [compact()] },
   title: '我的知识库',
   description: '笔记与课程刷题',
   lang: 'zh-CN',
