@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 
-// 一级目录（左侧全部笔记）/ 二级目录（本页目录）宽度可拖拽调整。
+// 一级目录（左侧全部笔记）/ 二级目录（章节目录）宽度可拖拽调整。
 // 相比旧版：抬高下限避免中文标题被压成竖排，放宽上限让字号变化有空间，
 // 并始终把正文留在 CONTENT_MIN 以上，防止正文被固定目录栏挤没。
 const SIDE_DEFAULT = 272
@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
     <div
       class="kb-resizer kb-resizer-outline"
       :class="{ active: dragging === 'outline' }"
-      role="separator" aria-orientation="vertical" aria-label="调整本页目录宽度"
+      role="separator" aria-orientation="vertical" aria-label="调整章节目录宽度"
       title="拖动调整二级目录宽度 · 双击恢复默认"
       @pointerdown="start($event, 'outline')" @dblclick="reset"
     >

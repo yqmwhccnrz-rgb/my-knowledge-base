@@ -65,10 +65,12 @@ onUnmounted(() => {
     <summary title="应用与账户" aria-label="应用与账户"><StudyIcon name="设置"/></summary>
     <div class="kb-tool-list"><InstallApp/><LogoutButton/></div>
   </details>
-  <Teleport to="body" v-if="mounted">
-    <button v-if="isNote && !keyboard" class="kb-focus-btn" :aria-pressed="focus" @click="setFocus(!focus)">
+  <Teleport v-if="mounted && isNote && path !== 'notes/overview.md'" :key="path" defer :to="focus ? 'body' : '.kb-doc-actions'">
+    <button class="kb-focus-btn" :aria-pressed="focus" @click="setFocus(!focus)">
       <StudyIcon name="专注"/>{{focus ? '退出专注' : '专注'}}
     </button>
+  </Teleport>
+  <Teleport to="body" v-if="mounted">
     <nav class="kb-dock" :class="{retracted}" :inert="retracted" aria-label="快捷导航">
       <a v-for="[label,key] in tabs" :key="key" :href="withBase(key==='index' ? '/' : '/'+key+'.html')"
         :aria-current="active(key)?'page':undefined">

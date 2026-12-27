@@ -16,10 +16,6 @@ const mode = ref('practice')
 const typeFilter = ref('all')
 const confirmSubmit = ref(false)
 
-const noteLabel = computed(
-  () => (noteOptions.value.find((n) => n.key === selectedNote.value) || {}).label || ''
-)
-
 // 单题归属的笔记名称（用于卡片上标注）
 function noteName(note) {
   const m = noteOptions.value.find((o) => o.key === note)
@@ -256,15 +252,12 @@ function retry() {
         </select>
       </label>
       <button class="quiz-btn" type="button" @click="start">换一组题</button>
-      <span class="quiz-total">
-        本笔记题库共 {{ bankForNote.length }} 题
-      </span>
     </div>
 
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="quiz-tip">题库加载中，请稍候…</p>
     <p v-else class="quiz-tip">
-      <strong>{{ noteLabel }}</strong> · 题库 {{ bankForNote.length }} 题 ·
+      {{ bankForNote.length }} 题 ·
       {{ topicCount }} 个知识点 · 本组随机 {{ picked.length }} 题
     </p>
 
@@ -508,12 +501,6 @@ function retry() {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.quiz-total {
-  margin-left: auto;
-  font-size: 13px;
-  color: var(--vp-c-text-2);
-  white-space: nowrap;
-}
 .quiz-tip {
   margin: 14px 0 20px;
   font-size: 13px;
@@ -729,8 +716,8 @@ function retry() {
 @media (max-width: 640px) {
   .quiz { margin-top: 16px; }
   .quiz-bar { padding: 12px; gap: 10px; }
-  .quiz-bar label { display: inline-flex; align-items: center; }
-  .quiz-total { width: 100%; margin-left: 0; }
+  .quiz-bar label { display: inline-flex; align-items: center; white-space: nowrap; max-width: 100%; }
+  .quiz-bar select { min-width: 0; }
   .quiz-card { padding: 14px; }
   .quiz-footer { gap: 10px; }
   .quiz-score { width: 100%; box-sizing: border-box; }

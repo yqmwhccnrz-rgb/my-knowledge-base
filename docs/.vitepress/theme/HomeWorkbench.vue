@@ -6,9 +6,7 @@ import {getFavorites, syncFailed} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
-import { entries } from './courseGroups.js'
 const groups = useData().theme.value.groups
-const shortcuts = [['笔记','全站导览','notes/overview'], ...entries.slice(0,3)]
 const category = ref(groups[0].name)
 const visible = computed(() => {
   const group = groups.find(g => g.name === category.value)
@@ -59,11 +57,6 @@ onBeforeUnmount(()=>{
       <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
-    <nav class="study-actions" aria-label="常用练习">
-      <a v-for="[icon,title,url] in shortcuts" :key="url" :href="withBase('/'+url+'.html')">
-        <StudyIcon :name="icon"/>{{title}}
-      </a>
-    </nav>
     <section class="study-library">
       <div class="study-heading"><h2>课程笔记</h2></div>
       <div class="study-tabs" role="group" aria-label="课程分类">

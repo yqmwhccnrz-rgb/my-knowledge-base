@@ -9,7 +9,7 @@ const current = ref('')
 const chapter = ref('')
 const opened = ref(new Set())
 const closed = ref('')
-const label = computed(() => collapsed.value ? '展开本页目录' : '收起本页目录')
+const label = computed(() => collapsed.value ? '展开章节目录' : '收起章节目录')
 const nav = ref(null)
 const bookmarkTargets = shallowRef([])
 const marked = ref(new Set())
@@ -139,16 +139,16 @@ onBeforeUnmount(() => {
             :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"></button>
   </Teleport>
   <Teleport v-if="saveFailed" to="body"><button role="alert" class="kb-save-error" @click="saveFailed=false">浏览器无法保存书签，点击关闭</button></Teleport>
-  <nav ref="nav" class="kb-tree" aria-label="本页目录">
+  <nav ref="nav" class="kb-tree" aria-label="章节目录">
     <div class="tree-head">
-      <span>本页目录</span>
+      <span>章节目录</span>
       <Teleport to="#kb-outline-slot" :disabled="!collapsed">
         <button class="kb-outline-toggle" :title="label" :aria-label="label" :aria-expanded="!collapsed" @click="toggle">
           <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
             <rect x="1.5" y="3" width="17" height="14" rx="3"/><path d="M8 3v14"/>
             <path :d="collapsed ? 'M12 7l3 3-3 3' : 'M15 7l-3 3 3 3'"/>
           </svg>
-          <span v-if="collapsed">展开本页目录</span>
+          <span v-if="collapsed">展开章节目录</span>
         </button>
       </Teleport>
     </div>

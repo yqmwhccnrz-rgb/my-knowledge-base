@@ -21,7 +21,7 @@ export function dockMotion() {
 // 仅在用户纵向滚动及其惯性阶段响应，忽略目录定位、内容展开及路由恢复。
 export function trackDock(onMove, onKeyboard) {
   const motion = dockMotion()
-  const mobile = window.matchMedia('(max-width:959px)')
+  const mobile = window.matchMedia('(max-width:767px)')
   const viewport = window.visualViewport
   const events = new AbortController()
   const options = { passive: true, signal: events.signal }

@@ -666,8 +666,8 @@ body.kb-resizing * {
   user-select: none !important;
 }
 body:not(:has(.VPDoc.has-aside)) .kb-resizer-outline { display: none; }
-/* 首页没有侧栏，不显示任何手柄，避免竖线穿过标题与卡片 */
-body:has(.VPHome) .kb-resizers { display: none; }
+/* 没有侧栏时，拖拽手柄不能拦截正文点击。 */
+body:not(:has(.VPDoc.has-sidebar)) .kb-resizers { display: none; }
 @media (max-width: 1279px) {
   .kb-resizers { display: none; }
 }
@@ -1035,8 +1035,7 @@ select:focus-visible {
    ========================================================================== */
 .kb-cpa-dot,
 .kb-408-dot,
-.kb-prog-dot,
-.kb-guide-dot {
+.kb-prog-dot {
   display: inline-block;
   width: 8px;
   height: 8px;
@@ -1046,11 +1045,6 @@ select:focus-visible {
   vertical-align: middle;
   position: relative;
   top: -1px;
-}
-
-/* 全站导览置顶项用品牌色圆点，便于与普通笔记区分 */
-.kb-guide-dot {
-  background: var(--vp-c-brand-1, #3451b2);
 }
 
 /* ==========================================================================

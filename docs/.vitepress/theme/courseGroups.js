@@ -7,13 +7,6 @@ export function courseGroups(subjects) {
       .map(s => s.notePath.slice('/notes/'.length, -'.html'.length))
   }))
 }
-export const entries = [
-  ['练习','课程刷题','quiz'],
-  ['CPA','CPA 刷题','cpa-practice'],
-  ['英语','英语练习','reading'],
-  ['听力','英语听力','listening']
-]
-
 export const descriptions = {
   accounting: ['会计','确认与计量、会计分录、合并财务报表'],
   audit: ['审计','风险评估、审计程序、职业道德'],

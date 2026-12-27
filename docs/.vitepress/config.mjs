@@ -197,24 +197,8 @@ export default defineConfig({
       { text: '英语练习', link: '/reading.html' },
       { text: '英语听力', link: '/listening.html' }
     ],
-    sidebar: [
-      {
-        text: '笔记',
-        items: [
-          { text: '<i class="kb-guide-dot"></i>全站导览', link: '/notes/overview.html' },
-          ...sidebarGroups
-        ]
-      },
-      {
-        text: '练习',
-        items: [
-          { text: '课程刷题', link: '/quiz.html' },
-          { text: 'CPA 刷题', link: '/cpa-practice.html' },
-          { text: '英语练习', link: '/reading.html' },
-          { text: '英语听力', link: '/listening.html' }
-        ]
-      }
-    ],
+    sidebar: [{ text: '笔记', items: sidebarGroups }],
+    darkModeSwitchLabel: '外观',
     search: {
       provider: 'local',
       options: {
@@ -231,10 +215,10 @@ export default defineConfig({
         }
       }
     },
-    outline: { level: [2, 3], label: '本页目录' },
+    outline: { level: [2, 3], label: '章节目录' },
     docFooter: { prev: false, next: false },
     returnToTopLabel: '回到顶部',
-    sidebarMenuLabel: '目录',
+    sidebarMenuLabel: '切换课程',
     skipToContentLabel: '跳到正文',
     // 404 页文案（VitePress 默认英文）
     notFound: {

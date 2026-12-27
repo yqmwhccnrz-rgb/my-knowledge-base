@@ -512,13 +512,20 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 }
 .rd-tabs { display: inline-flex; border: 1px solid var(--vp-c-divider); border-radius: 9px; overflow: hidden; background: var(--vp-c-bg, #fff); }
 .rd-tabs button {
-  padding: 7px 16px; font-size: 13px; cursor: pointer; border: none;
+  padding: 7px 12px; font-size: 13px; cursor: pointer; border: none;
   background: transparent; color: var(--vp-c-text-2, #626463);
   transition: background .15s, color .15s;
 }
 .rd-tabs button:hover:not(.on) { color: var(--vp-c-text-1); background: var(--vp-c-bg-soft); }
 .rd-tabs button + button { border-left: 1px solid var(--vp-c-divider); }
 .rd-tabs button.on { background: var(--vp-c-brand-1, #3f403f); color: var(--vp-c-on-brand, #fff); font-weight: 600; }
+@media (max-width: 767px) {
+  .rd-bar { padding-inline: 8px; }
+  .rd-tabs { display: grid; grid-template-columns: repeat(12, 1fr); width: 100%; }
+  .rd-tabs button { grid-column: span 3; padding: 9px 0; white-space: nowrap; font-size: clamp(12px, 3.4vw, 13px); }
+  .rd-tabs button:nth-child(n+5) { grid-column: span 4; border-top: 1px solid var(--vp-c-divider); }
+  .rd-tabs button:nth-child(5) { border-left: 0; }
+}
 .rd-level { font-size: 13px; color: var(--vp-c-text-2); }
 .rd-level select {
   margin-left: 8px; padding: 6px 10px; font-size: 13px;
@@ -724,5 +731,10 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
   .rd-pb-item { padding: 10px 12px; }
   .rd-pb-en { font-size: 14.5px; }
   .rd-pb-switch { align-self: flex-start; }
+}
+@media (max-width: 379px) {
+  .rd-nav { gap: 4px; }
+  .rd-nav .rd-btn { padding-inline: 4px; font-size: 12px; }
+  .rd-pos { font-size: 12px; }
 }
 </style>
