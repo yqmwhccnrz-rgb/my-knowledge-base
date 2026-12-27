@@ -1,19 +1,13 @@
 <script setup>
-import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { readData, useDataLoad } from './useDataLoad.js'
+import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue'
 
 const bank = ref([])
-const ready = ref(false)
 
 const STORE_KEY = 'listen:filter'
 
-// 组件 setup 阶段就发起下载（仅听力页会实例化），与页面渲染并行；
-// 数据放在 /data/ 下由浏览器原生 fetch + JSON.parse，不再打进 JS chunk。
-const bankPromise = import.meta.env.SSR
-  ? Promise.resolve([])
-  : fetch('/data/listening.json').then((r) => r.json()).catch(() => [])
-
-onMounted(async () => {
-  bank.value = await bankPromise
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  bank.value = await readData('listening')
   // 恢复上次浏览的章节 / 分段
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null')
@@ -23,7 +17,6 @@ onMounted(async () => {
         Number.isInteger(saved.p) && saved.p < parts.value.length ? saved.p : 0
     }
   } catch (e) {}
-  ready.value = true
 })
 
 // ---------- 分组（按章节保持顺序） ----------
@@ -398,7 +391,8 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="listen">
-    <p v-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <p v-else-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
     <template v-else>
       <div class="listen-bar">
         <span class="listen-total">

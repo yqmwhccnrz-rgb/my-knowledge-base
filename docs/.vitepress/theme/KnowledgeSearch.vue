@@ -1,8 +1,8 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { readData, useDataLoad } from './useDataLoad.js'
+import { ref, computed } from 'vue'
 
 const index = ref([])
-const ready = ref(false)
 const query = ref('')
 const category = ref('all')
 
@@ -38,12 +38,8 @@ const results = computed(() => {
     .slice(0, 30)
 })
 
-onMounted(async () => {
-  try {
-    const res = await fetch('/data/search-index.json')
-    if (res.ok) index.value = await res.json()
-  } catch (e) { /* 加载失败显示空状态 */ }
-  ready.value = true
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  index.value = await readData('search-index')
 })
 </script>
 
@@ -66,7 +62,8 @@ onMounted(async () => {
       </label>
     </div>
 
-    <p v-if="!ready" class="ks-empty">索引加载中…</p>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <p v-else-if="!ready" class="ks-empty">索引加载中…</p>
     <template v-else>
       <p v-if="!query.trim()" class="ks-hint">输入关键词开始检索（共 {{ index.length }} 篇笔记的索引）。</p>
       <template v-else>

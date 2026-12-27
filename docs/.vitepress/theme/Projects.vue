@@ -1,9 +1,9 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { readData, useDataLoad } from './useDataLoad.js'
+import { ref, computed } from 'vue'
 
 const projects = ref([])
 const subjects = ref([])
-const ready = ref(false)
 const openId = ref(null)
 const direction = ref('all')
 
@@ -13,16 +13,10 @@ const nameOf = (id) => subjects.value.find((s) => s.id === id)?.name || id
 
 function toggle(id) { openId.value = openId.value === id ? null : id }
 
-onMounted(async () => {
-  try {
-    const [p, s] = await Promise.all([
-      fetch('/data/projects.json').then((r) => r.json()),
-      fetch('/data/subjects.json').then((r) => r.json())
-    ])
-    projects.value = p
-    subjects.value = s
-  } catch (e) { /* 加载失败显示空状态 */ }
-  ready.value = true
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  const [p, s] = await Promise.all([readData('projects'), readData('subjects')])
+  projects.value = p
+  subjects.value = s
 })
 </script>
 
@@ -31,7 +25,8 @@ onMounted(async () => {
     <h1 class="pj-title">项目实践中心</h1>
     <p class="pj-sub">把课程知识转化为可展示成果的项目模板。以下为<strong>建议项目</strong>，尚未完成；成果链接与复盘留空，不虚构产出。点击卡片查看目标、前置知识、任务拆分与验收标准。</p>
 
-    <div v-if="!ready" class="pj-empty">加载中…</div>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <div v-else-if="!ready" class="pj-empty">加载中…</div>
     <template v-else>
       <div class="pj-bar">
         <label>

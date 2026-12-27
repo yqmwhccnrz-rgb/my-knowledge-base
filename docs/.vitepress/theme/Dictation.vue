@@ -1,8 +1,8 @@
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { readData, useDataLoad } from './useDataLoad.js'
+import { ref, reactive, computed, onBeforeUnmount, watch, nextTick } from 'vue'
 
 const bank = ref([])
-const ready = ref(false)
 const activeUnit = ref(1)
 const activeGroup = ref(1)
 const drafts = reactive({})
@@ -10,21 +10,14 @@ const answerOpen = reactive({})
 
 let saveTimer = null
 
-// 组件 setup 阶段就发起下载（仅听写页会实例化），与页面渲染并行；
-// 数据放在 /data/ 下由浏览器原生 fetch + JSON.parse，不再打进 JS chunk。
-const bankPromise = import.meta.env.SSR
-  ? Promise.resolve([])
-  : fetch('/data/dictation.json').then((r) => r.json()).catch(() => [])
-
-onMounted(async () => {
-  bank.value = await bankPromise
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  bank.value = await readData('dictation')
   try {
     Object.assign(drafts, JSON.parse(localStorage.getItem('dictation_drafts') || '{}'))
     const pos = JSON.parse(localStorage.getItem('dictation_pos') || '{}')
     if (pos.unit) activeUnit.value = pos.unit
     if (pos.group) activeGroup.value = pos.group
   } catch (e) {}
-  ready.value = true
 })
 
 const units = computed(() => {
@@ -257,7 +250,8 @@ const scores = computed(() => {
 
 <template>
   <div class="dict-wrap">
-    <div v-if="!ready" class="dict-loading">听写题库加载中…</div>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <div v-else-if="!ready" class="dict-loading">听写题库加载中…</div>
 
     <template v-else>
       <div class="dict-filter">

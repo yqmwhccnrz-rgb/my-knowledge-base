@@ -1,34 +1,10 @@
 <script setup>
+import { readData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions, generalQuizBank } from './quiz-grade.js'
-// 题库近 1MB，异步加载：只有真正打开习题页时才拉取，不拖慢其他笔记页
 const bank = ref([])
-const bankReady = ref(false)
-// 课程科目统一从 subjects.json 注册表生成；内置列表仅作数据文件加载失败时的兜底，
-// 保证题库页在静态资源异常时仍可使用。注册表新增课程后这里无需再手工补写。
-const FALLBACK_SUBJECTS = [
-  { key: 'C', label: 'C 语言笔记' },
-  { key: 'Python', label: 'Python 数据分析笔记' },
-  { key: 'ML', label: 'Python 机器学习笔记' },
-  { key: 'Matlab', label: 'Matlab 笔记' },
-  { key: 'Finance', label: '金融学笔记' },
-  { key: 'Macro', label: '宏观经济学笔记' },
-  { key: 'DataStructure', label: '数据结构笔记' },
-  { key: 'Java', label: 'Java 程序设计笔记' },
-  { key: 'Network', label: '计算机网络笔记' },
-  { key: 'COA', label: '计算机组成与系统结构笔记' },
-  { key: 'OS', label: '计算机操作系统笔记' },
-  { key: 'Econometrics', label: '计量经济学笔记' },
-  { key: 'Database', label: '数据库原理及应用笔记' },
-  { key: 'DataMining', label: 'Python 数据挖掘笔记' },
-  { key: 'MLTheory', label: '机器学习原理笔记' },
-  { key: 'Micro', label: '西方经济学（微观部分）笔记' },
-  { key: 'Math', label: '高等数学笔记' },
-  { key: 'Securities', label: '证券投资学笔记' },
-  { key: 'Interest', label: '利息理论笔记' }
-]
-const noteOptions = ref([{ key: 'all', label: '全部' }, ...FALLBACK_SUBJECTS])
+const noteOptions = ref([])
 const selectedNote = ref('all')
 const size = ref(5)
 const picked = ref([])
@@ -90,26 +66,10 @@ function start() {
 // 切换模式也重新抽题，避免模拟测试沿用已经显示过答案的练习题。
 watch([selectedNote, size, typeFilter, mode], start)
 
-// 组件 setup 阶段（仅习题页会实例化）就发起下载，与页面渲染并行；
-// 比放在 onMounted 少等一次挂载往返。SSR 构建期不发请求。
-const bankPromise = import.meta.env.SSR
-  ? Promise.resolve([])
-  : fetch('/data/questions.json').then((r) => r.json()).catch(() => [])
-
-onMounted(async () => {
-  // 课程注册表：加载成功即以其为唯一权威源（按 sort 排序、只用有题库的科目）
-  try {
-    const res = await fetch('/data/subjects.json')
-    if (res.ok) {
-      const subjects = await res.json()
-      const options = generalQuizOptions(subjects)
-      noteOptions.value = [{ key: 'all', label: '全部' }, ...options]
-    }
-  } catch (e) {
-    // 注册表加载失败时保留内置兜底列表，不影响答题功能
-  }
-  bank.value = generalQuizBank(await bankPromise, noteOptions.value)
-  bankReady.value = true
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  const [questions, subjects] = await Promise.all([readData('questions'), readData('subjects')])
+  noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
+  bank.value = generalQuizBank(questions, noteOptions.value)
   const requested = new URLSearchParams(location.search).get('subject')
   if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
     selectedNote.value = requested // watch 触发抽题
@@ -260,7 +220,7 @@ function retry() {
 
 <template>
     <div class="quiz">
-      <div class="quiz-bar">
+      <div v-if="ready" class="quiz-bar">
       <label>
         选择笔记
         <select v-model="selectedNote">
@@ -297,11 +257,12 @@ function retry() {
       </label>
       <button class="quiz-btn" type="button" @click="start">换一组题</button>
       <span class="quiz-total">
-        {{ bankReady ? `本笔记题库共 ${bankForNote.length} 题` : '题库加载中…' }}
+        本笔记题库共 {{ bankForNote.length }} 题
       </span>
     </div>
 
-    <p v-if="!bankReady" class="quiz-tip">题库加载中，请稍候…</p>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <p v-else-if="!ready" class="quiz-tip">题库加载中，请稍候…</p>
     <p v-else class="quiz-tip">
       <strong>{{ noteLabel }}</strong> · 题库 {{ bankForNote.length }} 题 ·
       {{ topicCount }} 个知识点 · 本组随机 {{ picked.length }} 题

@@ -1,11 +1,7 @@
 <script setup>
-import { ref, reactive, computed, onMounted } from 'vue'
+import { readData, useDataLoad } from './useDataLoad.js'
+import { ref, reactive, computed } from 'vue'
 import Dictation from './Dictation.vue'
-
-// 题库放在 /data/ 下由浏览器原生 fetch 加载，不打进 JS chunk；仅本页会实例化。
-const dataPromise = import.meta.env.SSR
-  ? Promise.resolve(null)
-  : fetch('/data/reading.json').then((r) => r.json()).catch(() => null)
 
 const phrases = ref([])
 const readings = ref([])
@@ -13,7 +9,6 @@ const writings = ref([])
 const translations = ref([])
 const phrasebook = ref([])
 const longsentences = ref([])
-const ready = ref(false)
 
 // 题型：phrase=词组填空，reading=短篇阅读，writing=写作练习，translation=翻译练习，phrasebook=词组短语（背诵）；难度：all / CET-4 / CET-6
 const mode = ref('phrase')
@@ -31,15 +26,12 @@ const revealed = ref(false)
 const recite = ref(false)
 const pbRevealed = reactive({})
 
-onMounted(async () => {
-  const d = await dataPromise
-  if (d && Array.isArray(d.phrase)) phrases.value = d.phrase
-  if (d && Array.isArray(d.reading)) readings.value = d.reading
-  if (d && Array.isArray(d.writing)) writings.value = d.writing
-  if (d && Array.isArray(d.translation)) translations.value = d.translation
-  if (d && Array.isArray(d.phrasebook)) phrasebook.value = d.phrasebook
-  if (d && Array.isArray(d.longsentence)) longsentences.value = d.longsentence
-  ready.value = true
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  const data = await readData('reading')
+  for (const [key, list] of Object.entries(SRC)) {
+    if (!Array.isArray(data[key])) throw new TypeError(key)
+    list.value = data[key]
+  }
   pick(0)
 })
 
@@ -189,7 +181,8 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
     <Dictation v-if="mode === 'dictation'" />
     <template v-else>
-    <p v-if="!ready" class="rd-tip">题库加载中，请稍候…</p>
+    <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
+    <p v-else-if="!ready" class="rd-tip">题库加载中，请稍候…</p>
     <p v-else-if="!current" class="rd-tip">该难度下暂无题目，请切换难度或题型。</p>
 
     <template v-else>
