@@ -2,7 +2,7 @@
 // 从 docs/notes/*.md 生成轻量检索索引：只含标题/章节/摘要/路由，不存全文。
 // 用法：node scripts/build-search-index.mjs
 import fs from 'node:fs'
-import { groups, descriptions, entries } from '../docs/.vitepress/theme/courseGroups.js'
+import { courseGroups, descriptions, entries } from '../docs/.vitepress/theme/courseGroups.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -11,6 +11,7 @@ const notesDir = path.join(root, 'docs', 'notes')
 const out = path.join(root, 'docs', 'public', 'data', 'search-index.json')
 
 const subjects = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'public', 'data', 'subjects.json'), 'utf8'))
+const groups = courseGroups(subjects)
 const bySlug = new Map(subjects.map((s) => [path.basename(s.notePath, '.html'), s]))
 
 // 导览由 Vue 渲染，检索与问答共用页面的课程描述。

@@ -1,10 +1,12 @@
-// 用数组固定标签顺序，避免数字键 408 排到 CPA 前面。
-export const groups = [
-  { name: 'CPA', ids: ['accounting', 'audit', 'tax', 'econlaw', 'finmgr', 'strategy'] },
-  { name: '数学与经济金融', ids: ['math', 'interest', 'econometrics', 'micro', 'macro', 'finance', 'securities'] },
-  { name: '408', ids: ['datastructure', 'coa', 'network', 'os'] },
-  { name: '编程与数据科学', ids: ['welcome', 'java', 'python', 'matlab', 'database', 'datamining', 'ml', 'mltheory'] }
-]
+export function courseGroups(subjects) {
+  const labels = [['cpa', 'CPA'], ['other', '数学与经济金融'], ['408', '408'], ['prog', '编程与数据科学']]
+  return labels.map(([key, name]) => ({
+    name,
+    ids: subjects.filter(s => s.enabled && s.questionKey && s.group === key)
+      .sort((a, b) => a.sort - b.sort)
+      .map(s => s.notePath.slice('/notes/'.length, -'.html'.length))
+  }))
+}
 export const entries = [
   ['练习','课程刷题','quiz'],
   ['CPA','CPA 刷题','cpa-practice'],

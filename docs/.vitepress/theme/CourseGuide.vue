@@ -1,11 +1,11 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { useData, withBase } from 'vitepress'
-import { groups, entries, descriptions, anchors } from './courseGroups.js'
+import { entries, descriptions, anchors } from './courseGroups.js'
 
 const { frontmatter } = useData()
 const courses = frontmatter.value.courses
-const sections = groups.map(({name, ids}, i) => ({
+const sections = useData().theme.value.groups.map(({name, ids}, i) => ({
   name, anchor: anchors[i],
   rows: ids.flatMap(id => {
     const course = courses.find(c => c.path === '/notes/' + id + '.html')

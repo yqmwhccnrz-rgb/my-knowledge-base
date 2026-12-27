@@ -1,12 +1,13 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
-import {withBase} from 'vitepress'
+import {useData, withBase} from 'vitepress'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
 import {getFavorites} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
-import { groups, entries } from './courseGroups.js'
+import { entries } from './courseGroups.js'
+const groups = useData().theme.value.groups
 const shortcuts = [['笔记','全站导览','notes/overview'], ...entries.slice(0,3)]
 const category = ref(groups[0].name)
 const visible = computed(() => {
@@ -67,7 +68,7 @@ onBeforeUnmount(()=>{
       <div class="study-tabs" role="group" aria-label="课程分类">
         <button v-for="group in groups" :key="group.name" :aria-pressed="category===group.name" @click="category=group.name">{{group.name}}</button>
       </div>
-      <div class="study-list">
+      <div class="study-list" :key="category">
         <a v-for="c in visible" :key="c.link" :href="withBase(c.link)">
           <span>{{shortTitle(c.title)}}</span><b aria-hidden="true">›</b>
         </a>

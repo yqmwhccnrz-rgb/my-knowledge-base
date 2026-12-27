@@ -10,6 +10,12 @@ const drafts = reactive({})
 const answerOpen = reactive({})
 
 let saveTimer = null
+onBeforeUnmount(() => {
+  if (saveTimer) {
+    clearTimeout(saveTimer)
+    saveDrafts()
+  }
+})
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   bank.value = await readData('dictation')
@@ -67,9 +73,11 @@ function savePos() {
 function onInput(id, v) {
   drafts[id] = v
   clearTimeout(saveTimer)
-  saveTimer = setTimeout(() => {
-    try { localStorage.setItem('dictation_drafts', JSON.stringify(drafts)) } catch (e) {}
-  }, 300)
+  saveTimer = setTimeout(saveDrafts, 300)
+}
+function saveDrafts() {
+  saveTimer = null
+  try { localStorage.setItem('dictation_drafts', JSON.stringify(drafts)) } catch (e) {}
 }
 function clearDraft(id) {
   drafts[id] = ''

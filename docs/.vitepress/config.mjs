@@ -1,3 +1,4 @@
+import { courseGroups } from './theme/courseGroups.js'
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -28,70 +29,24 @@ function readTitle(file) {
   return match ? match[1].trim() : file.replace(/\.md$/, '')
 }
 
-function noteLinks() {
-  if (!fs.existsSync(notesDir)) return []
-  // 全站导览（overview.md）排最前，其余按文件名顺序；「原件下载」页已移除，不进导航
-  const rank = (f) => (f === 'overview.md' ? 0 : 1)
-  return fs.readdirSync(notesDir)
-    .filter((f) => f.endsWith('.md') && f !== 'library.md')
-    .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b))
-    .map((f) => ({
-      text: readTitle(f),
-      link: `/notes/${f.replace(/\.md$/, '')}.html`
-    }))
-}
-
-// 从每篇笔记里提取最关键信息，作为首页卡片的简要内容
-function readSummary(file) {
-  const raw = fs.readFileSync(path.join(notesDir, file), 'utf8')
-  const frontmatter = raw.match(/^---\n([\s\S]*?)\n---/)
-  const own = frontmatter?.[1].match(/^summary:\s*(.+)$/m)
-  if (own) return own[1].trim().replace(/^["']|["']$/g, '')
-
-  // 优先「笔记概要」里的核心内容，其次取第一段正文
-  const core = raw.match(/\*\*核心内容\*\*[：:]\s*(.+)/)
-  let text = core ? core[1] : ''
-  if (!text) {
-    const para = raw.split(/\n\s*\n/).find((p) => {
-      const t = p.trim()
-      return t && !/^(#|>|:::|\||---|\*\*)/.test(t)
-    })
-    text = para || ''
-  }
-  text = text
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-    .replace(/[`*_]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-  return text.length > 78 ? `${text.slice(0, 76)}…` : text
-}
-
-// 首页卡片覆盖全部笔记，避免只有按字母序的前三篇能被首页直达。
-// 顺序与侧栏一致（overview.md 全站导览排最前，其余按文件名）。生成的卡片由
-// HomeNotes 组件以左右滑动轮播展示（一次一张），不再走 VitePress 默认网格。
-function featureCards() {
-  if (!fs.existsSync(notesDir)) return []
-  const files = fs.readdirSync(notesDir)
-    .filter((f) => f.endsWith('.md') && f !== 'library.md')
-    .sort((a, b) => {
-      const rank = (x) => (x === 'overview.md' ? 0 : 1)
-      return rank(a) - rank(b) || a.localeCompare(b)
-    })
-  return files.map((f) => ({
-    title: readTitle(f),
-    details: readSummary(f),
-    link: `/notes/${f.replace(/\.md$/, '')}.html`,
-    linkText: '阅读笔记'
-  }))
-}
+const data = name => JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/' + name + '.json'), 'utf8'))
+const subjects = data('subjects')
+const groups = courseGroups(subjects)
+const counts = new Map()
+const questions = data('questions')
+for (const { note } of questions) counts.set(note, (counts.get(note) || 0) + 1)
+const sidebarGroups = groups.map(({ name, ids }) => ({
+  text: name, collapsed: true,
+  items: ids.map(id => ({ text: readTitle(id + '.md'), link: '/notes/' + id + '.html' }))
+}))
 
 // 每页独立的 description，避免全站共用一句站点描述（利于搜索结果与分享卡片）
 const PAGE_DESCRIPTIONS = {
-  'index.md': '个人知识库：25 门课程精要笔记、4490 道习题、四六级英语阅读、75 段英语听力与 200 题听写训练，能读、能查、能练。',
-  'cpa-practice.md': 'CPA 六科按章节顺序或随机刷题，逐题判分、按需查看解析，自动保存进度。',
-  'quiz.md': '按 19 门非 CPA 科目随机抽题，覆盖单选、多选、判断、填空、程序设计与计算分析题，提交后即时判分并查看解析。',
+  'index.md': `个人知识库：${groups.flatMap(g => g.ids).length} 门课程精要笔记、${questions.length} 道习题、四六级英语阅读、听力与听写训练。`,
+  'cpa-practice.md': 'CPA 六科按章节顺序或随机刷题，逐题判分、按需查看解析，支持收藏题目。',
+  'quiz.md': '按非 CPA 科目随机抽题，覆盖单选、多选、判断、填空、程序设计与计算分析题，提交后即时判分并查看解析。',
   'listening.md': '75 段英语听力真题，按章节与分段筛选，支持逐句高亮对照英文原文与中文翻译。',
-  'reading.md': '英语练习：词组填空、词组短语背诵、短篇阅读、写作练习、翻译练习与听写训练六大板块，可按 CET-4 / CET-6 难度切换；词组短语支持遮盖自测，写作与翻译附参考范文与考点点拨，听写含 200 段盲听打字与逐词核对。'
+  'reading.md': '英语练习：词组填空、词组短语背诵、短篇阅读、写作练习、翻译练习、长难句测试与听写训练七大板块，可按 CET-4 / CET-6 难度切换；词组短语支持遮盖自测，写作与翻译附参考范文与考点点拨，听写含 200 段盲听打字与逐词核对。'
 }
 
 function readNoteDescription(file) {
@@ -116,32 +71,6 @@ function cleanDescription(text) {
   const s = String(text).replace(/\s+/g, ' ').trim()
   return s.length > 150 ? `${s.slice(0, 148)}…` : s
 }
-
-const notes = noteLinks()
-
-// 阅读页与首页使用相同的分组顺序。
-const slugs408 = ['datastructure', 'coa', 'os', 'network']
-const is408 = (n) => slugs408.some((s) => n.link === `/notes/${s}.html`)
-// 按 408 统考科目顺序整理，便于查阅
-const notes408 = slugs408
-  .map((slug) => notes.find((n) => n.link === `/notes/${slug}.html`))
-  .filter(Boolean)
-const isCPA = (n) => n.text.includes('（CPA）')
-const cpaNotes = notes.filter(isCPA)
-// 程序类分组：按「语言 → 数据库 → Python 系 → 理论」的学习顺序排列
-const slugsProg = ['welcome', 'java', 'matlab', 'database', 'python', 'datamining', 'ml', 'mltheory']
-const isProg = (n) => slugsProg.some((s) => n.link === `/notes/${s}.html`)
-const notesProg = slugsProg
-  .map((slug) => notes.find((n) => n.link === `/notes/${slug}.html`))
-  .filter(Boolean)
-const otherNotes = notes.filter((n) => !isCPA(n) && !is408(n) && !isProg(n) && n.link !== '/notes/overview.html')
-// 按 CPA 考试试卷顺序整理，便于查阅
-const cpaOrder = ['会计', '审计', '税法', '经济法', '财务成本管理', '公司战略']
-cpaNotes.sort((a, b) => {
-  const ia = cpaOrder.findIndex((k) => a.text.includes(k))
-  const ib = cpaOrder.findIndex((k) => b.text.includes(k))
-  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib)
-})
 
 export default defineConfig({
   title: '我的知识库',
@@ -200,13 +129,13 @@ export default defineConfig({
   transformPageData(pageData) {
     const rp = pageData.relativePath || ''
     if (rp === 'index.md' && pageData.frontmatter.layout === 'home') {
-      pageData.frontmatter.noteCards = featureCards()
+      pageData.frontmatter.noteCards = [
+        { title: '全站导览', link: '/notes/overview.html' },
+        ...sidebarGroups.flatMap(g => g.items.map(({ text, link }) => ({ title: text, link })))
+      ]
     }
     if (rp === 'notes/overview.md') {
-      const data = name => JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/' + name + '.json'), 'utf8'))
-      const counts = new Map()
-      for (const { note } of data('questions')) counts.set(note, (counts.get(note) || 0) + 1)
-      pageData.frontmatter.courses = data('subjects').filter(s => s.enabled && s.questionKey).map(s => {
+      pageData.frontmatter.courses = subjects.filter(s => s.enabled && s.questionKey).map(s => {
         const raw = fs.readFileSync(path.join(notesDir, path.basename(s.notePath, '.html') + '.md'), 'utf8')
         const chapters = raw.match(/^## 第\s*\d+\s*章/gm)?.length || 0
         const target = s.group === 'cpa' ? 'cpa-practice' : 'quiz'
@@ -216,13 +145,11 @@ export default defineConfig({
     }
     if (rp === 'cpa-practice.md' || rp === 'quiz.md') {
       const paths = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/question-links.json'), 'utf8'))
-      const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))
       pageData.frontmatter.questionLinks = Object.fromEntries(subjects
         .filter(s => s.questionKey && (s.group === 'cpa') === (rp === 'cpa-practice.md'))
         .map(s => [s.questionKey, paths[s.questionKey]]))
     }
     if (rp === 'cpa-practice.md') {
-      const subjects = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/subjects.json'), 'utf8'))
       pageData.frontmatter.cpaChapters = Object.fromEntries(subjects.filter(s => s.enabled && s.group === 'cpa').map(s => {
         const raw = fs.readFileSync(path.join(notesDir, s.id + '.md'), 'utf8')
         return [s.questionKey, Object.fromEntries([...raw.matchAll(/^## 第\s*(\d+)\s*章\s*(.+)$/gm)].map(m => [m[1], m[2].trim()]))]
@@ -259,6 +186,7 @@ export default defineConfig({
     ]
   },
   themeConfig: {
+    groups,
     nav: [
       { text: '首页', link: '/' },
       { text: '笔记', link: '/notes/overview.html' },
@@ -272,10 +200,7 @@ export default defineConfig({
         text: '笔记',
         items: [
           { text: '<i class="kb-guide-dot"></i>全站导览', link: '/notes/overview.html' },
-          {text:'CPA', collapsed:true, items:cpaNotes},
-          {text:'数学与经济金融', collapsed:true, items:otherNotes},
-          {text:'408', collapsed:true, items:notes408},
-          {text:'编程与数据科学', collapsed:true, items:notesProg}
+          ...sidebarGroups
         ]
       },
       {
