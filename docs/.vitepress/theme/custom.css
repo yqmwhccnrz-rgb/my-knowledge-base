@@ -1002,105 +1002,33 @@ select:focus-visible {
   top: -1px;
 }
 
-/* ==========================================================================
-   KaTeX 公式排版（VitePress markdown.math 内联渲染）
-   - 行内公式与中文基线自然对齐，字号略大于正文便于辨认
-   - 块级公式单独居中、上下留白，避免与正文拥挤
-   - 无边框、无背景色卡片，保持灰白简约主调
-   - 加大行距与左右间距，长公式在窄屏可横向滚动而不裁切
-   ========================================================================== */
+/* KaTeX 自己计算分式、上下标和基线。主题只控制外层字号、间距与滚动。 */
 .vp-doc .katex {
   font-size: 1.05em;
-  line-height: 1.4;
+  letter-spacing: normal;
+  font-variant-numeric: normal;
 }
-/* 行内公式：两侧留出呼吸空间，避免与中文/标点紧贴。
-   字号与正文一致（1.0em），line-height 收紧到 1，让公式不额外撑高行；
-   保持 KaTeX 默认 baseline 对齐（数学排版标准）。 */
-.vp-doc p .katex,
-.vp-doc li .katex,
-.vp-doc td .katex,
-.vp-doc th .katex {
-  font-size: 1.0em;
-  line-height: 1;
-  margin: 0 0.14em;
-}
-/* 行内带上下限的积分/求和：上下标是行高不均的主因，
-   让它们在行内更紧凑（大算符的上下标略微收紧） */
-.vp-doc p .katex .mop .msupsub,
-.vp-doc li .katex .mop .msupsub {
-  font-size: 0.82em;
-}
-/* 含行内垂直分式的段落 / 列表项 / 单元格：整块行距统一抬高到 2.0。
-   KaTeX 行内 \frac 的总高约 1.6–2em，高于正文行盒；若只让「分式所在行」变高，
-   同段其他行保持 1.85，就会一行密一行疏（疏密不均）。
-   以「段落」为单位统一行高，段内每一行节奏完全一致，阅读不跳动。 */
-.vp-doc p:has(.katex .mfrac),
-.vp-doc li:has(.katex .mfrac),
-.vp-doc td:has(.katex .mfrac),
-.vp-doc th:has(.katex .mfrac) {
-  line-height: 2.1;
-}
-/* 行内分式：KaTeX textstyle 下 \frac 的分子分母被 mtight(size3) 缩小、
-   分数线紧贴分母。这里把分子分母恢复为接近正文的字号，并给分式更多垂直
-   空间，让分式在行内也清晰可辨，不再挤成一团。 */
-.vp-doc p .katex .mfrac,
-.vp-doc li .katex .mfrac,
-.vp-doc td .katex .mfrac,
-.vp-doc th .katex .mfrac {
-  display: inline-block;
-  margin: 0 0.15em;
-  vertical-align: middle;
-}
-/* 分子/分母取消 mtight 缩小，恢复接近正文的字号 */
-.vp-doc .katex .mfrac .mtight {
-  font-size: 0.95em !important;
-}
-.vp-doc .katex .mfrac .frac-line {
-  border-bottom-width: 0.055em !important;
-}
-/* 上标/下标（如 (1-d)^{-t} 的负指数）在行内过小，略放大并拉开与基线的距离 */
-.vp-doc p .katex .supsub,
-.vp-doc li .katex .supsub {
-  font-size: 0.9em;
-}
-/* 块级公式：纯居中 + 上下呼吸空间 + 窄屏可横向滚动。
-   不加底色与边框（与行内公式观感一致、符合全站"公式不上卡片"的偏好）；
-   靠 overflow-x:auto 兜底长公式，窄屏横滑而不裁切、不撑破正文列。 */
-.vp-doc .katex-display {
-  display: block;
-  margin: 1.1em 0;
-  padding: 2px 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-}
-.vp-doc .katex-display > .katex {
-  display: inline-block;
-  text-align: center;
-  white-space: nowrap;
-}
-/* Firefox / WebKit 细滚动条，滚动提示更含蓄 */
-.vp-doc .katex-display::-webkit-scrollbar {
-  height: 6px;
-}
-.vp-doc .katex-display::-webkit-scrollbar-thumb {
-  background: rgba(127, 127, 127, 0.28);
-  border-radius: 3px;
-}
-.dark .vp-doc .katex-display::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-}
-/* 表格单元格内的块级公式：留白减半，不撑爆行高 */
-.vp-doc td .katex-display,
-.vp-doc th .katex-display {
-  margin: 0.45em 0;
-  padding: 0;
-}
-/* 公式前后不留多余空隙，避免与相邻文字挤在一起 */
-.vp-doc .katex-display + p,
-.vp-doc p + .katex-display {
-  margin-top: 0.6em;
+.vp-doc :is(p,li,td,th) .katex { font-size: 1em; }
+.vp-doc :is(p,li,td,th) > .katex { margin-inline: .14em; }
+
+@media screen {
+  .vp-doc :is(.katex-display,.kb-equation) {
+    display: block;
+    max-width: 100%;
+    margin: 20px 0;
+    padding-block: 6px;
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    white-space: nowrap;
+  }
+  .vp-doc :is(.katex-display,.kb-equation) > .katex {
+    display: inline-block;
+    min-width: max-content;
+  }
+  .vp-doc .katex-display { text-align: center; }
+  .vp-doc .kb-equation, .vp-doc .kb-reveal .katex-display { margin: 12px 0; }
+  .vp-doc :is(td,th) .katex-display { margin: .45em 0; }
 }
 /* 打印：无底色无边框，整块不跨页拆开 */
 @media print {

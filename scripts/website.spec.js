@@ -215,3 +215,29 @@ test('笔记单栏导航、对比表和专注阅读位置', async ({ page, isMob
   await page.emulateMedia({ media: 'print' })
   await expect(comparison).toHaveCSS('display', 'table-cell')
 })
+
+test('按需预取单篇笔记，长公式仅在自身区域滚动', async ({ page, isMobile }) => {
+  const notes = []
+  page.on('request', req => {
+    const match = new URL(req.url()).pathname.match(/\/assets\/notes_(\w+)\.md\./)
+    if (match) notes.push(match[1])
+  })
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-tabs button').nth(1).click()
+  const math = page.locator('.study-list a[href="/notes/math.html"]')
+  expect(notes).toEqual([])
+  if (!isMobile) {
+    await math.hover()
+    await expect.poll(() => notes).toEqual(['math'])
+  }
+  await math.click()
+  await expect(page.locator('.vp-doc .kb-mark').first()).toBeAttached()
+  expect(notes).toEqual(['math'])
+  const equation = page.locator('.kb-equation').first()
+  await equation.scrollIntoViewIfNeeded()
+  await expect(equation).toHaveCSS('overflow-x', 'auto')
+  await expect(equation.locator('.katex-mathml')).toBeAttached()
+  await expect(equation.locator('.katex-html')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})

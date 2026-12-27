@@ -15,6 +15,27 @@ const hideDock = ref(false)
 const keyboard = ref(false)
 const retracted = computed(() => keyboard.value || (path.value !== 'index.md' && hideDock.value))
 let tracker
+let pendingNote
+// 复用 VitePress 构建清单，浏览器按模块 URL 去重，不在本地另存笔记。
+function warmNote(event) {
+  clearTimeout(pendingNote)
+  const link = event.target.closest('a[href]')
+  if (!link || link.origin !== location.origin || link.pathname === location.pathname) return
+  const id = link.pathname.match(/^\/notes\/([\w-]+)\.html$/)?.[1]
+  if (!id || id === 'overview' || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)) return
+  const name = 'notes_' + id + '.md'
+  const hash = window.__VP_HASH_MAP__?.[name]
+  if (!hash) return
+  const load = () => {
+    const url = withBase('/assets/' + name + '.' + hash + '.js')
+    // 预取失败交由正常点击时的路由加载和版本刷新流程处理。
+    import(/* @vite-ignore */ url).catch(() => {})
+  }
+  if (event.type === 'pointerdown') load()
+  else pendingNote = setTimeout(() => {
+    if (link.matches(':hover,:focus-visible')) load()
+  }, 120)
+}
 function active(key) {
   if (key==='notes/overview') return isNote.value
   if (key==='reading' && path.value==='listening.md') return true
@@ -43,11 +64,16 @@ onMounted(() => {
   tracker = trackDock((motion, y, max) => {
     hideDock.value = motion.move(hideDock.value, y, max)
   }, visible => { keyboard.value = visible })
+  if (import.meta.env.PROD) {
+    for (const type of ['pointerover','pointerdown','focusin']) document.addEventListener(type, warmNote)
+  }
   document.addEventListener('click', outside)
   document.addEventListener('keydown', escape)
 })
 onUnmounted(() => {
   tracker?.dispose()
+  clearTimeout(pendingNote)
+  for (const type of ['pointerover','pointerdown','focusin']) document.removeEventListener(type, warmNote)
   document.removeEventListener('click', outside)
   document.removeEventListener('keydown', escape)
 })

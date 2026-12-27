@@ -135,7 +135,8 @@ function correctText(q) {
 const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 // 用户题库是纯文本 + LaTeX。仅允许 KaTeX 生成的 HTML，其余内容一律转义。
 function mathText(value) {
-  const s = String(value ?? '')
+  const s = String(value)
+  if (!s.includes('$')) return escape(s)
   const re = /(\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$)/g
   let result = '', last = 0
   for (const m of s.matchAll(re)) {
@@ -145,6 +146,11 @@ function mathText(value) {
   }
   return result + escape(s.slice(last))
 }
+// 输入答案与收藏只更新控件，题目变化时才重新渲染公式。
+const stem = computed(() => mathText(question.value.question))
+const options = computed(() => question.value.options.map(mathText))
+const answer = computed(() => mathText(correctText(question.value)))
+const explanation = computed(() => mathText(question.value.explanation))
 </script>
 
 <template>
@@ -186,29 +192,29 @@ function mathText(value) {
             <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}<span v-if="question.source?.label"> · {{ question.source.label }}</span></div>
-          <div class="stem" v-html="mathText(question.question)"></div>
+          <div class="stem" v-html="stem"></div>
           <div v-if="question.type === 'essay' || question.type === 'fill'">
             <textarea :value="draft" :disabled="submitted" :placeholder="question.type === 'essay' ? '写下你的解题思路（提交后自行对照参考答案）' : '输入答案'" @input="choose($event.target.value)" />
           </div>
           <div v-else class="options" role="group" aria-label="选项">
-            <label v-for="(option, i) in question.options" :key="i" :class="{ selected: selected(i), right: submitted && (question.type === 'multi' ? question.answer.includes(i) : question.answer === i), wrong: submitted && selected(i) && !(question.type === 'multi' ? question.answer.includes(i) : question.answer === i) }">
+            <label v-for="(option, i) in options" :key="i" :class="{ selected: selected(i), right: submitted && (question.type === 'multi' ? question.answer.includes(i) : question.answer === i), wrong: submitted && selected(i) && !(question.type === 'multi' ? question.answer.includes(i) : question.answer === i) }">
               <input :type="question.type === 'multi' ? 'checkbox' : 'radio'" :name="'cpa-' + question.id" :checked="selected(i)" :disabled="submitted" @change="toggle(i)" />
-              <span>{{ letter(i) }}.</span><span class="option-text" v-html="mathText(option)"></span>
+              <span>{{ letter(i) }}.</span><span class="option-text" v-html="option"></span>
             </label>
           </div>
           <button v-if="!submitted" class="primary submit-answer" :disabled="!hasAnswer(question, draft)" @click="submit">提交答案</button>
           <template v-else>
             <div class="result" :class="{ bad: feedbackCorrect === false, good: feedbackCorrect === true }" role="status">
               <strong>{{ feedbackCorrect === null ? '已提交 · 请自行核对' : feedbackCorrect ? '回答正确' : '回答错误' }}</strong>
-              <span v-if="question.type !== 'essay'">正确答案：<span v-html="mathText(correctText(question))"></span></span>
+              <span v-if="question.type !== 'essay'">正确答案：<span v-html="answer"></span></span>
             </div>
             <div class="explanation">
               <template v-if="question.type === 'essay'">
                 <strong class="feedback-heading">参考答案</strong>
-                <div class="answer" v-html="mathText(correctText(question))"></div>
+                <div class="answer" v-html="answer"></div>
               </template>
               <strong class="feedback-heading">解析</strong>
-              <div v-html="mathText(question.explanation || '暂无解析')"></div>
+              <div v-html="explanation"></div>
               <QuestionNote :question="question" />
             </div>
           </template>
@@ -270,7 +276,6 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
 .explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 14px; }
 .explanation a { display: inline-block; margin-top: 10px; margin-right: 12px; }
 .answer { padding-bottom: 12px; }
-:deep(.katex-display) { overflow-x: auto; overflow-y: hidden; }
 @media(max-width:600px) {
   .cpa-practice { margin-top: 4px; }
 
