@@ -61,8 +61,13 @@ async function load() {
         if (saved.session || saved.history || saved.orderedSessions) saveFavorites()
       }
     } catch { storageWarning.value = true }
-    const requested = new URLSearchParams(location.search).get('subject')
-    if (subjects.value.some(s => s.questionKey === requested)) subject.value = requested
+    const params = new URLSearchParams(location.search)
+    const requested = params.get('subject')
+    if (subjects.value.some(s => s.questionKey === requested)) {
+      subject.value = requested
+      const target = params.get('chapter')
+      if (chapters.value.some(([key]) => key === target)) chapter.value = target
+    }
     showFiltered()
   } catch { error.value = '题库加载失败，请检查网络后重试。' }
   finally { loading.value = false }

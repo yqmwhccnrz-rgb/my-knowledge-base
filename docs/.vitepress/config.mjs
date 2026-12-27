@@ -1,6 +1,6 @@
 import { reading } from './reading.mjs'
 import { compact } from './compact.mjs'
-import { courseGroups } from './theme/courseGroups.js'
+import { courseGroups, cleanHeading } from './theme/courseGroups.js'
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -75,7 +75,11 @@ function cleanDescription(text) {
 }
 
 export default defineConfig({
-  vite: { plugins: [compact()] },
+  vite: {
+    plugins: [compact()],
+    // 直接替换默认目录，避免两套滚动监听并存以及离页后更新已卸载的标记。
+    resolve: { alias: { './VPDocAsideOutline.vue': path.resolve(here, 'theme/NoteOutline.vue') } }
+  },
   title: '我的知识库',
   description: '笔记与课程刷题',
   lang: 'zh-CN',
@@ -121,7 +125,7 @@ export default defineConfig({
         }
       })
       md.use(katexPlugin, { katex, throwOnError: false, strict: false })
-      md.use(reading)
+      md.use(reading, subjects, questions)
     }
   },
   // 首页笔记卡片由 docs/notes 自动生成，新增笔记后无需手改首页；
@@ -147,6 +151,9 @@ export default defineConfig({
     }
     if (rp === 'cpa-practice.md' || rp === 'quiz.md') {
       const paths = JSON.parse(fs.readFileSync(path.resolve(here, '../public/data/question-links.json'), 'utf8'))
+      for (const { chapters, sections } of Object.values(paths)) {
+        for (const pair of [...Object.values(chapters), ...Object.values(sections)]) pair[1] = cleanHeading(pair[1])
+      }
       pageData.frontmatter.questionLinks = Object.fromEntries(subjects
         .filter(s => s.questionKey && (s.group === 'cpa') === (rp === 'cpa-practice.md'))
         .map(s => [s.questionKey, paths[s.questionKey]]))
@@ -154,7 +161,7 @@ export default defineConfig({
     if (rp === 'cpa-practice.md') {
       pageData.frontmatter.cpaChapters = Object.fromEntries(subjects.filter(s => s.enabled && s.group === 'cpa').map(s => {
         const raw = fs.readFileSync(path.join(notesDir, s.id + '.md'), 'utf8')
-        return [s.questionKey, Object.fromEntries([...raw.matchAll(/^## 第\s*(\d+)\s*章\s*(.+)$/gm)].map(m => [m[1], m[2].trim()]))]
+        return [s.questionKey, Object.fromEntries([...raw.matchAll(/^## 第\s*(\d+)\s*章\s*(.+)$/gm)].map(m => [m[1], cleanHeading(m[2].trim())]))]
       }))
     }
     const desc = pageDescription(rp)

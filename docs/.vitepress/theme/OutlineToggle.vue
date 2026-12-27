@@ -1,7 +1,7 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import StudyIcon from './StudyIcon.vue'
-import { saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
+import { recentNotes, saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
 
 const props = defineProps({ path: String })
 const collapsed = ref(false)
@@ -12,6 +12,8 @@ const opened = ref(new Set())
 const closed = ref('')
 const label = computed(() => collapsed.value ? '章节目录' : '切换课程')
 const focus = ref(false)
+const progress = ref(null)
+const resume = ref(null)
 const mounted = ref(false)
 const nav = ref(null)
 const dialog = ref(null)
@@ -95,14 +97,24 @@ function reveal() {
 }
 function measure() {
   const line = window.innerWidth >= 960 ? 90 : 68
+  // 目录跳转会在标题上方留白。提前识别已进入视野的标题，偏移仍按原基线记录。
+  const threshold = 160
   let lo = 0, hi = headings.length
   while (lo < hi) {
     const mid = (lo + hi) >> 1
-    if (headings[mid].el.getBoundingClientRect().top <= line) lo = mid + 1
+    if (headings[mid].el.getBoundingClientRect().top <= threshold) lo = mid + 1
     else hi = mid
   }
-  const item = headings[lo - 1]
+  // 折叠目录是开篇入口，不占用章节高亮和续读位置。
+  const item = headings[lo - 1]?.id === '全书目录' ? undefined : headings[lo - 1]
   const parent = item?.parent || item?.id || tree.value.find(h => h.children.length)?.id || ''
+  if (progress.value) {
+    const i = tree.value.findIndex(h => h.id === parent)
+    const start = tree.value[i]?.el.getBoundingClientRect().top
+    const end = tree.value[i + 1]?.el.getBoundingClientRect().top ?? document.body.getBoundingClientRect().bottom
+    const fraction = item && end > start ? (line - start) / (end - start) : 0
+    progress.value.style.transform = `scaleX(${Math.max(0, Math.min(1, fraction))})`
+  }
   if (chapter.value !== parent) closed.value = ''
   chapter.value = parent
   if (current.value !== (item?.id || '')) {
@@ -133,6 +145,19 @@ function heading(el) {
   copy.querySelectorAll('.header-anchor,.katex-html,.ignore-header,annotation').forEach(n => n.remove())
   return { id:el.id, title:copy.textContent.trim(), el, children:[] }
 }
+async function restore(row) {
+  if (resume.value) {
+    resume.value = null
+    await nextTick()
+  }
+  const h = headings.find(h => h.id === row.id)
+  if (h) window.scrollBy({top:h.el.getBoundingClientRect().top + row.offset - (window.innerWidth >= 960 ? 90 : 68), behavior:'instant'})
+  else if (!row.id) window.scrollTo(0,row.offset)
+}
+function openIndex() {
+  const index = document.querySelector('.vp-doc .kb-index')
+  if (index && location.hash === '#' + encodeURIComponent('全书目录')) index.open = true
+}
 onMounted(() => {
   mounted.value = true
   document.addEventListener('keydown', escape)
@@ -152,13 +177,14 @@ onMounted(() => {
     window.addEventListener('storage', onStorage)
   }
   const row = takeResume(props.path)
+  openIndex()
+  window.addEventListener('hashchange', openIndex)
+  const saved = recentNotes().find(r => r.path === props.path)
+  if (!row && !location.hash && saved?.id && saved.id !== '全书目录' &&
+      Number.isFinite(saved.offset) && headings.some(h => h.id === saved.id)) resume.value = saved
   frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(() => {
-      if (row && Number.isFinite(row.offset)) {
-        const h = headings.find(h => h.id === row.id)
-        if (h) window.scrollBy(0, h.el.getBoundingClientRect().top + row.offset - (window.innerWidth >= 960 ? 90 : 68))
-        else if (!row.id) window.scrollTo(0,row.offset)
-      }
+      if (row && !location.hash && Number.isFinite(row.offset)) restore(row)
       measure()
       window.addEventListener('scroll', schedule, {passive:true})
       window.addEventListener('resize', schedule)
@@ -171,6 +197,7 @@ onBeforeUnmount(() => {
   clearTimeout(timer)
   window.removeEventListener('storage', onStorage)
   flush()
+  window.removeEventListener('hashchange',openIndex)
   window.removeEventListener('scroll',schedule)
   window.removeEventListener('resize',schedule)
   window.removeEventListener('pagehide',flush)
@@ -179,6 +206,9 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <Teleport v-if="resume" to=".kb-lead">
+    <button class="kb-resume" @click="restore(resume)">继续阅读 · {{ resume.title }}</button>
+  </Teleport>
   <Teleport v-for="h in bookmarkTargets" :key="h.id" :to="h.el">
     <button class="kb-mark" :aria-label="'收藏章节 '+h.title" :aria-pressed="marked.has(h.id)"
             :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"></button>
@@ -193,6 +223,7 @@ onBeforeUnmount(() => {
     </div>
   </Teleport>
   <Teleport v-if="mounted" to="body">
+    <div v-if="path !== 'notes/overview.md'" ref="progress" class="kb-progress" aria-hidden="true"></div>
     <dialog ref="dialog" class="kb-chapters" aria-label="章节目录" @close="showingTree=false" @click.self="dialog.close()"></dialog>
   </Teleport>
   <Teleport v-if="dialog" :disabled="!showingTree" :to="dialog">

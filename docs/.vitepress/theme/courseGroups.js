@@ -35,3 +35,8 @@ export const descriptions = {
   mltheory: ['机器学习原理与方法','偏差与方差、神经网络与生成模型']
 }
 export const anchors = ['cpa-注册会计师六科','数学与经济金融','_408-统考','编程与数据科学']
+
+// 旧标题里的星级仍参与锚点生成，避免收藏、题库和外部链接失效。
+export function cleanHeading(title) {
+  return title.replace(/（★+）|，★+(?=）)|★+[， ]*/g, '')
+}

@@ -2,7 +2,7 @@
 // 从 docs/notes/*.md 生成轻量检索索引：只含标题/章节/摘要/路由，不存全文。
 // 用法：node scripts/build-search-index.mjs
 import fs from 'node:fs'
-import { courseGroups, descriptions } from '../docs/.vitepress/theme/courseGroups.js'
+import { courseGroups, descriptions, cleanHeading } from '../docs/.vitepress/theme/courseGroups.js'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -35,7 +35,7 @@ for (const f of fs.readdirSync(notesDir).filter((f) => f.endsWith('.md')).sort()
     || (body.match(/^(?!#|>|:|```)([^\n]{20,160})/m) || [])[1]
     || ''
   const sections = [...body.matchAll(/^#{2,3}\s+(.+)$/gm)]
-    .map((m) => m[1].replace(/[*`]/g, '').trim())
+    .map((m) => cleanHeading(m[1]).replace(/[*`]/g, '').trim())
     .filter(Boolean)
   const s = bySlug.get(slug)
   index.push({

@@ -1,10 +1,16 @@
+import { cleanHeading } from './courseGroups.js'
+
+function cleanRow(row) {
+  return row.title ? { ...row, title: cleanHeading(row.title) } : row
+}
+
 const KEY = 'kb-reading-history-v1'
 const RESUME = 'kb-resume-location'
 
 export function recentNotes() {
   try {
     const rows = JSON.parse(localStorage.getItem(KEY) || '[]')
-    if (Array.isArray(rows) && rows.length) return rows.filter(r => typeof r?.path === 'string').slice(0, 5)
+    if (Array.isArray(rows) && rows.length) return rows.filter(r => typeof r?.path === 'string').slice(0, 25).map(cleanRow)
     const last = localStorage.getItem('kb-last-note')
     return last ? [{ path: last }] : []
   } catch { return [] }
@@ -13,8 +19,11 @@ export function recentNotes() {
 export function saveReading(row) {
   if (row.path === 'notes/overview.md') return
   try {
-    const rows = [row, ...recentNotes().filter(r => r.path !== row.path)]
-    localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 5)))
+    const history = recentNotes()
+    const previous = history.find(r => r.path === row.path)
+    if (previous?.id && (!row.id || row.id === '全书目录')) return
+    const rows = [row, ...history.filter(r => r.path !== row.path)]
+    localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 25)))
     localStorage.setItem('kb-last-note', row.path)
   } catch { /* 浏览器禁用存储时仍允许正常阅读 */ }
 }
@@ -38,7 +47,7 @@ const BOOKMARKS = 'kb-section-bookmarks-v1'
 export function sectionBookmarks() {
   try {
     const rows = JSON.parse(localStorage.getItem(BOOKMARKS))
-    return Array.isArray(rows) ? rows.filter(r => r?.path && r.id && r.title) : []
+    return Array.isArray(rows) ? rows.filter(r => r?.path && r.id && r.title).map(cleanRow) : []
   } catch { return [] }
 }
 

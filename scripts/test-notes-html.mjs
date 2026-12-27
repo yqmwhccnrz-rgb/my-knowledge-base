@@ -15,6 +15,15 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
     const count = (src.match(new RegExp('^#{'+level+'} +','gm')) || []).length
     assert.equal((html.match(new RegExp('<h'+level+' id=', 'g')) || []).length, count, name+' H'+level)
   }
+  if (name !== 'overview.md') {
+    const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
+    assert.ok(body?.includes('<details class="kb-index">'), name + ' 折叠目录')
+    assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /★|重要度/, name + ' 可见星级')
+    const ids = new Set([...body.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))
+    for (const [, hash] of body.matchAll(/href="#([^"]+)"/g)) {
+      assert.ok(ids.has(decodeURIComponent(hash)), name + ' 失效锚点 ' + hash)
+    }
+  }
   const answers = [...html.matchAll(/<details class="kb-reveal">\s*<summary>查看解析<\/summary>([\s\S]*?)<\/details>/g)]
   assert.equal(answers.length, src.split('<summary>查看解析</summary>').length - 1, name + ' 解析折叠')
   for (const [,body] of answers) {

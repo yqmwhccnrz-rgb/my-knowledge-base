@@ -1,4 +1,5 @@
 <script setup>
+import { chapterOf } from './cpa-practice.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch } from 'vue'
@@ -6,6 +7,7 @@ import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions } from '.
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
+const chapter = ref(null)
 const size = ref(5)
 const picked = ref([])
 const answers = ref({})
@@ -27,6 +29,7 @@ const bankForNote = computed(() => {
   let list = selectedNote.value === 'all'
     ? bank.value
     : bank.value.filter((q) => q.note === selectedNote.value)
+  if (chapter.value) list = list.filter(q => chapterOf(q) === chapter.value)
   if (typeFilter.value !== 'all') list = list.filter((q) => (q.type || 'choice') === typeFilter.value)
   return list
 })
@@ -60,14 +63,17 @@ function start() {
 }
 
 // 切换模式也重新抽题，避免模拟测试沿用已经显示过答案的练习题。
-watch([selectedNote, size, typeFilter, mode], start)
+watch([selectedNote, chapter, size, typeFilter, mode], start)
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   const [questions, subjects] = await Promise.all([readData('questions-general'), readData('subjects')])
   noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
   bank.value = questions
-  const requested = new URLSearchParams(location.search).get('subject')
+  const params = new URLSearchParams(location.search)
+  const requested = params.get('subject')
   if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
+    const target = params.get('chapter')
+    if (target && questions.some(q => q.note === requested && chapterOf(q) === target)) chapter.value = target
     selectedNote.value = requested // watch 触发抽题
   } else start()
 })
@@ -219,7 +225,7 @@ function retry() {
       <div v-if="ready" class="quiz-bar">
       <label>
         选择笔记
-        <select v-model="selectedNote">
+        <select v-model="selectedNote" @change="chapter = null">
           <option v-for="n in noteOptions" :key="n.key" :value="n.key">
             {{ n.label }}
           </option>
@@ -257,6 +263,7 @@ function retry() {
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="quiz-tip">题库加载中，请稍候…</p>
     <p v-else class="quiz-tip">
+      <template v-if="chapter">第 {{ chapter }} 章 · <button @click="chapter = null">查看全科</button> · </template>
       {{ bankForNote.length }} 题 ·
       {{ topicCount }} 个知识点 · 本组随机 {{ picked.length }} 题
     </p>
