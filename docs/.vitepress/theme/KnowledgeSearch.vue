@@ -50,13 +50,13 @@ const { ready, failed, retry: reloadData } = useDataLoad(async () => {
 
     <div class="ks-bar">
       <input
-        v-model="query" class="ks-input" type="search"
+        v-model="query" :disabled="!ready" class="ks-input" type="search"
         placeholder="输入关键词，如：久期、贝叶斯、股东代表诉讼"
         aria-label="检索关键词"
       />
       <label>
         分类
-        <select v-model="category">
+        <select v-model="category" :disabled="!ready">
           <option v-for="c in categories" :key="c" :value="c">{{ c === 'all' ? '全部' : c }}</option>
         </select>
       </label>

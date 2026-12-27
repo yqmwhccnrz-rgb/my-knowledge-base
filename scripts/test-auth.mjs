@@ -1,5 +1,6 @@
 // 身份与数据隔离单元测试（P0-2）：用 Web Crypto + mock KV/Request 覆盖关键安全分支。
 // 运行：node scripts/test-auth.mjs（不依赖 Cloudflare 环境）
+import { onRequest } from '../functions/api/favorites.js'
 import assert from 'node:assert/strict'
 import { signSession, verifySession, resolveIdentity } from '../functions/_auth.js'
 
@@ -123,6 +124,24 @@ await atest('伪造他人 vid（已认领）无法读取其数据', async () => 
 await atest('无 header 无 Cookie → 服务端生成新 vid', async () => {
   const id = await resolveIdentity(req(), env)
   assert.match(id.userId, /^vid:v_[A-Za-z0-9_-]+$/)
+})
+
+await atest('收藏写入幂等，损坏数据不会被覆盖', async () => {
+  const kv = mockKV()
+  const post = () => onRequest({
+    env: { ...env, KB_KV: kv },
+    request: new Request('https://example.com/api/favorites', {
+      method: 'POST', headers: { 'Cf-Access-Authenticated-User-Email': 'test@example.com' },
+      body: JSON.stringify({ id: 'math', action: 'add' })
+    })
+  })
+  const first = await post()
+  assert.equal(first.headers.get('cache-control'), 'private, no-store')
+  assert.deepEqual(await first.json(), { favorites: ['math'] })
+  kv.put = async () => assert.fail('不应覆盖')
+  assert.deepEqual(await (await post()).json(), { favorites: ['math'] })
+  kv._store.set('fav:email:test@example.com', '{')
+  await assert.rejects(post, SyntaxError)
 })
 
 console.log(`\n通过 ${pass} 项测试`)

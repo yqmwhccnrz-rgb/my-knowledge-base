@@ -1,0 +1,100 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/favorites', route => route.fulfill({ json: [] }))
+})
+
+test.afterEach(async ({ page }) => {
+  expect((await page.pageErrors()).map(e => e.message)).toEqual([])
+})
+
+test('课程排序、长笔记和解析', async ({ page }) => {
+  const requests = []
+  page.on('request', r => requests.push(r.url()))
+  await page.goto('/')
+  await expect(page.locator('.study-list a').nth(2)).toHaveAttribute('href', '/notes/tax.html')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-tabs button').nth(1).click()
+  await expect(page.locator('.study-list a').first()).toHaveAttribute('href', '/notes/math.html')
+  expect(requests.some(url => /questions.*json|Reading\.|Listening\.|Quiz\./.test(url))).toBe(false)
+  await page.locator('.study-list a').first().click()
+  await expect(page.locator('.vp-doc .katex').first()).toBeAttached()
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  const offset = await page.locator('.vp-doc h2[id]').nth(7).evaluate(async el => {
+    el.scrollIntoView({ behavior: 'instant' })
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return Math.abs(el.getBoundingClientRect().top)
+  })
+  expect(offset).toBeLessThan(180)
+  await page.goto('/notes/accounting.html')
+  const summary = page.locator('details.kb-reveal summary').first()
+  await summary.click()
+  await expect(page.locator('details.kb-reveal[open]').first()).toBeVisible()
+})
+
+test('题库失败重试、判分与 CPA 收藏', async ({ page }) => {
+  await page.route('**/questions-general.json', route => route.abort(), { times: 1 })
+  await page.goto('/quiz.html')
+  await page.getByRole('button', { name: '重试' }).click()
+  await page.locator('.quiz-bar select').nth(2).selectOption('choice')
+  await page.locator('.quiz-card input[type=radio]').first().check()
+  await expect(page.locator('.quiz-result').first()).toBeVisible()
+  await page.goto('/cpa-practice.html?subject=Accounting')
+  await page.locator('.favorite').click()
+  await page.reload()
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  await page.getByText('随机一题', { exact: true }).click()
+  await expect(page.locator('.stem')).toHaveCount(1)
+})
+
+test('听写、音频失败和恢复', async ({ page }) => {
+  await page.goto('/reading.html')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.getByText('听写训练', { exact: true }).click()
+  await expect(page.locator('.dict-card')).toHaveCount(10)
+  await page.addInitScript(() => {
+    HTMLMediaElement.prototype.play = () => Promise.reject(new Error('offline'))
+  })
+  await page.goto('/listening.html')
+  const play = page.locator('.listen button[aria-label="播放"]').first()
+  await play.click()
+  await expect(page.locator('.listen [role=alert]')).toContainText('播放失败')
+  await expect(page.locator('.listen button[aria-label="暂停"]')).toHaveCount(0)
+  await page.evaluate(() => {
+    HTMLMediaElement.prototype.play = async function () {
+      Object.defineProperty(this, 'paused', { value: false })
+    }
+  })
+  await play.click()
+  await expect(page.locator('.listen button[aria-label="暂停"]')).toHaveCount(1)
+  await expect(page.locator('.listen [role=alert]')).toHaveCount(0)
+})
+
+test('模拟交卷前隐藏答案，交卷后显示', async ({ page }) => {
+  await page.goto('/quiz.html')
+  const filters = page.locator('.quiz-bar select')
+  await filters.nth(2).selectOption('choice')
+  await filters.nth(1).selectOption('exam')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  for (const card of await page.locator('.quiz-card').all()) {
+    await card.locator('input[type=radio]').first().check()
+  }
+  await expect(page.locator('.quiz-result')).toHaveCount(0)
+  await page.locator('.quiz-footer button.primary').click()
+  await page.locator('.quiz-footer button.primary').click()
+  await expect(page.locator('.quiz-result')).toHaveCount(5)
+})
+
+test('收藏失败重试、章节检索和导览', async ({ page }) => {
+  await page.route('**/api/favorites', route => route.fulfill({ status: 503 }), { times: 1 })
+  await page.goto('/')
+  await page.getByRole('button', { name: '重试' }).click()
+  await expect(page.locator('.study-home [role=status]')).toHaveCount(0)
+  await page.goto('/search.html')
+  await page.locator('.ks-input').fill('高等数学')
+  await expect(page.locator('.ks-link').first()).toHaveAttribute('href', '/notes/math.html')
+  await page.goto('/notes/overview.html')
+  await expect(page.locator('.guide .course')).toHaveCount(25)
+  await expect(page.locator('.guide .course').nth(2)).toHaveAttribute('href', '/notes/tax.html')
+})

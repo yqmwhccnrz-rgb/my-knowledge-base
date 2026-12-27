@@ -19,3 +19,5 @@ jobs:
       - run: npm run validate
       - run: npm run build
       - run: node scripts/test-notes-html.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

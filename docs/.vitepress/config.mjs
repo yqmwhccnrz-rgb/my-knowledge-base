@@ -79,7 +79,7 @@ export default defineConfig({
   // 关掉「Last updated」：Cloudflare Pages 用浅克隆构建，git 时间等于构建时间，
   // 各页显示的日期都相同且失真，英文文案也与全站中文不一致，容易误导。
   lastUpdated: false,
-  // PWA：可安装为 App + 离线缓存已访问页面
+  // PWA：可安装为 App，断网时展示离线提示
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' }],
     ['link', { rel: 'manifest', href: '/manifest.webmanifest' }],

@@ -40,7 +40,7 @@ if (!isLocal && 'serviceWorker' in navigator) {
         const hadController = !!navigator.serviceWorker.controller
         navigator.serviceWorker.addEventListener('controllerchange', function () {
           if (reloaded || !hadController) return
-          if (document.querySelector('.quiz, .dict-wrap, .listen')) return
+          if (document.querySelector('.quiz, .cpa-practice, .rd, .dict-wrap, .listen')) return
           reloaded = true
           window.location.reload()
         })

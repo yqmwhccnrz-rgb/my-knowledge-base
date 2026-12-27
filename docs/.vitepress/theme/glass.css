@@ -190,6 +190,7 @@
 @media screen and (prefers-reduced-motion:no-preference) {
   .kb-dock a,.study-tabs button,.Layout .vp-doc button,.cpa-practice .options label {transition:background-color var(--kb-dur-fast),border-color var(--kb-dur-fast),scale var(--kb-dur-fast)}
   :is(.study-tabs,.Layout .vp-doc) button:enabled:active {scale:.97}
+  @supports (interpolate-size:allow-keywords) {
   .vp-doc details.kb-reveal::details-content {
     interpolate-size:allow-keywords;
     block-size:0;
@@ -198,6 +199,7 @@
     transition:block-size var(--kb-dur-normal),opacity var(--kb-dur-fast),content-visibility var(--kb-dur-normal) allow-discrete;
   }
   .vp-doc details.kb-reveal[open]::details-content {block-size:auto;opacity:1}
+  }
   .study-list,.cpa-practice .explanation,.VPLocalSearchBox .shell,.kb-tool-list {animation:kb-enter .2s ease-out}
   @keyframes kb-enter {from {opacity:0;transform:translateY(4px)}}
 }
@@ -345,3 +347,13 @@
 }
 
 .vp-doc a.listening-link, .vp-doc a.listening-link:hover { text-decoration: none; }
+
+/* 长笔记仅延后屏幕外重内容的排版，保留标题定位与打印的完整布局。 */
+@media screen {
+  @supports (overflow-anchor:auto) and (contain-intrinsic-block-size:auto 120px) {
+    .vp-doc :is(table,.katex-display,.study-case,div[class*="language-"]) {
+      content-visibility:auto;
+      contain-intrinsic-block-size:auto 120px;
+    }
+  }
+}

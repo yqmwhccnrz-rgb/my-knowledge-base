@@ -19,16 +19,15 @@ export function getUserId(request) {
 
 export async function readJSON(kv, key, fallback) {
   const v = await kv.get(key)
-  if (!v) return fallback
-  try {
-    return JSON.parse(v)
-  } catch {
-    return fallback
-  }
+  if (v === null) return fallback
+  const list = JSON.parse(v)
+  if (!Array.isArray(list) || list.some(id => typeof id !== 'string')) throw new TypeError('Invalid favorites')
+  return list
 }
 
 export function json(data, status = 200, setCookie = null) {
   const headers = {
+    'Cache-Control': 'private, no-store',
     'content-type': 'application/json; charset=utf-8',
     'X-Content-Type-Options': 'nosniff'
   }

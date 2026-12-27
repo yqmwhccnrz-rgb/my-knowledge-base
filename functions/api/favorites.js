@@ -28,10 +28,13 @@ export async function onRequest(context) {
     }
 
     let favorites = await readJSON(env.KB_KV, key, [])
+    if (favorites.includes(id) === (action === 'add')) {
+      return json({ favorites }, 200, identity.setCookie)
+    }
     if (action === 'remove') {
       favorites = favorites.filter((x) => x !== id)
     } else {
-      if (!favorites.includes(id)) favorites.push(id)
+      favorites.push(id)
       if (favorites.length > MAX) favorites = favorites.slice(-MAX)
     }
     await env.KB_KV.put(key, JSON.stringify(favorites))

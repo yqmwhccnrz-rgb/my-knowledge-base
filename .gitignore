@@ -10,3 +10,4 @@ __pycache__/
 cpa_pdf_text/
 *谦达*
 docs/public/data/questions-*.json
+test-results/

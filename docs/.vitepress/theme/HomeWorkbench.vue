@@ -2,7 +2,7 @@
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
-import {getFavorites} from './favoritesApi.js'
+import {getFavorites, syncFailed} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
@@ -27,7 +27,8 @@ function loadSections() {
 const showAll = ref(false)
 const shortTitle = title => title.replace(/笔记(（.*）)?$/, '').trim()
 async function loadSaved() {
-  const ids = await getFavorites()
+  let ids
+  try { ids = await getFavorites() } catch { return }
   savedNotes.value = ids.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean)
 }
 const shortcut = ref('Ctrl K')
@@ -43,7 +44,7 @@ onMounted(()=>{
   }).filter(Boolean).slice(0,3)
   loadSections()
   window.addEventListener("storage",loadSections)
-  loadSaved().catch(()=>{})
+  loadSaved()
   window.addEventListener('kb-fav-changed',loadSaved)
 
 })
@@ -74,6 +75,7 @@ onBeforeUnmount(()=>{
         </a>
       </div>
     </section>
+    <p v-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
         <h2>最近阅读</h2>

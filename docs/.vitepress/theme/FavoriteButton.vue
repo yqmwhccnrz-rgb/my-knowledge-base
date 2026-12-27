@@ -13,6 +13,8 @@ import {
 const { page } = useData()
 const favorited = ref(false)
 const loading = ref(false)
+const loaded = ref(false)
+const writeFailed = ref(false)
 const noteId = ref('')
 
 function currentNoteId() {
@@ -28,13 +30,26 @@ function currentNoteId() {
 async function load() {
   const id = currentNoteId()
   noteId.value = id
+  loaded.value = false
+  writeFailed.value = false
+  favorited.value = false
   if (!id) return
-  const list = await getFavorites()
-  favorited.value = list.includes(id)
+  try {
+    const list = await getFavorites()
+    if (id !== noteId.value) return
+    favorited.value = list.includes(id)
+    loaded.value = true
+  } catch { /* 读取失败时禁止写入，点击可重试 */ }
 }
 
 async function toggle() {
   if (!noteId.value || loading.value) return
+  if (!loaded.value) {
+    await load()
+    if (loaded.value) window.dispatchEvent(new Event('kb-fav-changed'))
+    return
+  }
+  writeFailed.value = false
   loading.value = true
   try {
     const res = await fetchJson('/api/favorites', {
@@ -42,13 +57,14 @@ async function toggle() {
       headers: { 'content-type': 'application/json', 'x-visitor-id': currentVisitorId() },
       body: JSON.stringify({ id: noteId.value, action: favorited.value ? 'remove' : 'add' })
     })
-    const list = Array.isArray(res.favorites) ? res.favorites : []
+    const list = res.favorites
+    setFavorites(list)
     favorited.value = list.includes(noteId.value)
     // 更新共享缓存并通知侧边栏；两者都不需要再打后端
-    setFavorites(list)
+    loaded.value = true
     window.dispatchEvent(new Event('kb-fav-changed'))
   } catch (e) {
-    // 登录过期：给出明确提示；其他网络错误静默（不影响阅读）
+    writeFailed.value = !(e instanceof LoginExpiredError)
     if (e instanceof LoginExpiredError) {
       notifyAuthExpired()
       authExpired.value = true
@@ -82,8 +98,9 @@ watch(() => page.value.relativePath, load)
     @click="toggle"
     :title="favorited ? '取消收藏' : '收藏这篇笔记'"
   >
-    {{ favorited ? '★ 已收藏' : '☆ 收藏' }}
+    {{ !loaded ? '读取收藏' : favorited ? '★ 已收藏' : '☆ 收藏' }}
   </button>
+  <p v-if="writeFailed" role="alert">收藏未更新，请重试</p>
   <p v-if="authExpired" class="kb-auth-tip">
     登录已过期，<a href="#" @click.prevent="relogin">点此重新登录</a>后可继续收藏
   </p>

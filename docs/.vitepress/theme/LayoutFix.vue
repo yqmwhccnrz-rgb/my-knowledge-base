@@ -18,7 +18,6 @@ function fixSemantics() {
   // VitePress 首页布局没有 <main>，补 landmark（role="main"）
   const home = document.querySelector('.VPHome')
   if (home) home.setAttribute('role', 'main')
-
 }
 
 function watchOutline() {
