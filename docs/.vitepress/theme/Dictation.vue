@@ -1,4 +1,5 @@
 <script setup>
+import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import { ref, reactive, computed, onBeforeUnmount, watch, nextTick } from 'vue'
 
@@ -49,14 +50,12 @@ const answeredCount = computed(
 
 function pickUnit(n) {
   if (n === activeUnit.value) return
-  stopAll()
   activeUnit.value = n
   activeGroup.value = 1
   savePos()
 }
 function pickGroup(n) {
   if (n === activeGroup.value) return
-  stopAll()
   activeGroup.value = n
   savePos()
 }
@@ -77,106 +76,8 @@ function clearDraft(id) {
   try { localStorage.setItem('dictation_drafts', JSON.stringify(drafts)) } catch (e) {}
 }
 
-// ---------- 播放 ----------
-const playingId = ref(null)
-const isPlaying = ref(false)
-const audios = new Map()
-const states = reactive({}) // id -> { time, dur }
-
-function fmt(t) {
-  if (!isFinite(t) || t < 0) t = 0
-  const m = Math.floor(t / 60)
-  const s = Math.floor(t % 60)
-  return `${m}:${String(s).padStart(2, '0')}`
-}
-function audioFor(it) {
-  if (audios.has(it.id)) return audios.get(it.id)
-  const a = new Audio(it.audio)
-  a.preload = 'metadata'
-  a.addEventListener('loadedmetadata', () => {
-    states[it.id] = { time: a.currentTime || 0, dur: a.duration || 0 }
-  })
-  a.addEventListener('timeupdate', () => {
-    const st = states[it.id] || { dur: a.duration || 0 }
-    states[it.id] = { time: a.currentTime, dur: st.dur || a.duration || 0 }
-  })
-  a.addEventListener('ended', () => {
-    if (playingId.value === it.id) isPlaying.value = false
-  })
-  audios.set(it.id, a)
-  return a
-}
-function stopAll() {
-  audios.forEach((a) => a.pause())
-  playingId.value = null
-  isPlaying.value = false
-}
-function toggle(it) {
-  const a = audioFor(it)
-  if (playingId.value === it.id) {
-    if (isPlaying.value) {
-      a.pause(); isPlaying.value = false
-    } else {
-      a.play().catch(() => {}); isPlaying.value = true
-    }
-    return
-  }
-  audios.forEach((x) => x.pause())
-  playingId.value = it.id
-  a.play().catch(() => {})
-  isPlaying.value = true
-}
-function replay(it) {
-  const a = audioFor(it)
-  // 先停掉其他音频，避免重听时两段声音叠加、播放状态错乱
-  audios.forEach((x) => x.pause())
-  a.currentTime = 0
-  playingId.value = it.id
-  a.play().catch(() => {})
-  isPlaying.value = true
-}
-function progress(it) {
-  const st = states[it.id]
-  if (!st || !st.dur) return 0
-  return Math.min(100, (st.time / st.dur) * 100)
-}
-function seek(it, e) {
-  const a = audioFor(it)
-  if (!a.duration) return
-  const r = e.currentTarget.getBoundingClientRect()
-  a.currentTime = Math.max(0, Math.min(a.duration, ((e.clientX - r.left) / r.width) * a.duration))
-}
-// 进度条支持键盘：左右方向键 ±5 秒（Shift 为 ±10 秒），Home/End 跳到首尾
-function onTrackKey(it, ev) {
-  const a = audioFor(it)
-  if (!a.duration) return
-  const step = ev.shiftKey ? 10 : 5
-  if (ev.key === 'ArrowRight') a.currentTime = Math.min(a.duration, a.currentTime + step)
-  else if (ev.key === 'ArrowLeft') a.currentTime = Math.max(0, a.currentTime - step)
-  else if (ev.key === 'Home') a.currentTime = 0
-  else if (ev.key === 'End') a.currentTime = a.duration
-  else return
-  ev.preventDefault()
-  states[it.id] = { time: a.currentTime, dur: a.duration }
-}
-
-// 进入分组即预加载本组 10 条音频的元数据，避免显示 0:00 / 0:00；
-// 同时释放上一组的音频对象，200 段音频不会全部常驻内存
-watch([ready, activeUnit, activeGroup], () => {
-  if (!ready.value) return
-  nextTick(() => {
-    const keep = new Set(currentItems.value.map((x) => x.id))
-    for (const [id, a] of audios) {
-      if (keep.has(id)) continue
-      a.pause()
-      a.removeAttribute('src')
-      a.load()
-      audios.delete(id)
-    }
-    for (const it of currentItems.value) audioFor(it).load()
-  })
-})
-onBeforeUnmount(stopAll)
+const { playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress, replay } =
+  useAudioPlayer(currentItems)
 
 // ---------- 答案 ----------
 function toggleAnswer(id) {
@@ -250,6 +151,7 @@ const scores = computed(() => {
 
 <template>
   <div class="dict-wrap">
+    <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <div v-else-if="!ready" class="dict-loading">听写题库加载中…</div>
 

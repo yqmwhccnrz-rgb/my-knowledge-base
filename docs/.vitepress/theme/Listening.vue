@@ -1,6 +1,7 @@
 <script setup>
+import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
-import { ref, reactive, computed, watch, onBeforeUnmount, nextTick } from 'vue'
+import { ref, reactive, computed, watch, nextTick } from 'vue'
 
 const bank = ref([])
 
@@ -36,10 +37,6 @@ const groups = computed(() => {
 // ---------- 章节 / 分段筛选 ----------
 const activeChapter = ref(0)
 const activePart = ref(0)
-const playingId = ref(null) // 当前聚焦的音频（暂停时也保留，便于高亮停在暂停处）
-const isPlaying = ref(false)
-const audios = new Map()
-const states = reactive({}) // id -> { time, dur }
 const paraCache = new Map() // id -> 段落/句子结构，播放中避免反复重算
 
 const parts = computed(() => {
@@ -61,22 +58,14 @@ const currentPart = computed(() => parts.value[activePart.value] || null)
 const currentItems = computed(() => (currentPart.value ? currentPart.value.items : []))
 const chapterShort = (name) => (name || '').split(' ')[0]
 
-function stopAll() {
-  audios.forEach((a) => a.pause())
-  playingId.value = null
-  isPlaying.value = false
-}
-
 function pickChapter(i) {
   if (i === activeChapter.value) return
-  stopAll()
   activeChapter.value = i
   activePart.value = 0
 }
 
 function pickPart(i) {
   if (i === activePart.value) return
-  stopAll()
   activePart.value = i
 }
 
@@ -89,102 +78,11 @@ watch([activeChapter, activePart], () => {
   } catch (e) {}
 })
 
-// ---------- 音频播放 ----------
-function audioFor(it) {
-  let a = audios.get(it.id)
-  if (a) return a
-  a = new Audio(it.audio)
-  a.preload = 'metadata'
-  if (!states[it.id]) states[it.id] = { time: 0, dur: 0 }
-  a.addEventListener('loadedmetadata', () => {
-    states[it.id].dur = a.duration || 0
-    // 无转写时间时按句长估算，依赖真实总时长，故需让缓存失效重新计算
-    paraCache.delete(it.id)
+const { playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
+  useAudioPlayer(currentItems, {
+    onDuration: id => paraCache.delete(id),
+    onTime: id => nextTick(() => followActive(id))
   })
-  a.addEventListener('timeupdate', () => {
-    states[it.id].time = a.currentTime || 0
-    // 原文区域限高后，让正在朗读的句子保持在可视范围内
-    nextTick(() => followActive(it.id))
-  })
-  a.addEventListener('ended', () => {
-    if (playingId.value === it.id) isPlaying.value = false
-  })
-  audios.set(it.id, a)
-  return a
-}
-
-function toggle(it) {
-  const a = audioFor(it)
-  if (playingId.value === it.id) {
-    if (isPlaying.value) {
-      a.pause()
-      isPlaying.value = false
-    } else {
-      a.play().catch(() => {})
-      isPlaying.value = true
-    }
-    return
-  }
-  audios.forEach((x) => x.pause())
-  playingId.value = it.id
-  a.play().catch(() => {})
-  isPlaying.value = true
-}
-
-function seek(it, ev) {
-  const a = audioFor(it)
-  const dur = a.duration || 0
-  if (!dur) return
-  const r = ev.currentTarget.getBoundingClientRect()
-  const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))
-  a.currentTime = p * dur
-  states[it.id].time = a.currentTime
-}
-
-// 进度条支持键盘：左右方向键 ±5 秒（按住 Shift 为 ±10 秒），Home/End 跳到首尾
-function onTrackKey(it, ev) {
-  const a = audioFor(it)
-  if (!a.duration) return
-  const step = ev.shiftKey ? 10 : 5
-  if (ev.key === 'ArrowRight') a.currentTime = Math.min(a.duration, a.currentTime + step)
-  else if (ev.key === 'ArrowLeft') a.currentTime = Math.max(0, a.currentTime - step)
-  else if (ev.key === 'Home') a.currentTime = 0
-  else if (ev.key === 'End') a.currentTime = a.duration
-  else return
-  ev.preventDefault()
-  states[it.id].time = a.currentTime
-}
-
-function fmt(s) {
-  if (!s || isNaN(s)) return '0:00'
-  const m = Math.floor(s / 60)
-  const sec = Math.floor(s % 60)
-  return `${m}:${String(sec).padStart(2, '0')}`
-}
-
-function progress(it) {
-  const st = states[it.id]
-  if (!st || !st.dur) return 0
-  return Math.min(100, (st.time / st.dur) * 100)
-}
-
-// 进入某个分段后预取元数据，让总时长立即显示出来；
-// 同时释放上一段的音频对象，避免长音频（第5章单段约 27 分钟）长期占用内存
-watch(
-  currentItems,
-  (items) => {
-    const keep = new Set(items.map((x) => x.id))
-    for (const [id, a] of audios) {
-      if (keep.has(id)) continue
-      a.pause()
-      a.removeAttribute('src')
-      a.load()
-      audios.delete(id)
-    }
-    for (const it of items) audioFor(it)
-  },
-  { immediate: true }
-)
 
 // ---------- 题目 / 听力原文 / 中文翻译 显示隐藏 ----------
 const qOpen = reactive({}) // id -> bool，默认隐藏
@@ -383,14 +281,11 @@ function refreshAllHints() {
 }
 watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { deep: true })
 
-onBeforeUnmount(() => {
-  audios.forEach((a) => a.pause())
-  audios.clear()
-})
 </script>
 
 <template>
   <div class="listen">
+    <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
     <template v-else>

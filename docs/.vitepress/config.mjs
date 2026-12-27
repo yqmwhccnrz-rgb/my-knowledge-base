@@ -181,6 +181,15 @@ export default defineConfig({
   // KaTeX：笔记里的 $...$ / $$...$$ 由 markdown-it-katex 插件在页面渲染。
   markdown: {
     config(md) {
+      // 只为明确标为行标题的加粗首列生成语义表头，避免在浏览器反复扫描表格。
+      md.core.ruler.after('inline', 'row-headers', ({ tokens }) => {
+        for (let i = 1; i < tokens.length; i++) {
+          if (tokens[i].type !== 'td_open' || tokens[i - 1].type !== 'tr_open') continue
+          if (!/^\*\*[^*]+\*\*$/.test(tokens[i + 1].content)) continue
+          tokens[i].tag = tokens[i + 2].tag = 'th'
+          tokens[i].attrSet('scope', 'row')
+        }
+      })
       md.use(katexPlugin, { katex, throwOnError: false, strict: false })
     }
   },
