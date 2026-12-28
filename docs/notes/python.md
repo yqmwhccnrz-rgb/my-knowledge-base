@@ -100,6 +100,15 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 | `nbytes` | 数组总内存占用量 | `arr.nbytes` |
 | `flags` | 内存存储方式（如是否连续） | `arr.flags` |
 
+**试一试**　一个数组存着 20 名学生各 3 门课的成绩，每行一人。它的维数、形状和元素总数各是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+维数为 2，形状为 (20, 3)，共 60 个元素。第一个维度的长度只代表行数。
+
+</details>
+
 ---
 
 ## 第2章 ndarray 的创建与访问
@@ -265,6 +274,15 @@ NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依
 
 </div>
 
+**试一试**　一维 NumPy 数组 a，分别取 b = a[1:3] 和 c = a[[1, 2]]，修改哪个结果会影响 a？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+普通切片 b 是视图，对已有元素的修改会反映到 a。整数数组高级索引 c 产生副本。
+
+</details>
+
 
 ---
 
@@ -332,6 +350,15 @@ np.linalg.eig(A)         # 特征值与特征向量 → (w, v)
 np.linalg.solve(A, b)    # 解线性方程组 Ax=b（数值上优于先求 inv 再相乘）
 np.linalg.norm(v)        # 向量 / 矩阵范数
 ```
+
+**试一试**　对形状为 (20, 3) 的成绩矩阵，想得到每门课的均分，应沿哪个轴求平均？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+用 `a.mean(axis=0)`，消去学生这一轴，结果形状为 (3,)。沿轴 1 则得到每名学生的均分。
+
+</details>
 
 ---
 
@@ -408,6 +435,15 @@ s1 + s2
 # dtype: int64
 ```
 :::
+
+**试一试**　两个 Series 的索引分别为 a、b 和 b、c，直接相加，哪个标签通常有有效结果？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+若原值无缺失，只有共同的 b 能配对相加。a 和 c 都缺少另一侧的值，结果通常为缺失。
+
+</details>
 
 ---
 
@@ -494,6 +530,15 @@ df.sample(n)          # 随机抽样 n 条；不填参数默认只取 1 条
 | `df.sort_values(by='列', ascending=...)` | 按值排序，可传多列列表做多条件排序 |
 | `df.nlargest(n, columns=['列'])` / `df.nsmallest(n, columns=['列'])` | 返回最大 / 最小的 n 行 |
 
+**试一试**　列名唯一时，df['分数'] 与 df[['分数']] 的结果维数相同吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+前者是 1 维 Series，后者是列数为 1 的 2 维 DataFrame。给要求二维输入的接口传单列数据时要留意。
+
+</details>
+
 ---
 
 ## 第6章 数据分析实战
@@ -565,6 +610,20 @@ df.sort_values(by='列', ascending=False)  # 按值排序
 
 > `pd.merge` 的 `how` 参数决定连接方式：`'inner'`（默认，只留两边都有的键）/ `'left'` / `'right'` / `'outer'`；两边键名不同时用 `left_on='列1', right_on='列2'`。
 
+**合并后先查行数和金额。** 订单表允许一个客户多次下单，客户表中客户号应唯一。同一客户在两边都重复时，匹配组合可能使金额被重复累计。
+
+```python
+import pandas as pd
+
+orders = pd.DataFrame({"id": [1, 1, 2], "amount": [20, 30, 40]})
+clients = pd.DataFrame({"id": [1, 2], "city": ["杭州", "南京"]})
+result = orders.merge(clients, on="id", how="left", validate="many_to_one")
+assert len(result) == 3
+assert result.groupby("city")["amount"].sum().to_dict() == {"杭州": 50, "南京": 40}
+```
+
+[validate 参数](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html)检查右侧键的唯一性，不保证每笔订单都能匹配。还可设置 `indicator=True` 检查未匹配行。两侧空键在 pandas 中可能互相匹配，合并前要单独检查。
+
 ### 6.4 时间数据与分组聚合
 
 ```python
@@ -607,6 +666,15 @@ print(report.to_csv(index=False, float_format='%.2f'), end='')
 A,450,300,250,200,1.50
 B,420,400,80,340,1.05
 ```
+
+**试一试**　左表同一个客户有 2 行订单，右表该客户有 3 行记录，按客户号做内连接会产生几行？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+2 × 3 = 6 行。若右表本应每个客户只有一行，需先核实重复原因，并用 `validate="many_to_one"` 检查约束。
+
+</details>
 
 ---
 
@@ -686,7 +754,14 @@ sns.pairplot(df)                   # 两两散点图矩阵
 
 **易错**：`cut` 默认右闭（第一组可能不含最小值）；`rolling` 的首部 NaN 不是错误；`transform` 返回的是对齐原索引的 Series，不能直接赋值汇总表；`resample` 前必须把日期设为索引或使用 `on=` 参数。
 
-**试一试**　分别给单图、一行两图、两行两图写出访问第一个 Axes 的方法。
+**试一试**　matplotlib 默认 squeeze=True，分别创建单图、一行两图和两行两图，怎样取得第一个坐标轴？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+依次是 `ax`、`ax[0]`、`ax[0, 0]`。若希望始终用二维下标，可在 subplots 中设 `squeeze=False`。
+
+</details>
 
 ## 第8章 易错点汇总
 
@@ -704,6 +779,15 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | `df.append` 已移除（pandas 2.0 起） | 用 `pd.concat` |
 | 布尔转换中 `0` 为 False、非 0 为 True | `bool(2)` 为 True |
 | 广播要求对应维度相等或其一为 1 | 否则报 `ValueError` |
+
+**试一试**　想更新所有负分，为什么不应先筛行、再对筛出的分数列赋值？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+链式赋值不能可靠更新原表。若业务规则确实要求负分改为 0，直接用 `df.loc[df['分数'] < 0, '分数'] = 0`。
+
+</details>
 
 ---
 
@@ -740,6 +824,15 @@ sns.pairplot(df)                   # 两两散点图矩阵
 ### 9.3 一句话记忆
 
 > numpy 管「同类型的多维数组 + 向量化计算」，pandas 管「带标签的表格 + 清洗与聚合」；切片多是视图、索引分 `loc`/`iloc`、缺失用 `isna`、合并分 `concat`/`merge`——把这几个分界记牢，绝大多数易错点都能避开。
+
+**试一试**　每个班既要统计记录行数，又要统计有效分数个数，怎样区分缺考导致的缺失？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+按班级分组，size 统计行数，分数列的 count 排除缺失。两者之差为缺失记录数，缺失原因还需核查原记录。
+
+</details>
 
 ---
 

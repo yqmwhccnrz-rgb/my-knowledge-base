@@ -84,6 +84,15 @@ Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件�
 | 多线程 | 语言级并发支持 | `Thread`、`synchronized`、`java.util.concurrent`，而非依赖 OS API |
 | 动态性 | 运行时装载与链接类 | 反射、动态代理、类加载器、热部署 |
 
+**试一试**　同一个 Java 类文件为什么能在不同系统上运行，又为什么有时会报类版本过高？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+字节码交给相应平台的 JVM 执行。运行时仍须支持该类文件版本，依赖的类库与本地组件也要可用。
+
+</details>
+
 ---
 
 ## 第 2 章 Java 程序设计环境
@@ -139,6 +148,15 @@ JVM 运行时数据区（方法区存类元数据、堆存对象、栈存栈帧�
 | `UnsupportedClassVersionError` | 用低版本 JVM 运行高版本 `javac` 编译的 class | 统一 JDK 版本，或用 `javac --release 11` 指定目标版本 |
 | `javac 不是内部或外部命令` | `PATH` 未包含 `$JAVA_HOME/bin` | 配置 `JAVA_HOME` 并把 `bin` 加入 `PATH` |
 | 中文输出乱码 | 源文件编码与编译时 `-encoding` 不一致，或终端编码不同 | 统一 UTF-8，编译加 `-encoding UTF-8` |
+
+**试一试**　无包声明的 Hello.java 编译成 Hello.class 后，应怎样从当前目录运行主类？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+在类文件所在目录执行 `java -cp . Hello`。类模式下使用类名，不能把扩展名 .class 当作类名的一部分。
+
+</details>
 
 ---
 
@@ -368,6 +386,15 @@ System.out.println(p);                       // 0.3  —— 务必用字符串�
 
 > `BigDecimal` 必须用 `new BigDecimal("0.1")` 或 `BigDecimal.valueOf(0.1)`，写成 `new BigDecimal(0.1)` 会把 double 的误差一起带进来。比较小数值用 `compareTo`（`equals` 还会比较标度：`0.30.equals(0.3)` 为 false）。
 
+**试一试**　两个分别用 new String("ab") 创建的字符串，用双等号和 equals 比较各得到什么？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+双等号比较引用，结果为 false。String 的 equals 比较内容，结果为 true。
+
+</details>
+
 ---
 
 ## 第 4 章 对象与类
@@ -474,6 +501,15 @@ System.out.println(p.x());        // 1 —— 访问器名就是字段名，没�
 ```
 
 `record` 自动生成：私有 final 字段、规范构造器、访问器、`equals`/`hashCode`/`toString`。它是 `final` 的、组件字段为 final、只具浅层不可变性（数组和可变集合仍可变；需要真正不可变时应在构造与访问时进行防御性复制），适合 DTO、坐标、键值对等纯数据载体；需要可变状态或继承时应使用普通类。
+
+**试一试**　创建两个对象后修改其中一个对象的实例字段，为什么另一个对象的该字段通常不变？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+每个对象都有自己的实例字段。若改成静态字段，同一个类的实例访问的就是同一份类状态。
+
+</details>
 
 ---
 
@@ -584,6 +620,15 @@ Object r = sub.invoke("Hello", 2);                  // "llo"
 
 - `getMethod(s)` / `getField(s)` 只取 `public`（含继承来的）；`getDeclaredMethod(s)` / `getDeclaredField(s)` 取本类所有访问级别，操作私有成员需先 `setAccessible(true)`（模块化环境可能抛 `InaccessibleObjectException`）。
 - 反射是 Spring 依赖注入、JUnit 发现 `@Test`、Jackson 序列化、动态代理的底层机制；代价是编译期类型检查失效、性能较低、可能破坏封装，业务代码应优先用接口与泛型。
+
+**试一试**　父类类型的变量指向子类对象，调用已被子类重写的普通实例方法，执行哪个版本？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+执行子类版本。可调用的方法及重载选择受编译时类型约束，重写后的实际实现由运行时对象决定。
+
+</details>
 
 ---
 
@@ -707,6 +752,15 @@ s.hello();                              // 打印：前置日志
 
 > JDK 动态代理**只能代理接口**；要代理没有接口的类需 CGLIB/ByteBuddy 之类基于继承的字节码增强（因此 `final` 类无法被代理）。
 
+**试一试**　lambda 引用了方法内的局部变量，为什么之后再给该变量赋值会编译失败？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+被捕获的局部变量必须是 final 或事实上不再改变。若变量保存引用，引用本身不变与被引用对象不可变是两回事。
+
+</details>
+
 ---
 
 ## 第 7 章 异常、断言、日志与调试
@@ -807,6 +861,15 @@ catch (ScoreException e) {
 - 不要 `catch (Exception e) {}` 空吞异常；不要在循环中反复抛异常（构造堆栈开销大）；不要用异常做正常流程控制。
 - 受检异常 vs 未检查异常的选择：**调用方能合理恢复** → 受检；**编程错误 / 前置条件违反**（参数非法、状态不对）→ 未检查（`IllegalArgumentException`、`IllegalStateException`）。
 - 断言 `assert x > 0 : "x must > 0";` 只在 `-ea` 开启时生效，用于**内部不变量自检**；对外参数校验必须用 `if + throw`，否则用户关掉断言就绕过了校验。
+
+**试一试**　try-with-resources 依次成功打开 A、B 两个资源，离开代码块时先关谁？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+按声明的逆序先关 B 再关 A。若主体已抛出异常，关闭时发生的异常通常作为受抑制异常保留。
+
+</details>
 
 ---
 
@@ -923,6 +986,15 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 ```
 
 签名三处讲究：① `<T extends Comparable<? super T>>` 允许「父类实现了 Comparable」的子类（如某子类继承已实现 `Comparable<父类>` 的基类）；② 参数 `List<? extends T>` 让 `List<Integer>` 也能传给 `T = Number`；③ 用 `Iterator` 而非 `get(i)`，对 `LinkedList` 也是 $O(n)$。
+
+**试一试**　从 `List<? extends Number>` 读取元素为何可当 Number 用，却不能直接添加整数 1？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+实际列表可能只接受 Double 等特定子类型。读取时已知上界，写入时不能保证 Integer 和实际元素类型匹配。
+
+</details>
 
 ---
 
@@ -1066,6 +1138,15 @@ for (String w : text.split(" ")) m.merge(w, 1, Integer::sum);
 | 多线程读写 | `ConcurrentHashMap`、`CopyOnWriteArrayList`、阻塞队列 | 按场景选择，勿用 `Collections.synchronizedXxx` 扛高并发 |
 | 对外暴露只读集合 | `List.of` / `Collections.unmodifiableList` | 防止调用方意外修改内部状态 |
 
+**试一试**　把自定义对象放入 HashSet 后又修改参与哈希和判等的字段，为什么可能查不到它？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+插入时按旧哈希值定位，查找时可能访问不同位置。用于判等与哈希的关键字段在集合中应保持稳定。
+
+</details>
+
 ---
 
 ## 第 10 章 图形用户界面程序设计
@@ -1115,6 +1196,15 @@ SwingUtilities.invokeLater(() -> {
 所有对 Swing 组件的访问都要在 EDT 上进行；耗时任务（网络、I/O、大计算）绝不能放在 `ActionListener` 里同步执行，否则界面**冻结**。正确做法是用 `SwingWorker`（`doInBackground` 做后台、`done` 回 EDT 更新 UI）或线程池 + `invokeLater` 回投结果。
 :::
 
+**试一试**　Swing 按钮的监听方法直接做耗时计算，会怎样影响窗口？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+事件派发线程被占用，重绘和输入事件无法及时处理。可用 SwingWorker 在后台计算，完成后在事件派发线程更新组件。
+
+</details>
+
 ---
 
 ## 第 11 章 Swing 用户界面组件
@@ -1163,6 +1253,15 @@ list.addListSelectionListener(e -> {
 frame.add(new JScrollPane(list));                  // 放进滚动面板才自带滚动条
 ```
 
+**试一试**　向使用 BorderLayout 的同一容器连续添加两个组件，都不指定位置，为什么看不到预期的并排效果？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+两次默认都指定中央区域。要并排可明确指定不同区域，或使用带合适布局的子面板再加入容器。
+
+</details>
+
 ---
 
 ## 第 12 章 并发
@@ -1191,7 +1290,7 @@ t.start();                             // 启动（不能重复 start）
 | --- | --- |
 | `synchronized` 方法/块 | 内置锁（监视器锁），同一时刻仅一个线程进入 |
 | `ReentrantLock` | 显式锁，可定时/可中断/公平锁 |
-| `volatile` | 保证对 `volatile` 变量的写对后续读可见，**不保证原子性，也不承诺实时延迟** |
+| `volatile` | 同一 volatile 变量的单次读写具有原子性和可见性，读改写组合仍可能被其他线程插入 |
 | 原子类 `AtomicInteger` 等 | CAS 无锁原子更新 |
 | `final` 字段 | 冻结构造期赋值；正确发布后安全，但引用对象仍可能可变 |
 | `ThreadLocal` | 每线程独立副本，避免共享 |
@@ -1202,6 +1301,30 @@ t.start();                             // 启动（不能重复 start）
 - 死锁：两个线程互相等待对方持有的锁——按**固定顺序**获取多把锁可避免。
 - 不要使用已废弃的 `stop()`/`suspend()`（会破坏状态/死锁）。
 :::
+
+**两个线程各加 1000 次，为什么要同时用原子操作和等待？**
+
+```java
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class CountDemo {
+    public static void main(String[] args) throws InterruptedException {
+        AtomicInteger count = new AtomicInteger();
+        Runnable add = () -> {
+            for (int i = 0; i < 1000; i++) count.incrementAndGet();
+        };
+        Thread a = new Thread(add);
+        Thread b = new Thread(add);
+        a.start();
+        b.start();
+        a.join();
+        b.join();
+        System.out.println(count.get());
+    }
+}
+```
+
+正常完成时输出 2000。`incrementAndGet()` 防止两个线程的更新相互覆盖，`join()` 则让主线程等到结果完整。只做其中一件，仍可能读到小于 2000 的数。
 
 ### 12.3 线程安全集合（★★★）
 `java.util` 下的普通集合**非线程安全**。并发场景用 `java.util.concurrent`：
@@ -1501,7 +1624,14 @@ CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异
 - `get()` / `join()` 仍会阻塞；需要纯异步就一路编排下去，最后再统一 `allOf().join()`。
 :::
 
-**试一试**　区分调用方法和启动线程，再说明共享变量需要怎样保护。
+**试一试**　直接调用普通 Thread 对象的 run 方法，与调用 start 有何差别？启动后用 volatile 计数器做自增就安全吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+直接调用 run 在当前线程执行，start 启动新的执行线程。volatile 不能使读、加一、写回成为整体，可用同一把锁或 AtomicInteger。
+
+</details>
 
 ---
 
@@ -1942,6 +2072,15 @@ class CalculatorTest {
 ::: tip 一条工程经验
 遇到"想不通的行为"时，`javap -c -p 类名` 看字节码往往比猜更快：自动装箱在哪发生、lambda 编译成什么、`i++` 的执行顺序、泛型擦除后的桥方法，都能一目了然。
 :::
+
+**试一试**　同一个 Stream 已调用 count，再调用第二次终止操作可靠吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不可靠。流只能消费一次，重复使用可能抛出 IllegalStateException。重新从数据源创建流再执行下一次计算。
+
+</details>
 
 ---
 

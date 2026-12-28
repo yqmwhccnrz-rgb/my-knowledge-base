@@ -135,8 +135,6 @@ function layout({ tokens, Token, md }, course, pools) {
     a.attrSet('href', link(chapter))
     cell.children.unshift(a)
     cell.children.push(new Token('link_close', 'a', -1))
-    const topics = tokens[i + 8]?.type === 'inline' && /^\d+$/.test(cell.content.trim()) ? tokens[i + 8] : tokens[i + 5]
-    if (topics?.type === 'inline') chapter.review = topics.content.replace(/\b\d+\.\d+ /g, '').replace(/[*`]/g, '')
   }
   for (let i = headings.length - 1; i > 0; i--) {
     const h = headings[i], next = headings[i + 1]
@@ -145,8 +143,7 @@ function layout({ tokens, Token, md }, course, pools) {
     const practice = pools.has(course.questionKey + '/' + h.num)
       ? `<a href="/${route}.html?subject=${encodeURIComponent(course.questionKey)}&amp;chapter=${h.num}">练习本章</a>` : ''
     const onward = next?.num ? `<a href="${link(next)}">下一章 · ${escape(next.title.replace(/^第\s*\d+\s*章\s*/, ''))}</a>` : ''
-    const review = h.review && !/[$<>\[\]]/.test(h.review) ? `<p>回顾 · ${escape(h.review)}</p>` : ''
-    tokens.splice(next?.i ?? tokens.length, 0, block(`<footer class="kb-end">${review}${practice}${onward}</footer>`))
+    tokens.splice(next?.i ?? tokens.length, 0, block(`<footer class="kb-end">${practice}${onward}</footer>`))
   }
   const [, summary] = descriptions[course.notePath.split('/').pop().slice(0, -5)]
   const tableEnd = tokens.findIndex((t, i) => i > toc.i && t.type === 'table_close') + 1

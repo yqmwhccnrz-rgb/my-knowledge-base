@@ -20,6 +20,14 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
     const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
     assert.ok(body?.includes('<details class="kb-index">'), name + ' 折叠目录')
     assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /★|重要度/, name + ' 可见星级')
+    const chapters = body.split('<h2 id=').filter(part => /^"[^"]+"[^>]*>第\s*\d+\s*章/.test(part))
+    assert.equal(chapters.length, src.match(/^## 第\s*\d+\s*章/gm).length, name + ' 编号章节')
+    for (const chapter of chapters) {
+      const label = name + '#' + chapter.split('"')[1]
+      const parts = chapter.split('<strong>试一试</strong>')
+      assert.equal(parts.length, 2, label + ' 每章一道自测')
+      assert.match(parts[1], /^[\s\S]+？<\/p>\s*<details class="kb-reveal">\s*<summary>查看解析<\/summary>/, label + ' 自测后紧跟解析')
+    }
     const ids = new Set([...body.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))
     for (const [, hash] of body.matchAll(/href="#([^"]+)"/g)) {
       assert.ok(ids.has(decodeURIComponent(hash)), name + ' 失效锚点 ' + hash)

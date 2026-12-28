@@ -147,6 +147,15 @@ printf("%d", 18);   /* 以整型格式输出 18 */
 C 代码里统一写 `\n` 即可，编译器与运行环境会处理平台差异（现代 macOS 也用 `\n`）。文本模式下的标准库会自动完成与平台换行符的转换。
 :::
 
+**试一试**　用 scanf 读取一个整数，用户先输入字母，返回 0 后为什么不宜原样重试？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+匹配失败时没有赋值，出错字符可能仍在输入流里。先处理这段输入，再尝试下一次读取，遇到 EOF 时另行结束或报告读错。
+
+</details>
+
 ## 第2章 数据与运算
 
 ### 2.1 计算机的存储规则
@@ -334,6 +343,15 @@ else            count = count + 10;
 - 六个位运算符：`&` 按位与、`|` 按位或、`^` 按位异或、`~` 按位取反（单目）、`<<` 左移、`>>` 右移；移位左操作数是被移的数据、右操作数是位数
 - 常用技巧：`x & 1` 判奇偶；`x | 1` 置最低位为 1；`x ^ 1` 翻转最低位；非负且不溢出时 `x << 1` 等于 ×2、`x >> 1` 等于 ÷2；`((a ^ b) ^ b) == a`
 - 有符号左移负数或结果溢出是未定义行为；有符号右移负数由实现定义。移位次数必须为 `0 ~ 宽度-1`
+
+**试一试**　在 C99 中，7 / 2、7 / 2.0 和 (double)(7 / 2) 的结果有何区别？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+依次为整数 3、浮点数 3.5、浮点数 3.0。最后一式在转换前已完成整数除法，无法恢复小数部分。
+
+</details>
 
 ## 第3章 流程控制
 
@@ -540,6 +558,15 @@ printf("%d到%d的和是%d\n", 1, 10, sum);
 循环经常要做「计数」和「累加」两件事：计数 `count = 0; count++;`，累加 `sum = 0; sum += x;`，注意**初始值一定是 0**（累加）或 1（累乘）。这类「累加器」就是后面第 4 章把重复代码提取成函数的动机。
 :::
 
+**试一试**　循环从 i = 0 开始，每轮把 i 加 1，条件写成 i 小于等于 5。循环体一共执行几次？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+共 6 次，i 依次为 0 到 5。若访问长度为 5 的数组，最后一次会越界。
+
+</details>
+
 ## 第4章 函数
 
 ### 4.1 为什么要写函数
@@ -720,6 +747,15 @@ int fact(int n) {              /* 必须有基线条件，且每次调用向它�
 }
 ```
 
+**试一试**　函数接收 int x 并给 x 加 1，为什么调用者的整数可能完全没变？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+C 按值传参，改变的是形参副本。若要原地修改，可传入该整数的地址，并在函数中通过有效指针写入。
+
+</details>
+
 ## 第5章 数组
 
 ### 5.1 定义数组
@@ -859,6 +895,15 @@ int a[][5] = {
 - 最后的逗号可以存在，有古老的传统
 - 如果省略，表示补零
 - 也可以定位初始化（C99 ONLY）
+
+**试一试**　在定义 int a[5] 的作用域内，怎样求元素数？把 a 传给一般数组形参后还能照用吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+原处可用 `sizeof a / sizeof a[0]` 得到 5。函数形参 `int a[]` 会调整为指针，应把长度另作参数传入。
+
+</details>
 
 ## 第6章 指针
 
@@ -1105,7 +1150,7 @@ int (*fp)(int, int) = max;   /* 指向函数的指针：括号不能省；fp(3,5
 int **pp = &p;               /* 指向指针的指针（多级指针）：*pp 是 p，**pp 是 p 所指的值 */
 ```
 
-::: tip 补充 · 指针数组 / 数组指针 / 函数指针（必考辨析）
+::: tip 补充 · 指针数组 / 数组指针 / 函数指针辨析
 ```c
 int a = 1, b = 2, arr[2] = {3, 4};
 int *p[2] = {&a, &b};        /* 指针数组：元素是 int*，sizeof(p) = 2*sizeof(int*) */
@@ -1185,7 +1230,14 @@ valgrind --leak-check=full --show-leak-kinds=all ./main
 先确认"症状"：崩溃看 `bt`、泄漏看 Valgrind 的 lost 字节、逻辑错用 `watch` 盯关键变量改动。养成习惯：每个 `malloc` 都写对应 `free`，`realloc` 用临时指针，工具只是验证手段。
 :::
 
-**试一试**　写出数组长度为 5 时能形成的尾后指针，并解释为何不能解引用。
+**试一试**　int a[5] 的尾后指针是什么？能用它做循环终点或解引用吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+尾后指针为 `a + 5`，可以和同一数组内的指针比较来控制循环。它没有指向数组元素，不能通过它读写值。
+
+</details>
 
 ## 第7章 字符串
 
@@ -1240,29 +1292,22 @@ char s[] = "Hello, world!";
 
 ### 7.3 字符串的输入输出
 
-```c
-char string[8];
-scanf("%s", string);
-printf("%s", string);
-```
-
-- `scanf` 读一个单词（到空格、tab 或回车为止）
-- `scanf` 是**不安全**的，因为不知道要读的内容的长度（可能越界）
-
-**安全的输入**：
+**读一个单词**时，`%s` 跳过开头的空白，遇到后续空白停止。它不知道目标数组的容量，直接写 `scanf("%s", string)` 可能越界。
 
 ```c
 char string[8];
-if (scanf("%7s", string) != 1) { /* 输入失败，勿使用 string */ }
+if (scanf("%7s", string) == 1) {
+    printf("%s\n", string);
+}
 ```
 
-在 `%` 和 `s` 之间的数字表示最多允许读的字符数量，这个数字应该比数组长度**小 1**（给结尾的 `'\0'` 留位置）；宽度只防越界，仍要检查返回值。
+字段宽度 7 给末尾的 `'\0'` 留出一个字节。若输入 `abcdefgh`，本次只得到 `abcdefg`，剩余的 h 仍在输入流里。需要整行时用 `fgets`，再检查是否已经读完这一行。
 
-**空字符串**：
+**空字符串**
 
 ```c
 char buffer[100] = "";   /* 空字符串，buffer[0] == '\0' */
-char buffer[] = "";      /* 这个数组的长度只有 1！只放得下结尾的 '\0' */
+char tiny[] = "";        /* 这个数组的长度只有 1，只放得下结尾的 '\0' */
 ```
 
 ::: danger 易错点
@@ -1286,11 +1331,11 @@ int main(int argc, char *argv[])
 ### 7.5 单字符输入输出
 
 ```c
-int putchar(int c);   /* 向标准输出写一个字符；返回写了的字符，EOF(-1) 表示写失败 */
+int putchar(int c);   /* 向标准输出写一个字符；返回写了的字符，EOF 表示写失败 */
 int getchar(void);    /* 从标准输入读一个字符 */
 ```
 
-`getchar` 的返回类型是 `int` 而不是 `char`，是为了能返回 `EOF`（-1）。
+`getchar` 的返回类型是 `int` 而不是 `char`，是为了容纳按无符号字符读取后转换的值以及 `EOF`。标准规定 `EOF` 为负的整型常量，常见实现为 −1，判断时写 `c == EOF`。
 
 输入结束标志：Windows → `Ctrl-Z`；Unix / macOS → `Ctrl-D`。
 
@@ -1353,6 +1398,15 @@ char *strcasestr(const char *s1, const char *s2);  /* POSIX，非 ISO C；需 <s
 ```
 
 返回 `NULL` 表示没有找到。
+
+**试一试**　用字符串字面量 "abc" 初始化未指定长度的字符数组，sizeof 与 strlen 的结果各是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+数组含 3 个字母和 1 个空字符，sizeof 得到 4 字节，strlen 在第一个空字符前停止，得到 3。
+
+</details>
 
 
 ## 第8章 枚举
@@ -1470,6 +1524,15 @@ int main(void) {
 - 枚举类型可以当作类型使用，但是实际上很少需要这么用
 - 如果有意义上排列的名字，枚举比 `const int` 方便
 - 枚举比宏（macro）好，因为枚举有类型信息，调试时能看到名字
+
+**试一试**　枚举定义为 enum Level { LOW = 2, MID, HIGH = 7, MAX }，MID 和 MAX 分别是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+MID 为 3，MAX 为 8。没有显式赋值的后续枚举常量从前一个值加 1。
+
+</details>
 
 ---
 
@@ -1614,6 +1677,15 @@ struct Flags { unsigned int on : 1; unsigned int mode : 3; };  /* 位段：`:n` 
 - 联合体大小由最大成员决定（含对齐）；任一时刻只有一个成员有效，给新成员赋值会覆盖旧值，常用于节省内存或按不同类型解读同一段内存
 - 位段把成员按位存放以节省空间，多用于硬件寄存器、标志字；位段类型一般用 `unsigned`，避免符号位带来的歧义。位段分配顺序、对齐和跨平台二进制布局均由实现定义，不可直接写入文件或网络协议
 
+**试一试**　一个结构体只有 char 和 int 两个成员，大小一定等于两者字节数之和吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不一定。为满足成员与数组元素的对齐要求，成员之间和结构体末尾都可能有填充。实际大小用 sizeof 检查。
+
+</details>
+
 ---
 
 ## 第10章 预处理
@@ -1677,6 +1749,15 @@ struct Flags { unsigned int on : 1; unsigned int mode : 3; };  /* 位段：`:n` 
 编译器可基于"程序不会触发 UB"做优化，一旦触发 UB，优化反而会放大问题（如死循环被消除、条件判断被反转）。调试版正常、发布版出错，八成是 UB。**用 `-Wall -Wextra -Wpedantic` 打开警告，配合 UBSan（`-fsanitize=undefined`）在开发期抓 UB。**
 :::
 
+**试一试**　若宏 SQR(x) 直接展开成 x*x，调用 SQR(1+2) 为什么会得到 5？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+展开后为 1+2*1+2。写成 `((x)*(x))` 可保护优先级，但参数仍被求值两次，有副作用的表达式应改用函数。
+
+</details>
+
 ---
 
 ## 第11章 文件操作
@@ -1706,9 +1787,18 @@ int main(void) {
 ```
 
 - `size_t fread(void *ptr, size_t size, size_t nmemb, FILE *fp)` / `fwrite(...)` 按项读写；短读时用 `feof` 区分文件结束、用 `ferror` 判断错误，短写也要处理
-- `fgetc(fp)` / `fputc(c, fp)` 逐字符读写；`fgetc` 返回 `int` 以区分字符与 `EOF`(-1)
-- `fgets(buf, sizeof buf, fp)` 读一行并保留 `'\n'`；返回 `NULL` 时同样检查 `feof` / `ferror`
+- `fgetc(fp)` / `fputc(c, fp)` 逐字符读写；`fgetc` 返回 `int` 以区分字符与 `EOF`
+- `fgets(buf, sizeof buf, fp)` 最多读入数组容量减 1 个字符。若读到换行符就保留它，缓冲区装不下一行时，下次读取会继续这一行；返回 `NULL` 时同样检查 `feof` / `ferror`
 - `fclose` 不仅释放资源，还会刷新写缓冲区；失败也要处理
+
+**试一试**　用 fgetc 逐字符读取文件，为什么先用 int 保存返回值，再与 EOF 比较？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+需保留字符值和特殊返回值 EOF 的区别。遇到 EOF 后再用 ferror 判断读取错误，不能把 EOF 写死为某个字符。
+
+</details>
 
 ## 附录 练习题
 

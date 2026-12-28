@@ -70,7 +70,9 @@ summary: "高等数学 全面详解笔记，将上下册内容按知识逻辑综
 
 **ε–δ 定义**：$\lim_{x \to x_{0}} f(x)= A \Leftrightarrow \forall \epsilon>0, \exists \delta>0, 0<|x- x_{0}|<\delta \Rightarrow|f(x)- A|<\epsilon$。
 数列版：$\lim a_{n}= A \Leftrightarrow \forall \epsilon>0, \exists N, n>N \Rightarrow|a_{n}- A|<\epsilon$。
-注意定义中 $x= x_{0}$（去心），故 $f(x_{0})$ 可以无定义、也可以不等于 $A$ —— 这正是可去间断点的来源。
+**去心**指 $0<\lvert x-x_0\rvert$，所以 $x\ne x_0$。求极限只看点的附近，判断连续才把点值拿来比较。
+
+例如 $f(x)=(x^2-1)/(x-1)$ 在 1 处无定义。在 1 的去心邻域内可约分为 $x+1$，故极限为 2。补定义 $f(1)=2$ 后，函数在此处连续。
 
 | 性质 | 内容 |
 | --- | --- |
@@ -239,7 +241,14 @@ $$\ln(n+1)-\ln n=\frac{1}{\xi_{n}},\qquad \xi_{n}\in(n,n+1)$$
 
 </div>
 
-**试一试**　给出两个同为零比零、极限却不同的例子，说明比较的是哪一阶。
+**试一试**　当 x 趋于 0 时，x²/x 与 sin x/x 都呈 0/0 型，为什么极限不同？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+前式约去 x 后趋于 0。后式中正弦按弧度计算，$\sin x$ 与 x 同阶且等价，比值趋于 1。只看分子、分母都趋于零还不够。
+
+</details>
 
 ---
 
@@ -276,9 +285,9 @@ $f'(x_{0})= \lim_{\Delta x \to 0}\dfrac{f(x_{0}+\Delta x)- f(x_{0})}{\Delta x}$�
 | 基本导数（反三角/指对） | $(\arcsin x)'=\dfrac{1}{\sqrt{1- x^{2}}}$、$(\arctan x)'=\dfrac{1}{1+x^{2}}$；$(a^{x})'=a^{x}\ln a$、$(\log_{a}x)'=\dfrac{1}{x \ln a}$、$(\ln\lvert x\rvert)'=\dfrac{1}{x}$ |
 | 四则 | $(uv)'=u'v+uv'$；$\left(\dfrac{u}{v}\right)'= \dfrac{u'v- uv'}{v^{2}}$ |
 | 复合（链式） | $y=f(u), u=g(x) \Rightarrow y'= f'(u)g'(x)$，多层复合逐层相乘 |
-| 反函数 | $\dfrac{dx}{dy}= \dfrac{1}{y'}$；$\dfrac{d^{2}x}{dy^{2}}=- \dfrac{y''}{(y')^{3}}$ |
+| 反函数（局部可逆且 $y'\ne0$） | $\dfrac{dx}{dy}= \dfrac{1}{y'}$；$\dfrac{d^{2}x}{dy^{2}}=- \dfrac{y''}{(y')^{3}}$ |
 | 隐函数 | $F(x,y)=0 \Rightarrow \dfrac{dy}{dx}=- \dfrac{F_{x}}{F_{y}}$（$F_{y}\ne 0$） |
-| 参数方程 | $\dfrac{dy}{dx}= \dfrac{\dot{y}}{\dot{x}}$；$\dfrac{d^{2}y}{dx^{2}}= \dfrac{\dfrac{d}{dt}\left(\dfrac{\dot{y}}{\dot{x}}\right)}{\dot{x}}= \dfrac{\dot{x}\ddot{y}- \dot{y}\ddot{x}}{\dot{x}^{3}}$（先对 $t$ 求导再除 $\dot{x}$） |
+| 参数方程（$\dot{x}\ne0$） | $\dfrac{dy}{dx}= \dfrac{\dot{y}}{\dot{x}}$；$\dfrac{d^{2}y}{dx^{2}}= \dfrac{\dfrac{d}{dt}\left(\dfrac{\dot{y}}{\dot{x}}\right)}{\dot{x}}= \dfrac{\dot{x}\ddot{y}- \dot{y}\ddot{x}}{\dot{x}^{3}}$（先对 $t$ 求导再除 $\dot{x}$） |
 | 对数求导 | $y=x^{x} \Rightarrow \ln y= x \ln x \Rightarrow y'= x^{x}(\ln x+ 1)$ |
 | 高阶·莱布尼茨 | $(uv)^{(n)}= \sum_{k} C(n,k) u^{(k)} v^{(n-k)}$ |
 | 常用 $n$ 阶 | $(\sin x)^{(n)}= \sin\left(x+\dfrac{n\pi}{2}\right)$；$\left(\dfrac{1}{x+a}\right)^{(n)}=\dfrac{(-1)^{n}\,n!}{(x+a)^{n+1}}$ |
@@ -299,6 +308,15 @@ $f(x)=x^{2}\sin\left(\dfrac{1}{x}\right)$（$x\ne0$）、$f(0)=0$ 的定义求�
 （2）隐函数 $x^{2}+y^{2}=25$ 求导：$2x+2yy'=0\Rightarrow y'=-\dfrac{x}{y}$；在点 $(3,4)$ 处切线斜率 $=-\dfrac{3}{4}$，切线方程 $y-4=-\dfrac{3}{4}(x-3)$。
 易错：①复合函数求导要**逐层**乘导数，$\ln$ 的导数是 $\dfrac{u'}{u}$ 而非 $\dfrac{1}{u}$ 就结束；②隐函数求导时 $y$ 是 $x$ 的函数，对 $y$ 求导须乘 $y'$；③求切线斜率要先确认点在曲线上。
 :::
+
+**试一试**　函数 $f(x)=\lvert x\rvert$ 在 0 处连续，为什么没有导数？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+差商为 $\lvert h\rvert/h$。从左趋近得到 −1，从右趋近得到 1，左右导数不相等。
+
+</details>
 
 
 ---
@@ -413,6 +431,15 @@ $$
 $$
 **条件不可省的反例**：$f(x)=|x|$ 在 $[- 1,1]$ 满足连续且 $f(- 1)=f(1)$，但 0 处不可导 ⇒ 不存在 $f'(\xi)=0$ 的点，可见「可导」条件不可去。
 
+**试一试**　$f(x)=x^3$ 在 0 处导数为 0，这里一定是极值点吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不是。导数 $3x^2$ 在两侧都为正，函数穿过 0 时仍递增。驻点只是极值的候选点。
+
+</details>
+
 ---
 
 ## 第 4 章 不定积分（★★★）
@@ -484,6 +511,15 @@ $\int f(x)dx= F(x)+ C \Leftrightarrow F'(x)=f(x)$。**连续函数必有原函�
 | 变限积分求导 | 通式 + 先换元把参数提出 |
 
 **不可积但要会处理的函数**：$\int e^{- x^{2}}dx$ 用级数展开或误差函数 $\operatorname{erf}(x)$；$\int_{0}^{+\infty}\dfrac{\sin x}{x}\,dx=\dfrac{\pi}{2}$（狄利克雷积分，用含参积分或拉普拉斯变换）；$\int_{0}^{\dfrac{\pi}{2}} \ln \sin x dx=-\left(\dfrac{\pi}{2}\right)\ln 2$（用区间再现与倍角）。
+
+**试一试**　怎样快速检查 $\int 2x/(1+x^2)\,dx$ 的结果？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+令 $u=1+x^2$，得到 $\ln(1+x^2)+C$。对结果求导，分母来自对数，分子来自内函数求导。
+
+</details>
 
 ---
 
@@ -584,6 +620,15 @@ $$I(x)=e^{x}\int_{0}^{x}u e^{-u}du=e^{x}\left[1-(x+1)e^{-x}\right]=e^{x}-x-1.$$
 | 绝对/条件收敛 | $\int\vert f\vert$ 收敛 ⇒ $\int f$ 收敛（绝对收敛）；若 $\int f$ 收敛而 $\int\vert f\vert$ 发散，则称条件收敛（如 $\int_{1}^{\infty} \dfrac{\sin x}{x}\,dx$） |
 | Γ / B 函数 | $\Gamma(s)$、$B(p,q)=\dfrac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}$，把许多反常积分化为特殊函数值 |
 
+**试一试**　为什么不能直接用奇函数对称性断言 $\int_{-1}^1 1/x\,dx=0$？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+0 是区间内的奇点，必须分别检查左右两侧。两边各自发散，通常意义下反常积分不存在，对称主值才为 0。
+
+</details>
+
 ---
 
 ## 第 6 章 定积分的应用（★★）
@@ -646,6 +691,15 @@ $$L=\int_{0}^{1}\sqrt{1+4x^{2}}\,dx=\frac{\sqrt{5}}{2}+\frac{1}{4}\ln\left(2+\sq
 </details>
 
 </div>
+
+**试一试**　曲线 $y=x$ 与 $y=x^2$ 围成的区域，取竖直窄条时高度是多少，面积是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+交点横坐标为 0、1。区间内直线在上，高度为 $x-x^2$，积分得 $1/2-1/3=1/6$。
+
+</details>
 
 
 ---
@@ -755,6 +809,15 @@ $L[y]=y^{(n)}+a_{1}(x)y^{(n-1)}+ \cdots+a_{n}(x)y$ 是**线性算子**，故：
 **常数变易法**：已知朗斯基行列式 $W\ne0$ 的齐次基本解 $y_{1},y_{2}$（方程须先化为首项系数为 1 的标准形 $y''+py'+qy=f$），设特解 $y^{*}=C_{1}(x)y_{1}+C_{2}(x)y_{2}$，解方程组 $C_{1}'y_{1}+C_{2}'y_{2}=0$、$C_{1}'y_{1}'+C_{2}'y_{2}'=f$，可处理一般（非常系数）二阶方程 —— 这是待定系数法失效时的通用手段。
 **幂级数解法**（选学内容）：在常点附近设 $y=\sum a_{n}x^{n}$ 代入方程递推系数，是勒让德、贝塞尔方程的标准解法；欧拉公式 $e^{ix}=\cos x+i \sin x$ 也由幂级数得到。
 
+**试一试**　解 $y'=2xy$ 时直接除以 y 会漏掉什么？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+会漏掉零解。对非零解分离变量得 $y=Ce^{x^2}$，再允许常数 C 取 0，即包含零解。代回原式可验。
+
+</details>
+
 ---
 
 ## 第 8 章 向量代数与空间解析几何（★★★）
@@ -824,6 +887,15 @@ $a=(1,2,-1)$、$b=(3,0,2)$ 的数量积、叉积与垂直校验见[「演 8①�
 - 直线一般式中方向向量是两法向量的**叉积**；求线面夹角用 $\sin$（不是 $\cos$）。
 - 曲面方程「缺变量」才是柱面；含 $x^{2}+y^{2}$ 且关于 $z$ 轴旋转对称的方程可能是旋转曲面，还要结合 $z$ 项判断。
 :::
+
+**试一试**　平面 $2x-y+3z=5$ 与方向向量为 (1, 2, 0) 的直线一定相交于一点吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+法向量与方向向量点积为 2 − 2 = 0。再代入直线上一点，满足方程则整条直线在平面内，否则平行且无交点。
+
+</details>
 
 ---
 
@@ -944,6 +1016,15 @@ $$
 | 可微 ⇒ 偏导连续 | 假 | 见第 2 章 $x^{2} \sin\left(\dfrac{1}{x}\right)$ 的一元类比，二元可构造类似例子 |
 | 混合偏导恒相等 | 假 | 需连续条件；经典反例 $f=\dfrac{xy(x^{2}- y^{2})}{x^{2}+y^{2}}$ 在原点 $f_{xy}\ne f_{yx}$ |
 
+**试一试**　$f(x,y)=x^2+y$ 在 (1, 0) 处沿向量 (3, 4) 的方向导数是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+梯度为 (2, 1)，先把方向单位化为 (3/5, 4/5)。点积为 2，直接用原向量会多乘一个长度 5。
+
+</details>
+
 ---
 
 ## 第 10 章 重积分（★★★）
@@ -1018,6 +1099,15 @@ $$\iiint_{\Omega}(x^{2}+y^{2})\,dV=\int_{0}^{2\pi}d\theta\int_{0}^{1}r^{3}\,dr\i
 
 ① 从累次积分上下限写出不等式组；② 在 $xOy$ 平面画出区域边界曲线并求交点；③ 用「穿线法」：对固定的 y 从左边界穿到右边界，读出 $x$ 的上下限；④ 若穿线过程中边界函数发生变化（区域不是 Y 简单型），**按变化点分块**；⑤ 写出新的累次积分并检查端点。
 **对称性优先级**：奇偶性 → 轮换对称 → 区域可加性 → 换元（极/柱/球）→ 直接积分。先化简再动笔是节省时间的关键。
+
+**试一试**　区域 $0\le y\le x\le1$ 改成先对 x 积分，内外层范围各是什么？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+固定 y 后从直线 x = y 到 x = 1。外层 y 从 0 到 1。用常数 1 试积，面积应为 1/2。
+
+</details>
 
 ---
 
@@ -1130,6 +1220,15 @@ $\nabla^{2}f= \nabla \cdot( \nabla f)$（拉普拉斯算子）
 </div>
 
 这些是电磁学、流体力学方程的语言基础。
+
+**试一试**　按格林公式的正向边界绕一个圆环，外圈和内圈分别怎样走？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+外圈逆时针，内圈顺时针。沿两条边界前进时，积分区域始终在左手边。
+
+</details>
 
 ---
 
@@ -1335,6 +1434,15 @@ $\int_{2}^\infty \dfrac{dx}{x(\ln x)^{2}}=[- \dfrac{1}{\ln x}]_{2}^\infty= \dfra
 - 机器学习里的「梯度」是多元函数的 $\nabla f$，但损失函数的可微性（ReLU、hinge）并非处处成立，需要次梯度；
 - 概率密度积分要求 $\int f= 1$，这与「反常积分收敛」是同一套判敛工具。
 :::
+
+**试一试**　幂级数 $\sum_{n=1}^{\infty}x^n/n$ 的收敛半径为 1，两个端点都包含吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+在 x = 1 处为发散的调和级数，在 −1 处为收敛的交错调和级数。实数收敛区间为 $[-1,1)$。
+
+</details>
 
 ---
 

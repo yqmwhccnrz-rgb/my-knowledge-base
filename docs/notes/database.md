@@ -113,6 +113,15 @@ DBMS 的主要功能：① **数据定义**（DDL）；② **数据操纵**（DM
 - **选型三问**：① 是否需要 ACID 强事务？② 数据规模与增长是否需要**水平扩展**？③ 查询模式是**点查/范围**还是大规模聚合？此外要考虑运维能力、生态兼容（如 MySQL 协议）、成本与国产化要求。
 :::
 
+**试一试**　数据库更换物理存储方式，应用仍使用原来的表和字段，体现哪种数据独立性？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+物理数据独立性。内模式变化通过模式与内模式之间的映像隔离，逻辑模式可以不变。
+
+</details>
+
 ---
 
 ## 第 2 章 关系数据库
@@ -239,6 +248,15 @@ HAVING COUNT(DISTINCT Cno) = (SELECT COUNT(*) FROM Course);
 
 </div>
 
+**试一试**　一名学生可选多门课，每门课可有多名学生，且同一门课只能选一次。选课表能只用学号作主键吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不能。学号会重复，可用学号和课程号组成联合主键。两列还分别引用学生表与课程表。
+
+</details>
+
 ---
 
 ## 第 3 章 SQL 的基本概念和 MySQL 简介
@@ -309,6 +327,15 @@ WHERE Grade IS NOT NULL;
 `RANK` 并列跳号（1,1,3），`DENSE_RANK` 并列不跳号（1,1,2），`ROW_NUMBER` 强制唯一序号——三者区别是高频考点。
 :::
 
+**试一试**　创建课程表和向课程表插入一行，分别属于哪类 SQL 操作？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+CREATE TABLE 定义表结构，属于 DDL。INSERT 写入数据，属于 DML。
+
+</details>
+
 ---
 
 ## 第 4 章 数据库的创建和管理
@@ -372,6 +399,15 @@ DROP DATABASE IF EXISTS teaching;
 - 「改了库的默认字符集」**不会**自动转换已有表/列的字符集，需 $ALTER TABLE \cdots CONVERT TO CHARACTER SET utf8mb4$。
 - 字符集不一致会导致 JOIN 时索引失效或报 `Illegal mix of collations`；工程上全库统一 utf8mb4。
 :::
+
+**试一试**　连接 MySQL 后，在不限定库名的情况下建表，怎样先确认当前选择的数据库？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+执行 `SELECT DATABASE();` 检查当前默认库。若尚未选库，先用 USE 指定，或在表名前显式写出库名。
+
+</details>
 
 ---
 
@@ -471,6 +507,15 @@ TRUNCATE TABLE tmp_log;                                     -- DDL：清全表�
 另外：`UPDATE/DELETE` 忘记写 `WHERE` 会作用于**全表**（生产事故高发）；MySQL 可用 `sql_safe_updates=1` 强制要求 WHERE 中含键列。
 :::
 
+**试一试**　表中已有两名同名学生，更新其中一人的分数为什么要带学号和课程号？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+姓名不能唯一定位记录。若一行代表一名学生的一门课，就应按这两个键限定目标，更新前先用相同条件查询核对。
+
+</details>
+
 ---
 
 ## 第 6 章 数据表中的数据查询
@@ -564,7 +609,9 @@ FROM Student s LEFT JOIN SC sc ON s.Sno = sc.Sno
 GROUP BY s.Sno, s.Sname ORDER BY cnt DESC, s.Sname;
 -- 结果：李勇 3 / 刘晨 2 / 张立 1 / 王敏 1
 ```
-**关键**：左外连接后必须用 `COUNT(右表列)` 而不是 `COUNT(*)`——否则没选课的学生也会被计为 1（因为补的 NULL 行仍是一行）。王敏虽有一门成绩为 NULL，但**选课记录存在**，故计数为 1；若误写 `COUNT(sc.Grade)` 会得到 0。
+**要数的是匹配的选课记录。** 因此应数右表中匹配时保证非空的课程号。王敏已选课但成绩为空，`COUNT(sc.Cno)` 为 1，`COUNT(sc.Grade)` 为 0。
+
+若再加入一名未选课的新生，左连接仍为他保留一行。此时 `COUNT(*)` 为 1，`COUNT(sc.Cno)` 才是需要的 0。
 :::
 
 ### 6.3 子查询与集合运算（★★★）
@@ -647,6 +694,15 @@ WHERE 只保留 TRUE 的行，FALSE 与 UNKNOWN 都被丢弃
 ✘ 在生产库直接跑无 WHERE 的 UPDATE/DELETE（先 SELECT 验证范围）
 ✘ 用触发器隐式维护核心业务逻辑（难以排查）
 ```
+
+**试一试**　学生表左连接选课表。对没有选课的学生分组后，COUNT(*) 和 COUNT(选课表.课程号) 各是多少？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+左连接仍保留一行，COUNT(*) 为 1。右侧课程号是 NULL，按该列计数得到 0。
+
+</details>
 
 ---
 
@@ -766,7 +822,14 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 :::
 :::
 
-**试一试**　对照候选索引、实际索引与预计行数，说明判断依据。
+**试一试**　EXPLAIN 显示 possible_keys 有索引名，key 为 NULL，能说本次已经用它加速查找吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不能。前者列出候选索引，后者表示实际选择。还应结合访问类型与估计扫描行数，再根据实际执行情况判断。
+
+</details>
 
 ---
 
@@ -832,6 +895,15 @@ cur.execute("SELECT * FROM users WHERE name=%s AND pwd=%s", (name, pwd))
 - 授权后不必 `FLUSH PRIVILEGES`（`GRANT/CREATE USER` 会自动生效）；只有直接改 `mysql.user` 表才需要。
 - 「前端做校验」不能替代参数化查询；转义函数（`mysql_real_escape_string`）也容易因字符集设置不当被绕过。
 :::
+
+**试一试**　教务人员只需查看课程人数，不应查看学生明细，怎样实现最小权限？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+建立仅显示课程与人数的汇总视图，按合适的视图安全上下文授予查询权限，不直接授予学生明细表的读取权。
+
+</details>
 
 ---
 
@@ -991,6 +1063,15 @@ $$
 
 > **跨科提示**：单机事务靠锁/MVCC；跨节点原子提交需在 [计算机网络](/notes/network.html) 上运行 2PC，TCP 不保证共同提交，协调者超时须有恢复/查询决策。
 
+**试一试**　两笔事务分别读到余额 100，各自加 10 后都写回 110，发生了什么？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+发生丢失更新，正确串行结果应为 120。可使用数据库内的原子增量更新，或在合适事务中先加锁读取。
+
+</details>
+
 ---
 
 ## 第 10 章 数据库备份还原和日志管理
@@ -1095,6 +1176,15 @@ T1: X1(A); R1(A)=105; W1(A)=95; X1(B); R1(B)=0; W1(B)=10
 - 主从复制是**高可用/读扩展**手段，**不是备份**：主库误删会同步到从库，仍须独立备份与延迟从库。
 :::
 
+**试一试**　昨夜做了全量备份，今天误删数据，如何尽量恢复到误删前一刻？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+在隔离环境还原备份，利用连续保留的二进制日志，从备份对应位置重放到误操作之前。先核验数据，再制定切换方案。
+
+</details>
+
 ---
 
 ## 第 11 章 数据库设计概述及需求分析
@@ -1137,6 +1227,15 @@ T1: X1(A); R1(A)=105; W1(A)=95; X1(B); R1(B)=0; W1(B)=10
 易错：①DFD 描述"数据如何流动"，不是程序流程图（后者描述控制流）；②需求分析阶段**不涉及**具体表结构与索引设计，那是逻辑/物理设计阶段的事；③需求必须可验证、无二义性。
 :::
 
+**试一试**　需求中写着“学生可以重修课程”，为什么会改变选课表的键设计？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+同一学生和课程可能有多次修读记录。应先问清重修按学期、教学班还是修读次数区分，再确定唯一标识。
+
+</details>
+
 
 ---
 
@@ -1152,10 +1251,10 @@ SLC(Sno, Sdept, Sloc, Cno, Grade)
 函数依赖集：
 $$
 \begin{aligned}
-&(Sno, Cno) \to f Grade \; \text{（完全依赖）} \\
+&(Sno, Cno) \xrightarrow{f} Grade \; \text{（完全依赖）} \\
 &Sno \to Sdept \; \text{（部分依赖：} \; \text{Sdept} \; \text{只依赖主码的一部分）} \\
 &Sno \to Sloc \\
-&Sdept \to Sloc \; \text{（传递依赖）} \\
+&Sdept \to Sloc \; \text{（因此 Sloc 经 Sdept 传递依赖于 Sno）} \\
 &\text{候选码} \; \text{= (Sno, Cno)}
 \end{aligned}
 $$
@@ -1165,8 +1264,14 @@ $$
 | --- | --- |
 | **数据冗余** | 某学生选 10 门课，其 Sdept、Sloc 重复 10 次；某系 500 学生，Sloc 重复 500 次 |
 | **插入异常** | 新生尚未选课 → `Cno` 为空（主码不能为空），无法录入学生与系信息 |
-| **删除异常** | 某学生退掉最后一门课，删除该元组时把「该系在几楼」也一起丢了 |
+| **删除异常** | 某学生退掉最后一门课，删除该元组时会丢失该学生所属系的信息。若这还是全系最后一条记录，系所在楼层也会丢失 |
 | **更新异常** | 系搬楼要修改该系所有学生的所有选课行，漏改即不一致 |
+
+**怎样拆开这张表？** 假设每人只属一系，每系只有一个办公地点，且每名学生每门课只有一个成绩。
+
+- 学生表记录学号和系名。学号决定系名，消除它对组合键的部分依赖。
+- 系表记录系名和地点。系名决定地点，消除学号经系名到地点的传递依赖。
+- 选课表保留学号、课程号和成绩。用学号连接学生表，再按系名连接系表，即可查回原来的选课明细。
 
 ### 12.2 函数依赖与 Armstrong 公理（★★★）
 
@@ -1174,9 +1279,9 @@ $$
 | --- | --- |
 | 函数依赖 $X \to Y$ | 对 $R$ 的任意合法关系，任意两元组若在 $X$ 上取值相同，则在 $Y$ 上必相同 |
 | 平凡函数依赖 | $Y \subseteq X$（如 $(Sno,Cno) \to Sno$），恒成立 |
-| **完全函数依赖** $X \to f Y$ | $Y$ 依赖整个 $X$，不依赖 $X$ 的任一真子集 |
-| **部分函数依赖** $X \to p Y$ | $Y$ 只依赖 $X$ 的某个真子集 |
-| **传递函数依赖** | $X \to Y$、$Y \to Z$、$Y \not\to X$、$Z \not\subseteq Y \Rightarrow X \to t Z$ |
+| **完全函数依赖** $X \xrightarrow{f} Y$ | $Y$ 依赖整个 $X$，不依赖 $X$ 的任一真子集 |
+| **部分函数依赖** $X \xrightarrow{p} Y$ | $Y$ 只依赖 $X$ 的某个真子集 |
+| **传递函数依赖** | $X \to Y$、$Y \to Z$、$Y \not\to X$、$Z \not\subseteq Y \Rightarrow X \xrightarrow{t} Z$ |
 
 **Armstrong 公理系统**（自反律、增广律、传递律，是**完备且可靠**的推理规则）：
 $$
@@ -1311,6 +1416,15 @@ $$
 
 </div>
 
+**试一试**　若学号决定姓名，学号与课程号共同决定成绩，把姓名也存进以这两列为唯一候选键的选课表，违反哪一范式？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+姓名只依赖联合键的一部分，违反第二范式。把姓名放入以学号为键的学生表，成绩留在选课表。
+
+</details>
+
 ---
 
 ## 第 13 章 概念结构设计和逻辑结构设计
@@ -1361,6 +1475,15 @@ $$
 
 **逻辑结构设计**还要：① 按规范化理论优化关系模式；② 设计用户**外模式**（视图），保证逻辑独立性与安全；③ 定义完整性约束与触发器；④ 评估连接代价决定是否反规范化。
 
+**试一试**　学生与课程之间的多对多联系还有成绩属性，转换成关系模式时成绩放在哪里？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+放在连接学生与课程的选课关系中。成绩描述一次修读，不能只依赖学生或只依赖课程。
+
+</details>
+
 ---
 
 ## 第 14 章 数据库物理结构设计、实施和运行维护
@@ -1407,6 +1530,15 @@ $$
 - 分区表不是"多张表"，应用 SQL 无需改写；分库分表则需要应用层/中间件配合。
 - 规范化到 3NF 是设计**起点**而非终点，实际系统常因性能做有意识的反规范化，并用触发器/应用逻辑维护冗余一致性。
 :::
+
+**试一试**　增加索引后一个查询变快，是否足以决定保留该索引？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+还要比较实际工作负载下的使用频率、写入维护成本、存储开销和其他查询计划，再决定是否保留。
+
+</details>
 
 ---
 
@@ -1501,6 +1633,15 @@ DELIMITER ;
 游标 `NOT FOUND` 处理器必须在**游标 DECLARE 之后**；否则 `FETCH` 到末尾会直接报错而不是置 done。
 :::
 
+**试一试**　在 MySQL 中，需要在 SELECT 表达式里调用并取得一个标量结果，应优先考虑存储过程还是存储函数？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+存储函数可返回一个值并用于表达式。存储过程通常用 CALL 调用，还可通过输出参数或结果集返回数据。
+
+</details>
+
 ---
 
 ## 第 16 章 触发器和事件
@@ -1573,6 +1714,15 @@ DROP EVENT IF EXISTS ev_purge_log;
 - 触发器开销随 DML 量线性增长，大批量导入时可临时禁用或改用批处理校验。
 - 事件依赖 `event_scheduler=ON`，默认可能关闭；创建成功但没执行应先查该变量与 `SHOW EVENTS` 的状态。
 :::
+
+**试一试**　每次新增订单就写审计记录，与每天凌晨汇总订单，分别适合什么机制？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+前者可用插入触发器，由行变更触发。后者可用定时事件，需确认事件调度器已经启用。
+
+</details>
 
 ---
 
@@ -1660,6 +1810,15 @@ except Exception:
 :::
 
 > **跨科提示**：连接池复用 [计算机网络](/notes/network.html) 的 TCP 连接，线程池执行 [Java](/notes/java.html) 任务；二者应有界反压，数据库锁等待会使线程进入 [操作系统](/notes/os.html) 阻塞态。
+
+**试一试**　转账的两条更新分属两个自动提交的连接，后一条失败，能靠一次回滚撤销前一条吗？
+
+<details class="kb-reveal">
+<summary>查看解析</summary>
+
+不能。应在同一连接和支持事务的存储引擎上开启事务，核对两次更新结果后统一提交，出现错误则回滚。
+
+</details>
 
 ---
 
@@ -1932,7 +2091,7 @@ finally:
 | 36 | PITR | `mysqlbinlog --start-datetime=… --stop-datetime=… mysql-bin.00000N \| mysql -u root -p` |
 | 37 | 日志分工 | binlog（Server/逻辑，复制+PITR）、redo（InnoDB/物理，崩溃恢复）、undo（回滚+MVCC） |
 | 38 | redo/binlog 内部两阶段提交 | redo prepare → 写 binlog → redo commit；崩溃时按 binlog 是否完整决定提交或回滚（非分布式 2PC） |
-| 39 | 函数依赖 | $X \to Y$；完全 $X \to f Y$、部分 $X \to p Y$、传递 $X \to t Z$ |
+| 39 | 函数依赖 | $X \to Y$；完全 $X \xrightarrow{f} Y$、部分 $X \xrightarrow{p} Y$、传递 $X \xrightarrow{t} Z$ |
 | 40 | Armstrong | A1 自反律、A2 增广律、A3 传递律；推论：合并/分解/伪传递 |
 | 41 | 闭包 | $X^{+}$ 反复并入满足 $A\subseteq X^{+}$ 的 $A \to B$ 中的 $B$；$X^{+}=U \Rightarrow X$ 为超码 |
 | 42 | 范式 | 1NF 原子值；2NF 非主属性完全依赖码；3NF 非平凡 $X\to A$ 中 $X$ 为超码或 $A$ 为主属性；BCNF 中 $X$ 为超码；4NF 非平凡 MVD 的 $X$ 为超码 |
