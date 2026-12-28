@@ -18,7 +18,7 @@ try {
   browser = await chromium.launch()
   for (const {id, notePath, questionKey} of subjects) {
     if (!questionKey) continue
-    const page = await browser.newPage({ viewport: {width:650, height:986}, colorScheme:'dark' })
+    const page = await browser.newPage({ viewport: {width:669, height:986}, colorScheme:'dark' })
     await page.route('**/api/favorites', route => route.fulfill({json:[]}))
     await page.goto(new URL(notePath, server.resolvedUrls.local[0]).href)
     await page.waitForSelector('.kb-export-btn')

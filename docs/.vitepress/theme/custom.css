@@ -659,7 +659,7 @@ body.kb-resizing .vp-doc h3 {
 @page {
   size: A4;
   background:white;
-  margin: 16mm 19mm 18mm;
+  margin: 16mm 16.5mm 18mm;
   font: 9pt sans-serif;
   color: #444;
   @top-left { content: var(--kb-print-title, "") }
@@ -669,8 +669,8 @@ body.kb-resizing .vp-doc h3 {
   @bottom-center { content: counter(page) "  /  " counter(pages) }
   @bottom-right { content: "" }
 }
-@page :left { margin-left:16mm; margin-right:22mm }
-@page :right { margin-left:22mm; margin-right:16mm }
+@page :left { margin-left:14mm; margin-right:19mm }
+@page :right { margin-left:19mm; margin-right:14mm }
 @page :first { @top-left { content:"" } }
 
 @media print {

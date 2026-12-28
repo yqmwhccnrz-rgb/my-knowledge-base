@@ -72,7 +72,7 @@ for sub in json.load(open("docs/public/data/subjects.json")):
     prev = ""
     seen = set()
     for n, page in enumerate(r.pages):
-        right = 532 if n % 2 else 549
+        right = (210 - (19 if n % 2 else 14)) * 72 / 25.4
         c.setFillGray(0.27)
         labels = pages.get(n, [])
         if labels and labels[0][0] > 730:
@@ -92,7 +92,7 @@ for sub in json.load(open("docs/public/data/subjects.json")):
                 continue
             seen.add(key)
             c.setFont("CJK", 8)
-            c.drawString(right + 6, (y + y1) / 2 - 3, "第" + str(toc[key]) + "页")
+            c.drawRightString(right + 22, (y + y1) / 2 - 3, "第" + str(toc[key]) + "页")
         c.showPage()
     c.save()
     layer = PdfReader(buf)
