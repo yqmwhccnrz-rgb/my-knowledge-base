@@ -1005,7 +1005,7 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 
 Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按队列规则取出。Map 单独按键映射值。需要排序、插入顺序或快速随机访问时再选择实现类。
 
-- **Collection**（继承 `Iterable`）三大分支：**List**（有序可重复）、**Set**（不重复，遍历顺序取决于实现）、**Queue/Deque**（队列/双端队列）。
+- Collection（继承 `Iterable`）三大分支：List（有序可重复）、Set（不重复，遍历顺序取决于实现）、Queue/Deque（队列/双端队列）。
 - **Map** 是独立的键值对根接口（不继承 Collection）。
 
 ### 9.2 各实现对比（★★★）

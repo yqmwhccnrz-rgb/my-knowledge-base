@@ -367,8 +367,23 @@
   .Layout .VPDoc.has-aside .vp-doc :is(p,li) {line-height:1.8}
   .Layout .VPDoc.has-aside .vp-doc h2 {font-size:26px;line-height:1.45}
   .Layout .VPDoc.has-aside .vp-doc h3 {font-size:22px;line-height:1.5;margin:36px 0 14px}
-  .Layout .VPDoc.has-aside .vp-doc :is(.custom-block,.custom-block-title,.study-case>p:first-child,.kb-reveal>summary) {font-size:var(--note-small)}
-  .Layout .VPDoc.has-aside .vp-doc .custom-block {color:var(--vp-c-text-1)}
+  .Layout .VPDoc.has-aside .vp-doc :is(.custom-block,.study-case>p:first-child,.kb-reveal>summary) {font-size:var(--note-small)}
+  .Layout .VPDoc.has-aside .vp-doc :is(.custom-block,blockquote,th,.kb-lead,.study-case>p:first-child) {
+    color:var(--vp-c-text-1);
+  }
+  .Layout .VPDoc.has-aside .vp-doc :is(blockquote p,.custom-block-title) {font-size:inherit}
+  .VPDoc.has-aside .vp-doc :is(.custom-block-title,thead th) {font-weight:600}
+  .VPDoc.has-aside .vp-doc th[scope=row] {font-weight:500}
+  .VPDoc.has-aside .vp-doc th strong {font-weight:inherit}
+
+  /* 行内标记沿用所在段落的字体。独立代码块和数学公式使用各自的字形。 */
+  .Layout .VPDoc.has-aside .vp-doc :not(pre) > code {
+    font:inherit;
+    color:inherit;
+    background:color-mix(in srgb,currentColor 6%,transparent);
+    padding:.04em .2em;
+    overflow-wrap:anywhere;
+  }
   .Layout .VPDoc.has-aside .vp-doc .custom-block.tip {border-color:var(--kb-ink)}
   .Layout .VPDoc.has-aside .vp-doc .custom-block.danger {border-color:#cf5252}
   .Layout .VPDoc.has-aside .study-case {background:var(--vp-c-bg-soft);border:0}
@@ -398,7 +413,7 @@
   .Layout .VPDoc.has-aside .kb-doc-actions {width:calc(100% - 64px)}
 }
 @media screen and (max-width:767px) {
-  .Layout .VPDoc.has-aside {--note-size:17px;--note-small:15px}
+  .Layout .VPDoc.has-aside {--note-size:17px}
   .Layout .VPDoc.has-aside .vp-doc h2 {font-size:23px}
   .Layout .VPDoc.has-aside .vp-doc h3 {font-size:20px}
   .VPDoc.has-aside table:has([data-column]) thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
@@ -406,7 +421,7 @@
   .Layout .VPDoc.has-aside .vp-doc table:has([data-column]) tr {border-top:1px solid var(--kb-edge);padding:14px 0}
   .Layout .VPDoc.has-aside .vp-doc table:has([data-column]) :is(td,th) {
     display:block;background:transparent;border:0;width:100%;min-width:0;
-    padding:4px 0;font-size:16px;text-align:left;
+    padding:4px 0;text-align:left;
   }
   .VPDoc.has-aside table:has([data-column]) tbody tr>:first-child {font-weight:600}
   table:has([data-column]) [data-column]::before {
@@ -447,7 +462,9 @@
 
 @media screen {
   .VPDoc.has-aside .vp-doc :is(p,li,td) {text-wrap:pretty}
-  .VPDoc.has-aside .vp-doc :is(p,li) strong {font-weight:600}
+  /* 并列术语密集时降低字重，避免整段与小标题争夺注意力。 */
+  .VPDoc.has-aside .vp-doc :is(p,li,td):has(> strong:nth-of-type(3)) > strong {font-weight:500}
+  .VPDoc.has-aside .vp-doc .kb-index :is(li,td) strong {font-weight:400}
   .VPDoc.has-aside .vp-doc .study-case li + li {margin-top:.6em}
 }
 @media screen and (max-width:767px) {

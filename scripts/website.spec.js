@@ -358,3 +358,21 @@ test('听力按段加载，恢复位置并保持暂停', async ({page}) => {
   await expect(page.locator('.listen .time').first()).toContainText('0:05 /')
   await expect(page.locator('.listen button[aria-label="播放"]').first()).toBeVisible()
 })
+
+test('笔记行内文字、引用和表头与正文保持一致', async ({page}) => {
+  await page.goto('/notes/python.html')
+  await expect(page.locator('.kb-export-btn')).toBeVisible()
+  const article = page.locator('.vp-doc')
+  const text = await article.evaluate(el => getComputedStyle(el).color)
+  for (const selector of ['blockquote p','th','.kb-lead','.custom-block']) {
+    await expect(article.locator(selector).first()).toHaveCSS('color', text)
+  }
+  const mismatch = await article.locator(':not(pre) > code').evaluateAll(nodes => nodes.filter(node => {
+    const code = getComputedStyle(node)
+    const parent = getComputedStyle(node.parentElement)
+    return code.fontSize !== parent.fontSize || code.fontFamily !== parent.fontFamily || code.color !== parent.color
+  }).map(node => node.textContent))
+  expect(mismatch).toEqual([])
+  const mono = await article.locator('pre code').first().evaluate(el => getComputedStyle(el).fontFamily)
+  expect(mono).toMatch(/mono/i)
+})

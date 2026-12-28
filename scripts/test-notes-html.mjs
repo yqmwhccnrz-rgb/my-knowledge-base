@@ -18,6 +18,7 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   }
   if (name !== 'overview.md') {
     const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
+    assert.doesNotMatch(body, /<strong>(?:(?!<\/strong>).)*?<strong>/s, name + ' 嵌套加粗')
     assert.ok(body?.includes('<details class="kb-index">'), name + ' 折叠目录')
     assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /★|重要度/, name + ' 可见星级')
     const chapters = body.split('<h2 id=').filter(part => /^"[^"]+"[^>]*>第\s*\d+\s*章/.test(part))

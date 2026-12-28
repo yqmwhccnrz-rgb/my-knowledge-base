@@ -1180,21 +1180,6 @@ html.dark .vp-doc div.kb-tile-2col > div.kb-tile-item {
   border-radius: 10px;
 }
 
-/* 首段是「**例 1** ...」或「**例（...）**：...」：把开头加粗编号做成小标签 */
-.vp-doc div.kb-example > p:first-child > strong:first-child,
-.vp-doc div.kb-exercise > p:first-child > strong:first-child,
-.vp-doc div.kb-q > p:first-child > strong:first-child {
-  display: inline-block;
-  padding: 1px 9px 2px;
-  margin: 0 5px 2px 0;
-  font-size: 0.97em;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--vp-c-bg, #fafaf9);
-  background: var(--vp-c-brand-1, #3f403f);
-  border-radius: 6px;
-}
-
 /* 习题小节：板块标题是 ### N. 题名，顶部对齐并加细分隔线 */
 .vp-doc div.kb-exercise > h3:first-child {
   margin-top: 0 !important;
@@ -1218,12 +1203,6 @@ html.dark .vp-doc div.kb-exercise {
   border-color: rgba(255, 255, 255, 0.12);
   border-left-color: var(--vp-c-brand-2, #c8c8c6);
 }
-html.dark .vp-doc div.kb-example > p:first-child > strong:first-child,
-html.dark .vp-doc div.kb-exercise > p:first-child > strong:first-child,
-html.dark .vp-doc div.kb-q > p:first-child > strong:first-child {
-  color: #262728;
-  background: var(--vp-c-brand-2, #c8c8c6);
-}
 html.dark .vp-doc div.kb-exercise > h3:first-child {
   border-bottom-color: rgba(255, 255, 255, 0.12) !important;
 }
@@ -1235,6 +1214,26 @@ html.dark .vp-doc div.kb-exercise > h3:first-child {
     border-color: #b9c0c9 !important;
     border-left: 3px solid var(--vp-c-brand-1, #3f403f) !important;
     break-inside: auto;
+  }
+  .vp-doc div.kb-q > p:first-child > strong:first-child,
+  .vp-doc div.kb-example > p:first-child > strong:first-child,
+  .vp-doc div.kb-exercise > p:first-child > strong:first-child {
+    display:inline-block;
+    padding:1px 9px 2px;
+    margin:0 5px 2px 0;
+    font-size:.97em;
+    font-weight:700;
+    line-height:1.5;
+    border-radius:6px;
+  }
+  .vp-doc div.kb-q > p:first-child > strong:first-child {
+    margin-right:8px;
+    color:var(--vp-c-bg);
+    background:var(--vp-c-brand-1);
+  }
+  html.dark .vp-doc div.kb-q > p:first-child > strong:first-child {
+    color:#262728;
+    background:var(--vp-c-brand-2);
   }
   .vp-doc div.kb-example > p:first-child > strong:first-child,
   .vp-doc div.kb-exercise > p:first-child > strong:first-child {
@@ -1265,31 +1264,11 @@ html.dark .vp-doc div.kb-exercise > h3:first-child {
   margin-bottom: 0;
 }
 
-/* 解法标题标签：描边胶囊样式，与外层「例」的实心深标签区分 */
-.vp-doc .solution-block > p:first-child > strong:first-child {
-  display: inline-block;
-  padding: 1px 10px 2px;
-  margin: 0 5px 2px 0;
-  font-size: 0.94em;
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--vp-c-brand-1, #3f403f);
-  background: var(--vp-c-brand-soft, rgba(0, 0, 0, 0.055));
-  border: 1px solid color-mix(in srgb, var(--vp-c-brand-1, #3f403f) 22%, transparent);
-  border-radius: 999px;
-}
-
 html.dark .vp-doc .solution-block {
   background: rgba(255, 255, 255, 0.045);
   border-color: rgba(255, 255, 255, 0.1);
   border-left-color: var(--vp-c-brand-2, #c8c8c6);
 }
-html.dark .vp-doc .solution-block > p:first-child > strong:first-child {
-  color: #e6e6e4;
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.18);
-}
-
 @media (max-width: 640px) {
   .vp-doc .solution-block {
     margin-bottom: 20px;
@@ -1305,6 +1284,13 @@ html.dark .vp-doc .solution-block > p:first-child > strong:first-child {
     break-inside: auto;
   }
   .vp-doc .solution-block > p:first-child > strong:first-child {
+    display:inline-block;
+    padding:1px 10px 2px;
+    margin:0 5px 2px 0;
+    font-size:.94em;
+    font-weight:700;
+    line-height:1.5;
+    border-radius:999px;
     color: #111 !important;
     background: transparent !important;
     border: 1px solid #b9c0c9 !important;
@@ -1337,11 +1323,6 @@ html.dark .vp-doc .solution-block > p:first-child > strong:first-child {
   margin-top: 0;
   margin-bottom: 0;
 }
-/* 题号标签与题干保持 8px 间距（覆盖通用标签的 5px） */
-.vp-doc div.kb-q > p:first-child > strong:first-child {
-  margin-right: 8px;
-}
-
 /* 解答区：白底编号步骤 */
 .vp-doc .kb-sol {
   padding: 14px 20px;
