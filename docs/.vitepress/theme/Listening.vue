@@ -13,6 +13,27 @@ const currentChapter = computed(() => groups.value[activeChapter.value])
 const parts = computed(() => currentChapter.value?.parts ?? [])
 const currentPart = computed(() => parts.value[activePart.value])
 const currentItems = ref([])
+const opened = ref(null)
+
+function expandRecording(row, i) {
+  const number = currentPart.value.start + i + 1
+  if (!row.clips.length) return [{ ...row, number }]
+  const old = read('time:' + row.id)
+  const clips = row.clips.map((clip, n) => {
+    const { start, duration, index, next } = clip
+    const segs = row.segs.slice(index + 1, next).map(s => ({ ...s, t0: s.t0 - start, t1: s.t1 - start }))
+    const resume = old >= start && old < start + duration ? old - start : 0
+    return { ...clip, id: row.id + '-' + (n + 1), number: n + 1, segs, resume, group: n === 0 ? row.title : null }
+  })
+  return [...clips, { ...row, title: '整套播放', full: true }]
+}
+
+function openItem(id) {
+  stopAll()
+  opened.value = opened.value === id ? null : id
+  save('open:' + currentPart.value.fileName, opened.value)
+}
+
 const { read, save, unavailable } = useProgress('listen', true)
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
@@ -27,7 +48,13 @@ const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   currentItems.value = []
   paraCache.clear()
   zhCache.clear()
-  currentItems.value = await readData(currentPart.value.fileName)
+  const file = currentPart.value.fileName
+  const rows = await readData(file)
+  currentItems.value = rows.flatMap(expandRecording)
+  const saved = read('open:' + file)
+  const selected = currentItems.value.find(it => it.id === saved) ??
+    currentItems.value.find(it => it.resume > 0) ?? currentItems.value[0]
+  opened.value = selected.id
 })
 
 const chapterShort = (name) => (name || '').split(' ')[0]
@@ -50,10 +77,9 @@ watch([activeChapter, activePart], () => {
   reloadData()
 })
 
-const { loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
+const { stopAll, loading, loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
   useAudioPlayer(currentItems, {
     position: { read, save },
-    onDuration: id => paraCache.delete(id),
     onTime: id => nextTick(() => followActive(id))
   })
 
@@ -75,6 +101,7 @@ function toggleQ(id) {
 function toggleEn(id) {
   if (loop.value?.id === id) loop.value = null
   enOpen[id] = !enOpen[id]
+  if (enOpen[id]) nextTick(() => resumeFollow(id))
 }
 
 // ---------- 逐句跟读高亮 ----------
@@ -82,67 +109,38 @@ function itemById(id) {
   return currentItems.value.find((x) => x.id === id)
 }
 
-// 把一段英文拆成「段落 -> 句子」结构，并给每句时间区间与全局序号 gi。
-// 优先用转写 segs（句级精确时间）；否则用 en 文本按句长比例估算。
-// 结果按 id 缓存：播放中每秒多次重渲染，避免长音频（第5章单段 180+ 句）反复重算。
+// 标题只显示，不参与点读。孤立的引号并入上一句。
 function paragraphsOf(id) {
   if (paraCache.has(id)) return paraCache.get(id)
-  const it = itemById(id)
-  if (!it) return []
-  let out = []
-  if (it.segs && it.segs.length) {
-    // 已有精确句时间：按段落分组，句首时间来自转写真实时间
-    let curP = null
-    let cur = null
-    let gi = 0
-    for (const s of it.segs) {
-      const p = s.p === undefined ? 0 : s.p
-      if (curP !== p) {
-        cur = []
-        out.push(cur)
-        curP = p
-      }
-      cur.push({ text: s.text + ' ', t0: s.t0, t1: s.t1, gi: gi++ })
+  const out = []
+  let paragraph
+  let label
+  let gi = 0
+  for (const s of itemById(id).segs) {
+    if (s.heading) {
+      label = s.text
+      continue
     }
-  } else {
-    const en = it.en || ''
-    const paras = en.split(/\n+/).map((p) => p.trim()).filter(Boolean)
-    if (paras.length) {
-      const totalChars = paras.reduce(
-        (a, p) => a + (p.replace(/\s/g, '').length || 1),
-        0
-      )
-      const dur = (states[id] && states[id].dur) || 0
-      let cum = 0
-      let gi = 0
-      out = paras.map((p) => {
-        const raw = p.match(/[^.!?]+[.!?]*/g) || [p]
-        return raw.map((r) => {
-          const clean = r.trim()
-          const chars = clean.replace(/\s/g, '').length || 1
-          const t0 = (dur * cum) / totalChars
-          cum += chars
-          const t1 = (dur * cum) / totalChars
-          return { text: clean + ' ', t0, t1, gi: gi++ }
-        })
-      })
+    if (s.text.trim() === '"') {
+      out.at(-1).at(-1).text += '"'
+      continue
     }
+    if (!out.length || paragraph !== s.p || label) out.push([])
+    paragraph = s.p
+    out.at(-1).push({ ...s, label, gi: gi++ })
+    label = undefined
   }
   paraCache.set(id, out)
   return out
 }
 
-// 当前播放时间对应哪一句：取第一个结束时间不早于 t 的句子。
-// 首句开始前、句间停顿、末句结束后也都能命中，保证全程都有高亮提示，
-// 而不是只在严格落在 [t0,t1] 内时才亮（第5章首句 56s 之前会整段不亮）。
-// 同一播放进度只定位一次，避免每句话都重新展开和扫描整篇原文。
 const playingSentences = computed(() =>
   playingId.value ? paragraphsOf(playingId.value).flat() : [])
 const active = computed(() => {
   const id = playingId.value
   if (!id || !states[id]) return null
   const sentences = playingSentences.value
-  const sentence = sentences.find(s => states[id].time <= s.t1) ?? sentences.at(-1)
+  const sentence = sentences.findLast(s => s.t0 <= states[id].time) ?? sentences[0]
   return sentence && { id, sentence, count: sentences.length }
 })
 function activeGi(id) {
@@ -191,20 +189,22 @@ function zhCls(id, s) {
 
 // ---------- 长文本限高后的可视区跟随 ----------
 // 中文翻译 / 英文原文 / 题目都改成固定高度的内部滚动区，避免整段撑满屏幕。
-// 播放时若高亮句滚出了可视区，自动把它带回视野；用户自己手动滚动后 6 秒内不打扰。
+// 当前句尽量居中；手动滚动立即打断跟随，6 秒内不抢回位置。
 const textBoxes = new Map()       // key -> DOM
 const manualScrollAt = {}         // key -> 时间戳
-const lastFollowed = {}           // key -> 上次跟随的句子文本
+const lastFollowed = new Map()
 function setTextBox(key, el) {
   if (el) {
     textBoxes.set(key, el)
     nextTick(() => updateScrollHint(el))
   } else {
     textBoxes.delete(key)
+    lastFollowed.delete(key)
   }
 }
 function markManual(key) {
   manualScrollAt[key] = Date.now()
+  lastFollowed.delete(key)
 }
 // 内容不足一屏或已滚到底时去掉底部渐隐，避免文字发灰或产生"还有内容"的误导
 function updateScrollHint(el) {
@@ -212,29 +212,45 @@ function updateScrollHint(el) {
   const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
   el.classList.toggle('is-bottom', noScroll || atBottom)
 }
-function followOne(id, key) {
+function resumeFollow(id, immediate = true) {
+  for (const key of [id, 'zh:' + id]) {
+    delete manualScrollAt[key]
+    lastFollowed.delete(key)
+    if (immediate) followOne(key)
+  }
+}
+
+function readSentence(id, sentence) {
+  playSentence(id, sentence)
+  resumeFollow(id, false)
+}
+
+function followOne(key) {
   if (Date.now() - (manualScrollAt[key] || 0) < 6000) return
   const box = textBoxes.get(key)
-  if (!box || box.scrollHeight <= box.clientHeight + 4) return
+  if (!box || !box.clientHeight || box.scrollHeight <= box.clientHeight + 4) return
   const cur = box.querySelector('.sentence-active')
-  if (!cur) return
-  const text = cur.textContent
-  if (lastFollowed[key] === text) return // 同一句只跟随一次，避免抖动
-  const br = box.getBoundingClientRect()
+  if (!cur || lastFollowed.get(key) === cur) return
+  lastFollowed.set(key, cur)
   const cr = cur.getBoundingClientRect()
-  if (cr.top >= br.top + 6 && cr.bottom <= br.bottom - 6) {
-    lastFollowed[key] = text
-    return // 已在可视区内
+  const offset = Math.max(10, (box.clientHeight - cr.height) / 2)
+  const start = box.scrollTop
+  const distance = cr.top - box.getBoundingClientRect().top - offset
+  const begin = performance.now()
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  function step(now) {
+    if (lastFollowed.get(key) !== cur) return
+    const t = reduced ? 1 : Math.min(1, Math.max(0, now - begin) / 220)
+    box.scrollTop = start + distance * (1 - (1 - t) ** 3)
+    if (t < 1) requestAnimationFrame(step)
   }
-  lastFollowed[key] = text
-  const target = box.scrollTop + (cr.top - br.top) - box.clientHeight / 3
-  box.scrollTop = Math.max(0, target)
+  requestAnimationFrame(step)
 }
 
 function followActive(id) {
   if (playingId.value !== id || !isPlaying.value) return
-  followOne(id, id)          // 英文原文
-  followOne(id, 'zh:' + id)  // 中文翻译
+  followOne(id)          // 英文原文
+  followOne('zh:' + id)  // 中文翻译
 }
 
 function toggleZh(id) {
@@ -266,7 +282,7 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
     <template v-else>
       <div class="listen-bar">
         <span class="listen-total">
-          共 {{ total }} 段录音 · 当前 {{ currentItems.length }} 段
+          共 {{ total }} 篇 · 当前 {{ currentItems.filter(it => !it.full).length }} 篇
         </span>
         <button class="zh-all-btn" type="button" @click="toggleAllZh">
           {{ allZhOn ? '隐藏中文翻译' : '显示中文翻译' }}
@@ -307,82 +323,85 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
           <span v-if="currentPart" class="listen-range">· {{ currentPart.label }}</span>
         </h2>
 
-        <article v-for="(it, i) in currentItems" :key="it.id" class="listen-card">
-          <div class="listen-head">
-            <span class="listen-no">{{ currentPart.start + i + 1 }}</span>
-            <span class="listen-title">{{ it.title }}</span>
-          </div>
-
-          <div class="listen-player">
-            <button
-              class="play-btn"
-              type="button"
-              :class="{ playing: playingId === it.id && isPlaying }"
-              :aria-label="playingId === it.id && isPlaying ? '暂停' : '播放'"
-              @click="toggle(it)"
-            >
-              <svg v-if="!(playingId === it.id && isPlaying)" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-              <svg v-else viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <template v-for="it in currentItems" :key="it.id">
+          <h3 v-if="it.group" class="set-title">{{ it.group }}</h3>
+          <article class="listen-card" :class="{ expanded: opened === it.id }">
+            <button type="button" class="listen-head" :aria-expanded="opened === it.id" @click="openItem(it.id)">
+              <span v-if="!it.full" class="listen-no">{{ it.number }}</span>
+              <span class="listen-title">{{ it.title }}</span>
+              <span class="clip-time">{{ fmt(it.duration) }}</span>
             </button>
-            <div
-              class="track"
-              role="slider"
-              tabindex="0"
-              aria-label="播放进度"
-              :aria-valuemin="0"
-              :aria-valuemax="100"
-              :aria-valuenow="Math.round(progress(it))"
-              @click="seek(it, $event)"
-              @keydown="onTrackKey(it, $event)"
-            >
-              <div class="track-fill" :style="{ width: progress(it) + '%' }"></div>
+            <div v-if="opened === it.id" class="listen-body">
+              <div class="listen-player">
+                <button
+                  class="play-btn"
+                  type="button"
+                  :class="{ playing: playingId === it.id && isPlaying }"
+                  :aria-label="playingId === it.id && loading ? '取消加载' : playingId === it.id && isPlaying ? '暂停' : '播放'"
+                  @click="toggle(it)"
+                >
+                  <svg v-if="!(playingId === it.id && isPlaying)" viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
+                  <svg v-else viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                </button>
+                <div
+                  class="track"
+                  role="slider"
+                  tabindex="0"
+                  aria-label="播放进度"
+                  :aria-valuemin="0"
+                  :aria-valuemax="100"
+                  :aria-valuenow="Math.round(progress(it))"
+                  @click="seek(it, $event)"
+                  @keydown="onTrackKey(it, $event)"
+                >
+                  <div class="track-fill" :style="{ width: progress(it) + '%' }"></div>
+                </div>
+                <span class="time">
+                  {{ fmt(states[it.id] && states[it.id].time) }} / {{ fmt(states[it.id] && states[it.id].dur) }}
+                </span>
+              </div>
+
+              <p v-if="loading && playingId === it.id" role="status" class="listen-tip">音频加载中…</p>
+              <div class="listen-actions">
+                <button v-if="it.q" class="zh-btn" type="button" @click="toggleQ(it.id)">
+                  {{ isQOpen(it.id) ? '隐藏题目' : '显示题目' }}
+                </button>
+                <button v-if="enOpen[it.id] && active?.id === it.id && isPlaying" class="zh-btn" type="button"
+                  :aria-pressed="loop?.id === it.id" @click="repeatSentence(it.id, active.sentence)">
+                  {{ loop?.id === it.id ? '停止循环' : '单句循环' }}
+                </button>
+                <button class="zh-btn" type="button" @click="toggleZh(it.id)">
+                  {{ zhOpen[it.id] ? '隐藏中文翻译' : '显示中文翻译' }}
+                </button>
+                <button class="zh-btn" type="button" @click="toggleEn(it.id)">
+                  {{ enOpen[it.id] ? '隐藏听力原文' : '显示听力原文' }}
+                </button>
+              </div>
+
+              <div v-if="it.q" v-show="isQOpen(it.id)" class="listen-q">
+                <div class="q-label">Questions</div>
+                <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}</p>
+              </div>
+              <p v-show="zhOpen[it.id]" class="zh listen-scroll" :ref="el => setTextBox('zh:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('zh:' + it.id)" @touchmove="markManual('zh:' + it.id)">
+                <template v-if="zhLinesOf(it.id).length">
+                  <span v-for="(s, si) in zhLinesOf(it.id)" :key="'z' + si" class="sentence" :class="zhCls(it.id, s)">{{ s.text }}</span>
+                </template>
+                <template v-else>{{ it.zh }}</template>
+              </p>
+              <p v-if="enOpen[it.id]" class="en listen-scroll" :ref="el => setTextBox(it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual(it.id)" @touchmove="markManual(it.id)">
+                <template v-if="paragraphsOf(it.id).length">
+                  <template v-for="(para, pi) in paragraphsOf(it.id)" :key="'p' + pi">
+                    <strong v-if="para[0].label" class="section-label">{{ para[0].label }}</strong>
+                    <button type="button" v-for="s in para" :key="s.gi" @click="readSentence(it.id, s)"
+                      class="sentence" :class="sentenceCls(it.id, s)">{{ s.text }} </button>
+                    <br v-if="pi < paragraphsOf(it.id).length - 1" />
+                  </template>
+                </template>
+                <template v-else>{{ it.en }}</template>
+              </p>
             </div>
-            <span class="time">
-              {{ fmt(states[it.id] && states[it.id].time) }} / {{ fmt(states[it.id] && states[it.id].dur) }}
-            </span>
-          </div>
-
-          <div class="listen-actions">
-            <button v-if="it.q" class="zh-btn" type="button" @click="toggleQ(it.id)">
-              {{ isQOpen(it.id) ? '隐藏题目' : '显示题目' }}
-            </button>
-            <button v-if="enOpen[it.id] && active?.id === it.id && isPlaying" class="zh-btn" type="button"
-              :aria-pressed="loop?.id === it.id" @click="repeatSentence(it.id, active.sentence)">
-              {{ loop?.id === it.id ? '停止循环' : '单句循环' }}
-            </button>
-            <button class="zh-btn" type="button" @click="toggleZh(it.id)">
-              {{ zhOpen[it.id] ? '隐藏中文翻译' : '显示中文翻译' }}
-            </button>
-            <button class="zh-btn" type="button" @click="toggleEn(it.id)">
-              {{ enOpen[it.id] ? '隐藏听力原文' : '显示听力原文' }}
-            </button>
-          </div>
-
-          <div v-if="it.q" v-show="isQOpen(it.id)" class="listen-q">
-            <div class="q-label">Questions</div>
-            <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}</p>
-          </div>
-          <p v-show="zhOpen[it.id]" class="zh listen-scroll" :ref="el => setTextBox('zh:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('zh:' + it.id)" @touchmove="markManual('zh:' + it.id)">
-            <template v-if="zhLinesOf(it.id).length">
-              <span v-for="(s, si) in zhLinesOf(it.id)" :key="'z' + si" class="sentence" :class="zhCls(it.id, s)">{{ s.text }}</span>
-            </template>
-            <template v-else>{{ it.zh }}</template>
-          </p>
-          <p v-if="enOpen[it.id]" class="en listen-scroll" :ref="el => setTextBox(it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual(it.id)" @touchmove="markManual(it.id)">
-            <template v-if="paragraphsOf(it.id).length">
-              <template v-for="(para, pi) in paragraphsOf(it.id)" :key="'p' + pi">
-                <button type="button" @click="playSentence(it.id, s)" :disabled="!states[it.id]?.dur"
-                  v-for="(s, si) in para"
-                  :key="si"
-                  class="sentence"
-                  :class="sentenceCls(it.id, s)"
-                  >{{ s.text }}</button
-                ><br v-if="pi < paragraphsOf(it.id).length - 1" />
-              </template>
-            </template>
-            <template v-else>{{ it.en }}</template>
-          </p>
-        </article>
+          </article>
+        </template>
       </section>
     </template>
   </div>
@@ -471,18 +490,29 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
 }
 /* 与习题测试 / 听力训练页保持同一套卡片观感 */
 .listen-card {
-  margin-bottom: 14px;
-  padding: 16px 18px;
+  margin-bottom: 6px;
   background: var(--vp-c-bg);
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
+.set-title {font-size:15px;margin:20px 0 8px}
+.section-label {display:block;margin-block:8px}
+.clip-time {margin-left:auto;color:var(--vp-c-text-2);font-size:13px;font-variant-numeric:tabular-nums}
 .listen-head {
+  width:100%;text-align:left;padding:12px 16px;
+  transition:background-color .18s,scale .18s;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
+}
+.listen-head:hover {background:var(--vp-c-bg-soft)}
+.listen-head:active {scale:.99}
+.expanded .listen-title {color:var(--vp-c-brand-1)}
+.listen-body {padding:0 16px 14px}
+@media (prefers-reduced-motion:no-preference) {
+  .listen-body {animation:listen-open .18s ease-out}
+  @keyframes listen-open {from {opacity:0;transform:translateY(-3px)}}
 }
 .listen-no {
   display: inline-flex;
@@ -597,7 +627,6 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   color: var(--vp-c-text-3);
 }
 .en .sentence-active {
-  font-weight: 700;
   color: var(--vp-c-brand-1);
   background: rgba(76, 110, 245, 0.16);
 }
@@ -611,7 +640,6 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   color: var(--vp-c-text-3);
 }
 .zh .sentence-active {
-  font-weight: 700;
   color: var(--vp-c-brand-1);
   background: rgba(76, 110, 245, 0.16);
 }
@@ -668,9 +696,11 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   -webkit-mask-image: none;
   mask-image: none;
 }
+@media screen { .en.listen-scroll { max-height: 260px; } }
 /* 手机端稍矮一点，给播放器留出更多空间 */
 @media (max-width: 640px) {
   .listen-scroll { max-height: 160px; }
+  .en.listen-scroll { max-height: 220px; }
 }
 /* 打印时展开全文，不截断内容 */
 @media print {

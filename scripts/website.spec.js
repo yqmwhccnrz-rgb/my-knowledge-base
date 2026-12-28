@@ -421,3 +421,92 @@ test('用初学者的提问搜索对应知识点', async ({page}) => {
     await expect(page.locator('.VPLocalSearchBox .result[href*="' + target + '"]').first()).toBeVisible()
   }
 })
+
+test('长录音无分段响应时连续点句、暂停跳转和原文跟随', async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    window.players = []
+    window.Audio = class extends Audio {
+      constructor() { super(); window.players.push(this) }
+    }
+  })
+  const requests = []
+  await page.route('**/listening/**/*.m4a', async route => {
+    requests.push(route.request().url())
+    const response = await route.fetch()
+    await new Promise(resolve => setTimeout(resolve, 250))
+    await route.fulfill({ response, status: 200, headers: { 'accept-ranges': 'none' } })
+  })
+  await page.goto('/listening.html')
+  await page.getByRole('button', { name: '第5章' }).click()
+  await expect(page.locator('.listen-total')).toContainText('225 篇')
+  await page.locator('.listen-head').filter({ hasText: '整套播放' }).first().click()
+  await page.getByText('显示听力原文').click()
+  const box = page.locator('.en.listen-scroll')
+  await expect(box).toHaveCSS('max-height', isMobile ? '220px' : '260px')
+  expect(requests).toHaveLength(0)
+  const target = box.locator('button').filter({ hasText: 'For example, Bill Gates' })
+  await box.locator('button').nth(1).evaluate(el => el.click())
+  await target.evaluate(el => el.click())
+  const at = () => page.evaluate(() => window.players.find(a => !a.paused)?.currentTime)
+  await expect.poll(at).toBeGreaterThanOrEqual(1004.5)
+  expect(await at()).toBeLessThan(1008)
+  await expect(target).toHaveClass(/sentence-active/)
+  await expect.poll(() => target.evaluate(el => {
+    const box = el.parentElement.getBoundingClientRect()
+    const r = el.getBoundingClientRect()
+    return r.top >= box.top && r.top < box.bottom
+  })).toBe(true)
+  await page.getByLabel('暂停').click()
+  await box.locator('button').first().evaluate(el => el.click())
+  await expect.poll(at).toBeGreaterThanOrEqual(56)
+  expect(await at()).toBeLessThan(60)
+  expect(requests).toHaveLength(1)
+})
+
+test('旧整套进度对应到分篇，切换时停止播放', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('listen:time:c5-01', '1004'))
+  await page.goto('/listening.html')
+  await page.getByRole('button', { name: '第5章' }).click()
+  const selected = page.locator('.listen-card.expanded')
+  await expect(selected.locator('.listen-title')).toContainText('讲座一')
+  await expect(selected.locator('.time')).not.toContainText('0:00 /')
+  await selected.getByText('显示题目').click()
+  await expect(selected.locator('.q-body')).toHaveText(/^16\.[\s\S]+19\./)
+  await selected.getByText('显示听力原文').click()
+  await selected.locator('.en .sentence').nth(2).click()
+  await expect(selected.getByLabel('暂停')).toBeVisible()
+  await page.locator('.listen-head').first().click()
+  await expect(selected.getByLabel('播放', { exact: true })).toBeVisible()
+  await expect(page.locator('.listen-player')).toHaveCount(1)
+})
+
+test('原文随播放换句居中，手动翻看后点句恢复跟随', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Audio = class extends Audio {
+      constructor() {
+        super()
+        this.addEventListener('play', () => { window.currentAudio = this })
+      }
+    }
+  })
+  await page.goto('/listening.html')
+  await page.getByText('显示听力原文').click()
+  const box = page.locator('.en.listen-scroll')
+  const lines = box.locator('button')
+  await lines.first().click()
+  await expect(page.getByLabel('暂停')).toBeVisible()
+  const data = await (await page.request.get('/data/listening-0-0.json')).json()
+  const advance = n => page.evaluate(t => { window.currentAudio.currentTime = t }, data[0].segs[n].t0 + 0.1)
+  await advance(6)
+  await expect(lines.nth(6)).toHaveClass(/sentence-active/)
+  await expect.poll(() => box.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+  await box.evaluate(el => {
+    el.dispatchEvent(new WheelEvent('wheel'))
+    el.scrollTo({ top: 0, behavior: 'instant' })
+  })
+  await advance(8)
+  await expect(lines.nth(8)).toHaveClass(/sentence-active/)
+  expect(await box.evaluate(el => el.scrollTop)).toBe(0)
+  await lines.nth(6).evaluate(el => el.click())
+  await expect.poll(() => box.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+})

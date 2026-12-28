@@ -1,19 +1,18 @@
 import { ref, reactive, watch, onBeforeUnmount } from 'vue'
 
-export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
+export function useAudioPlayer(items, { onTime, position } = {}) {
   const playingId = ref(null)
   const isPlaying = ref(false)
   const playbackError = ref(false)
   const states = reactive({})
   const audios = new Map()
+  const loading = ref(false)
+  const sources = new Map()
   let attempt = 0
   const loop = ref(null)
   function playSentence(id, sentence) {
-    const a = audios.get(id)
-    if (!a || !Number.isFinite(a.duration)) return
     const repeat = loop.value?.id === id
-    if (playingId.value !== id || !isPlaying.value) play(id, false)
-    a.currentTime = sentence.t0
+    play(id, false, sentence.t0)
     if (repeat) loop.value = { id, ...sentence }
   }
   function repeatSentence(id, sentence) {
@@ -24,9 +23,16 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     }
   }
 
-  function stopAll() {
+  function stopAll(keepId) {
+    const source = sources.get(playingId.value)
+    if (source && loading.value && !source.url && keepId !== playingId.value) {
+      source.controller.abort()
+      source.controller = new AbortController()
+      source.ready = null
+    }
     loop.value = null
     attempt++
+    loading.value = false
     audios.forEach(a => a.pause())
     playingId.value = null
     isPlaying.value = false
@@ -37,31 +43,36 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     stopAll()
     for (const [id, a] of audios) {
       a.onloadedmetadata = a.ontimeupdate = a.onended = a.onerror = null
+      const source = sources.get(id)
+      source?.controller.abort()
+      if (source?.url) URL.revokeObjectURL(source.url)
       a.removeAttribute('src')
       a.load()
       delete states[id]
     }
+    sources.clear()
     audios.clear()
   }
 
   watch(items, rows => {
     release()
-    for (const { id, audio } of rows) {
+    for (const { id, audio, duration, resume } of rows) {
       const a = new Audio()
       audios.set(id, a)
       states[id] = { time: 0, dur: 0 }
       const key = 'time:' + id
-      let second = position?.read(key)
+      let second = position?.read(key) ?? resume
+      if (duration) {
+        states[id].dur = duration
+        if (second > 0 && second < duration) states[id].time = second
+        sources.set(id, { audio, controller: new AbortController() })
+      }
       a.preload = 'metadata'
       a.onloadedmetadata = () => {
         states[id].dur = a.duration
-        if (second > 0 && second < a.duration) {
-          a.currentTime = second
-          states[id].time = second
-        }
-        onDuration?.(id)
       }
       a.ontimeupdate = () => {
+        if (duration && (a.seeking || loading.value || playingId.value !== id)) return
         if (loop.value?.id === id && a.currentTime >= loop.value.t1 && !a.paused) {
           a.currentTime = loop.value.t0
         }
@@ -82,63 +93,117 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
         if (playingId.value === id) isPlaying.value = false
       }
       a.onerror = () => {
-        if (playingId.value === id) {
+        if (playingId.value === id && !loading.value) {
           stopAll()
           playbackError.value = true
         }
       }
-      a.src = audio
+      if (!duration) a.src = audio
     }
   })
   onBeforeUnmount(release)
 
-  async function play(id, restart) {
-    stopAll()
+  // 只下载当前选中的一篇。Blob 支持本地定位，不依赖服务器是否响应 Range。
+  async function loadSource(source, a) {
+    const { signal } = source.controller
+    const response = await fetch(source.audio, { signal })
+    if (!response.ok) throw new Error('HTTP ' + response.status)
+    const blob = await response.blob()
+    signal.throwIfAborted()
+    source.url = URL.createObjectURL(blob)
+    a.src = source.url
+    await waitForMedia(a, 'loadedmetadata', signal)
+  }
+
+  function waitForMedia(a, event, signal) {
+    return new Promise((resolve, reject) => {
+      function finish(e) {
+        a.removeEventListener(event, finish)
+        a.removeEventListener('error', finish)
+        signal.removeEventListener('abort', finish)
+        if (e.type === event) resolve()
+        else reject(a.error ?? signal.reason)
+      }
+      a.addEventListener(event, finish)
+      a.addEventListener('error', finish)
+      signal.addEventListener('abort', finish)
+    })
+  }
+
+  async function play(id, restart, target = states[id].time) {
+    stopAll(id)
     const token = attempt
     const a = audios.get(id)
+    const source = sources.get(id)
     playingId.value = id
+    loading.value = true
     try {
-      if (a.error) a.load()
-      if (restart) a.currentTime = 0
+      if (source) {
+        source.ready ??= loadSource(source, a)
+        await source.ready
+        if (token !== attempt) return
+        if (target >= a.duration) target = 0
+        if (a.currentTime !== target || a.seeking) {
+          a.currentTime = target
+          if (a.seeking) await waitForMedia(a, 'seeked', source.controller.signal)
+          if (token !== attempt) return
+          if (Math.abs(a.currentTime - target) > 0.15) throw new Error('定位失败')
+        }
+        states[id].time = target
+        position.save('time:' + id, target)
+      } else {
+        if (a.error) a.load()
+        if (restart) a.currentTime = 0
+      }
       await a.play()
-      if (token === attempt) isPlaying.value = !a.paused
+      if (token === attempt) {
+        isPlaying.value = !a.paused
+        onTime?.(id)
+      }
     } catch {
-      if (token === attempt) playbackError.value = true
+      if (token !== attempt) return
+      if (source && (!source.url || a.error)) {
+        if (source.url) URL.revokeObjectURL(source.url)
+        source.url = source.ready = null
+      }
+      playbackError.value = true
+    } finally {
+      if (token === attempt) loading.value = false
     }
   }
 
   function toggle({ id }) {
-    if (playingId.value === id && isPlaying.value) {
+    if (playingId.value === id && loading.value) stopAll()
+    else if (playingId.value === id && isPlaying.value) {
       loop.value = null
       audios.get(id).pause()
       isPlaying.value = false
     } else play(id, false)
   }
 
-  function seek(it, ev) {
-    const a = audios.get(it.id)
-    const dur = a.duration || 0
-    if (!dur) return
+  function move(id, time) {
     loop.value = null
-    const r = ev.currentTarget.getBoundingClientRect()
-    const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))
-    a.currentTime = p * dur
-    states[it.id].time = a.currentTime
+    if (sources.has(id)) {
+      if (playingId.value === id && (isPlaying.value || loading.value)) return play(id, false, time)
+      position.save('time:' + id, time)
+    } else audios.get(id).currentTime = time
+    states[id].time = time
   }
 
-  // 进度条支持键盘：左右方向键 ±5 秒（按住 Shift 为 ±10 秒），Home/End 跳到首尾
-  function onTrackKey(it, ev) {
-    const a = audios.get(it.id)
-    if (!a.duration) return
+  function seek(it, ev) {
+    const r = ev.currentTarget.getBoundingClientRect()
+    const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))
+    if (states[it.id].dur) move(it.id, p * states[it.id].dur)
+  }
+
+  function onTrackKey({ id }, ev) {
+    const { dur, time } = states[id]
+    if (!dur) return
     const step = ev.shiftKey ? 10 : 5
-    if (ev.key === 'ArrowRight') a.currentTime = Math.min(a.duration, a.currentTime + step)
-    else if (ev.key === 'ArrowLeft') a.currentTime = Math.max(0, a.currentTime - step)
-    else if (ev.key === 'Home') a.currentTime = 0
-    else if (ev.key === 'End') a.currentTime = a.duration
-    else return
-    loop.value = null
+    const times = { ArrowRight: Math.min(dur, time + step), ArrowLeft: Math.max(0, time - step), Home: 0, End: dur }
+    if (!Object.hasOwn(times, ev.key)) return
     ev.preventDefault()
-    states[it.id].time = a.currentTime
+    move(id, times[ev.key])
   }
 
   function fmt(s) {
@@ -154,6 +219,6 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     return Math.min(100, (st.time / st.dur) * 100)
   }
 
-  return { loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, replay: it => play(it.id, true),
+  return { stopAll, loading, loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, replay: it => play(it.id, true),
     seek, onTrackKey, fmt, progress }
 }
