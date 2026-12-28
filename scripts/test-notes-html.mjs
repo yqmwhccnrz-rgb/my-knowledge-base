@@ -1,5 +1,6 @@
 // 先 npm run build，再 node scripts/test-notes-html.mjs。仅检查产物，不写入数据。
 import assert from 'node:assert/strict'
+import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
@@ -49,6 +50,26 @@ for (const {path, chapters, sections} of Object.values(links)) {
     linkCount++
   }
 }
+// 核实每个按章练习入口确实能抽到该科该章的题。
+const pools = new Set()
+let linked = 0
+for (const q of JSON.parse(read('public/data/questions.json'))) {
+  const course = links[q.note]
+  const chapter = chapterOf(q)
+  if (course.sections[q.topic] || course.chapters[chapter]) linked++
+  if (chapter !== 'other') pools.add(q.note + '/' + chapter)
+}
+let practiceCount = 0
+for (const { path } of Object.values(links)) {
+  const html = read('.vitepress/dist' + path)
+  for (const [, subject, chapter] of html.matchAll(/subject=([^"&]+)&amp;chapter=(\d+)">练习本章/g)) {
+    assert.ok(pools.has(decodeURIComponent(subject) + '/' + chapter), path + ' 空题池 ' + chapter)
+    practiceCount++
+  }
+}
+assert.ok(practiceCount >= 306, '按章练习入口数量下降')
+assert.ok(linked >= 4612, '笔记定位覆盖下降')
+console.log('已定位题目', linked, '按章练习入口', practiceCount)
 console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')
 
 console.log('折叠解析检查通过：' + solutions + ' 处')

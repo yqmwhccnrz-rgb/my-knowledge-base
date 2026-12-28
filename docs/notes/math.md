@@ -39,6 +39,8 @@ summary: "高等数学 全面详解笔记，将上下册内容按知识逻辑综
 
 ## 第 1 章 函数、极限与连续（★★★）
 
+两个函数都趋近于零，为什么相除的结果可能完全不同？
+
 ### 1.1 函数的基本概念
 
 极限支撑连续、微分和积分。局部变化用导数，整体累积用积分。推广到多元后先确定方向、区域和边界，再选择偏导、重积分或曲线曲面积分。
@@ -236,6 +238,8 @@ $$\ln(n+1)-\ln n=\frac{1}{\xi_{n}},\qquad \xi_{n}\in(n,n+1)$$
 </details>
 
 </div>
+
+**试一试**　给出两个同为零比零、极限却不同的例子，说明比较的是哪一阶。
 
 ---
 
@@ -1340,21 +1344,52 @@ $\int_{2}^\infty \dfrac{dx}{x(\ln x)^{2}}=[- \dfrac{1}{\ln x}]_{2}^\infty= \dfra
 
 ### 演 1 · 极限（七类未定式）· 第 1 章
 
+先看运算结构。下面七类都要结合具体函数判断，不能只凭形式写答案。
+
+**一、分式 $0/0$**
+
+1. 乘除式可先凑出重要极限。$\sin(3x)/(5x)$ 可写成 $\frac35\cdot\frac{\sin(3x)}{3x}$，当 $x\to0$ 时极限为 $3/5=0.6$。
+2. 若低阶项已抵消，展开到首个不为零的项。由 $e^x=1+x+x^2/2+o(x^2)$，得 $(e^x-1-x)/x^2\to1/2$。
+3. 求 $(\tan x-\sin x)/x^3$ 在零点的极限。两项的首项都是 $x$，直接替换会丢掉决定答案的三次项。
+
 $$
 \begin{aligned}
-&(1) \lim_{x \to 0}\frac{\sin(3x)}{5x} \\
-&\text{重要极限} \; \frac{\sin u}{u} \to 1 \; \text{：} \; = \lim \frac{\left(\frac{3}{5}\right) \cdot \sin(3x)}{3x}= \frac{3}{5}= 0.6 \\
-&(2) \lim_{x \to 0}\frac{e^{x}- 1- x}{x^{2}} \; \text{（} \; \text{0/0} \; \text{）} \\
-&\text{泰勒：} \; e^{x}= 1+ x+ \frac{x^{2}}{2}+ o(x^{2}) \Rightarrow \; \text{分子} \; = \frac{x^{2}}{2}+ o(x^{2}) \Rightarrow \; \text{极限} \; = \frac{1}{2} \\
-&(3) \lim_{x \to 0}\frac{\tan x- \sin x}{x^{3}} \; \text{（} \; \text{0/0} \; \text{，加减型不可用等价无穷小直接替换）} \\
-&\text{泰勒：} \; \tan x= x+ \frac{x^{3}}{3}+ o(x^{3}) \; \text{，} \; \sin x= x- \frac{x^{3}}{6}+ o(x^{3}) \\
-&\text{差} \; = \frac{x^{3}}{2} \Rightarrow \; \text{极限} \; = \frac{1}{2} \; \text{（数值验证} \; x=1e- 4 \; \text{得} \; \text{0.50000000} \; \text{）} \\
-&(4) \lim_{n \to \infty}\left(1+ \frac{2}{n}\right)^{n} \; \text{（} \; 1^\infty \; \text{）} \\
-&\text{取对数：} \; n \ln\left(1+\frac{2}{n}\right) \sim n \cdot\left(\frac{2}{n}\right)= 2 \Rightarrow \; \text{极限} \; = e^{2} \approx 7.389056 \\
-&(5) \lim_{x \to \infty}\frac{x+ \sin x}{x} \\
-&= 1+ \frac{\sin x}{x} \to 1 \; \text{；洛必达会得} \; 1+\cos x \; \text{（极限不存在）} \; \Rightarrow \; \text{此处洛必达失效}
+\tan x &= x+x^3/3+o(x^3)\\
+\sin x &= x-x^3/6+o(x^3)
 \end{aligned}
 $$
+
+相减后一次项抵消，三次项的系数为 $1/3+1/6=1/2$。
+
+$$\tan x-\sin x=x^3/2+o(x^3)$$
+
+除以 $x^3$ 得 $1/2+o(1)$，所以极限为 **$1/2$**。取 $x=10^{-4}$ 数值检查，结果约为 0.5。
+
+**二、分式 $\infty/\infty$**
+
+当 $x\to+\infty$，把分子逐项除以 $x$。
+
+$$\frac{x+\sin x}{x}=1+\frac{\sin x}{x}\to1$$
+
+分子分母分别求导会得到 $1+\cos x$，它没有极限，洛必达法则在这里无法给出结论。
+
+**三、差 $\infty-\infty$**
+
+当 $x\to+\infty$，乘以共轭式，把相减改成相除。
+
+$$\sqrt{x^2+x}-x=\frac{1}{\sqrt{1+1/x}+1}\to\frac12$$
+
+**四、积 $0\cdot\infty$**
+
+当 $x\to+\infty$，将 $(1/x)\ln x$ 写成 $\ln x/x$。分子分母都趋于正无穷，用洛必达法则得到 $1/x\to0$。
+
+**五至七、幂 $1^\infty$、$0^0$、$\infty^0$**
+
+底数为正时，令原式为 $y$，先求 $\ln y$ 的极限，再取指数。
+
+- $1^\infty$　令 $y=(1+2/n)^n$。当 $n\to\infty$，$\ln y=n\ln(1+2/n)\to2$，故 $y\to e^2\approx7.389056$。
+- $0^0$　令 $y=x^x$。当 $x\to0^+$，令 $t=1/x$，则 $\ln y=-\ln t/t\to0$，故 $y\to1$。
+- $\infty^0$　令 $y=x^{1/x}$。当 $x\to+\infty$，$\ln y=\ln x/x\to0$，故 $y\to1$。
 
 ### 演 2 · 导数（分段点与隐函数）· 第 2 章
 

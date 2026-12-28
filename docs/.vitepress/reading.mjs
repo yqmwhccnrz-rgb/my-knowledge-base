@@ -11,9 +11,11 @@ function comparison(tokens, start, end) {
     if (token.type === 'th_open' && !token.attrGet('scope')) labels.push(tokens[i + 1].content)
     if (token.type === 'td_open' || token.attrGet('scope') === 'row') cells.push(token)
     if (token.type === 'inline' && token.content.length >= 20) longText = true
-    if (token.type === 'inline' && /[\d$<>|`%％￥]/.test(token.content)) return
+    if (token.type === 'inline' && (/[$<>|`%％￥]/.test(token.content) ||
+        /^[-+.,\d\s]+$/.test(token.content))) return
   }
-  if (labels.length < 3 || labels.length > 5 || labels.some(s => !s || s.length > 24)) return
+  if (labels.length === 2 && cells.length > 16) return
+  if (labels.length < 2 || labels.length > 5 || labels.some(s => !s || s.length > 24)) return
   if (!longText) return
   cells.forEach((cell, i) => {
     const column = i % labels.length
@@ -77,7 +79,7 @@ function spaceIdeas(parts, Token) {
       if (depth === 1 && c === '；') cuts.push({i, end:j + 1, width, nested:true})
     }
   }
-  if (width < 90) return
+  if (width < 78) return
   let start = 0
   const breaks = []
   for (const cut of cuts) {
@@ -115,7 +117,7 @@ function layout({ tokens, Token, md }, course, pools) {
       const title = tokens[i + 1].content
       headings.push({ i, id:token.attrGet('id'), title, num:title.match(/^第\s*(\d+)\s*章/)?.[1] })
     }
-    if (token.type === 'inline' && token.content.length >= 90 &&
+    if (token.type === 'inline' && token.content.length >= 78 &&
         ['paragraph_open','td_open'].includes(tokens[i - 1]?.type)) spaceIdeas(token.children, Token)
   })
   const [toc, first] = headings

@@ -612,6 +612,8 @@ B,420,400,80,340,1.05
 
 ## 第7章 matplotlib 与 seaborn 可视化
 
+一张图和一排图，为什么访问坐标轴的方式不同？
+
 ### 7.1 基本绘图
 
 ```python
@@ -655,7 +657,15 @@ sns.heatmap(df.corr(), annot=True) # 相关性热力图
 sns.pairplot(df)                   # 两两散点图矩阵
 ```
 
-> `plt.subplots()` 返回 `(fig, axes)`，`axes` 是二维数组；`twinx()` 用于在同一张图里画量纲不同的两条曲线。seaborn 基于 matplotlib，能直接用 DataFrame 列名绘图，统计图形更省代码。
+**怎样取出子图？** 默认情况下，第二个返回值的形状随布局变化。
+
+- `plt.subplots()` 返回单个 Figure 和一个 Axes，直接用 `ax.plot(...)`。
+- 一行多列或一列多行返回一维 Axes 数组，用 `axes[i]`。
+- 多行多列返回二维数组，用 `axes[i, j]`。
+
+循环处理不同布局时，可指定 `squeeze=False`，统一使用二维下标。
+
+`twinx()` 可以共用横轴、分别显示两个量纲的纵轴。seaborn 基于 Matplotlib，可直接用 DataFrame 列名绘图。
 
 ---
 
@@ -675,6 +685,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 绘图中文 | `plt.rcParams['font.sans-serif']=['SimHei','Arial Unicode MS']`；`plt.rcParams['axes.unicode_minus']=False` | 解决中文方框与负号显示 |
 
 **易错**：`cut` 默认右闭（第一组可能不含最小值）；`rolling` 的首部 NaN 不是错误；`transform` 返回的是对齐原索引的 Series，不能直接赋值汇总表；`resample` 前必须把日期设为索引或使用 `on=` 参数。
+
+**试一试**　分别给单图、一行两图、两行两图写出访问第一个 Axes 的方法。
 
 ## 第8章 易错点汇总
 
@@ -734,6 +746,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 ## 附录 Python 语言基础速查
 
 ### A.1 类型、运算符与字符串
+
+**小数比较。** 用常见的二进制浮点数计算，`0.1 + 0.2 == 0.3` 返回 `False`。需要判断近似相等时，可用 `math.isclose(0.1 + 0.2, 0.3)`。比较接近零的量时，还要按数据精度设定绝对容差。
 
 - 数值 `int` / `float` / `complex`：`7/2 → 3.5`（真除）、`7//2 → 3`（整除）、`7%2 → 1`（取余）、`2**10`（幂）
 - `==` 比较值，`is` 比较是否同一对象；判值一律用 `==`（CPython 常见实现缓存 -5~256，`is` 可能「碰巧」为真）

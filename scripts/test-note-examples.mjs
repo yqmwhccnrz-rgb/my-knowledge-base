@@ -123,3 +123,14 @@ for (const note of ['Matlab', 'Interest']) {
   assert.ok(counts.every(n => n > 0 && n < items.length / 2), note + ' 单选答案分布异常')
 }
 console.log('笔记例题复算、单题条件、数据结构章节及答案分布检查通过')
+
+// 独立复算笔记中的例子，保留精度至最后一步。
+const discounted = [100,120,140].reduceRight((pv, cash) => (pv + cash) / 1.1, 0)
+assert.ok(read('notes/finmgr.md').includes('**' + discounted.toFixed(2) + ' 万元**'))
+assert.ok(read('notes/interest.md').includes((110 / 1.1 + 110 / 1.1 ** 2).toFixed(2)))
+assert.ok(read('notes/securities.md').includes(((105 / 98 - 1) * 100).toFixed(2)))
+assert.ok(read('notes/coa.md').includes((1.5 + 1.35 * .08 * (10 + .25 * 120)).toFixed(2)))
+const traversal = read('notes/datastructure.md')
+assert.ok(traversal.includes('邻接表共记录 ' + 2 * (100 - 1) + ' 个邻接项'))
+assert.ok(read('notes/math.md').includes(String.raw`\tan x-\sin x=x^3/2+o(x^3)`))
+console.log('折现、年金、债券、缓存、图遍历与泰勒余项检查通过')

@@ -851,7 +851,7 @@ JVM **没有泛型**——编译后泛型信息被"擦除"：
 - 限定类型被替换为第一个 bound（无 bound 则为 `Object`）；
 - 必要时编译器自动插入强制转换与**桥方法**以保持多态。
 
-::: danger 泛型局限性（必考易错）
+::: danger 泛型局限性
 1. **不能用基本类型实例化类型参数**：`List<int>` 非法，须 `List<Integer>`。
 2. 运行时类型查询只适用于**原始类型**：`if (a instanceof List)` 可以，`instanceof List<String>` 不行。
 3. 不能 `new T()`、不能 `new T[]`（类型擦除后未知）。
@@ -1167,7 +1167,11 @@ frame.add(new JScrollPane(list));                  // 放进滚动面板才自�
 
 ## 第 12 章 并发
 
+为什么直接调用 run 和调用 start 可能在不同线程里执行？
+
 ### 12.1 线程与状态（★★★）
+
+**调用方法和启动线程有什么区别？** 对普通平台线程 `Thread t = new Thread(task);`，直接调用 `t.run()` 会在调用者线程中执行任务。调用 `t.start()` 才会调度新线程执行任务。同一个线程对象只能启动一次，结束后也不能重新启动。见 [Java 21 Thread](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html)。
 并发允许多个任务交替推进，多核环境中也可并行执行。
 
 start 后进入 RUNNABLE，竞争内置监视器失败进入 BLOCKED，无限等待和限时等待分别为 WAITING、TIMED_WAITING。被通知的等待线程还需重新获得监视器，执行结束进入 TERMINATED。
@@ -1496,6 +1500,8 @@ CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异
 - `thenCompose` 与 `thenApply` 混用是高频错误：若回调返回 `CompletableFuture<T>` 却用 `thenApply`，会得到 `CompletableFuture<CompletableFuture<T>>` 嵌套，语义错误。
 - `get()` / `join()` 仍会阻塞；需要纯异步就一路编排下去，最后再统一 `allOf().join()`。
 :::
+
+**试一试**　区分调用方法和启动线程，再说明共享变量需要怎样保护。
 
 ---
 

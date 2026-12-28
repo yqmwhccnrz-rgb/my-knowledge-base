@@ -1,6 +1,6 @@
 import { gradeQuestion } from './quiz-grade.js'
 
-// 财管原题仅标注考点，按现有财管笔记的 20 章归类；其他科目保留原题章节编号。
+// 财管原题仅标注考点，按现有财管笔记的 20 章归类；有章节编号的考点沿用原编号。
 const fcmGroups = [
   ['财务管理概述'], ['财务比率分析', '财务预测'], ['货币时间价值', '风险与报酬', '债券股票估值'],
   ['资本成本'], ['项目评价方法', '现金流量估计', '敏感分析'],
@@ -14,8 +14,71 @@ const fcmGroups = [
   ['经济增加值', '平衡计分卡', '绩效棱柱', '标杆管理']
 ]
 const fcmChapter = new Map(fcmGroups.flatMap((topics, i) => topics.map(t => [t, String(i + 1)])))
+// 仅收录能明确定位到一章的非编号考点，跨章题保留原有科目入口。
+const topicGroups = {
+  Macro: {
+    2: '国民收入核算|计算题·GDP 换算',
+    3: '收入-支出模型|计算题·均衡收入|计算题·乘数|简答题·乘数|乘数理论',
+    4: 'IS-LM 模型|计算题·货币乘数', 5: 'AD-AS 模型|简答题·AD-AS',
+    6: '失业与通货膨胀|失业', 7: '经济增长|简答题·经济增长',
+    8: '简答题·经济周期', 9: '宏观经济政策', 10: '开放经济|简答题·开放经济'
+  },
+  Finance: {
+    1: '货币与货币制度|货币与信用', 2: '信用', 3: '利息与利息率',
+    4: '金融市场|股票及衍生品定价|汇率与汇率制度', 5: '金融机构',
+    6: '商业银行', 7: '中央银行制度|中央银行', 8: '货币需求', 9: '货币供给', 11: '货币政策运行|货币政策'
+  },
+  C: {
+    1: '输入输出|注释|换行符', 2: '存储规则|整数浮点运算|逻辑类型|运算符|类型转换|逗号运算|sizeof|字符类型',
+    3: '综合算法|流程控制|switch|循环|嵌套循环|随机数|循环应用', 4: '函数', 5: '数组', 6: '指针|内存',
+    7: '字符串', 8: '枚举', 9: '结构体', 10: '预处理'
+  },
+  Python: {
+    1: '数据分析流程|ndarray 基础|数据类型|ndarray 属性',
+    2: '索引|数组创建|索引切片|视图与拷贝|广播|数组运算',
+    3: '数组函数|数学函数|统计函数|排序去重|拼接变形',
+    4: 'Series', 5: 'DataFrame|loc',
+    6: '数据读取|表合并|缺失值|数据透视|重复值|时间序列|分组聚合',
+    7: '可视化', 8: '易错点', 9: '速查'
+  },
+  Matlab: {
+    1: '命令行操作|搜索路径|数据输出格式|MATLAB 概貌',
+    2: '预定义变量|变量管理|矩阵元素引用|冒号表达式|算术运算|点运算|数学函数|关系运算|逻辑运算|结构数据与单元数据|补充·隐式扩展|补充·string 类型',
+    3: '补充·随机数|矩阵求逆与伪逆|特征值', 4: 'M文件|选择结构|循环结构|函数参数可调性|特殊形式函数|全局变量',
+    5: '图形辅助操作|补充·现代绘图', 6: '补充·数据聚合', 7: '离散傅里叶变换',
+    8: '非线性方程求解|最优化问题求解|常微分方程|补充·优化选项',
+    10: '图形对象句柄|修正·句柄类型|图形对象属性|低层绘图操作',
+    11: '对话框设计|修正·GUI 工具|修正·菜单属性|菜单设计', 12: 'Simulink 基础|仿真参数|仿真模型|子系统与S函数',
+    13: '数据接口|MAT文件|与其他语言接口|修正·Office 集成', 14: '控制系统分析|分形曲线|工程结构分析|综合应用'
+  },
+  Java: { 9: '编程大题 集合', 12: '编程大题 并发|编程大题 线程池', 13: '编程大题 Stream' },
+  ML: { 1: '期末速记 · 三接口', 2: '期末速记 · 复杂度方向', 7: '期末速记 · 文本主线' },
+  MLTheory: {
+    1: '深挖 偏差方差', 2: '深挖 统计优化', 6: '深挖 核与SVM', 7: '深挖 集成学习',
+    9: '深挖 深度学习', 10: '深挖 无监督', 11: '深挖 强化学习', 12: '深挖 生成模型'
+  }
+}
+const byTopic = new Map()
+for (const [note, chapters] of Object.entries(topicGroups)) {
+  for (const [num, topics] of Object.entries(chapters)) {
+    for (const topic of topics.split('|')) byTopic.set(note + '/' + topic, num)
+  }
+}
+// 同名的代码题和综合题按题干单独核对。
+const questionChapters = {
+  mlq062: 6,
+  cd1: 2, cd2: 2, cd3: 3, cd4: 2, cd5: 1, cd6: 3,
+  pg1: 3, pg2: 5, pg3: 3, pg4: 3, pg5: 5,
+  ml25: 2, ml63: 5, ml64: 5, ml82: 7,
+  mlc1: 2, mlc2: 2, mlc3: 2, mlc4: 6, mlc5: 6, mlc6: 7, mlc7: 2, mlc8: 3,
+  mlp1: 4, mlp2: 5, mlp3: 6, mlp4: 6, mlp5: 6,
+  macx13: 2, macx14: 4, macx15: 4, macx16: 4,
+  econ95: 5, econ96: 1, java184: 12, java189: 4, java190: 9
+}
 export function chapterOf(q) {
-  return q.topic?.match(/^第\s*(\d+)\s*章/)?.[1] || (q.note === 'FCM' ? fcmChapter.get(q.topic) : null) || 'other'
+  if (Object.hasOwn(questionChapters, q.id)) return String(questionChapters[q.id])
+  if (q.note === 'Java' && /^补[1-8] /.test(q.topic)) return '13'
+  return byTopic.get(q.note + '/' + q.topic) || q.topic?.match(/^第\s*(\d+)\s*章/)?.[1] || (q.note === 'FCM' ? fcmChapter.get(q.topic) : null) || 'other'
 }
 export function cpaBank(questions, subjects) {
   const keys = new Set(subjects.filter(s => s.enabled && s.group === 'cpa').map(s => s.questionKey))

@@ -652,6 +652,8 @@ WHERE 只保留 TRUE 的行，FALSE 与 UNKNOWN 都被丢弃
 
 ## 第 7 章 视图和索引
 
+为什么建立索引后，查询计划仍可能选择全表扫描？
+
 ### 7.1 视图（★★★）
 
 **视图**是由一个或多个基本表（或其它视图）通过 `SELECT` 定义的**虚拟表**：数据库中只保存视图的**定义**（数据字典中），不保存其数据；查询视图时动态执行底层 SELECT（称为「视图消解」）。
@@ -750,7 +752,7 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 | `possible_keys` / `key` | 可能用到 / 实际用到的索引；`key=NULL` 说明没用索引 |
 | `key_len` | 实际用到的索引字节数，可判断联合索引用了几列（越接近定义长度用得越充分） |
 | `rows` | 预估要扫描的行数，**越小越好** |
-| `Extra` | `Using index`=覆盖索引（好）；`Using where`=回表后过滤；`Using filesort`=额外排序、`Using temporary`=用临时表（都需警惕） |
+| `Extra` | `Using index` 表示覆盖索引。`Using where` 表示按条件筛行，单凭它不能判断是否回表。`Using filesort` 表示额外排序，`Using temporary` 表示使用临时表 |
 
 **慢 SQL 调优五步法**：
 1. **定位**：开慢查询日志 `slow_query_log=ON`、`long_query_time=1`，用 `mysqldumpslow` / pt-query-digest 找出高频慢 SQL。
@@ -763,6 +765,8 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 `EXPLAIN` 的 `rows` 是**预估值**，受统计信息影响，不等于真实扫描行数；`Using filesort` 不一定真的写磁盘（可能在内存排序），但都意味着额外排序开销。优化要看整体 I/O，不是消除所有 `Extra` 提示。
 :::
 :::
+
+**试一试**　对照候选索引、实际索引与预计行数，说明判断依据。
 
 ---
 
