@@ -7,8 +7,25 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
   const states = reactive({})
   const audios = new Map()
   let attempt = 0
+  const loop = ref(null)
+  function playSentence(id, sentence) {
+    const a = audios.get(id)
+    if (!a || !Number.isFinite(a.duration)) return
+    const repeat = loop.value?.id === id
+    if (playingId.value !== id || !isPlaying.value) play(id, false)
+    a.currentTime = sentence.t0
+    if (repeat) loop.value = { id, ...sentence }
+  }
+  function repeatSentence(id, sentence) {
+    if (loop.value?.id === id) loop.value = null
+    else if (sentence) {
+      playSentence(id, sentence)
+      loop.value = { id, ...sentence }
+    }
+  }
 
   function stopAll() {
+    loop.value = null
     attempt++
     audios.forEach(a => a.pause())
     playingId.value = null
@@ -45,6 +62,9 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
         onDuration?.(id)
       }
       a.ontimeupdate = () => {
+        if (loop.value?.id === id && a.currentTime >= loop.value.t1 && !a.paused) {
+          a.currentTime = loop.value.t0
+        }
         states[id].time = a.currentTime
         if (position && second !== Math.floor(a.currentTime)) {
           second = Math.floor(a.currentTime)
@@ -53,6 +73,10 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
         onTime?.(id)
       }
       a.onended = () => {
+        if (loop.value?.id === id) {
+          playSentence(id, loop.value)
+          return
+        }
         second = 0
         position?.save(key, 0)
         if (playingId.value === id) isPlaying.value = false
@@ -85,6 +109,7 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
 
   function toggle({ id }) {
     if (playingId.value === id && isPlaying.value) {
+      loop.value = null
       audios.get(id).pause()
       isPlaying.value = false
     } else play(id, false)
@@ -94,6 +119,7 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     const a = audios.get(it.id)
     const dur = a.duration || 0
     if (!dur) return
+    loop.value = null
     const r = ev.currentTarget.getBoundingClientRect()
     const p = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width))
     a.currentTime = p * dur
@@ -110,6 +136,7 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     else if (ev.key === 'Home') a.currentTime = 0
     else if (ev.key === 'End') a.currentTime = a.duration
     else return
+    loop.value = null
     ev.preventDefault()
     states[it.id].time = a.currentTime
   }
@@ -127,6 +154,6 @@ export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
     return Math.min(100, (st.time / st.dur) * 100)
   }
 
-  return { playingId, isPlaying, playbackError, states, toggle, replay: it => play(it.id, true),
+  return { loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, replay: it => play(it.id, true),
     seek, onTrackKey, fmt, progress }
 }

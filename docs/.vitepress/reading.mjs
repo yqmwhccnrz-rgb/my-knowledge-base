@@ -144,7 +144,7 @@ function layout({ tokens, Token, md }, course, pools) {
     const practice = pools.has(course.questionKey + '/' + h.num)
       ? `<a href="/${route}.html?subject=${encodeURIComponent(course.questionKey)}&amp;chapter=${h.num}">练习本章</a>` : ''
     const onward = next?.num ? `<a href="${link(next)}">下一章 · ${escape(next.title.replace(/^第\s*\d+\s*章\s*/, ''))}</a>` : ''
-    tokens.splice(next?.i ?? tokens.length, 0, block(`<footer class="kb-end">${practice}${onward}</footer>`))
+    tokens.splice(next?.i ?? tokens.length, 0, block(`<footer class="kb-end">${practice}<button type="button" data-print-chapter="${escape(h.id)}">打印本章</button>${onward}</footer>`))
   }
   const [, summary] = descriptions[course.notePath.split('/').pop().slice(0, -5)]
   const tableEnd = tokens.findIndex((t, i) => i > toc.i && t.type === 'table_close') + 1

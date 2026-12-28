@@ -23,6 +23,8 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
     assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /★|重要度/, name + ' 可见星级')
     const chapters = body.split('<h2 id=').filter(part => /^"[^"]+"[^>]*>第\s*\d+\s*章/.test(part))
     assert.equal(chapters.length, src.match(/^## 第\s*\d+\s*章/gm).length, name + ' 编号章节')
+    assert.equal(body.match(/data-print-chapter=/g)?.length, chapters.length, name + ' 章节打印入口')
+    assert.doesNotMatch(body.replace(/<pre[^>]*>[\s\S]*?<\/pre>|<code[^>]*>[\s\S]*?<\/code>/g, ''), /\*\*[^*<>]+\*\*/, name + ' 残留加粗标记')
     for (const chapter of chapters) {
       const label = name + '#' + chapter.split('"')[1]
       const parts = chapter.split('<strong>试一试</strong>')

@@ -89,6 +89,10 @@ summary: "宏观经济学 11 章精读笔记：以马工程版知识框架为主
 
 ### 2.1 GDP 的定义与内涵
 
+农户把小麦卖给面包店，卖价 3 元。面包店做成面包以 8 元卖给消费者。假设没有其他中间投入且都在本期境内生产，最终产品计 8 元，按增加值算也是 $3+(8-3)=8$ 元。把两次售价相加会重复计算小麦。
+
+<figure class="note-figure"><svg viewBox="0 0 360 83" role="img" aria-label="最终产品价值等于两阶段增加值之和"><rect x="7" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="57" y="36" fill="currentColor" text-anchor="middle">农户</text><text x="57" y="57" fill="currentColor" text-anchor="middle">增加 3 元</text><path d="M108 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="130" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="180" y="36" fill="currentColor" text-anchor="middle">面包店</text><text x="180" y="57" fill="currentColor" text-anchor="middle">增加 5 元</text><path d="M231 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="253" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="303" y="36" fill="currentColor" text-anchor="middle">最终产品</text><text x="303" y="57" fill="currentColor" text-anchor="middle">价值 8 元</text></svg></figure>
+
 **国内生产总值（GDP）**：一定时期内（通常一年）一国国境范围内所生产的全部**最终产品和服务**的市场价值总和。
 
 | 关键词 | 含义 |

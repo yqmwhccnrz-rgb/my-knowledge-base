@@ -951,6 +951,10 @@ $$
 
 ### 6.3 页面置换算法（★★★）
 
+两个空页框依次访问 A、B、A、C。第三次访问命中 A。调入 C 时，先进先出（FIFO）淘汰最早进入的 A，最近最少使用（LRU）淘汰更久没被访问的 B。
+
+<figure class="note-figure"><svg viewBox="0 0 360 83" role="img" aria-label="两个页框，先访问 A、B、A，再访问 C"><rect x="7" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="57" y="36" fill="currentColor" text-anchor="middle">访问 A、B</text><text x="57" y="57" fill="currentColor" text-anchor="middle">装入 A、B</text><path d="M108 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="130" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="180" y="36" fill="currentColor" text-anchor="middle">再访问 A</text><text x="180" y="57" fill="currentColor" text-anchor="middle">命中 A</text><path d="M231 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="253" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="303" y="36" fill="currentColor" text-anchor="middle">访问 C 后</text><text x="303" y="57" fill="currentColor" text-anchor="middle">LRU 留 A、C</text></svg></figure>
+
 | 算法 | 依据 | 是否可实现 | 特点 |
 | --- | --- | --- | --- |
 | OPT（最佳） | 淘汰**未来最长时间不再访问**的页 | 否（需预知未来） | 缺页率理论下界，作为评价基准 |

@@ -26,6 +26,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   }
   currentItems.value = []
   paraCache.clear()
+  zhCache.clear()
   currentItems.value = await readData(currentPart.value.fileName)
 })
 
@@ -49,7 +50,7 @@ watch([activeChapter, activePart], () => {
   reloadData()
 })
 
-const { playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
+const { loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
   useAudioPlayer(currentItems, {
     position: { read, save },
     onDuration: id => paraCache.delete(id),
@@ -72,6 +73,7 @@ function toggleQ(id) {
 }
 
 function toggleEn(id) {
+  if (loop.value?.id === id) loop.value = null
   enOpen[id] = !enOpen[id]
 }
 
@@ -133,18 +135,18 @@ function paragraphsOf(id) {
 // 当前播放时间对应哪一句：取第一个结束时间不早于 t 的句子。
 // 首句开始前、句间停顿、末句结束后也都能命中，保证全程都有高亮提示，
 // 而不是只在严格落在 [t0,t1] 内时才亮（第5章首句 56s 之前会整段不亮）。
+// 同一播放进度只定位一次，避免每句话都重新展开和扫描整篇原文。
+const playingSentences = computed(() =>
+  playingId.value ? paragraphsOf(playingId.value).flat() : [])
+const active = computed(() => {
+  const id = playingId.value
+  if (!id || !states[id]) return null
+  const sentences = playingSentences.value
+  const sentence = sentences.find(s => states[id].time <= s.t1) ?? sentences.at(-1)
+  return sentence && { id, sentence, count: sentences.length }
+})
 function activeGi(id) {
-  if (id !== playingId.value) return -1
-  const st = states[id]
-  if (!st) return -1
-  const flat = paragraphsOf(id).flat()
-  if (!flat.length) return -1
-  let last = 0
-  for (const s of flat) {
-    if (st.time <= s.t1) return s.gi
-    last = s.gi
-  }
-  return last
+  return active.value?.id === id ? active.value.sentence.gi : -1
 }
 
 function sentenceCls(id, s) {
@@ -178,7 +180,7 @@ function zhLinesOf(id) {
 function zhCls(id, s) {
   const a = activeGi(id)
   if (a < 0) return ''
-  const enCount = paragraphsOf(id).reduce((n, p) => n + p.length, 0)
+  const enCount = active.value.count
   const zhCount = zhLinesOf(id).length
   if (!enCount || !zhCount) return ''
   const zi = Math.min(zhCount - 1, Math.floor((a * zhCount) / enCount))
@@ -251,7 +253,7 @@ function refreshAllHints() {
     if (el && el.offsetParent !== null) updateScrollHint(el)
   })
 }
-watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { deep: true })
+watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
 
 </script>
 
@@ -344,6 +346,10 @@ watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { 
             <button v-if="it.q" class="zh-btn" type="button" @click="toggleQ(it.id)">
               {{ isQOpen(it.id) ? '隐藏题目' : '显示题目' }}
             </button>
+            <button v-if="enOpen[it.id] && active?.id === it.id && isPlaying" class="zh-btn" type="button"
+              :aria-pressed="loop?.id === it.id" @click="repeatSentence(it.id, active.sentence)">
+              {{ loop?.id === it.id ? '停止循环' : '单句循环' }}
+            </button>
             <button class="zh-btn" type="button" @click="toggleZh(it.id)">
               {{ zhOpen[it.id] ? '隐藏中文翻译' : '显示中文翻译' }}
             </button>
@@ -365,12 +371,12 @@ watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { 
           <p v-if="enOpen[it.id]" class="en listen-scroll" :ref="el => setTextBox(it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual(it.id)" @touchmove="markManual(it.id)">
             <template v-if="paragraphsOf(it.id).length">
               <template v-for="(para, pi) in paragraphsOf(it.id)" :key="'p' + pi">
-                <span
+                <button type="button" @click="playSentence(it.id, s)" :disabled="!states[it.id]?.dur"
                   v-for="(s, si) in para"
                   :key="si"
                   class="sentence"
                   :class="sentenceCls(it.id, s)"
-                  >{{ s.text }}</span
+                  >{{ s.text }}</button
                 ><br v-if="pi < paragraphsOf(it.id).length - 1" />
               </template>
             </template>
@@ -581,10 +587,12 @@ watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { 
   border-radius: 6px;
 }
 .en .sentence {
+  display:inline;text-align:left;font:inherit;color:inherit;
   transition: color 0.18s ease, background-color 0.18s ease;
   border-radius: 3px;
   padding: 0 1px;
 }
+.en .sentence:hover,.en .sentence:focus-visible {text-decoration:underline}
 .en .sentence-done {
   color: var(--vp-c-text-3);
 }

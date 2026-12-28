@@ -225,6 +225,10 @@ $\text{名义利率}\ r=\text{真实无风险利率}+\text{通胀溢价}+\text{�
 
 ### 3.2 货币时间价值（★★★）
 
+钱的时间价值可以这样理解。年利率为 5% 时，今天的 100 元和一年后的 105 元等值。往未来算乘以 1.05，往今天算除以 1.05。跨多期时用[复利](interest.md#_1-2-单利与复利-★★★-辨析高频)逐期换算。
+
+<figure class="note-figure"><svg viewBox="0 0 360 83" role="img" aria-label="年利率百分之五时的等值金额"><rect x="7" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="57" y="36" fill="currentColor" text-anchor="middle">今天</text><text x="57" y="57" fill="currentColor" text-anchor="middle">100 元</text><path d="M108 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="130" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="180" y="36" fill="currentColor" text-anchor="middle">一年后</text><text x="180" y="57" fill="currentColor" text-anchor="middle">105 元</text><path d="M231 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="253" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="303" y="36" fill="currentColor" text-anchor="middle">两年后</text><text x="303" y="57" fill="currentColor" text-anchor="middle">110.25 元</text></svg></figure>
+
 | 项目 | 公式（利率 $i$，期数 $n$） |
 | --- | --- |
 | 复利终值 | $F=P(1+i)^{n}$ |

@@ -2,7 +2,7 @@
 import { useProgress } from './studyProgress.js'
 import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { computed, watch, onMounted, ref, shallowRef } from 'vue'
+import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
 import { chapterOf, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
@@ -146,6 +146,11 @@ function move(offset) {
   const next = session.value.index + offset
   if (next < 0 || next >= session.value.ids.length) return
   session.value.index = next
+  nextTick(() => {
+    const panel = document.querySelector('.cpa-practice .question')
+    panel.focus({ preventScroll: true })
+    panel.scrollIntoView({ block: 'start' })
+  })
 }
 function favorite() {
   const id = question.value.id
@@ -214,7 +219,7 @@ const explanation = computed(() => mathText(question.value.explanation))
         </div>
       </div>
       <template v-if="question">
-        <div class="panel question" :key="question.id">
+        <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
           <div class="meta">
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
             <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
@@ -259,6 +264,7 @@ const explanation = computed(() => mathText(question.value.explanation))
 </template>
 
 <style scoped>
+.question {scroll-margin-top:calc(var(--vp-nav-height) + 48px)}
 .cpa-practice { margin-top: 4px; width: 100%; max-width: 1040px; color: var(--vp-c-text-1); }
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
 .summary { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }

@@ -87,7 +87,10 @@ function toggle() {
     if (!collapsed.value) reveal()
   })
 }
+let manualUntil = 0
+function manualScroll() { manualUntil = performance.now() + 4000 }
 function reveal() {
+  if (performance.now() < manualUntil && !showingTree.value) return
   const pane = nav.value?.closest('dialog,.aside')
   const link = nav.value?.querySelector('[aria-current="location"]')
   if (!pane || !link || !pane.clientHeight) return
@@ -127,7 +130,9 @@ function measure() {
   timer = setTimeout(flush, 250)
 }
 function flush() {
-  if (last) saveReading(last)
+  if (!last) return
+  saveReading(last)
+  last = null
 }
 function schedule() {
   if (focus.value && !showingTree.value) {
@@ -227,7 +232,7 @@ onBeforeUnmount(() => {
     <dialog ref="dialog" class="kb-chapters" aria-label="章节目录" @close="showingTree=false" @click.self="dialog.close()"></dialog>
   </Teleport>
   <Teleport v-if="dialog" :disabled="!showingTree" :to="dialog">
-    <nav ref="nav" class="kb-tree" aria-label="章节目录" @click="showingTree && $event.target.closest('a') && dialog.close()">
+    <nav ref="nav" @wheel.passive="manualScroll" @touchmove.passive="manualScroll" class="kb-tree" aria-label="章节目录" @click="showingTree && $event.target.closest('a') && dialog.close()">
       <div class="tree-head">
         <span>章节目录</span>
         <button v-if="showingTree" @click="dialog.close()">关闭</button>

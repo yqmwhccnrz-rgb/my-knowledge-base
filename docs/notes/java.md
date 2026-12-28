@@ -238,6 +238,8 @@ int days = switch (month) {
 - **块作用域**：内层块不能重复声明外层块已有的同名变量（与 C++ 不同）。
 
 ### 3.7 大数与数组（★★）
+
+令 `int[] a = {1, 2}; int[] b = a;`，再执行 `b[0] = 9;`，此时 `a[0]` 也是 9。两个变量指向同一个数组。对于这个一维整数数组，可用 `a.clone()` 得到独立副本。
 - `BigInteger` / `BigDecimal`：任意精度，加减用 `.add/.multiply` 而非 `+/*`。
 - 数组：声明 `int[] a = new int[10];`，长度 `a.length`；`Arrays.toString(a)` 打印；多维数组本质是"数组的数组"。
 ```java

@@ -445,14 +445,15 @@
 .kb-resume {display:block;text-align:left;color:var(--vp-c-brand-1);padding-block:8px}
 .kb-progress {position:fixed;inset:0 0 auto;height:2px;pointer-events:none;background:var(--vp-c-brand-1);transform:scaleX(0);transform-origin:left;z-index:100}
 .vp-doc .kb-end {display:flex;flex-wrap:wrap;gap:0 24px;margin-top:24px;font-size:15px;color:var(--vp-c-text-2)}
-.vp-doc .kb-end a {padding-block:10px}
+.vp-doc .kb-end :is(a,button) {padding-block:10px}
+.vp-doc .kb-end button {color:var(--kb-ink)}
 @media (prefers-reduced-motion:no-preference) {
-  .kb-resume,.kb-index summary,.kb-end a {transition:color .15s,transform .15s;transform-origin:left}
-  .kb-resume:active,.kb-index summary:active,.kb-end a:active {transform:scale(.98)}
+  .kb-resume,.kb-index summary,.kb-end :is(a,button) {transition:color .15s,transform .15s;transform-origin:left}
+  .kb-resume:active,.kb-index summary:active,.kb-end :is(a,button):active {transform:scale(.98)}
   .kb-index[open]>:not(summary),.kb-resume {animation:kb-read-in .18s ease-out}
 }
 @media print {
-  .kb-resume,.kb-progress,.kb-end {display:none!important}
+  .kb-resume,.kb-progress,.kb-end,.kb-print-omit {display:none!important}
 }
 @media screen {
   .Layout .VPDoc.has-aside .vp-doc :is(h2,h3) {text-wrap:balance}
@@ -471,4 +472,21 @@
   .VPDoc.has-aside .vp-doc .katex-display {font-size:1em}
   .VPDoc.has-aside .vp-doc .katex-display > .katex {font-size:1em}
   .VPDoc.has-aside .vp-doc table:has([data-column]) tr {break-inside:avoid}
+}
+
+@media screen and (prefers-reduced-motion:no-preference) {
+  .VPDoc.has-aside .vp-doc :is(h2,h3,h4):target {animation:kb-found 1.6s ease-out}
+  @keyframes kb-found {from {background:var(--kb-tint)} to {background:transparent}}
+}
+@media screen and (min-width:960px) {
+  .VPDoc.has-aside .vp-doc table:has(tbody > tr:nth-child(9)) thead th {
+    position:sticky;top:var(--vp-nav-height);z-index:1;background:var(--vp-c-bg-soft);
+  }
+}
+.vp-doc .note-figure {
+  max-width:440px;margin:1.2em auto;break-inside:avoid;font-size:15px;
+}
+.vp-doc .note-figure svg {display:block;width:100%;height:auto}
+@media print {
+  .vp-doc .note-figure {max-width:94mm;margin:6pt auto}
 }

@@ -159,9 +159,13 @@ Status ListDelete(SqList &L, int i) {
 </div>
 
 ### 2.3 链式存储——单链表（★★★）
+
+要在 A 和 B 之间插入 X，先让 X 指向 B，再让 A 指向 X。若先改 A 的指针，又没有保存 B 的地址，后半段链表就找不到了。
 结点 ＝ 数据域 ＋ 指针域。引入**头结点**（位于首元结点之前，其指针指向首元）可统一空表与非空表的处理。
 - **头指针**始终指向链表第一个结点（有头结点时即指向头结点）；**首元结点**是第一个数据结点。
 - 按值查找 $O(n)$；插入／删除**只需修改指针、不移动元素**，但需先定位前驱 $O(n)$。
+
+<figure class="note-figure"><svg viewBox="0 0 360 106" role="img" aria-label="链表插入分两步，先让 X 指向 B，再改 A 的后继"><path d="M57 51V18H303V51" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><text x="180" y="14" fill="currentColor" text-anchor="middle">原连接</text><text x="57" y="70" fill="currentColor" text-anchor="middle">A</text><text x="180" y="70" fill="currentColor" text-anchor="middle">X</text><text x="303" y="70" fill="currentColor" text-anchor="middle">B</text><path d="M72 65h90l-7 -6m7 6l-7 6 M195 65h90l-7 -6m7 6l-7 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><text x="117" y="93" fill="currentColor" text-anchor="middle">② 改 A 的后继</text><text x="240" y="93" fill="currentColor" text-anchor="middle">① 保存后继</text></svg></figure>
 
 关键算法（单链表取/查/插/删/建表）：
 ```c

@@ -335,6 +335,8 @@ NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依
 
 ### 3.4 排序、去重、拼接与变形
 
+Python 去重先看是否要保留顺序。对 `[3, 1, 3]`，`np.unique` 默认返回排好序的 `[1, 3]`。要保留首次出现的顺序，可对可哈希元素使用 `list(dict.fromkeys([3, 1, 3]))`，得到 `[3, 1]`。
+
 - 排序：`np.sort(arr)` 返回新数组，**不改原数组**；`arr.sort()` **原地**修改原数组；`np.argsort(arr)` 返回排序后的下标。
 - 去重：`np.unique(arr)`。
 - 拼接：`np.concatenate([a, b])`；分割：`np.split(arr, 份数或位置)`。

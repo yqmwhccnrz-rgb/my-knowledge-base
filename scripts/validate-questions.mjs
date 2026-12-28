@@ -56,6 +56,8 @@ for (const [i, q] of questions.entries()) {
     if (!Array.isArray(q.options) || q.options.length < 2) err(`${at}: options 非法`)
     else if (q.options.some((o) => !nonEmpty(o))) warn(`${at}: 存在空选项（疑似历史数据把字符串逐字符拆成数组，需人工修复）`)
     else if (q.options.length > 8) warn(`${at}: 选项数 ${q.options.length} 异常偏多，疑似数据结构错误`)
+    if (Array.isArray(q.options) && q.options.every(o => typeof o === 'string') &&
+        new Set(q.options.map(o => o.trim())).size !== q.options.length) err(at + ' 选项重复')
     if (t === 'multi') {
       if (!Array.isArray(q.answer) || q.answer.length === 0) err(`${at}: multi 答案须为非空索引数组`)
       else if (q.answer.some((a) => !Number.isInteger(a) || a < 0 || a >= q.options.length)) err(`${at}: multi 答案索引越界`)
@@ -65,7 +67,7 @@ for (const [i, q] of questions.entries()) {
     }
   }
   if (t === 'program' && (!Array.isArray(q.blanks) || q.blanks.length === 0)) err(`${at}: program 缺 blanks`)
-  if (!nonEmpty(q.explanation)) warn(`${at}: 解析为空`)
+  if (!nonEmpty(q.explanation)) err(`${at}: 解析为空`)
 
   // P0-3 补充校验：危险 HTML（真注入风险才报错）
   const stem = String(q.question || '')

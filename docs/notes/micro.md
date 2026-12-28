@@ -37,6 +37,8 @@ summary: "西方经济学（微观部分）全面详解笔记，共 11 章：引
 
 ### 1.1 稀缺、选择与机会成本
 
+只有一小时，三个互斥选择的收益分别是 80、60、40 元。选 80 元的方案时，放弃的最佳选择值 60 元，所以机会成本为 60 元。其余两种选择无法同时实现，不能相加。
+
 产品市场中企业供给、家庭需求。要素市场中家庭供给、企业需求。商品和要素的实际流向与对应货币支付方向相反。
 
 | 概念 | 定义 | 要点 |
@@ -137,6 +139,8 @@ PPF 向外凸 ⇔ 机会成本递增；若两部门要素比例完全相同，PP
 ### 2.2 均衡价格与比较静态
 
 **均衡**：$Q_d(P^*)=Q_s(P^*)$，此时既无过剩也无短缺，价格没有进一步变动的趋势。
+
+<figure class="note-figure"><svg viewBox="0 0 360 162" role="img" aria-label="供给与需求曲线的交点决定均衡价格和数量"><path d="M48 12V135H340 M80 115L270 25" fill="none" stroke="currentColor" stroke-width="2"/><path d="M80 25L270 115" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><path d="M48 70H175V135" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><circle cx="175" cy="70" r="4" fill="currentColor"/><text x="25" y="75" fill="currentColor" text-anchor="middle">P*</text><text x="175" y="153" fill="currentColor" text-anchor="middle">Q*</text><text x="308" y="30" fill="currentColor" text-anchor="middle">供给</text><text x="308" y="119" fill="currentColor" text-anchor="middle">需求</text><text x="25" y="15" fill="currentColor" text-anchor="middle">价格</text><text x="326" y="153" fill="currentColor" text-anchor="middle">数量</text></svg></figure>
 
 <div class="study-case">
 

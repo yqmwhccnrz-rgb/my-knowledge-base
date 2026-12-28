@@ -215,6 +215,10 @@ summary: "CPA《会计》30 章精要笔记：按 2026 年准则梳理上下册�
 
 ### 3.2 折旧
 
+为什么要折旧？机器能连续使用几年，把应计折旧额分到受益期间，才能看清每期消耗了多少。假设成本 52 万元、预计净残值 2 万元、使用 5 年，按年限平均法，每个完整年度计提 $(52-2)/5=10$ 万元。计提时不再支付这笔现金。
+
+<figure class="note-figure"><svg viewBox="0 0 360 83" role="img" aria-label="直线法计算每年折旧"><rect x="7" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="57" y="36" fill="currentColor" text-anchor="middle">原价</text><text x="57" y="57" fill="currentColor" text-anchor="middle">52 万元</text><path d="M108 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="130" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="180" y="36" fill="currentColor" text-anchor="middle">扣除残值</text><text x="180" y="57" fill="currentColor" text-anchor="middle">50 万元</text><path d="M231 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="253" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="303" y="36" fill="currentColor" text-anchor="middle">分摊 5 年</text><text x="303" y="57" fill="currentColor" text-anchor="middle">每年 10 万</text></svg></figure>
+
 > **核心公式**：$\text{应计折旧额}=\text{固定资产原价}-\text{预计净残值}-\text{已计提的固定资产减值准备}$
 
 | 项目 | 规则 |

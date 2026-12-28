@@ -147,6 +147,10 @@ $R^{2}= 1$ 为完美预测，$R^{2}= 0$ 相当于「预测评估集均值」的�
 
 ### 2.2 泛化、过拟合与欠拟合（★）
 
+模型在训练集答对 99%，在验证集只答对 70%。先排查两组样本的来源和处理流程。若条件可比且差距稳定，再考虑过拟合。类别不均衡时还要看[混淆矩阵](mltheory.md#_5-2-混淆矩阵与评估指标)。
+
+<figure class="note-figure"><svg viewBox="0 0 360 83" role="img" aria-label="模型选择与最终评估的数据分工"><rect x="7" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="57" y="36" fill="currentColor" text-anchor="middle">训练集</text><text x="57" y="57" fill="currentColor" text-anchor="middle">拟合参数</text><path d="M108 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="130" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="180" y="36" fill="currentColor" text-anchor="middle">验证集</text><text x="180" y="57" fill="currentColor" text-anchor="middle">比较方案</text><path d="M231 41h19l-6 -6m6 6l-6 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><rect x="253" y="10" width="100" height="62" rx="6" stroke="currentColor" fill="none"/><text x="303" y="36" fill="currentColor" text-anchor="middle">测试集</text><text x="303" y="57" fill="currentColor" text-anchor="middle">最终评估</text></svg></figure>
+
 | 概念 | 含义 | 典型信号 |
 | --- | --- | --- |
 | **泛化** | 模型在**前所未见的新数据**上表现良好的能力 | 训练集与测试集分数接近且都高 |

@@ -1229,6 +1229,10 @@ $$
 
 ### 5.9 TCP 的运输连接管理（★★★）
 
+三次握手要确认双方的初始序号。甲先报自己的序号，乙确认甲的序号并报出自己的序号，最后甲确认乙的序号。第三次消息让乙知道自己的初始序号已经被甲收到。
+
+<figure class="note-figure"><svg viewBox="0 0 360 150" role="img" aria-label="TCP 三次握手中双方的初始序号与确认号"><path d="M27 28V144 M333 28V144" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><text x="27" y="18" fill="currentColor" text-anchor="middle">甲</text><text x="333" y="18" fill="currentColor" text-anchor="middle">乙</text><path d="M27 52H333l-7 -5m7 5l-7 5 M333 94H27l7 -5m-7 5l7 5 M27 136H333l-7 -5m7 5l-7 5" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><text x="180" y="44" fill="currentColor" text-anchor="middle">SYN   seq = x</text><text x="180" y="86" fill="currentColor" text-anchor="middle">SYN + ACK   seq = y, ack = x + 1</text><text x="180" y="128" fill="currentColor" text-anchor="middle">ACK   seq = x + 1, ack = y + 1</text></svg></figure>
+
 客户端发送序号 x 的 SYN，服务端以序号 y 的 SYN 和确认号 x+1 应答，客户端再确认 y+1。关闭时两个方向分别发送 FIN 并获确认。SYN、FIN 各占一个序号，纯 ACK 不占序号。
 
 **三次握手**（建立连接，`SYN` 报文段通常不携带应用数据，且消耗一个序号（TCP Fast Open 等扩展允许 SYN 携带数据））：

@@ -40,6 +40,18 @@ npm run dev
 - **部署** · VitePress + Vue 3。Cloudflare Pages 从 `main` 分支执行 `npm run build`，发布目录为 `docs/.vitepress/dist/`。
 - **云端功能** · 笔记收藏依赖 Pages Functions。本地静态预览不运行这些接口。生产环境需绑定 `KB_KV`、配置 `ANON_SECRET` 并确认 Cloudflare Access 覆盖 `/api/*`。
 
+**批量导出 A4 讲义**
+
+在项目根目录运行以下命令，先生成每门课的打印稿。最后两步可选，用于添加目录页码、章节页眉和书签，检查分页并打包。请将字体路径换成本机支持中文的 TrueType 字体。
+
+```sh
+npm run build
+npx playwright install chromium
+node scripts/print-notes.mjs ../print-notes
+python3 -m pip install 'pypdf>=6,<7' lxml reportlab 'pypdfium2>=5,<6'
+python3 scripts/package-notes.py ../print-notes "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
+```
+
 [内容审查记录](CONTENT-AUDIT.md) · [部署安全检查](SECURITY-AUDIT.md)
 
 </details>

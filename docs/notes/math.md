@@ -258,13 +258,15 @@ $$\ln(n+1)-\ln n=\frac{1}{\xi_{n}},\qquad \xi_{n}\in(n,n+1)$$
 
 看 $y=x^2$ 在 $x=2$ 处的斜率。先把另一个点取在 $2.1$，割线斜率是 $(4.41-4)/0.1=4.1$。
 
+<figure class="note-figure"><svg viewBox="0 0 360 166" role="img" aria-label="抛物线在横坐标 2 处的切线，横向增加 1，切线上升 4"><path d="M25 10V150H335 M25 150Q157 150 289 13.875" fill="none" stroke="currentColor" stroke-width="2"/><path d="M113 150L309 15.25" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><path d="M201 89.5H289V29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><circle cx="201" cy="89.5" r="4" fill="currentColor"/><text x="176" y="79" fill="currentColor" text-anchor="middle">(2, 4)</text><text x="246" y="108" fill="currentColor" text-anchor="middle">Δx = 1</text><text x="321" y="65" fill="currentColor" text-anchor="middle">Δy = 4</text><text x="93" y="131" fill="currentColor" text-anchor="middle">y = x²</text></svg></figure>
+
 把间距换成任意非零的 $h$，就能看见斜率怎样变化。
 
 $$\frac{(2+h)^2-4}{h}=4+h$$
 
 当 $h\to0$ 时，割线斜率趋近于 $4$。这个有限极限就是切线斜率，即 $f'(2)=4$。
 
-**可导必连续，连续未必可导。** 例如绝对值函数在零点连续，但左右导数分别为 −1 和 1。
+**可导必连续，连续未必可导。** 例如绝对值函数在零点连续，但左右导数分别为 −1 和 1。导数不存在，因为从两侧靠近时得到的斜率不同。
 
 $f'(x_{0})= \lim_{\Delta x \to 0}\dfrac{f(x_{0}+\Delta x)- f(x_{0})}{\Delta x}$，几何上是切线斜率 $\tan \alpha$，物理上是瞬时速度。
 **微分** $dy=f'(x)dx$，且 $\Delta y= dy+ o(\Delta x)$ ——「以直代曲」是微元法的理论基础。
@@ -278,6 +280,8 @@ $f'(x_{0})= \lim_{\Delta x \to 0}\dfrac{f(x_{0}+\Delta x)- f(x_{0})}{\Delta x}$�
 | 跨科提示 | 连续变量的边际量是导数；弹性是对数导数 $\dfrac{d\ln Q}{d\ln P}$，需求弹性常取绝对值，见 [微观经济学](/notes/micro.html)、[计量经济学](/notes/econometrics.html)。 |
 
 ### 2.2 求导法则与特殊函数
+
+怎么求导？先看最外层运算。$y=(1+x^2)^3$ 的外层是三次方，内层是 $1+x^2$。先对外层求导，再乘内层导数，得 $y'=3(1+x^2)^2\cdot 2x$。漏乘 $2x$ 就漏掉了内层的变化率。
 
 | 类型 | 公式 |
 | --- | --- |

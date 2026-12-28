@@ -376,3 +376,48 @@ test('笔记行内文字、引用和表头与正文保持一致', async ({page})
   const mono = await article.locator('pre code').first().evaluate(el => getComputedStyle(el).fontFamily)
   expect(mono).toMatch(/mono/i)
 })
+
+test('按章打印只包含所选章，退出后恢复全文', async ({page}) => {
+  await page.goto('/notes/python.html')
+  await page.waitForSelector('.kb-export-btn')
+  await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
+  const print = page.locator('[data-print-chapter]').nth(1)
+  const id = await print.getAttribute('data-print-chapter')
+  await print.evaluate(el => el.click())
+  await page.waitForSelector('.kb-print-omit', {state:'attached'})
+  await page.emulateMedia({media:'print'})
+  await expect(page.locator('.vp-doc h2:visible')).toHaveCount(1)
+  await expect(page.locator('.vp-doc h2:visible')).toHaveAttribute('id',id)
+  await expect(page.locator('.kb-end:visible')).toHaveCount(0)
+  await page.emulateMedia({media:'screen'})
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+  await expect(page.locator('.kb-print-omit')).toHaveCount(0)
+})
+
+test('点击听力原文定位并切换单句循环', async ({page}) => {
+  await page.goto('/listening.html')
+  const first = page.locator('.listen-card').first()
+  await first.getByText('显示听力原文').click()
+  await first.locator('.en .sentence').nth(1).click()
+  await expect(first.locator('.time')).not.toContainText('0:00 /')
+  await first.getByText('单句循环').click()
+  await expect(first.getByText('停止循环')).toBeVisible()
+  await first.getByText('停止循环').click()
+  await first.getByLabel('暂停').click()
+  await expect(first.getByLabel('播放',{exact:true})).toBeVisible()
+})
+
+test('用初学者的提问搜索对应知识点', async ({page}) => {
+  await page.goto('/search.html')
+  for (const [term, target] of [
+    ['怎么求导','math.html#_2-2-'],
+    ['钱的时间价值','finmgr.html#_3-2-'],
+    ['为什么要折旧','accounting.html#_3-2-'],
+    ['Python 去重','python.html#_3-4-'],
+    ['三次握手','network.html#_5-9-'],
+    ['导数不存在','math.html#_2-1-']
+  ]) {
+    await page.locator('.VPLocalSearchBox .search-input').fill(term)
+    await expect(page.locator('.VPLocalSearchBox .result[href*="' + target + '"]').first()).toBeVisible()
+  }
+})

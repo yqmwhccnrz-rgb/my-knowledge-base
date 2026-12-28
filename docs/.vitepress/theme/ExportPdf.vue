@@ -8,6 +8,8 @@ let hintTimer = null
 let savedTitle = ''
 let folded = []
 let fitted = []
+let chapter = null
+let excluded = []
 let busy = false
 let printMQ = null
 
@@ -17,11 +19,26 @@ const isNote = computed(() => (page.value.relativePath || '').startsWith('notes/
 // 打印时把页面标题换成笔记名：这样「另存为 PDF」默认文件名干净，页眉也显示笔记名
 function cleanTitle() {
   if (savedTitle) return
-  folded = Array.from(document.querySelectorAll('.vp-doc details:is(.kb-reveal,.kb-index):not([open])'))
+  const root = chapter?.parentElement || document.querySelector('.vp-doc')
+  if (!root) return
+  if (chapter) {
+    let include = false
+    for (const node of root.children) {
+      if (node === chapter) include = true
+      else if (include && node.tagName === 'H2') include = false
+      if (!include) {
+        node.classList.add('kb-print-omit')
+        excluded.push(node)
+      }
+    }
+  }
+  folded = Array.from(root.querySelectorAll('details:is(.kb-reveal,.kb-index):not([open])'))
+  folded = folded.filter(item => !item.closest('.kb-print-omit'))
   for (const item of folded) item.open = true
   // 按 KaTeX 不可拆分单元的 em 宽度计算纸上字号，避免使用手机屏宽。
   const sizes = new Map()
-  for (const base of document.querySelectorAll('.vp-doc .katex-html > .katex-base')) {
+  for (const base of root.querySelectorAll('.katex-html > .katex-base')) {
+    if (chapter && base.closest('.kb-print-omit')) continue
     const width = base.getBoundingClientRect().width
     if (width < 320) continue
     const em = width / parseFloat(getComputedStyle(base).fontSize)
@@ -33,10 +50,13 @@ function cleanTitle() {
   for (const [formula, size] of sizes) formula.style.setProperty('--kb-print-size', size + 'mm')
   savedTitle = document.title
   const t = (page.value.title || '笔记').replace(/[\\/:*?"<>|]/g, '').trim()
-  document.title = t || '笔记'
+  document.title = chapter ? t + ' · ' + chapter.innerText.replace(/[★☆​]/g, '').trim() : t
   document.documentElement.style.setProperty('--kb-print-title', JSON.stringify(document.title))
 }
 function restoreTitle() {
+  for (const node of excluded) node.classList.remove('kb-print-omit')
+  excluded = []
+  chapter = null
   if (!savedTitle) return
   for (const item of folded) item.open = false
   folded = []
@@ -92,13 +112,22 @@ async function exportPdf() {
   }
 }
 
+function printChapter(event) {
+  const button = event.target.closest('.kb-end [data-print-chapter]')
+  if (!button || busy) return
+  chapter = document.getElementById(button.dataset.printChapter)
+  if (chapter) exportPdf()
+}
+
 onMounted(() => {
+  document.addEventListener('click', printChapter)
   window.addEventListener('beforeprint', cleanTitle)
   window.addEventListener('afterprint', onAfterPrint)
   printMQ = window.matchMedia && window.matchMedia('print')
   if (printMQ && printMQ.addEventListener) printMQ.addEventListener('change', onPrintChange)
 })
 onBeforeUnmount(() => {
+  document.removeEventListener('click', printChapter)
   window.removeEventListener('beforeprint', cleanTitle)
   window.removeEventListener('afterprint', onAfterPrint)
   if (printMQ && printMQ.removeEventListener) printMQ.removeEventListener('change', onPrintChange)
@@ -106,7 +135,14 @@ onBeforeUnmount(() => {
   restoreTitle()
 })
 // 切到别的笔记时重置标题标记，VitePress 会自行更新 document.title
-watch(() => page.value.relativePath, () => { savedTitle = ''; folded = []; fitted = [] })
+watch(() => page.value.relativePath, () => {
+  savedTitle = ''
+  folded = []
+  fitted = []
+  chapter = null
+  excluded = []
+  if (typeof document !== 'undefined') document.documentElement.style.removeProperty('--kb-print-title')
+})
 </script>
 
 <template>

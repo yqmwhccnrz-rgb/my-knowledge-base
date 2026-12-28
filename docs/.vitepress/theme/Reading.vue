@@ -334,7 +334,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <h2 class="rd-title">{{ current.title }}</h2>
         <p class="rd-hint">先通读短文，再回答后面的选择题。</p>
 
-        <div class="rd-article">{{ current.passage }}</div>
+        <div class="rd-article" lang="en">{{ current.passage }}</div>
 
         <details v-if="current.glossary && current.glossary.length" class="rd-gloss">
           <summary>生词注释（{{ current.glossary.length }}）</summary>
@@ -464,7 +464,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 
         <div v-if="revealed" class="rd-ref">
           <div class="rd-ref-t">参考范文 Model Essay</div>
-          <div class="rd-article">{{ current.model }}</div>
+          <div class="rd-article" lang="en">{{ current.model }}</div>
           <div class="rd-bank">
             <div class="rd-bank-t">亮点表达 Expressions</div>
             <div class="rd-bank-list">
@@ -624,13 +624,14 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 .rd-bank-item em { color: var(--vp-c-text-2); font-style: normal; font-size: 12px; }
 .rd-bank-note { margin: 8px 0 0; font-size: 11.5px; color: var(--vp-c-text-3); }
 
+.rd-article:lang(en) {max-width:70ch;white-space:pre-line;overflow-wrap:anywhere}
 .rd-article {
-  font-size: 14.5px; line-height: 1.95; color: var(--vp-c-text-1);
+  font-size: 16px; line-height: 1.8; color: var(--vp-c-text-1);
   padding: 16px 18px; background: var(--vp-c-bg-soft, #f4f4f2);
   border: 1px solid var(--vp-c-divider); border-radius: 10px;
 }
 .rd-prompt {
-  font-size: 14.5px; line-height: 1.95; color: var(--vp-c-text-1);
+  font-size: 16px; line-height: 1.8; color: var(--vp-c-text-1);
   padding: 14px 18px; background: var(--vp-c-bg-soft, #f4f4f2);
   border: 1px solid var(--vp-c-divider); border-left: 3px solid var(--vp-c-brand-1, #3f403f);
   border-radius: 10px; white-space: pre-line;
@@ -651,7 +652,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 }
 .rd-count { font-weight: 400; color: var(--vp-c-text-3); }
 .rd-textarea {
-  width: 100%; padding: 12px 14px; font-size: 14px; line-height: 1.9;
+  width: 100%; padding: 12px 14px; font-size: 16px; line-height: 1.8;
   font-family: inherit; color: var(--vp-c-text-1);
   background: var(--vp-c-bg, #fff); border: 1px solid var(--vp-c-divider);
   border-radius: 10px; resize: vertical; outline: none;
@@ -691,12 +692,12 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 .rd-options label.ok { background: rgba(47,107,79,.10); border-color: #2f6b4f; color: #2f6b4f; }
 .rd-options label.bad { background: rgba(178,59,59,.10); border-color: #b23b3b; color: #b23b3b; }
 .rd-options label.dim { opacity: .6; }
-.rd-q-result { margin-top: 8px; padding: 8px 12px; font-size: 12.5px; line-height: 1.7; border-radius: 8px; }
+.rd-q-result { margin-top: 8px; padding: 8px 12px; font-size: 15px; line-height: 1.7; border-radius: 8px; }
 .rd-q-result.ok { background: rgba(47,107,79,.08); color: #2f6b4f; }
 .rd-q-result.bad { background: rgba(178,59,59,.08); color: #b23b3b; }
 
 .rd-explains { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
-.rd-explain { display: flex; gap: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.7; border-radius: 8px; }
+.rd-explain { display: flex; gap: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.7; border-radius: 8px; }
 .rd-explain.ok { background: rgba(47,107,79,.07); }
 .rd-explain.bad { background: rgba(178,59,59,.07); }
 .rd-ex-no { flex: none; width: 20px; height: 20px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: #fff; background: var(--vp-c-text-3); }
@@ -753,7 +754,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 @media (max-width: 640px) {
   .rd-card { padding: 16px 14px; }
   .rd-nav { margin-left: 0; width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  .rd-passage, .rd-article { font-size: 14px; padding: 12px 13px; }
+  .rd-passage, .rd-article { font-size: 16px; padding: 12px 13px; }
   .rd-blank { min-width: 76px; }
   .rd-pb-item { padding: 10px 12px; }
   .rd-pb-en { font-size: 14.5px; }
