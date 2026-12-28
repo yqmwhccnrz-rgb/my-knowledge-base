@@ -1,4 +1,5 @@
 <script setup>
+import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
@@ -62,20 +63,48 @@ function start() {
   retry()
 }
 
-// 切换模式也重新抽题，避免模拟测试沿用已经显示过答案的练习题。
-watch([selectedNote, chapter, size, typeFilter, mode], start)
+const { read, save, unavailable } = useProgress('quiz-v1')
+const filters = [selectedNote, chapter, size, typeFilter, mode]
+const groupKey = computed(() => JSON.stringify(filters.map(item => item.value)))
+function resume() {
+  save('filters' + location.search, filters.map(item => item.value))
+  const saved = read(groupKey.value)
+  if (!saved) return start()
+  const pool = new Map(bankForNote.value.map(q => [q.id, q]))
+  const rows = saved.ids.map(id => pool.get(id))
+  if (rows.some(q => !q) || rows.length !== Math.min(size.value, pool.size)) return start()
+  picked.value = rows
+  answers.value = saved.answers
+  confirmed.value = new Set(saved.confirmed)
+  submitted.value = saved.submitted
+  confirmSubmit.value = false
+}
+watch(filters, resume)
+watch([picked, answers, confirmed, submitted], () => {
+  save(groupKey.value, {
+    ids: picked.value.map(q => q.id), answers: answers.value,
+    confirmed: [...confirmed.value], submitted: submitted.value
+  })
+}, { deep: true })
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   const [questions, subjects] = await Promise.all([readData('questions-general'), readData('subjects')])
   noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
   bank.value = questions
+  const last = read('filters' + location.search)
   const params = new URLSearchParams(location.search)
   const requested = params.get('subject')
+  const target = params.get('chapter')
+  if (last && (!requested || last[0] === requested) && (!target || last[1] === target) &&
+      noteOptions.value.some(s => s.key === last[0])) {
+    if (filters.every((item, i) => item.value === last[i])) resume()
+    else filters.forEach((item, i) => { item.value = last[i] })
+    return
+  }
   if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
-    const target = params.get('chapter')
     if (target && questions.some(q => q.note === requested && chapterOf(q) === target)) chapter.value = target
     selectedNote.value = requested // watch 触发抽题
-  } else start()
+  } else resume()
 })
 
 function isSelected(q, i, k) {
@@ -260,6 +289,7 @@ function retry() {
       <button class="quiz-btn" type="button" @click="start">换一组题</button>
     </div>
 
+    <p v-if="unavailable" role="status">本地存储不可用，刷新后进度会丢失。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="quiz-tip">题库加载中，请稍候…</p>
     <p v-else class="quiz-tip">

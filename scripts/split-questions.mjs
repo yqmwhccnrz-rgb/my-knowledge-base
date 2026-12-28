@@ -17,3 +17,22 @@ for (const [name, rows] of [['questions-general', general], ['questions-cpa', cp
   writeFileSync(file(name), JSON.stringify(rows))
   console.log(name, rows.length)
 }
+
+// 分段与听力页的切换单位一致，每次只下载当前三段原文和译文。
+const chapters = new Map()
+for (const row of read('listening')) {
+  if (!chapters.has(row.chapter)) chapters.set(row.chapter, [])
+  chapters.get(row.chapter).push(row)
+}
+const index = [...chapters].map(([chapter, rows], i) => {
+  const parts = []
+  for (let start = 0; start < rows.length; start += 3) {
+    const items = rows.slice(start, start + 3)
+    const fileName = 'listening-' + i + '-' + start
+    writeFileSync(file(fileName), JSON.stringify(items))
+    const label = items.length === 1 ? String(start + 1) : (start + 1) + '–' + (start + items.length)
+    parts.push({ start, label, fileName })
+  }
+  return { chapter, count: rows.length, parts }
+})
+writeFileSync(file('listening-index'), JSON.stringify(index))

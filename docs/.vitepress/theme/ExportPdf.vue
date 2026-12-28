@@ -34,6 +34,7 @@ function cleanTitle() {
   savedTitle = document.title
   const t = (page.value.title || '笔记').replace(/[\\/:*?"<>|]/g, '').trim()
   document.title = t || '笔记'
+  document.documentElement.style.setProperty('--kb-print-title', JSON.stringify(document.title))
 }
 function restoreTitle() {
   if (!savedTitle) return
@@ -41,6 +42,7 @@ function restoreTitle() {
   folded = []
   for (const formula of fitted) formula.style.removeProperty('--kb-print-size')
   fitted = []
+  document.documentElement.style.removeProperty('--kb-print-title')
   document.title = savedTitle
   savedTitle = ''
 }
@@ -115,7 +117,7 @@ watch(() => page.value.relativePath, () => { savedTitle = ''; folded = []; fitte
       class="kb-export-btn"
       type="button"
       @click="exportPdf"
-      title="把这篇笔记导出为 PDF（在打印窗口选择「另存为 PDF」；日期、网址、页码已自动去除）"
+      title="A4 打印讲义或另存为 PDF"
     >
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 9V2h12v7" />
@@ -125,7 +127,7 @@ watch(() => page.value.relativePath, () => { savedTitle = ''; folded = []; fitte
       导出 PDF
     </button>
     <span v-if="hint" class="kb-export-hint" role="status">
-      在打印窗口把<b>目标选为「另存为 PDF」</b>即可保存；建议选择 A4、默认缩放，关闭页眉和页脚。目录和解析会自动展开。
+      选择 <b>A4、默认缩放</b>，可另存为 PDF。双面打印选长边翻转。目录和解析自动展开。
     </span>
   </template>
 </template>

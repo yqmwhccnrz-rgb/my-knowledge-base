@@ -75,11 +75,12 @@ function spaceIdeas(parts, Token) {
       if ('（「【“《('.includes(c)) depth++
       if ('）」】”》)'.includes(c)) depth = Math.max(0, depth - 1)
       width++
-      if (!depth && '。！？；'.includes(c)) cuts.push({i, end:j + 1, width})
+      const nextItem = '，、'.includes(c) && '①②③④⑤⑥⑦⑧⑨⑩'.includes(part.content[j + 1])
+      if (!depth && ('。！？；'.includes(c) || nextItem)) cuts.push({i, end:j + 1, width})
       if (depth === 1 && c === '；') cuts.push({i, end:j + 1, width, nested:true})
     }
   }
-  if (width < 78) return
+  if (width < 66) return
   let start = 0
   const breaks = []
   for (const cut of cuts) {
@@ -117,7 +118,7 @@ function layout({ tokens, Token, md }, course, pools) {
       const title = tokens[i + 1].content
       headings.push({ i, id:token.attrGet('id'), title, num:title.match(/^第\s*(\d+)\s*章/)?.[1] })
     }
-    if (token.type === 'inline' && token.content.length >= 78 &&
+    if (token.type === 'inline' && token.content.length >= 66 &&
         ['paragraph_open','td_open'].includes(tokens[i - 1]?.type)) spaceIdeas(token.children, Token)
   })
   const [toc, first] = headings

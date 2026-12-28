@@ -1,6 +1,7 @@
 <script setup>
+import { useProgress } from './studyProgress.js'
 import { readData, useDataLoad } from './useDataLoad.js'
-import { ref, reactive, computed, defineAsyncComponent } from 'vue'
+import { ref, reactive, watch, computed, defineAsyncComponent } from 'vue'
 const Dictation = defineAsyncComponent(() => import('./Dictation.vue'))
 
 const phrases = ref([])
@@ -32,7 +33,12 @@ const { ready, failed, retry: reloadData } = useDataLoad(async () => {
     if (!Array.isArray(data[key])) throw new TypeError(key)
     list.value = data[key]
   }
-  pick(0)
+  const last = read('last')
+  if (last && Object.hasOwn(SRC, last.mode)) {
+    mode.value = last.mode
+    level.value = last.level
+  }
+  resume()
 })
 
 const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook, longsentence: longsentences }
@@ -43,20 +49,40 @@ const list = computed(() => {
 })
 const current = computed(() => list.value[idx.value] || null)
 
+const { read, save, unavailable } = useProgress('english-v1', true)
+const position = () => mode.value + ':' + level.value
+function resume() {
+  const id = read(position())
+  pick(Math.max(0, list.value.findIndex(item => item.id === id)))
+}
+watch([draft, answers, submitted, revealed], () => {
+  if (current.value) save(current.value.id, {
+    draft: draft.value, answers, submitted: submitted.value, revealed: revealed.value
+  })
+}, { deep: true })
+
 function pick(n) {
   const len = list.value.length
   idx.value = len ? ((n % len) + len) % len : 0
-  submitted.value = false
-  revealed.value = false
-  draft.value = ''
-  for (const k of Object.keys(answers)) delete answers[k]
+  reset()
+  if (current.value) {
+    save('last', { mode: mode.value, level: level.value })
+    save(position(), current.value.id)
+    const saved = read(current.value.id)
+    if (saved) {
+      draft.value = saved.draft
+      submitted.value = saved.submitted
+      revealed.value = saved.revealed
+      Object.assign(answers, saved.answers)
+    }
+  }
   // 词组短语背诵：切换分组时重置「已揭晓」与统计
   for (const k of Object.keys(pbRevealed)) delete pbRevealed[k]
 }
 function next() { pick(idx.value + 1) }
 function prev() { pick(idx.value - 1) }
 // 随机换题：从当前板块 + 当前难度过滤后的题库里随机抽一题；
-// 题库多于 1 题时避免抽到当前这一题，抽到后沿用 pick 的重置逻辑清空作答。
+// 题库多于 1 题时避免抽到当前这一题，抽到后沿用 pick 的逻辑恢复作答。
 function randomPick() {
   const len = list.value.length
   if (len < 2) { pick(0); return }
@@ -68,9 +94,9 @@ function randomPick() {
 function switchMode(m) {
   if (mode.value === m) return
   mode.value = m
-  pick(0)
+  resume()
 }
-function onLevel() { pick(0) }
+function onLevel() { resume() }
 
 function submit() { submitted.value = true }
 function reset() {
@@ -150,7 +176,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
 <template>
   <div class="rd">
     <!-- 筛选栏 -->
-    <div class="rd-bar">
+    <div v-if="ready || failed" class="rd-bar">
       <!-- 普通按钮组：当前选择用 aria-pressed 表达，避免不完整的 tab 语义 -->
       <div class="rd-tabs">
         <button type="button" :class="{ on: mode === 'phrase' }" :aria-pressed="mode === 'phrase'" @click="switchMode('phrase')">词组填空</button>
@@ -179,6 +205,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
       </template>
     </div>
 
+    <p v-if="unavailable" role="status">本地存储不可用，请及时复制草稿。</p>
     <Dictation v-if="mode === 'dictation'" />
     <template v-else>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>

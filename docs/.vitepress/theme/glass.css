@@ -220,7 +220,7 @@
 @media screen {
   .VPHome .study-head {justify-content:center;margin-bottom:24px}
   .VPNavBar.home .VPNavBarSearch {display:none}
-  .study-personal {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 50px;margin-top:36px}
+  .study-personal {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 50px;margin:20px 0 28px}
   .study-personal h2 {font-size:18px;font-weight:600;line-height:32px}
   .study-personal a {display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--kb-edge);padding:13px 0;font-size:15px}
   .study-personal small {font-size:13px;color:var(--vp-c-text-2);max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -278,23 +278,25 @@
 }
 
 /* 题干和解题步骤共用一个阅读区，表格在窄屏内独立滚动。 */
-.vp-doc .study-case {
-  margin: 22px 0;
-  padding: 16px 20px;
-  border: 1px solid var(--kb-edge, var(--vp-c-divider));
-  border-radius: 12px;
-  min-width: 0;
-  background: var(--kb-paper, var(--vp-c-bg));
+@media screen {
+  .vp-doc .study-case {
+    margin: 22px 0;
+    padding: 16px 20px;
+    border: 1px solid var(--kb-edge, var(--vp-c-divider));
+    border-radius: 12px;
+    min-width: 0;
+    background: var(--kb-paper, var(--vp-c-bg));
+  }
+  .vp-doc .study-case > p:first-child {margin-top:0;color:var(--kb-ink, var(--vp-c-brand-1));font-size:15px}
+  .vp-doc .study-case > details.kb-reveal {margin:10px 0 0}
+  .vp-doc details.kb-reveal > summary {min-height:36px;line-height:36px}
+  .vp-doc .study-case details[open] > summary {border-bottom:1px solid var(--vp-c-divider);padding-bottom:6px}
+  .vp-doc .study-case p,.vp-doc .kb-reveal > p {margin:10px 0;line-height:1.8}
+  .vp-doc .study-case details > :last-child {margin-bottom:0}
+  .vp-doc .study-case table {margin:12px 0;max-width:100%;overflow-x:auto}
+  .vp-doc .study-case :is(th,td) {padding:7px 12px;line-height:1.6;font-variant-numeric:tabular-nums}
 }
-.vp-doc .study-case > p:first-child {margin-top:0;color:var(--kb-ink, var(--vp-c-brand-1));font-size:15px}
-.vp-doc .study-case > details.kb-reveal {margin:10px 0 0}
-.vp-doc details.kb-reveal > summary {min-height:36px;line-height:36px}
-.vp-doc .study-case details[open] > summary {border-bottom:1px solid var(--vp-c-divider);padding-bottom:6px}
-.vp-doc .study-case p,.vp-doc .kb-reveal > p {margin:10px 0;line-height:1.8}
-.vp-doc .study-case details > :last-child {margin-bottom:0}
-.vp-doc .study-case table {margin:12px 0;max-width:100%;overflow-x:auto}
-.vp-doc .study-case :is(th,td) {padding:7px 12px;line-height:1.6;font-variant-numeric:tabular-nums}
-@media(max-width:640px){
+@media screen and (max-width:640px){
   .vp-doc .study-case {padding:12px;margin:16px 0}
   .vp-doc .study-case :is(th,td) {padding:6px 8px;font-size:13px;word-break:normal}
   .vp-doc .study-case table {display:block}
@@ -312,6 +314,10 @@
 @media screen and (max-width:640px) {
   .vp-doc table :is(th,td) {padding:8px 10px;line-height:1.6;min-width:5em}
   .vp-doc .kb-reveal[open] {padding-inline-start:10px}
+  .vp-doc :is(.kb-equation,.katex-display) > .katex {min-width:0;max-width:100%}
+  .vp-doc :is(.kb-equation,.katex-display) .katex-html {white-space:normal;text-align:left}
+  .vp-doc table:not(:has([data-column])) :is(th,td) {overflow-wrap:anywhere}
+  .study-tabs button,.rd-nav button,.listen-filter button,.quiz-bar select {min-height:44px}
 }
 
 .vp-doc a.listening-link, .vp-doc a.listening-link:hover { text-decoration: none; }
@@ -319,11 +325,17 @@
 /* 长笔记仅延后屏幕外重内容的排版，保留标题定位与打印的完整布局。 */
 @media screen {
   @supports (overflow-anchor:auto) and (contain-intrinsic-block-size:auto 120px) {
-    .VPDoc.has-aside .vp-doc > div > :is(p:has(.katex),ul,ol,blockquote,.custom-block,.kb-tile-2col,.kb-example),
+    .VPDoc.has-aside .vp-doc > div > p {
+      content-visibility:auto;
+      contain-intrinsic-block-size:auto 64px;
+    }
+    .VPDoc.has-aside .vp-doc > div > :is(ul,ol,blockquote,.custom-block,.kb-tile-2col,.kb-example,.kb-exercise),
     .vp-doc :is(table,.katex-display,.study-case,div[class*="language-"]) {
       content-visibility:auto;
       contain-intrinsic-block-size:auto 120px;
     }
+    .vp-doc .katex-display {contain-intrinsic-block-size:auto 52px}
+    .vp-doc table {contain-intrinsic-block-size:auto 230px}
   }
 }
 

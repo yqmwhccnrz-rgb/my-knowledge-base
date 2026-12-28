@@ -1,11 +1,13 @@
 <script setup>
+import { useProgress } from './studyProgress.js'
 import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import { computed, watch, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
 import { chapterOf, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
 
+const { read, save, unavailable } = useProgress('cpa-v1')
 const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
 const subjects = ref([])
@@ -62,10 +64,12 @@ async function load() {
       }
     } catch { storageWarning.value = true }
     const params = new URLSearchParams(location.search)
-    const requested = params.get('subject')
+    const last = read('filters' + location.search)
+    const requested = params.get('subject') ?? last?.subject
+    const target = params.get('chapter') ?? (requested === last?.subject ? last?.chapter : null)
+    if (last && last.subject === requested && last.chapter === target) mode.value = last.mode
     if (subjects.value.some(s => s.questionKey === requested)) {
       subject.value = requested
-      const target = params.get('chapter')
       if (chapters.value.some(([key]) => key === target)) chapter.value = target
     }
     showFiltered()
@@ -75,18 +79,37 @@ async function load() {
 onMounted(load)
 
 function showFiltered() {
-  if (mode.value === 'random') drawRandom()
-  else startOrder()
+  if (mode.value === 'random') {
+    const saved = read(sessionKey())
+    if (saved && pool.value.some(q => q.id === saved.id)) {
+      setSession({ kind: 'random', ids: [saved.id], index: 0, records: saved.records })
+    } else drawRandom()
+  } else startOrder()
 }
 function selectSubject() { chapter.value = 'all'; showFiltered() }
 function selectChapter() { showFiltered() }
+function sessionKey() {
+  return [mode.value, subject.value, chapter.value].join(':')
+}
+watch(() => [session.value?.index, session.value?.records], () => {
+  const current = session.value
+  if (!current || current.kind === 'favorites') return
+  save('filters' + location.search, { subject: subject.value, chapter: chapter.value, mode: mode.value })
+  save(sessionKey(), { id: current.ids[current.index], records: current.records })
+}, { deep: true })
 function setSession(next) {
   session.value = next
 }
 function startOrder(restart = false) {
   if (!restart && session.value?.kind === 'order' && session.value.subject === subject.value && session.value.chapter === chapter.value) return
   mode.value = 'order'
-  setSession(pool.value.length ? { kind: 'order', subject: subject.value, chapter: chapter.value, ids: sessionIds(pool.value, false), index: 0, records: {} } : null)
+  const ids = sessionIds(pool.value, false)
+  const saved = restart ? null : read(sessionKey())
+  const index = saved ? ids.indexOf(saved.id) : -1
+  setSession(ids.length ? {
+    kind: 'order', subject: subject.value, chapter: chapter.value, ids,
+    index: Math.max(0, index), records: index < 0 ? {} : saved.records
+  } : null)
 }
 function drawRandom() {
   const id = drawQuestionId(pool.value, question.value?.id)
@@ -163,7 +186,7 @@ const explanation = computed(() => mathText(question.value.explanation))
     <div v-if="loading" class="muted">正在加载 CPA 题库…</div>
     <div v-else-if="error" class="panel" role="alert">{{ error }} <button @click="load">重试</button></div>
     <template v-else>
-      <div v-if="storageWarning" class="warning" role="status">无法读取或保存本地收藏。</div>
+      <div v-if="storageWarning || unavailable" class="warning" role="status">本地收藏或练习进度保存异常。</div>
       <div class="summary muted">
         <span>当前 {{ pool.length }} 题</span>
         <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startFavorites()">收藏 ({{ favoritePool.length }})</button>

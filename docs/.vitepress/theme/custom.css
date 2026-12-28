@@ -659,17 +659,19 @@ body.kb-resizing .vp-doc h3 {
 @page {
   size: A4;
   background:white;
-  margin: 18mm 19mm;
-  /* 关键：用空内容占用页眉页脚的 margin boxes，压掉浏览器打印时自动加的
-     日期、页面标题、网址、页码。注意必须用 content: ""，content: none 不生效。
-     实测 Edge/Chrome 157 有效，无需用户手动在打印窗口取消「页眉和页脚」。 */
-  @top-left { content: "" }
+  margin: 16mm 19mm 18mm;
+  font: 9pt sans-serif;
+  color: #444;
+  @top-left { content: var(--kb-print-title, "") }
   @top-center { content: "" }
   @top-right { content: "" }
   @bottom-left { content: "" }
-  @bottom-center { content: "" }
+  @bottom-center { content: counter(page) "  /  " counter(pages) }
   @bottom-right { content: "" }
 }
+@page :left { margin-left:16mm; margin-right:22mm }
+@page :right { margin-left:22mm; margin-right:16mm }
+@page :first { @top-left { content:"" } }
 
 @media print {
   /* 背景色/图形照常打印（表格斑马纹、代码块底色、SVG 配色块） */
@@ -728,7 +730,7 @@ body.kb-resizing .vp-doc h3 {
   }
   .VPDoc .main { padding: 0 !important; margin: 0 !important; }
 
-  /* A4 正文沿用网页浅色主题，独立于浏览器的深色模式。 */
+  /* A4 双面讲义，靠装订侧多留 6mm。 */
   html, html.dark {
     color-scheme: light !important;
     --vp-c-bg: #fff;
@@ -736,44 +738,57 @@ body.kb-resizing .vp-doc h3 {
     --vp-c-text-1: #1d1d1f;
     --vp-c-text-2: #45454a;
     --vp-c-text-3: #57575c;
-    --vp-c-brand-1: #0066cc;
-    --vp-c-brand-2: #0066cc;
-    --vp-c-divider: #d6d6da;
+    --vp-c-brand-1: #222;
+    --vp-c-brand-2: #222;
+    --vp-c-divider: #aaa;
     --vp-code-color: #194f8a;
-    --vp-code-bg: #eef3f8;
+    --vp-code-bg: transparent;
     --kb-paper: #fff;
-    --kb-ink: #0066cc;
-    --kb-edge: #d6d6da;
+    --kb-ink: #222;
+    --kb-edge: #aaa;
   }
   html.dark, html.dark body, #app, .Layout {
     background: white !important;
     color: #1d1d1f !important;
   }
   .vp-doc {
-    font-size: 12pt !important;
-    line-height: 1.8 !important;
+    font-family:"Songti SC","Noto Serif CJK SC",SimSun,serif;
+    font-size: 11.5pt !important;
+    line-height: 1.58 !important;
     color: var(--vp-c-text-1) !important;
     max-width: none !important;
   }
   .vp-doc h1 {font-size:21pt; margin:0 0 8pt; padding:0}
-  .vp-doc h2 {font-size:17pt; margin:20pt 0 9pt; padding:0; border:0}
-  .vp-doc h3 {font-size:15pt; margin:16pt 0 7pt}
+  .vp-doc h2 {font-size:17pt; margin:16pt 0 7pt; padding:0 0 4pt; border-top:0; border-bottom:1pt solid #444}
+  .vp-doc h3 {font-size:14pt; margin:12pt 0 5pt}
   .vp-doc h4, .vp-doc h5, .vp-doc h6 {font-size:13pt; margin:12pt 0 5pt}
   .vp-doc :is(h1,h2,h3,h4,h5,h6) {
-    line-height:1.45;
+    font-family:"PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.35;
     color:var(--vp-c-text-1);
     break-after:avoid;
     break-inside:avoid;
   }
-  .vp-doc :is(p,li) {line-height:1.8; orphans:2; widows:2}
-  .vp-doc p {margin:8pt 0}
+  .vp-doc hr {display:none}
+  .vp-doc ol:has(> li:nth-child(40)) > li {margin-block:.26em;break-inside:avoid}
+  .vp-doc p:has(+ .kb-reveal), .vp-doc .kb-q {break-after:avoid}
+  .vp-doc :is(.study-case,.kb-reveal) p {margin:4pt 0; line-height:1.55}
+  .vp-doc :is(.study-case,.kb-reveal) {break-inside:avoid}
+  .vp-doc :is(.study-case,.kb-reveal):has(table, p:nth-of-type(6), pre .line:nth-child(20)) {break-inside:auto}
+  .vp-doc .kb-reveal p:has(+ table) {break-after:avoid}
+  .vp-doc .study-case > :first-child {margin-top:0}
+  .vp-doc .study-case details > :last-child {margin-bottom:0}
+  .vp-doc :is(p,li) {line-height:1.58; orphans:2; widows:2}
+  .vp-doc p {margin:5pt 0}
   .vp-doc :is(blockquote, .study-case, .custom-block) {
     overflow:visible;
     box-decoration-break:clone;
     -webkit-box-decoration-break:clone;
-    margin:12pt 0;
-    padding:8pt 12pt;
-    background:#f6f6f6 !important;
+    margin:8pt 0;
+    padding:2pt 10pt;
+    border-left:1.5pt solid #555;
+    border-radius:0;
+    background:transparent !important;
     color:#1d1d1f !important;
     font-size:11pt;
   }
@@ -794,7 +809,7 @@ body.kb-resizing .vp-doc h3 {
   .vp-doc :is(img,figure,tr) {break-inside:avoid}
   .vp-doc img {max-width:100%; height:auto}
 
-  /* 表格可跨页，表头随页重复。与网页一致，只保留横向分隔。 */
+  /* 表格可跨页，表头随页重复。 */
   .vp-doc table {
     display:table !important;
     width:100%;
@@ -807,9 +822,9 @@ body.kb-resizing .vp-doc h3 {
   .vp-doc thead {display:table-header-group !important}
   .vp-doc tr {background:transparent !important; border:0}
   .vp-doc :is(th,td) {
-    padding:5pt 6pt !important;
+    padding:4pt 5pt !important;
     font-size:10.5pt !important;
-    line-height:1.6 !important;
+    line-height:1.45 !important;
     color:var(--vp-c-text-1);
     border:0 !important;
     border-bottom:1px solid var(--kb-edge) !important;
@@ -817,11 +832,11 @@ body.kb-resizing .vp-doc h3 {
     overflow-wrap:anywhere;
     white-space:normal;
   }
-  .vp-doc th {background:#f2f4f7 !important}
+  .vp-doc th {background:transparent !important; border-block:1pt solid #555 !important}
   .vp-doc :is(.kb-equation,.katex-display) {
     display:block;
     text-align:center;
-    margin:8pt 0;
+    margin:5pt 0;
     overflow:visible;
     break-inside:avoid;
   }
@@ -831,8 +846,8 @@ body.kb-resizing .vp-doc h3 {
   .vp-doc div:has(> table), .vp-doc div.kb-example:has(> div.kb-sol) {overflow:visible}
   .vp-doc table:has(th:nth-child(6)) :is(th,td) {padding-inline:3pt !important; min-width:0}
   .vp-doc :is(th,td) .katex {white-space:normal}
-  .vp-doc .vp-code span {color:var(--shiki-light, inherit) !important}
-  .vp-doc :not(pre) > code {color:#194f8a !important; background:#eef3f8 !important}
+  .vp-doc .vp-code span {color:#222 !important}
+  .vp-doc :not(pre) > code {color:#194f8a !important; background:transparent !important}
   .vp-doc .vp-code .line {break-inside:avoid}
   .vp-doc .copy, .vp-doc .line-numbers-wrapper {display:none !important}
 
@@ -843,8 +858,8 @@ body.kb-resizing .vp-doc h3 {
     margin: 8pt 0 !important;
     max-width: 100% !important;
     border: 1px solid #e2e8f0 !important;
-    border-radius: 4px !important;
-    background: #f6f8fa !important;
+    border-radius: 0 !important;
+    background: transparent !important;
   }
   .vp-doc [class*='language-'] pre,
   .vp-doc [class*='language-'] code {
@@ -872,8 +887,8 @@ body.kb-resizing .vp-doc h3 {
   .vp-doc .line-numbers-wrapper, .vp-doc .copy-code-button, .vp-doc .lang { display: none !important; }
 
   .vp-doc .custom-block {border-left:2pt solid var(--kb-ink) !important}
-  .vp-doc .custom-block.danger {border-left-color:#bf4040 !important}
-  .vp-doc a {color:#0066cc !important; text-decoration:none !important}
+  .vp-doc .custom-block.danger {border-left-style:double !important; border-left-width:3pt !important}
+  .vp-doc a {color:#222 !important; text-decoration:none !important}
   .vp-doc a::after {content:none !important}
 
   /* 去掉锚点与外链小图标的 ::after 干扰 */

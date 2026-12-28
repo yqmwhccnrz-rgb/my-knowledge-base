@@ -192,7 +192,7 @@ Java 是**强类型**语言，8 种基本类型：
 - **严格浮点**：`strictfp`（了解即可，现代 JVM 已默认严格）。
 
 ### 3.4 字符串（★★★）
-`String` 是**不可变（immutable）**对象：一旦创建内容不可改，所有"修改"都返回新对象。
+`String` 是**不可变**（immutable）对象：一旦创建内容不可改，所有"修改"都返回新对象。
 
 ```java
 String s1 = "abc";
@@ -1005,7 +1005,7 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 
 Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按队列规则取出。Map 单独按键映射值。需要排序、插入顺序或快速随机访问时再选择实现类。
 
-- **Collection**（继承 `Iterable`）三大分支：**List**（有序可重复）、**Set**（无序不重复）、**Queue/Deque**（队列/双端队列）。
+- **Collection**（继承 `Iterable`）三大分支：**List**（有序可重复）、**Set**（不重复，遍历顺序取决于实现）、**Queue/Deque**（队列/双端队列）。
 - **Map** 是独立的键值对根接口（不继承 Collection）。
 
 ### 9.2 各实现对比（★★★）
@@ -1030,6 +1030,27 @@ Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按�
 - 链表长度 $\ge$ 8（TREEIFY_THRESHOLD） 且数组容量 $\ge$ 64 时转红黑树；$\le$ 6 退化为链表。
 - `key` 须正确重写 `equals`+`hashCode`（见 13.6 节），否则找不到对应桶。
 :::
+
+**手写单链表反转**。先保存后继，再把当前节点指向前一个节点。否则一改指针就找不到剩余链表。
+
+```java
+class Chain {
+    static class Node { int value; Node next; }
+
+    static Node reverse(Node current) {
+        Node previous = null;
+        while (current != null) {
+            Node next = current.next;
+            current.next = previous;
+            previous = current;
+            current = next;
+        }
+        return previous;
+    }
+}
+```
+
+每个节点只访问一次，时间为 $O(n)$，额外空间为 $O(1)$。空链表返回 `null`，单节点链表返回原节点。
 
 ### 9.3 迭代器与视图（★★★）
 - `Iterator`：`hasNext()/next()/remove()`；`for-each` 本质用 `Iterator`，遍历时不能直接用集合 `remove`，应改用 `iterator.remove()`。
@@ -1334,7 +1355,7 @@ public class CountDemo {
 - **并行数组算法**：`Arrays.parallelSort`。
 
 ### 12.4 任务与线程池（★★★）
-直接 `new Thread` 开销大且难管理，应使用**执行器（Executor）**线程池：
+直接 `new Thread` 开销大且难管理，应使用**执行器**（Executor）线程池：
 ```java
 ExecutorService pool = Executors.newFixedThreadPool(4);
 Future<Integer> f = pool.submit(() -> {   // Callable 有返回值
@@ -2163,5 +2184,5 @@ class CalculatorTest {
 41. `Files.lines`/`Files.walk` 返回的 `Stream` 必须 try-with-resources 关闭；`SimpleDateFormat` 线程不安全。
 42. `ThreadLocal` 用完必须在 `finally` 中 `remove()`，否则线程池场景会内存泄漏。
 43. `String.matches` 每次重编译正则；循环中改用预编译的 `Pattern`；`peek` 只用于调试，别做业务副作用。
-44. `record` 是 `final` 且组件不可变，不能把 record 组件声明为 `transient`；访问器是 `x()` 而非 `getX()`。
-45. 关闭缓冲流会连带关闭底层流，只关底层流则可能丢失未 flush 的数据；`Files.readAllLines` 不适合大文件。
+44. `record` 类和组件字段均为 `final`，引用指向的对象仍可能改变。组件不能声明为 `transient`，访问器为 `x()`。
+45. 关闭外层缓冲流会刷新并关闭底层流。只关底层可能丢数据。大文件慎用 `Files.readAllLines`。

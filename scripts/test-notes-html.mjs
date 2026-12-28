@@ -64,7 +64,10 @@ let linked = 0
 for (const q of JSON.parse(read('public/data/questions.json'))) {
   const course = links[q.note]
   const chapter = chapterOf(q)
-  if (course.sections[q.topic] || course.chapters[chapter]) linked++
+  const keys = course.byId?.[q.id]
+  if (keys) assert.ok(keys.length && keys.every(key => course.chapters[key]), q.id)
+  assert.ok(keys || course.sections[q.topic] || course.chapters[chapter], q.id + ' 缺少笔记定位')
+  linked++
   if (chapter !== 'other') pools.add(q.note + '/' + chapter)
 }
 let practiceCount = 0
@@ -76,7 +79,6 @@ for (const { path } of Object.values(links)) {
   }
 }
 assert.ok(practiceCount >= 306, '按章练习入口数量下降')
-assert.ok(linked >= 4612, '笔记定位覆盖下降')
 console.log('已定位题目', linked, '按章练习入口', practiceCount)
 console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')
 

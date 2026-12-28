@@ -34,21 +34,24 @@ const shortcut = ref('Ctrl K')
 function search() {
   document.querySelector('.VPNavBar .DocSearch-Button')?.click()
 }
-onMounted(()=>{
-  if (/Mac/.test(navigator.platform)) shortcut.value = '⌘ K'
+function loadHistory() {
   recent.value = recentNotes().map(row => {
     const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
     return card && {...row, card}
   }).filter(Boolean).slice(0,3)
   loadSections()
-  window.addEventListener("storage",loadSections)
+}
+onMounted(()=>{
+  if (/Mac/.test(navigator.platform)) shortcut.value = '⌘ K'
+  loadHistory()
+  window.addEventListener('storage',loadHistory)
   loadSaved()
   window.addEventListener('kb-fav-changed',loadSaved)
 
 })
 onBeforeUnmount(()=>{
   window.removeEventListener('kb-fav-changed',loadSaved)
-  window.removeEventListener('storage',loadSections)
+  window.removeEventListener('storage',loadHistory)
 })
 </script>
 <template>
@@ -57,17 +60,6 @@ onBeforeUnmount(()=>{
       <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
-    <section class="study-library">
-      <div class="study-heading"><h2>课程笔记</h2></div>
-      <div class="study-tabs" role="group" aria-label="课程分类">
-        <button v-for="group in groups" :key="group.name" :aria-pressed="category===group.name" @click="category=group.name">{{group.name}}</button>
-      </div>
-      <div class="study-list" :key="category">
-        <a v-for="c in visible" :key="c.link" :href="withBase(c.link)">
-          <span>{{shortTitle(c.title)}}</span><b aria-hidden="true">›</b>
-        </a>
-      </div>
-    </section>
     <p v-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
@@ -84,5 +76,16 @@ onBeforeUnmount(()=>{
         <a v-for="card in showAll?saved:saved.slice(0,5)" :key="card.link" :href="withBase(card.link)">{{shortTitle(card.title)}}<small v-if="card.section" :title="card.section">{{card.section}}</small><small v-else aria-hidden="true">›</small></a>
       </details></section>
     </div>
+    <section class="study-library">
+      <div class="study-heading"><h2>课程笔记</h2></div>
+      <div class="study-tabs" role="group" aria-label="课程分类">
+        <button v-for="group in groups" :key="group.name" :aria-pressed="category===group.name" @click="category=group.name">{{group.name}}</button>
+      </div>
+      <div class="study-list" :key="category">
+        <a v-for="c in visible" :key="c.link" :href="withBase(c.link)">
+          <span>{{shortTitle(c.title)}}</span><b aria-hidden="true">›</b>
+        </a>
+      </div>
+    </section>
   </div>
 </template>

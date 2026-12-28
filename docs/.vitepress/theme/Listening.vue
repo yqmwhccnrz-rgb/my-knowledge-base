@@ -1,61 +1,34 @@
 <script setup>
+import { useProgress } from './studyProgress.js'
 import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import { ref, reactive, computed, watch, nextTick } from 'vue'
 
-const bank = ref([])
-
-const STORE_KEY = 'listen:filter'
-
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  bank.value = await readData('listening')
-  // 恢复上次浏览的章节 / 分段
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null')
-    if (saved && Number.isInteger(saved.c) && saved.c < groups.value.length) {
-      activeChapter.value = saved.c
-      activePart.value =
-        Number.isInteger(saved.p) && saved.p < parts.value.length ? saved.p : 0
-    }
-  } catch (e) {}
-})
-
-// ---------- 分组（按章节保持顺序） ----------
-const groups = computed(() => {
-  const out = []
-  const idx = new Map()
-  for (const it of bank.value) {
-    if (!idx.has(it.chapter)) {
-      idx.set(it.chapter, out.length)
-      out.push({ chapter: it.chapter, items: [] })
-    }
-    out[idx.get(it.chapter)].items.push(it)
-  }
-  return out
-})
-
-// ---------- 章节 / 分段筛选 ----------
+const groups = ref([])
+const total = computed(() => groups.value.reduce((sum, g) => sum + g.count, 0))
 const activeChapter = ref(0)
 const activePart = ref(0)
-const paraCache = new Map() // id -> 段落/句子结构，播放中避免反复重算
+const paraCache = new Map()
+const currentChapter = computed(() => groups.value[activeChapter.value])
+const parts = computed(() => currentChapter.value?.parts ?? [])
+const currentPart = computed(() => parts.value[activePart.value])
+const currentItems = ref([])
+const { read, save, unavailable } = useProgress('listen', true)
 
-const parts = computed(() => {
-  const g = groups.value[activeChapter.value]
-  if (!g) return []
-  const n = g.items.length
-  const size = 3
-  const out = []
-  for (let i = 0; i < n; i += size) {
-    const end = Math.min(i + size, n)
-    const label = i + 1 === end ? `${end}` : `${i + 1}–${end}`
-    out.push({ label, start: i, items: g.items.slice(i, end) })
+const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+  if (!groups.value.length) {
+    groups.value = await readData('listening-index')
+    const saved = read('filter')
+    if (saved && groups.value[saved.c]?.parts[saved.p]) {
+      activeChapter.value = saved.c
+      activePart.value = saved.p
+    }
   }
-  return out
+  currentItems.value = []
+  paraCache.clear()
+  currentItems.value = await readData(currentPart.value.fileName)
 })
 
-const currentChapter = computed(() => groups.value[activeChapter.value] || null)
-const currentPart = computed(() => parts.value[activePart.value] || null)
-const currentItems = computed(() => (currentPart.value ? currentPart.value.items : []))
 const chapterShort = (name) => (name || '').split(' ')[0]
 
 function pickChapter(i) {
@@ -70,16 +43,15 @@ function pickPart(i) {
 }
 
 watch([activeChapter, activePart], () => {
-  try {
-    localStorage.setItem(
-      STORE_KEY,
-      JSON.stringify({ c: activeChapter.value, p: activePart.value })
-    )
-  } catch (e) {}
+  if (!ready.value) return
+  save('filter', { c: activeChapter.value, p: activePart.value })
+  ready.value = false
+  reloadData()
 })
 
 const { playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
   useAudioPlayer(currentItems, {
+    position: { read, save },
     onDuration: id => paraCache.delete(id),
     onTime: id => nextTick(() => followActive(id))
   })
@@ -105,7 +77,7 @@ function toggleEn(id) {
 
 // ---------- 逐句跟读高亮 ----------
 function itemById(id) {
-  return bank.value.find((x) => x.id === id)
+  return currentItems.value.find((x) => x.id === id)
 }
 
 // 把一段英文拆成「段落 -> 句子」结构，并给每句时间区间与全局序号 gi。
@@ -285,13 +257,14 @@ watch([zhOpen, enOpen, qOpen, currentItems], () => nextTick(refreshAllHints), { 
 
 <template>
   <div class="listen">
+    <p v-if="unavailable" role="status">本地存储不可用，无法记住播放位置。</p>
     <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
     <template v-else>
       <div class="listen-bar">
         <span class="listen-total">
-          共 {{ bank.length }} 段录音 · 当前 {{ currentItems.length }} 段
+          共 {{ total }} 段录音 · 当前 {{ currentItems.length }} 段
         </span>
         <button class="zh-all-btn" type="button" @click="toggleAllZh">
           {{ allZhOn ? '隐藏中文翻译' : '显示中文翻译' }}

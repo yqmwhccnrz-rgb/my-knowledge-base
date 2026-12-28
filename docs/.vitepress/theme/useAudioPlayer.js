@@ -1,6 +1,6 @@
 import { ref, reactive, watch, onBeforeUnmount } from 'vue'
 
-export function useAudioPlayer(items, { onTime, onDuration } = {}) {
+export function useAudioPlayer(items, { onTime, onDuration, position } = {}) {
   const playingId = ref(null)
   const isPlaying = ref(false)
   const playbackError = ref(false)
@@ -33,16 +33,30 @@ export function useAudioPlayer(items, { onTime, onDuration } = {}) {
       const a = new Audio()
       audios.set(id, a)
       states[id] = { time: 0, dur: 0 }
+      const key = 'time:' + id
+      let second = position?.read(key)
       a.preload = 'metadata'
       a.onloadedmetadata = () => {
         states[id].dur = a.duration
+        if (second > 0 && second < a.duration) {
+          a.currentTime = second
+          states[id].time = second
+        }
         onDuration?.(id)
       }
       a.ontimeupdate = () => {
         states[id].time = a.currentTime
+        if (position && second !== Math.floor(a.currentTime)) {
+          second = Math.floor(a.currentTime)
+          position.save(key, second)
+        }
         onTime?.(id)
       }
-      a.onended = () => { if (playingId.value === id) isPlaying.value = false }
+      a.onended = () => {
+        second = 0
+        position?.save(key, 0)
+        if (playingId.value === id) isPlaying.value = false
+      }
       a.onerror = () => {
         if (playingId.value === id) {
           stopAll()
