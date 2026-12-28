@@ -344,7 +344,7 @@
 /* 课程笔记。正文、工具栏共用同一条左边线。 */
 @media screen {
   .Layout .VPDoc.has-aside {
-    --kb-content-max:720px;
+    --kb-content-max:760px;
     --note-size:18px;
     --note-small:16px;
   }
