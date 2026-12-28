@@ -7,6 +7,7 @@ const hint = ref(false)
 let hintTimer = null
 let savedTitle = ''
 let folded = []
+let fitted = []
 let busy = false
 let printMQ = null
 
@@ -18,6 +19,18 @@ function cleanTitle() {
   if (savedTitle) return
   folded = Array.from(document.querySelectorAll('.vp-doc details:is(.kb-reveal,.kb-index):not([open])'))
   for (const item of folded) item.open = true
+  // 按 KaTeX 不可拆分单元的 em 宽度计算纸上字号，避免使用手机屏宽。
+  const sizes = new Map()
+  for (const base of document.querySelectorAll('.vp-doc .katex-html > .katex-base')) {
+    const width = base.getBoundingClientRect().width
+    if (width < 320) continue
+    const em = width / parseFloat(getComputedStyle(base).fontSize)
+    const formula = base.closest('.katex')
+    const mm = formula.closest('td,th') ? 105 : formula.closest('li,blockquote,.custom-block,.study-case,.kb-sol') ? 137 : 166
+    if (em * 4.5 > mm) sizes.set(formula, Math.min(sizes.get(formula) ?? Infinity, mm / em))
+  }
+  fitted = [...sizes.keys()]
+  for (const [formula, size] of sizes) formula.style.setProperty('--kb-print-size', size + 'mm')
   savedTitle = document.title
   const t = (page.value.title || '笔记').replace(/[\\/:*?"<>|]/g, '').trim()
   document.title = t || '笔记'
@@ -26,6 +39,8 @@ function restoreTitle() {
   if (!savedTitle) return
   for (const item of folded) item.open = false
   folded = []
+  for (const formula of fitted) formula.style.removeProperty('--kb-print-size')
+  fitted = []
   document.title = savedTitle
   savedTitle = ''
 }
@@ -65,7 +80,11 @@ async function exportPdf() {
   try {
     await waitForImages()
     cleanTitle()
+    await document.fonts.ready
     window.print()
+  } catch (error) {
+    restoreTitle()
+    throw error
   } finally {
     busy = false
   }
@@ -85,7 +104,7 @@ onBeforeUnmount(() => {
   restoreTitle()
 })
 // 切到别的笔记时重置标题标记，VitePress 会自行更新 document.title
-watch(() => page.value.relativePath, () => { savedTitle = '' })
+watch(() => page.value.relativePath, () => { savedTitle = ''; folded = []; fitted = [] })
 </script>
 
 <template>
@@ -106,8 +125,7 @@ watch(() => page.value.relativePath, () => { savedTitle = '' })
       导出 PDF
     </button>
     <span v-if="hint" class="kb-export-hint" role="status">
-      在打印窗口把<b>目标选为「另存为 PDF」</b>即可保存；日期、网址、页码已由站点自动去除。
-      若所用浏览器仍显示，展开「更多设置」取消勾选「页眉和页脚」即可。
+      在打印窗口把<b>目标选为「另存为 PDF」</b>即可保存；建议选择 A4、默认缩放，关闭页眉和页脚。目录和解析会自动展开。
     </span>
   </template>
 </template>

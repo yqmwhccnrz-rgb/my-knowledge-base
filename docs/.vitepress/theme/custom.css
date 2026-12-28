@@ -423,7 +423,7 @@ body.kb-resizing .VPDoc.has-aside .main {
 }
 /* 桌面端表头不换行：短表头（如「重要度」「章」「主题」）原本会被压成
    竖排单字，观感差。移动端仍允许换行，避免宽表头撑宽横滑区。 */
-@media (min-width: 768px) {
+@media screen and (min-width: 768px) {
   .vp-doc th { white-space: nowrap; }
 }
 .vp-doc th:first-child,
@@ -433,7 +433,7 @@ body.kb-resizing .VPDoc.has-aside .main {
 }
 /* 移动端：宽表（如多列数字表）改为块级 + 横向滚动，防止撑破页面。
    桌面端维持 display: table 的列宽自适应行为；打印规则另行恢复 table。 */
-@media (max-width: 767px) {
+@media screen and (max-width: 767px) {
   .vp-doc table {
     display: block;
     width: 100%;
@@ -658,7 +658,7 @@ body.kb-resizing .vp-doc h3 {
    ========================================================================== */
 @page {
   size: A4;
-  /* 上下 18mm、左右 19mm：比原来的 14/18/16 略松，仍不空旷 */
+  background:white;
   margin: 18mm 19mm;
   /* 关键：用空内容占用页眉页脚的 margin boxes，压掉浏览器打印时自动加的
      日期、页面标题、网址、页码。注意必须用 content: ""，content: none 不生效。
@@ -728,63 +728,113 @@ body.kb-resizing .vp-doc h3 {
   }
   .VPDoc .main { padding: 0 !important; margin: 0 !important; }
 
-  /* ---- 3. 正文字号 / 行距 / 颜色（A4 阅读密度适中）---- */
+  /* A4 正文沿用网页浅色主题，独立于浏览器的深色模式。 */
+  html, html.dark {
+    color-scheme: light !important;
+    --vp-c-bg: #fff;
+    --vp-c-bg-soft: #f6f6f6;
+    --vp-c-text-1: #1d1d1f;
+    --vp-c-text-2: #45454a;
+    --vp-c-text-3: #57575c;
+    --vp-c-brand-1: #0066cc;
+    --vp-c-brand-2: #0066cc;
+    --vp-c-divider: #d6d6da;
+    --vp-code-color: #194f8a;
+    --vp-code-bg: #eef3f8;
+    --kb-paper: #fff;
+    --kb-ink: #0066cc;
+    --kb-edge: #d6d6da;
+  }
+  html.dark, html.dark body, #app, .Layout {
+    background: white !important;
+    color: #1d1d1f !important;
+  }
   .vp-doc {
-    font-size: 10.5pt !important;
-    /* 正文行距取 1.65（偏紧）与 1.72（偏松）的中间值；表格/代码块另有紧凑行距，不受影响 */
-    line-height: 1.68 !important;
-    color: #111 !important;
+    font-size: 12pt !important;
+    line-height: 1.8 !important;
+    color: var(--vp-c-text-1) !important;
     max-width: none !important;
   }
-  .vp-doc h1 { font-size: 19pt !important; margin: 0 0 12pt !important; padding: 0 !important; }
-  .vp-doc h2 { font-size: 14pt !important; margin: 16pt 0 8pt !important; padding-top: 8pt !important; border-top: 1px solid #d8dee7 !important; }
-  .vp-doc h3 { font-size: 12pt !important; margin: 12pt 0 6pt !important; }
-  .vp-doc h4, .vp-doc h5, .vp-doc h6 { font-size: 11pt !important; margin: 10pt 0 5pt !important; }
-  .vp-doc p, .vp-doc li { orphans: 3; widows: 3; }
-  .vp-doc blockquote { margin: 8pt 0 !important; }
-
-  /* 标题不落在页底、图片/信息块/表格行不跨页断裂 */
-  .vp-doc h1, .vp-doc h2, .vp-doc h3, .vp-doc h4 {
-    break-after: avoid !important;
-    page-break-after: avoid !important;
+  .vp-doc h1 {font-size:21pt; margin:0 0 8pt; padding:0}
+  .vp-doc h2 {font-size:17pt; margin:20pt 0 9pt; padding:0; border:0}
+  .vp-doc h3 {font-size:15pt; margin:16pt 0 7pt}
+  .vp-doc h4, .vp-doc h5, .vp-doc h6 {font-size:13pt; margin:12pt 0 5pt}
+  .vp-doc :is(h1,h2,h3,h4,h5,h6) {
+    line-height:1.45;
+    color:var(--vp-c-text-1);
+    break-after:avoid;
+    break-inside:avoid;
   }
-  .vp-doc img, .vp-doc .custom-block, .vp-doc blockquote, .vp-doc tr, .vp-doc figure {
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+  .vp-doc :is(p,li) {line-height:1.8; orphans:2; widows:2}
+  .vp-doc p {margin:8pt 0}
+  .vp-doc :is(blockquote, .study-case, .custom-block) {
+    overflow:visible;
+    box-decoration-break:clone;
+    -webkit-box-decoration-break:clone;
+    margin:12pt 0;
+    padding:8pt 12pt;
+    background:#f6f6f6 !important;
+    color:#1d1d1f !important;
+    font-size:11pt;
   }
-
-  /* ---- 4. 矢量插图：等比缩放、不溢出、不裁切 ---- */
-  .vp-doc img {
-    max-width: 100% !important;
-    height: auto !important;
-    page-break-inside: avoid !important;
+  .vp-doc :is(.custom-block-title,.study-case>p:first-child) {
+    color:var(--kb-ink);
+    break-after:avoid;
   }
+  .vp-doc .kb-lead {font-size:11pt; color:var(--vp-c-text-2)}
+  .vp-doc .kb-index summary {list-style:none; break-after:avoid}
+  .vp-doc .kb-index summary::-webkit-details-marker {display:none}
+  .vp-doc .kb-reveal::before {
+    content:"解析";
+    display:block;
+    font-weight:600;
+    color:var(--kb-ink);
+    break-after:avoid;
+  }
+  .vp-doc :is(img,figure,tr) {break-inside:avoid}
+  .vp-doc img {max-width:100%; height:auto}
 
-  /* ---- 5. 表格：恢复为真正的 table，允许跨页并重复表头 ----
-     VitePress 默认 `display:block; overflow-x:auto` 会让宽表在打印时被横向裁掉 */
+  /* 表格可跨页，表头随页重复。与网页一致，只保留横向分隔。 */
   .vp-doc table {
-    display: table !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow: visible !important;
-    table-layout: auto !important;
-    border-collapse: collapse !important;
-    margin: 8pt 0 !important;
-    font-size: 9pt !important;
+    display:table !important;
+    width:100%;
+    max-width:100%;
+    overflow:visible !important;
+    table-layout:auto;
+    border-collapse:collapse;
+    margin:10pt 0;
   }
-  .vp-doc thead { display: table-header-group !important; }
-  .vp-doc tr { background: transparent !important; }
-  .vp-doc tr:nth-child(2n) { background: #f6f8fb !important; }
-  .vp-doc th, .vp-doc td {
-    padding: 4pt 6pt !important;
-    font-size: 9pt !important;
-    line-height: 1.45 !important;
-    border: 1px solid #cbd5e1 !important;
-    overflow-wrap: anywhere !important;
-    word-break: break-word !important;
-    white-space: normal !important;
+  .vp-doc thead {display:table-header-group !important}
+  .vp-doc tr {background:transparent !important; border:0}
+  .vp-doc :is(th,td) {
+    padding:5pt 6pt !important;
+    font-size:10.5pt !important;
+    line-height:1.6 !important;
+    color:var(--vp-c-text-1);
+    border:0 !important;
+    border-bottom:1px solid var(--kb-edge) !important;
+    vertical-align:top;
+    overflow-wrap:anywhere;
+    white-space:normal;
   }
-  .vp-doc th { background: #eef2f7 !important; color: #111 !important; }
+  .vp-doc th {background:#f2f4f7 !important}
+  .vp-doc :is(.kb-equation,.katex-display) {
+    display:block;
+    text-align:center;
+    margin:8pt 0;
+    overflow:visible;
+    break-inside:avoid;
+  }
+  .vp-doc .katex-display > .katex > .katex-html {white-space:normal}
+  .vp-doc .katex .katex-base {break-inside:avoid}
+  .vp-doc .katex[style*="--kb-print-size"] {font-size:min(1em, var(--kb-print-size)) !important}
+  .vp-doc div:has(> table), .vp-doc div.kb-example:has(> div.kb-sol) {overflow:visible}
+  .vp-doc table:has(th:nth-child(6)) :is(th,td) {padding-inline:3pt !important; min-width:0}
+  .vp-doc :is(th,td) .katex {white-space:normal}
+  .vp-doc .vp-code span {color:var(--shiki-light, inherit) !important}
+  .vp-doc :not(pre) > code {color:#194f8a !important; background:#eef3f8 !important}
+  .vp-doc .vp-code .line {break-inside:avoid}
+  .vp-doc .copy, .vp-doc .line-numbers-wrapper {display:none !important}
 
   /* ---- 6. 代码块：长行自动换行，不再横向裁切 ----
      默认 `white-space:pre; overflow-x:auto` 在纸上会把超长行直接截断 */
@@ -810,7 +860,7 @@ body.kb-resizing .vp-doc h3 {
     width: auto !important;
     min-width: 0 !important;
     padding: 0 !important;
-    font-size: 8.5pt !important;
+    font-size: 10pt !important;
     line-height: 1.45 !important;
     color: #1f2937 !important;
   }
@@ -821,24 +871,10 @@ body.kb-resizing .vp-doc h3 {
   }
   .vp-doc .line-numbers-wrapper, .vp-doc .copy-code-button, .vp-doc .lang { display: none !important; }
 
-  /* ---- 7. 自定义容器（::: info 笔记概要）---- */
-  .vp-doc .custom-block {
-    margin: 8pt 0 !important;
-    padding: 8pt 12pt !important;
-    max-width: 100% !important;
-    border-left: 3px solid var(--vp-c-brand-1, #3f403f) !important;
-  }
-
-  /* ---- 8. 链接：打印版补上外部 URL，站内链接保持干净 ---- */
-  .vp-doc a { color: #1d4ed8 !important; text-decoration: none !important; }
-  .vp-doc a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 8pt;
-    color: #64748b;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-  }
-  .vp-doc a[href^='http'][href$='.svg']::after { content: none !important; }
+  .vp-doc .custom-block {border-left:2pt solid var(--kb-ink) !important}
+  .vp-doc .custom-block.danger {border-left-color:#bf4040 !important}
+  .vp-doc a {color:#0066cc !important; text-decoration:none !important}
+  .vp-doc a::after {content:none !important}
 
   /* 去掉锚点与外链小图标的 ::after 干扰 */
   .vp-doc a.header-anchor::before, .vp-doc .header-anchor { content: none !important; }
@@ -1036,8 +1072,7 @@ select:focus-visible {
     background: transparent !important;
     border: none !important;
     overflow: visible !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+    break-inside: avoid;
     padding: 0 !important;
     margin: 8pt 0 !important;
   }
@@ -1046,7 +1081,7 @@ select:focus-visible {
    知识点两列网格（.kb-tile-2col）：把一组并列公式/短知识点均匀分到左右两列，
    避免长串公式堆在同一行造成拥挤。每个 .kb-tile-item 是独立一项。
    .kb-tile-wide 表示该项跨满两列（适合特别长的公式串）。
-   窄屏自动回退单列，打印保持两列不拆开。
+   窄屏和打印均使用单列。
    ========================================================================== */
 .vp-doc div.kb-tile-2col {
   display: grid;
@@ -1086,7 +1121,7 @@ html.dark .vp-doc div.kb-tile-2col > div.kb-tile-item {
 }
 @media print {
   .vp-doc div.kb-tile-2col {
-    gap: 6px 12px;
+    display:block;
   }
   .vp-doc div.kb-tile-2col > div.kb-tile-item {
     background: transparent !important;
@@ -1184,8 +1219,7 @@ html.dark .vp-doc div.kb-exercise > h3:first-child {
     background: transparent !important;
     border-color: #b9c0c9 !important;
     border-left: 3px solid var(--vp-c-brand-1, #3f403f) !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+    break-inside: auto;
   }
   .vp-doc div.kb-example > p:first-child > strong:first-child,
   .vp-doc div.kb-exercise > p:first-child > strong:first-child {
@@ -1253,8 +1287,7 @@ html.dark .vp-doc .solution-block > p:first-child > strong:first-child {
     background: transparent !important;
     border-color: #b9c0c9 !important;
     border-left: 3px solid var(--vp-c-brand-1, #3f403f) !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+    break-inside: auto;
   }
   .vp-doc .solution-block > p:first-child > strong:first-child {
     color: #111 !important;
@@ -1394,8 +1427,7 @@ html.dark .vp-doc .kb-answer > p:first-child > strong:first-child {
   .vp-doc div.kb-example:has(> div.kb-sol) {
     background: transparent !important;
     border: 1px solid #b9c0c9 !important;
-    break-inside: avoid !important;
-    page-break-inside: avoid !important;
+    break-inside: auto;
   }
   .vp-doc .kb-q {
     border-bottom: 1px solid #d8dee7 !important;

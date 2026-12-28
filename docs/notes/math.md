@@ -1874,18 +1874,30 @@ $$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-$$
-\begin{aligned}
-&\text{(1) 对分段光滑函数在有限区间逐项积分：} \\
-&\frac{x^{2}}{2}=2\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}{n}\int_{0}^{x}\sin nt\,dt \\
-&\frac{x^{2}}{2}= \frac{2\sum(- 1)^{n+1}(1- \cos nx)}{n^{2}} \\
-&\text{(2)} \; \text{取} \; x=\pi \; \text{（逐项积分后的级数按 } 1/n^{2} \text{ 绝对收敛，等式可连续延拓到端点）：} \\
-&\frac{\pi^{2}}{2}= 2\sum\frac{(-1)^{n+1}\left(1-(-1)^{n}\right)}{n^{2}}= 4\sum_{k \ge 1}\frac{1}{(2k- 1)^{2}} \\
-&\Rightarrow \sum_{k \ge 1}\frac{1}{(2k- 1)^{2}}= \frac{\pi^{2}}{8} \checkmark \\
-&\text{(3)} \; \text{原展开式取} \; x=\frac{\pi}{2} \; \text{：} \; \frac{\pi}{2}= 2\left(1- \frac{1}{3}+ \frac{1}{5}- \cdots\right) \Rightarrow \; \text{交错奇倒数和} \; = \frac{\pi}{4} \\
-&\text{(4)} \; \text{帕塞瓦尔：对 } f(x)=x \; \text{的正弦级数用帕塞瓦尔等式可得} \; \sum\frac{1}{n^{2}}= \frac{\pi^{2}}{6} \; \text{；对 } |x| \; \text{的余弦级数则得} \; \sum\frac{1}{(2k-1)^{4}}= \frac{\pi^{4}}{96}
-\end{aligned}
-$$
+**1. 逐项积分。** 在 $(-\pi,\pi)$ 内从 0 积到 $x$。每项都要再除以一次 $n$，因为
+
+$$\int_0^x\sin(nt)\,dt=\frac{1-\cos(nx)}{n}.$$
+
+代回原级数，分母 $n^2$ 要放在求和号内。
+
+$$\frac{x^2}{2}=2\sum_{n=1}^{\infty}\frac{(-1)^{n+1}(1-\cos nx)}{n^2}.$$
+
+**2. 取端点。** 各项的绝对值不超过 $4/n^2$，所以级数绝对且一致收敛，可以把等式连续延拓到 $x=\pi$。
+
+此时 $\cos(n\pi)=(-1)^n$。偶数项为零，奇数项的因子 $1-\cos(n\pi)$ 等于 2，因此
+
+$$\frac{\pi^2}{2}=4\sum_{k=1}^{\infty}\frac{1}{(2k-1)^2}.$$
+
+两边除以 4，所求的和为 $\pi^2/8$。
+
+**3. 回到积分前的展开式。** 代入 $x=\pi/2$，正弦值依次为 $1,0,-1,0,\ldots$。
+
+$$\frac{\pi}{2}=2\left(1-\frac13+\frac15-\cdots\right)$$
+
+因此交错奇倒数之和为 $\pi/4$。
+
+**4. 用帕塞瓦尔等式拓展。** 对 $x$ 的正弦级数可得 $\sum_{n=1}^{\infty}1/n^2=\pi^2/6$。对 $|x|$ 的余弦级数可得 $\sum_{k=1}^{\infty}1/(2k-1)^4=\pi^4/96$。
+
 **方法要点**：傅里叶级数既能「求和函数」也能「求数项和」；本例逐项积分后系数含 $1/n^{2}$，所得级数绝对收敛。
 
 </details>
