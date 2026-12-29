@@ -679,7 +679,7 @@ WHERE 只保留 TRUE 的行，FALSE 与 UNKNOWN 都被丢弃
 | 判空 | `WHERE col = NULL` 恒空 | `col IS NULL` / `IS NOT NULL` |
 | 聚合 | `SUM/AVG/MAX/MIN/COUNT(col)` 忽略 `NULL` | 需当 0 时用 `COALESCE(col,0)`；`COUNT(*)` 计全部行 |
 | `NOT IN` | 标量 `NOT IN` 子查询含 `NULL` 时，单独作 WHERE 条件不会返回记录 | 改相关 `NOT EXISTS`；留意外层 NULL 的业务语义 |
-| 外连接 | 补 `NULL` 的行仍参与 `COUNT(*)` | 用 `COUNT(右表列)` |
+| 外连接 | 补 `NULL` 的行仍参与 `COUNT(*)` | 用 `COUNT(右表保证非空的列)` |
 | 唯一约束 | MySQL 的 `UNIQUE` 允许多个 `NULL` | 需"非空唯一"时显式加 `NOT NULL` |
 | 排序 | MySQL 升序时 `NULL` 排最前 | 用 `ORDER BY col IS NULL, col` 控制 |
 
@@ -2165,7 +2165,7 @@ finally:
 39. `NULL = NULL` 结果是 UNKNOWN；判空必须用 `IS NULL / IS NOT NULL`。
 40. `COUNT(*)` 计全部行，`COUNT(col)` 跳过 NULL；`AVG/SUM` 也忽略 NULL。
 41. 标量 `NOT IN` 子查询含 NULL，单独作为 WHERE 条件时结果为空（FALSE 或 UNKNOWN 均不通过）；反连接宜用相关 `NOT EXISTS` 并按业务处理外层 NULL。
-42. LEFT JOIN 后统计"个数"必须用 `COUNT(右表列)`，用 `COUNT(*)` 会把补 NULL 行算进去。
+42. LEFT JOIN 后统计"个数"必须用 `COUNT(右表保证非空的列)`，用 `COUNT(*)` 会把补 NULL 行算进去，若统计可空列还会漏掉真实匹配行。
 43. `UNION` 要求列数相同、对应列类型兼容，结果去重且不保证有序；确认无重复时优先 `UNION ALL`。
 44. `LIMIT` 必须配合 `ORDER BY` 才有确定的"前 N 名"；深分页用游标式 `WHERE id > last_id`。
 

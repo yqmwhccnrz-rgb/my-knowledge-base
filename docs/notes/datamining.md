@@ -1170,12 +1170,16 @@ $$
 $$
 
 ```python
-from sklearn.linear_model import Ridge, Lasso
+import numpy as np
+from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
-Z = StandardScaler().fit_transform(X)          # X 为自变量矩阵（不含常数列）
+from sklearn.pipeline import make_pipeline
+
+X_reg = np.array([[1, 2], [2, 1], [3, 4], [4, 3], [5, 5]], dtype=float)
+Y_reg = np.array([2, 4, 5, 7, 9], dtype=float)
 for lam in (0.1, 1.0, 10.0):
-    m = Ridge(alpha=lam).fit(Z, Y)       # 对应上式未平均损失的 lambda=lam
-    print(lam, m.coef_.round(3))
+    m = make_pipeline(StandardScaler(), Ridge(alpha=lam)).fit(X_reg, Y_reg)
+    print(lam, m.named_steps['ridge'].coef_.round(3))  # 标准化后的系数
 ```
 
 ::: danger 易错 · 正则化
@@ -1313,7 +1317,7 @@ $$
 import numpy as np, pandas as pd
 rng = np.random.default_rng(42)
 n = 200
-# 平稳 AR(1)：yt = 0.6·yt₋1 + ut
+# 稳定 AR(1)：yt = 0.6·yt₋1 + ut，从零开始，初期存在暂态
 y = np.zeros(n)
 for t in range(1, n):
     y[t] = 0.6 * y[t-1] + rng.normal(0, 1)
@@ -1332,14 +1336,14 @@ print(simple_ret.round(4).tolist())
 
 ::: tip 工作例题 · 收益率
 价格 $100 \to 102$：简单收益率 2/100 = **0.0200**；$102 \to 101$：$\dfrac{101- 102}{102}= - 0.0098$；
-对数收益率 $\ln\left(\dfrac{101}{102}\right) \approx- 0.00985$。对数收益率可跨期相加、近似对称，金融建模更常用。
+对数收益率 $\ln\left(\dfrac{101}{102}\right) \approx- 0.00985$。对数收益率可在连续期间直接相加，且小幅波动时近似简单收益率；并不保证收益率分布对称。
 :::
 
 #### 5.1.2 差分与平稳化
 
 ```python
 d1 = price.diff()                 # 一阶差分
-d_log = np.log(price).diff()      # 对数一阶差分 ≈ 收益率
+d_log = np.log(price).diff()      # 对数一阶差分 = 对数收益率
 d2 = d1.diff()                    # 二阶差分（一般很少需要）
 print('原序列', price.tolist(), '一阶差分', d1.tolist())
 # 一阶差分 [nan, 2, -1, 4, 3, -1]
@@ -1416,8 +1420,8 @@ $$
 from statsmodels.tsa.stattools import adfuller
 for name, series in [('AR(1) 平稳', y), ('随机游走 非平稳', rw)]:
     stat, pval, lags, nobs, crit, icbest = adfuller(series, autolag='AIC')
-    print(f'{name}: ADF={stat:.3f}, p={pval:.4f}, 1%临界={crit["1%"]:.3f}')
-    print('  结论:', '拒绝单位根 → 平稳' if pval < 0.05 else '不拒绝单位根 → 非平稳，需差分')
+    print(f'{name}: ADF={stat:.3f}, p={pval:.4f}, 5%临界={crit["5%"]:.3f}')
+    print('  结论:', '拒绝单位根（结合确定性项判断）' if pval < 0.05 else '不拒绝单位根（结合图形等进一步诊断）')
 ```
 
 ::: danger 易错 · ADF
@@ -1430,18 +1434,22 @@ for name, series in [('AR(1) 平稳', y), ('随机游走 非平稳', rw)]:
 #### 5.3.3 参数估计、定阶与残差诊断
 
 ```python
-import warnings, itertools
+import itertools
 from statsmodels.tsa.arima.model import ARIMA
-warnings.filterwarnings('ignore')
 best = None
 for p, q in itertools.product(range(3), range(3)):
+    order = (p, 0, q)
     try:
-        m = ARIMA(y, order=(p, 0, q)).fit()
+        m = ARIMA(y, order=order).fit()
+        if not m.mle_retvals.get('converged', True):
+            print('未收敛，暂不比较', order)
+            continue
         if best is None or m.aic < best[0]:
-            best = (m.aic, (p, 0, q), m.bic)
-    except Exception:
-        continue
+            best = (m.aic, order, m.bic)
+    except (ValueError, np.linalg.LinAlgError) as e:
+        print('拟合失败', order, e)
 print('最小 AIC 模型', best)
+# 有限样本的最优 AIC 阶数不一定等于模拟过程的真实阶数。
 ```
 
 **定阶准则**：
@@ -1626,7 +1634,7 @@ Python 通过统一的 **DB-API** 访问数据库：$connect() \to cursor() \to 
 ```python
 import sqlite3, pandas as pd
 
-conn = sqlite3.connect('house.db')                  # 文件不存在则自动创建
+conn = sqlite3.connect(':memory:')                 # 内存库，重复运行互不影响
 cur = conn.cursor()
 cur.execute('''CREATE TABLE IF NOT EXISTS house (
                  id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1647,7 +1655,7 @@ conn.close()
 ```
 
 ::: tip 工作例题 · 读结果
-插入 2 条记录后查询 `total_price &gt;= 200`，只有 235.0 那条满足 → 返回 1 行。注意 `CREATE TABLE IF NOT EXISTS` 保证脚本可重复运行；`executemany` 比循环 `execute` 更快。
+插入 2 条记录后查询 `total_price &gt;= 200`，只有 235.0 那条满足 → 返回 1 行。内存库每次连接都是空库。若改用持久文件，`CREATE TABLE IF NOT EXISTS` 只避免重复建表，不能避免重复插入；应按业务唯一键去重或使用 UPSERT。`executemany` 比循环 `execute` 更快。
 :::
 
 ::: danger 易错 · 数据库操作
@@ -1729,7 +1737,7 @@ print(pd.DataFrame(clean))
 | CNKI E-Study / CiteSpace / VOSviewer | 题录管理与可视化 | 标准化后的题录数据库 |
 
 ::: tip 文献计量三大经典定律
-**洛特卡定律**（作者发文频次分布：写 n 篇论文的作者数约与 $\dfrac{1}{n^{2}}$ 成正比）、**布拉德福定律**（期刊文献集中与分散）、**齐普夫/普赖斯定律**（词频分布与核心作者/文献的老化）。
+**洛特卡定律**（作者发文频次分布：写 n 篇论文的作者数约与 $\dfrac{1}{n^{2}}$ 成正比）、**布拉德福定律**（期刊文献集中与分散）、**齐普夫定律**（词频大致与频次排名成反比）。普赖斯定律描述核心作者群的集中程度，与齐普夫定律是不同规律。。
 :::
 
 ### 7.2 文献数据的收集与分析
@@ -2171,7 +2179,7 @@ $95\%\,\mathrm{CI}=52\pm 2.131\times 1=[\,49.869,\ 54.131\,]$，含 50，与检�
 | 30 | ACF | PACF | 含间接相关 vs 剔除中间变量后的净相关 |
 | 31 | AIC | BIC | 惩罚 2k $vs \ln(n) \cdot k$；BIC 更偏简约 |
 | 32 | DF | ADF | 不含滞后差分 vs 含滞后项消除残差自相关 |
-| 33 | 简单收益率 | 对数收益率 | 不可跨期相加 vs 可相加、近似对称 |
+| 33 | 简单收益率 | 对数收益率 | 不可直接跨期相加 vs 连续期间可直接相加 |
 | 34 | 大数据 4V | 分布式计算 | 数据特征描述 vs 处理基础设施（Hadoop/Spark） |
 | 35 | `+` 拼接 | `join()` | 循环拼接 $O(n^{2}) vs$ 一次性高效 |
 | 36 | `find()` | `index()` | 找不到返回 $- 1 vs$ 抛异常 |

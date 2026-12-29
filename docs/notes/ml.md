@@ -89,7 +89,7 @@ X_new = X_test[:1]                                  # 单条预测也保持二�
 
 knn = KNeighborsClassifier(n_neighbors=1)           # 1. 实例化并设参数
 knn.fit(X_train, y_train)                           # 2. 用训练数据构建模型
-y_pred = knn.predict(X_new)                         # 3. 预测（输入必须是二维数组）
+pred_new = knn.predict(X_new)                       # 3. 单条预测（输入必须是二维数组）
 print(knn.score(X_test, y_test))                    # 4. 评估：分类默认准确率
 ```
 
@@ -103,7 +103,7 @@ print(knn.score(X_test, y_test))                    # 4. 评估：分类默认�
 | `fit_transform(X)` | `fit` 与 `transform` 合并 |
 | `score(X, y)` | 评估；分类默认**准确率**，回归默认 $R^{2}$ |
 
-> 调用 `fit` 会重置模型之前学到的全部内容——对同一对象再次 `fit`，等同于在一个全新模型上 `fit`。
+> 通常调用 `fit` 会重新拟合模型，而不是增量训练；支持 `warm_start=True` 或 `partial_fit` 的估计器有例外。
 
 ### 1.4 第一个应用：鸢尾花分类
 
@@ -180,7 +180,7 @@ reg = KNeighborsRegressor(n_neighbors=3).fit(X_train, y_train)
 - **原理**：找训练集中距离最近的 k 个邻居，分类按多数投票，回归取平均。
 - **关键参数**：`n_neighbors`（越小模型越复杂、边界越曲折；越大越平滑）。
 - **优点**：模型简单、容易解释、适合**小型数据集**，是很好的**基准模型**。
-- **缺点**：样本多或特征多时预测慢；对**高维稀疏数据**几乎无效；**必须缩放特征**（基于距离）。
+- **缺点**：样本多或特征多时预测慢；对**高维稀疏数据**几乎无效；量纲不同时通常应缩放特征（基于距离）。
 
 #### 2.3.2 线性模型
 
@@ -260,7 +260,9 @@ print(tree.feature_importances_)   # 特征重要性，总和为 1
 
 ```python
 from sklearn.svm import SVC
-svm = SVC(kernel='rbf', C=1.0, gamma='scale').fit(X_train, y_train)
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+svm = make_pipeline(StandardScaler(), SVC(kernel='rbf', C=1.0, gamma='scale')).fit(X_train, y_train)
 ```
 
 - **线性 SVM 与核技巧**：在高维空间里学习线性决策边界，等价于原空间的非线性边界；常用 **RBF（高斯）核**。
@@ -273,22 +275,24 @@ svm = SVC(kernel='rbf', C=1.0, gamma='scale').fit(X_train, y_train)
 | `gamma` | RBF 核宽度（决定单个点影响范围） | 太小 → 影响范围大、模型简单；太大 → 每个点各自成岛、过拟合 |
 
 - **优点**：对**特征含义相似的中等规模**数据集非常强大，决策边界平滑。
-- **缺点**：**必须缩放数据**（否则尺度大的特征主导距离）；**对参数敏感**；样本量很大时训练慢；概率输出需要额外校准。
+- **缺点**：尺度不同时**应缩放数据**（否则尺度大的特征主导距离）；**对参数敏感**；样本量很大时训练慢；概率输出需要额外校准。
 
 #### 2.3.7 神经网络（深度学习）
 
 ```python
 from sklearn.neural_network import MLPClassifier
-mlp = MLPClassifier(hidden_layer_sizes=(100,), activation='relu',
-                    solver='adam', alpha=0.0001, max_iter=200,
-                    random_state=0).fit(X_train_scaled, y_train)
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+mlp = make_pipeline(StandardScaler(), MLPClassifier(
+    hidden_layer_sizes=(100,), activation='relu', solver='adam',
+    alpha=0.0001, max_iter=1000, random_state=0)).fit(X_train, y_train)
 ```
 
 - **多层感知机（MLP）** 即普通前馈网络：输入层 → 一个或多个隐层（非线性 `relu` / `tanh`）→ 输出层。
 - **复杂度控制**：隐层数、每层隐单元数、L2 惩罚 `alpha`。权重总数 = 相邻层结点数乘积之和（100 输入 + 100 隐单元 + 1 输出 ≈ 10 100 个权重；加第二个 100 单元隐层后 ≈ 20 100 个，均另计偏置）。
 - **调参套路**：先建一个**大到能过拟合**的网络确认任务可学，再缩小网络或增大 `alpha` 提升泛化。
 - `solver`：`'adam'`（默认，多数情况好用但**对缩放敏感**）、`'lbfgs'`（鲁棒但大数据慢）、`'sgd'`（参数最多）。入门推荐 adam 与 lbfgs。
-- **必须缩放**：所有输入特征应**均值 0、方差 1**；书中乳腺癌数据缩放后准确率明显提升，否则会出现「达到最大迭代次数」警告。
+- **通常应缩放**：特别是不同特征量纲相差大时；可用标准化或 MinMax 缩放，并非所有场景都要求均值 0、方差 1。书中乳腺癌数据缩放后准确率明显提升，否则会出现「达到最大迭代次数」警告。
 - **随机初始化**：权重随机设置，相同参数不同 `random_state` 可能得到不同模型（小网络尤其明显）。
 - **优缺点**：给定足够数据与算力、仔细调参，能构建极复杂模型并常击败其他算法；但训练时间长、需要仔细预处理、调参本身是门艺术、可解释性差。scikit-learn 不支持 GPU，更灵活的模型应用 keras / TensorFlow 等框架。
 
@@ -380,15 +384,16 @@ X_test_scaled  = scaler.transform(X_test)  # 用同一变换，绝不重新 fit
 | 方法 | 原理 | 特点与用途 |
 | --- | --- | --- |
 | **PCA（主成分分析）** | 先减去均值、再旋转到方差最大的正交方向，保留前 $k$ 个主成分 | 无监督、线性；`components_` 每行一个主成分按重要性排序；`explained_variance_ratio_` 看解释方差；常用于可视化与去噪；成分/系数**可正可负**，解释性弱 |
-| **NMF（非负矩阵分解）** | 把数据分解为**非负**分量与非负系数的加权和 | 适合由多个独立源**叠加**而成的数据（音轨、多乐器音乐、人脸）；分量非负（可为零），**比 PCA 更易解释**（无正负抵消） |
+| **NMF（非负矩阵分解）** | 把数据分解为**非负**分量与非负系数的加权和 | 适合由多个独立源**叠加**而成的数据（音轨、多乐器音乐、人脸）；分量非负（可为零），**通常更容易解释**（无正负抵消） |
 | **t-SNE（流形学习）** | 保持高维空间中点的「邻近关系」，映射到 2D / 3D | 在 sklearn 中主要用于探索性可视化，没有新样本的 `transform`；嵌入中分离的簇不必然对应真实类别，远距离、簇大小不可直接解读；对 `perplexity` 等参数敏感 |
 
 **PCA 用法**：
 
 ```python
 from sklearn.decomposition import PCA
-pca = PCA(n_components=2).fit(X_scaled)   # 明确保留 2 个主成分；n_components=None 才保留全部
-X_pca = pca.transform(X_scaled)
+pca = PCA(n_components=2).fit(X_train_scaled)  # 沿用 3.2 的训练集缩放
+X_train_pca = pca.transform(X_train_scaled)
+X_test_pca = pca.transform(X_test_scaled)       # 测试集沿用训练集的投影
 ```
 
 - PCA 必须中心化；量纲不同时**先缩放**，否则尺度大的特征会主导方差；
@@ -403,8 +408,8 @@ K 均值按到中心的距离分组，凝聚聚类按簇间距离逐层合并，
 
 ```python
 from sklearn.cluster import KMeans
-km = KMeans(n_clusters=3, random_state=0).fit(X)
-labels = km.labels_          # 或 km.predict(X_new)
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X_train_scaled)
+labels = km.labels_          # 训练集簇标签；新样本可用 km.predict(X_test_scaled)
 centers = km.cluster_centers_
 ```
 
@@ -682,6 +687,8 @@ rs = RandomizedSearchCV(SVC(), param_distributions={'C': loguniform(1e-3, 1e3),
 from sklearn.metrics import confusion_matrix, classification_report
 from sklearn.metrics import precision_recall_curve, average_precision_score
 from sklearn.metrics import roc_curve, roc_auc_score
+y_pred = knn.predict(X_test)  # 用第 1 章模型预测整个测试集
+print(confusion_matrix(y_test, y_pred))
 print(classification_report(y_test, y_pred, zero_division=0))  # 某类无预测/无真实样本时避免 0/0 警告
 ```
 
@@ -1036,9 +1043,13 @@ grid = GridSearchCV(pipe, param_grid, cv=5)
 
 ```python
 from sklearn.decomposition import LatentDirichletAllocation
-lda = LatentDirichletAllocation(n_components=10, learning_method='batch',
-                                max_iter=25, random_state=0)
-doc_topics = lda.fit_transform(X_tfidf)
+from sklearn.feature_extraction.text import CountVectorizer
+texts = ['stocks bonds markets', 'stocks fund markets', 'bonds fund interest',
+         'cats dogs pets', 'dogs pets food', 'cats pets food']
+X_counts = CountVectorizer().fit_transform(texts)
+lda = LatentDirichletAllocation(n_components=2, learning_method='batch',
+                               max_iter=25, random_state=0)
+doc_topics = lda.fit_transform(X_counts)  # LDA 使用非负词频计数
 ```
 
 - 每个**主题**是词上的分布，每篇文档是主题上的混合；主题**没有内在顺序**，改变主题数会改变所有主题。
@@ -1143,7 +1154,7 @@ class MyTransformer(BaseEstimator, TransformerMixin):
 
 | 主题 | 一句话记忆 |
 | --- | --- |
-| 三接口 | `fit` 学参数、`predict` 出标签、`transform` 换表示；`fit` 会**重置**模型 |
+| 三接口 | `fit` 学参数、`predict` 出标签、`transform` 换表示；`fit` 通常重新拟合（warm_start 等除外） |
 | 数据划分 | 训练 / 验证 / 测试三分；选模型和调参只能碰验证集，测试集最后用一次 |
 | 缩放铁律 | 只在训练集 `fit`，训练与测试用**同一个** `transform`；测试集可超出 [0,1] |
 | 何时缩放 | k-NN、SVM、神经网络、正则化线性模型通常需要；PCA 量纲不同时需要；普通 OLS、树与随机森林通常不需要 |
@@ -1153,5 +1164,5 @@ class MyTransformer(BaseEstimator, TransformerMixin):
 | 不平衡数据 | 别只看 accuracy；用 precision / recall / F1、PR 曲线/AP、ROC-AUC 与 `classification_report` |
 | 防泄漏 | 任何依赖数据的步骤（缩放、特征选择、`tf-idf`）都放进 `Pipeline`，参数名用 `步骤名__参数` |
 | 树不能外推 | 未来预测可拆周期特征（`sin`/`cos` 或 one-hot）并配趋势特征；超出训练范围仍难外推，优先用时序模型 |
-| 文本主线 | 词袋 → `min_df` 去稀有词 → `tf-idf` → `n-gram` 线性模型看系数；主题用 LDA |
+| 文本主线 | 先用 `ngram_range` 生成词例、`min_df` 去稀有词，再做 `tf-idf` 和线性模型；LDA 主题建模使用词频计数 |
 | 聚类评估 | 不用 accuracy；有标签用 ARI/NMI，无标签用轮廓系数 + 人工检查 |

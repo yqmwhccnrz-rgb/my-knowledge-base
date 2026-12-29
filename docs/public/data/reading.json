@@ -12052,7 +12052,7 @@
       "More children walked to school"
      ],
      "answer": 0,
-     "explain": "文中提到前三项，未提房价。",
+     "explain": "文中明确提到步行上学的儿童增多、商店访客增多及短途驾车出行减少；唯独未提到房价降低。",
      "type": "detail"
     },
     {
@@ -12573,7 +12573,7 @@
       "Puzzles were too easy.",
       "Students who resisted a snack gave up sooner.",
       "Willpower never runs out.",
-      "Students who ate a snack worked longer."
+      "Students who resisted a snack persisted longer than the other group."
      ],
      "answer": 1,
      "explain": "students who resisted a tempting snack later gave up on a difficult puzzle sooner。",
@@ -12982,7 +12982,7 @@
      "type": "detail"
     },
     {
-     "q": "What is NOT a purpose of the café?",
+     "q": "Which of the following does the passage explicitly say is not an aim of the café?",
      "options": [
       "Saving money for members.",
       "Encouraging conversation.",
@@ -12990,7 +12990,7 @@
       "Showing objects can be mended."
      ],
      "answer": 0,
-     "explain": "The café does not aim to save money。",
+     "explain": "文章明确说 The café does not aim to save money（并不以省钱为目的）；传授技能、说明物品可修复是目标，交流则是组织者最看重的结果。",
      "type": "detail"
     },
     {

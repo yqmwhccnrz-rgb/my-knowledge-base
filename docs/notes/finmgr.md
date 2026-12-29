@@ -1354,7 +1354,7 @@ EVA 通过会计调整消除准则对决策信号的扭曲。披露口径中，�
 | 每股收益无差别点 | 令两方案 $\mathrm{EPS}$ 相等求 $\mathrm{EBIT}$ |
 | 现金存货模式 | $C^{*}=\sqrt{\dfrac{2TF}{K}}$；$TC=\sqrt{2TFK}$ |
 | 经济订货量 | $Q^{*}=\sqrt{\dfrac{2KD}{K_{c}}}$；$TC=\sqrt{2KDK_{c}}$ |
-| 放弃现金折扣成本 | $\dfrac{\text{折扣率}}{1-\text{折扣率}}\times\dfrac{360}{\text{信用期}-\text{折扣期}}$ |
+| 放弃现金折扣成本（360 日单利折年） | $\dfrac{\text{折扣率}}{1-\text{折扣率}}\times\dfrac{360}{\text{信用期}-\text{折扣期}}$ |
 | 本量利 | $\text{保本量}=\dfrac{F}{\text{单位边际贡献}}$；$\text{利润}=\text{销量}\times\text{单位边际贡献}-F$ |
 | EVA | 基本：$\text{NOPAT}-\text{报表平均总资产}\times\text{WACC}$；披露：$\text{净利润}+\text{税后调整额}-\text{调整后资本}\times\text{平均资本成本率}$ |
 | ROI / RI | 设 $P$ 为部门税前经营利润，$A$ 为部门平均净经营资产，$k$ 为要求的税前投资报酬率，则 $ROI=P/A$，$RI=P-Ak$ |

@@ -1583,7 +1583,7 @@ import numpy as np
 # PCA：中心化 → 协方差 → 特征分解 → 取前 m 个特征向量
 X = np.array([[1., 2.], [2., 1.], [3., 3.], [4., 3.], [5., 5.]])
 Xc = X - X.mean(0)
-vals, vecs = np.linalg.eigh(np.cov(Xc.T))
+vals, vecs = np.linalg.eigh(np.cov(Xc.T))  # 样本协方差 1/(N−1)，不改变主方向和解释方差比
 W = vecs[:, ::-1][:, :1]                 # 最大特征值对应的方向
 Z = Xc @ W                               # 降到 1 维的主成分得分
 print('解释方差比', (vals[::-1] / vals.sum()).round(4))
@@ -1941,7 +1941,7 @@ print('更新量 ∝', G * dlog)         # 0.8，正回报强化该动作
 | DDPG / TD3 / SAC | 确定性策略或最大熵框架 | **连续动作** |
 
 ::: danger 易错 · 策略梯度
-- 基线 $b(s)$ 必须**只依赖状态**，若依赖动作会引入偏差。
+- 标准状态基线 $b(s)$ 不改变梯度期望；若直接减去动作相关基线，通常会引入偏差，除非有相应零期望条件或校正。
 - PPO 的裁剪目标不是「限制梯度范数」，而是裁剪目标中的新旧策略概率比贡献（并非保证实际概率比永远落在区间内）；同一次采样可多轮小批量更新（这是它比普通策略梯度样本效率高的原因）。
 - DQN 输出离散动作的 $Q$ 值，无法直接处理连续动作（无法对连续 $a$ 取 max），这正是 DDPG/SAC 存在的原因。
 :::
@@ -2496,6 +2496,7 @@ from sklearn.metrics import classification_report, average_precision_score
 SEED = 42
 np.random.seed(SEED)
 
+# 示例：X 已为数值特征、y 为 0/1 标签，无缺失；混合特征需 ColumnTransformer。
 # ① 先划分：测试集从一开始就隔离，全程不参与任何 fit / 调参
 X_tr, X_te, y_tr, y_te = train_test_split(
     X, y, test_size=0.2, stratify=y, random_state=SEED)
@@ -2513,12 +2514,16 @@ models = {
 cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 
 # ③ 交叉验证选模型（只看训练部分），用 AP 应对类别不平衡
+results = {}
 for name, pipe in models.items():
     s = cross_val_score(pipe, X_tr, y_tr, cv=cv, scoring='average_precision')
+    results[name] = s.mean()
     print(name, round(s.mean(), 4), '+/-', round(s.std(), 4))
 
-# ④ 用全部训练数据拟合最优模型，⑤ 测试集只评估一次
-best = models['random_forest'].fit(X_tr, y_tr)
+# ④ 用全部训练数据拟合验证 AP 最高的模型，⑤ 测试集只评估一次
+best_name = max(results, key=results.get)
+print('Selected:', best_name)
+best = models[best_name].fit(X_tr, y_tr)
 proba = best.predict_proba(X_te)[:, 1]
 print('AP(test) =', round(average_precision_score(y_te, proba), 4))
 print(classification_report(y_te, best.predict(X_te)))
@@ -3003,13 +3008,13 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 96. TD 目标含对下一状态的**估计**（自举）故有偏、方差小；MC 用实际回报故无偏、方差大。
 97. DQN 的目标网络 $w^{-}$ 不参与梯度回传，只周期性复制；把它当可训练参数会让 TD 目标漂移。
 98. Double DQN 解决的是 $\max$ 带来的系统性**过高估计**，不是梯度消失。
-99. 策略梯度的基线只能依赖状态 s；若依赖动作会引入偏差并改变期望。
+99. 标准策略梯度的状态基线不改变期望；直接减去动作相关基线通常有偏。
 100. PPO 裁剪的是新旧策略**概率比**，不是梯度范数；同批数据可多轮小批量更新。
 101. DQN 无法直接处理连续动作（无法对连续 a 取 max），这正是 DDPG/TD3/SAC 存在的原因。
 102. VAE 的 ELBO 中 KL 方向固定为 $q_\phi(z|x) \| p(z)$；交换成 $p \| q$ 会变成另一类目标（前向 KL 偏质量覆盖）。
 103. 后验坍缩时 $q_\phi(z|x)=p(z)$（KL=0），解码器完全忽略隐变量；可用 KL 退火、适当减小 KL 权重、free-bits 缓解。
 104. GAN 的最优判别器为 $D*=\dfrac{p_{\text{data}}}{p_{\text{data}}+p_{g}}$，代回目标得 $2JS- 2\log 2$，最优值约 $- 1.3863$。
-105. 当两分布支撑集不重叠时 JS 恒为 log2、生成器梯度消失；WGAN 用 Wasserstein 距离提供平滑梯度。
+105. 最优判别器下，两分布局部持续不重叠时 JS 恒为 log2，原极小极大目标梯度消失；WGAN 用 Wasserstein 距离提供更平滑的梯度信号。
 106. 扩散的前向加噪固定无参数、反向去噪才需学习；DDPM 采样需多步迭代，DDIM 可跳步加速。
 107. 归一化流要求变换双射，故隐变量 z 与 x **维度相同**，不能像 VAE 那样任意降维。
 108. 耦合层因 Jacobian 三角，$\log|\det J|=\sum s$，无需计算一般行列式；逆变换也是解析的。

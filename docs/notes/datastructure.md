@@ -308,7 +308,7 @@ void MergeList_Sq(SqList LA, SqList LB, SqList &LC) {
 - **队列 Queue**：只允许在一端（队尾）插入、另一端（队头）删除，**FIFO**（先进先出）。
 
 ### 3.2 栈的表示与实现（★★★）
-- 顺序栈：用数组，`top` 指向栈顶；判空 `top==base`，上溢 `top-base==stacksize`。
+- 顺序栈：本实现 `top` 指向栈顶元素的后一位置（下一次入栈的位置）；判空 `top==base`，上溢 `top-base==stacksize`。
 - 链栈：链表头作栈顶，无栈满问题。
 - **共享栈**：两个栈底分别在数组两端，向中间增长，提高空间利用率。
 
@@ -372,7 +372,7 @@ Status DeQueue(LinkQueue &Q, QElemType &e) {
 ::: danger 易错 · 循环队列
 - 循环队列"队满"不能用 `rear==front` 判（与队空冲突），必须牺牲一个单元或用 `tag`／计数。
 - `rear` 通常指向"队尾元素的下一个空位"（常用约定），不是队尾元素本身；下标运算务必 `%MAX`。
-- 链队出队最后一个元素时，要同时把 `rear` 置空（指向头结点），否则 `rear` 成为野指针。
+- 带头结点的链队删除最后一个数据结点时，将 `rear` 指回 `front` 所指头结点；无头结点实现则将 `front` 与 `rear` 同时置为 NULL。
 :::
 
 > **跨科提示**：FIFO 是 [操作系统](/notes/os.html) 就绪/阻塞队列与 [Java](/notes/java.html) `BlockingQueue` 的基础模型；实际实现还需原子入队、容量上限与阻塞唤醒。
@@ -428,11 +428,11 @@ n 个元素按 $1,2, \cdots,n$ 依次入栈，可能的**合法出栈序列数**
 - **BF（朴素）算法**：逐字符回溯，最坏 $O(n \times m)$（n 主串长、m 模式串长）。
 - **KMP 算法**：利用**失配函数 next**（或优化 `nextval`）避免主串指针回退，时间 **$O(n+m)$**。
 
-关键算法（BF、KMP、get_next）：
-```c
+关键算法（BF、KMP、get_next）：下标统一从 1 开始，`SString` 有 `length` 字段并支持 `[]` 访问字符，`pos` 从 1 开始且不超过 `S.length+1`，`next` 数组至少能容纳 `T.length+1` 项。先调用 `get_next(T, next)` 再调用 KMP。
+```cpp
 // BF 朴素匹配：最坏 O(n*m)
-int Index_BF(SString S, SString T, int pos) {
-    i = pos; j = 1;
+int Index_BF(const SString &S, const SString &T, int pos) {
+    int i = pos, j = 1;
     while (i <= S.length && j <= T.length) {
         if (S[i] == T[j]) { ++i; ++j; }       // 继续比对
         else { i = i - j + 2; j = 1; }          // 回溯重来
@@ -442,8 +442,8 @@ int Index_BF(SString S, SString T, int pos) {
 }
 
 // KMP 匹配：O(n+m)，主串指针 i 不回溯
-int Index_KMP(SString S, SString T, int pos) {
-    i = pos; j = 1;
+int Index_KMP(const SString &S, const SString &T, int pos, const int next[]) {
+    int i = pos, j = 1;
     while (i <= S.length && j <= T.length) {
         if (j == 0 || S[i] == T[j]) { ++i; ++j; }
         else j = next[j];                        // 模式串右滑
@@ -453,9 +453,10 @@ int Index_KMP(SString S, SString T, int pos) {
 }
 
 // 求 next 数组：O(m)
-void get_next(SString T, int next[]) {
-    i = 1; next[1] = 0; j = 0;
-    while (i < T[0]) {                          // T[0] 存串长
+void get_next(const SString &T, int next[]) {
+    if (T.length == 0) return;
+    int i = 1, j = 0; next[1] = 0;
+    while (i < T.length) {                      // 与上面统一使用 length 字段
         if (j == 0 || T[i] == T[j]) { ++i; ++j; next[i] = j; }
         else j = next[j];
     }
@@ -1021,6 +1022,24 @@ void InsertAVL(AVLTree &p, const ElemType &e) {
     else return; // 本例不保存重复关键字
     Rebalance(p);
 }
+
+// 删除：用中序后继替换有两个孩子的结点，递归返回时逐层再平衡。
+void DeleteAVL(AVLTree &p, int key) {
+    if (!p) return;
+    if (key < p->data.key) DeleteAVL(p->lchild, key);
+    else if (key > p->data.key) DeleteAVL(p->rchild, key);
+    else if (!p->lchild || !p->rchild) {
+        AVLTree old = p;
+        p = p->lchild ? p->lchild : p->rchild;
+        delete old;
+    } else {
+        AVLTree s = p->rchild;
+        while (s->lchild) s = s->lchild;
+        p->data = s->data;
+        DeleteAVL(p->rchild, s->data.key);
+    }
+    Rebalance(p);
+}
 ```
 
 例如依次插入 30、10、20：30 的 BF 为 +2，左孩子 10 的 BF 为 −1，故对 30 的左孩子先左旋，再对 30 右旋，得到根 20、左子 10、右子 30。双旋时必须修改父结点的孩子指针，不能只旋转局部指针副本。删除也调用同一再平衡函数，子树 BF 为 0 时采用单旋。
@@ -1200,7 +1219,7 @@ void BubbleSort(SqList &L) {
 
 // 快速排序：平均 O(n log n)，最坏 O(n^2)，不稳定
 int Partition(SqList &L, int low, int high) {
-    L.r[0] = L.r[low]; pivotkey = L.r[low].key;     // 首元素作枢轴
+    L.r[0] = L.r[low]; auto pivotkey = L.r[low].key; // 首元素作枢轴
     while (low < high) {
         while (low < high && L.r[high].key >= pivotkey) --high;
         L.r[low] = L.r[high];
@@ -1211,7 +1230,7 @@ int Partition(SqList &L, int low, int high) {
 }
 void QSort(SqList &L, int low, int high) {
     if (low < high) {
-        pivotloc = Partition(L, low, high);
+        int pivotloc = Partition(L, low, high); // 必须是当前递归帧私有变量
         QSort(L, low, pivotloc - 1);
         QSort(L, pivotloc + 1, high);
     }
@@ -1292,7 +1311,7 @@ void SelectSort(SqList &L) {
 ```cpp
 // 合并两个有序段 R[low..mid] 与 R[mid+1..high]
 void Merge(RedType R[], RedType T[], int low, int mid, int high) {
-    i = low; j = mid + 1; k = low;
+    int i = low, j = mid + 1, k = low;
     while (i <= mid && j <= high)
         if (R[i].key <= R[j].key) T[k++] = R[i++];
         else T[k++] = R[j++];
@@ -1300,8 +1319,18 @@ void Merge(RedType R[], RedType T[], int low, int mid, int high) {
     while (j <= high) T[k++] = R[j++];
 }
 // 归并排序（递归）：O(n log n)，稳定，空间 O(n)
+void MSort(RedType R[], RedType T[], int low, int high) {
+    if (low >= high) return;
+    int mid = low + (high - low) / 2;
+    MSort(R, T, low, mid);
+    MSort(R, T, mid + 1, high);
+    Merge(R, T, low, mid, high);      // T 与 R 不能是同一数组
+    for (int i = low; i <= high; ++i) R[i] = T[i];
+}
 void MergeSort(SqList &L) {
-    MSort(L.r, L.r, 1, L.length);
+    RedType *temp = new RedType[L.length + 1];
+    MSort(L.r, temp, 1, L.length);
+    delete[] temp;
 }
 ```
 
@@ -1311,9 +1340,10 @@ void MergeSort(SqList &L) {
 **基数排序（代码＋例题）**：
 ```cpp
 // 基数排序（LSD，按位从低到高分配-收集，r=10 个桶）：O(d(n+r))，稳定
+// 仅对非负整数关键字；KeyNum 为固定十进制位数（不足位按 0）。
 void RadixSort(SqList &L) {
-    if (L.length <= 1) return;
-    L.r[0].next = 1;                                      // 头结点指向首元结点
+    L.r[0].next = L.length ? 1 : 0;
+    if (L.length == 0) return;                                      // 头结点指向首元结点
     for (i = 1; i <= L.length; ++i) L.r[i].next = i + 1;  // 建静态链表
     L.r[L.length].next = 0;
     for (key = 1; key <= KeyNum; ++key) {                  // 每位一次分配+收集
@@ -1432,15 +1462,20 @@ void RadixSort(SqList &L) {
 关键算法（N 皇后回溯）：
 ```c
 // N 皇后回溯：每行放一后，约束为不同列、不同正/反对角线
+// 已包含 <stdio.h>、<stdlib.h>；宏 N 为允许的最大规模，调用 NQueens(1,n)，1<=n<=N
 int x[N + 1];                         // x[k] = 第 k 行皇后所在列
 int Place(int k) {                    // 判断第 k 行能否放 x[k] 列
-    for (i = 1; i < k; ++i)
+    for (int i = 1; i < k; ++i)
         if (x[i] == x[k] || abs(x[i] - x[k]) == abs(i - k)) return 0;
     return 1;
 }
 void NQueens(int k, int n) {
-    if (k > n) { 输出一组解; return; }   // 已放完 n 个皇后 ⇒ 一组解
-    for (col = 1; col <= n; ++col) {
+    if (k > n) {
+        for (int i = 1; i <= n; ++i) printf("%d ", x[i]);
+        printf("\n");
+        return;                      // 已放完 n 个皇后 ⇒ 一组解
+    }
+    for (int col = 1; col <= n; ++col) { // 每个递归帧独立保存循环变量
         x[k] = col;
         if (Place(k)) NQueens(k + 1, n);  // 满足约束才向下搜索，否则剪枝
     }
@@ -1452,7 +1487,7 @@ void NQueens(int k, int n) {
 :::
 
 ### 9.5 分支限界法（★★）
-与回溯同围绕解空间树，但目标为"求一个最优解"，采用**优先队列**（最大收益或最小耗费优先）做层次遍历；用**限界函数**估计子树优劣，剪去不可能产生更优解的分支。一般求最优解时效率高于回溯（回溯偏"搜全部"）。常用于 0-1 背包、TSP 的最优解求解。
+与回溯同围绕解空间树，但目标为"求一个最优解"，采用 FIFO 队列或**优先队列**（按收益上界或代价下界优先）管理活结点；用**限界函数**估计子树优劣，剪去不可能产生更优解的分支。效率取决于界的质量、搜索顺序及实例，不保证总比回溯快。常用于 0-1 背包、TSP 的最优解求解。
 
 ### 9.6 动态规划（★★★）
 基本要素：**最优子结构** ＋ **重叠子问题**。设计步骤：定义状态 → 写状态转移方程 → 定边界 → 选计算序（自底向上或带备忘自顶向下）。
@@ -1540,7 +1575,7 @@ void NQueens(int k, int n) {
 12. 遍历全图时 DFS/BFS 用邻接表为 $O(V+E)$，用邻接矩阵为 $O(V^2)$。Dijkstra 要求边权非负。
 13. 拓扑排序顶点数 < n 说明有环；关键路径是最长路径（决定工期）。
 14. 静态查找折半要求"有序 ＋ 顺序存储"；链表不能折半。
-15. BST 退化单支退化为 $O(n)$；实际用 AVL／B-树等平衡结构。
+15. BST 可退化成单支，查找最坏 $O(n)$；实际用 AVL／B-树等平衡结构。
 16. AVL 失衡四类：LL(右旋)／RR(左旋)／LR(先左后右)／RL(先右后左)。
 17. B-树阶 m：最多 m−1 关键字、m 子树；B+树叶子串链表利于范围查询。
 18. 哈希冲突不可避免；线性探测有聚集；链地址法 α 可 >1。
