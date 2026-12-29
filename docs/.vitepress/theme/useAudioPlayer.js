@@ -1,6 +1,6 @@
 import { ref, reactive, watch, onBeforeUnmount } from 'vue'
 
-export function useAudioPlayer(items, { onTime, position } = {}) {
+export function useAudioPlayer(items, { onTime, position, rate } = {}) {
   const playingId = ref(null)
   const isPlaying = ref(false)
   const playbackError = ref(false)
@@ -8,6 +8,10 @@ export function useAudioPlayer(items, { onTime, position } = {}) {
   const audios = new Map()
   const loading = ref(false)
   const sources = new Map()
+  if (rate) watch(rate, value => {
+    const current = audios.get(playingId.value)
+    if (current) current.playbackRate = value
+  })
   let attempt = 0
   const loop = ref(null)
   function playSentence(id, sentence) {
@@ -59,27 +63,24 @@ export function useAudioPlayer(items, { onTime, position } = {}) {
     for (const { id, audio, duration, resume } of rows) {
       const a = new Audio()
       audios.set(id, a)
-      states[id] = { time: 0, dur: 0 }
+      states[id] = { time: 0, dur: duration }
       const key = 'time:' + id
       let second = position?.read(key) ?? resume
-      if (duration) {
-        states[id].dur = duration
-        if (second > 0 && second < duration) states[id].time = second
-        sources.set(id, { audio, controller: new AbortController() })
-      }
+      if (second > 0 && second < duration) states[id].time = second
+      sources.set(id, { audio, controller: new AbortController() })
       a.preload = 'metadata'
       a.onloadedmetadata = () => {
         states[id].dur = a.duration
       }
       a.ontimeupdate = () => {
-        if (duration && (a.seeking || loading.value || playingId.value !== id)) return
+        if (a.seeking || loading.value || playingId.value !== id) return
         if (loop.value?.id === id && a.currentTime >= loop.value.t1 && !a.paused) {
           a.currentTime = loop.value.t0
         }
         states[id].time = a.currentTime
         if (position && second !== Math.floor(a.currentTime)) {
           second = Math.floor(a.currentTime)
-          position.save(key, second)
+          position.save(key, a.currentTime)
         }
         onTime?.(id)
       }
@@ -98,7 +99,6 @@ export function useAudioPlayer(items, { onTime, position } = {}) {
           playbackError.value = true
         }
       }
-      if (!duration) a.src = audio
     }
   })
   onBeforeUnmount(release)
@@ -138,23 +138,20 @@ export function useAudioPlayer(items, { onTime, position } = {}) {
     playingId.value = id
     loading.value = true
     try {
-      if (source) {
-        source.ready ??= loadSource(source, a)
-        await source.ready
+      if (restart) target = 0
+      source.ready ??= loadSource(source, a)
+      await source.ready
+      if (token !== attempt) return
+      if (target >= a.duration) target = 0
+      if (a.currentTime !== target || a.seeking) {
+        a.currentTime = target
+        if (a.seeking) await waitForMedia(a, 'seeked', source.controller.signal)
         if (token !== attempt) return
-        if (target >= a.duration) target = 0
-        if (a.currentTime !== target || a.seeking) {
-          a.currentTime = target
-          if (a.seeking) await waitForMedia(a, 'seeked', source.controller.signal)
-          if (token !== attempt) return
-          if (Math.abs(a.currentTime - target) > 0.15) throw new Error('定位失败')
-        }
-        states[id].time = target
-        position.save('time:' + id, target)
-      } else {
-        if (a.error) a.load()
-        if (restart) a.currentTime = 0
+        if (Math.abs(a.currentTime - target) > 0.15) throw new Error('定位失败')
       }
+      states[id].time = target
+      position?.save('time:' + id, target)
+      if (rate) a.playbackRate = rate.value
       await a.play()
       if (token === attempt) {
         isPlaying.value = !a.paused
@@ -176,17 +173,17 @@ export function useAudioPlayer(items, { onTime, position } = {}) {
     if (playingId.value === id && loading.value) stopAll()
     else if (playingId.value === id && isPlaying.value) {
       loop.value = null
-      audios.get(id).pause()
+      const audio = audios.get(id)
+      audio.pause()
+      position?.save('time:' + id, audio.currentTime)
       isPlaying.value = false
     } else play(id, false)
   }
 
   function move(id, time) {
     loop.value = null
-    if (sources.has(id)) {
-      if (playingId.value === id && (isPlaying.value || loading.value)) return play(id, false, time)
-      position.save('time:' + id, time)
-    } else audios.get(id).currentTime = time
+    if (playingId.value === id && (isPlaying.value || loading.value)) return play(id, false, time)
+    position?.save('time:' + id, time)
     states[id].time = time
   }
 

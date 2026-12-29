@@ -54,7 +54,12 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
 }
 const links = JSON.parse(read('public/data/question-links.json'))
-for (const {path, chapters, sections} of Object.values(links)) {
+const questions = JSON.parse(read('public/data/questions.json'))
+const questionNotes = new Map(questions.map(q => [q.id, q.note]))
+for (const [note, {path, chapters, sections}] of Object.entries(links)) {
+  for (const key of Object.keys(sections)) {
+    if (key.startsWith('@')) assert.equal(questionNotes.get(key.slice(1)), note, key)
+  }
   assert.ok(anchors.has(path), path)
   for (const [id] of [...Object.values(chapters), ...Object.values(sections)]) {
     assert.ok(anchors.get(path).has(id),path + '#' + id)
@@ -64,12 +69,12 @@ for (const {path, chapters, sections} of Object.values(links)) {
 // 核实每个按章练习入口确实能抽到该科该章的题。
 const pools = new Set()
 let linked = 0
-for (const q of JSON.parse(read('public/data/questions.json'))) {
+for (const q of questions) {
   const course = links[q.note]
   const chapter = chapterOf(q)
   const keys = course.byId?.[q.id]
   if (keys) assert.ok(keys.length && keys.every(key => course.chapters[key]), q.id)
-  assert.ok(keys || course.sections[q.topic] || course.chapters[chapter], q.id + ' 缺少笔记定位')
+  assert.ok(keys || course.sections['@' + q.id] || course.sections[q.topic] || course.chapters[chapter], q.id + ' 缺少笔记定位')
   linked++
   if (chapter !== 'other') pools.add(q.note + '/' + chapter)
 }

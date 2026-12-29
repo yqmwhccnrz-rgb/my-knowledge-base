@@ -95,6 +95,7 @@ watch(() => [session.value?.index, session.value?.records], () => {
   const current = session.value
   if (!current || current.kind === 'favorites') return
   save('filters' + location.search, { subject: subject.value, chapter: chapter.value, mode: mode.value })
+  if (current.index || Object.keys(current.records).length) save('recent', {name:'CPA 刷题', title:(subject.value === 'all' ? '综合' : subjectName(subject.value)) + ' · 第 ' + (current.index + 1) + ' 题', time:Date.now(), search:location.search})
   save(sessionKey(), { id: current.ids[current.index], records: current.records })
 }, { deep: true })
 function setSession(next) {

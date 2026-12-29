@@ -8,7 +8,7 @@ const targets = computed(() => {
   const q = props.question
   const note = frontmatter.value.questionLinks[q.note]
   const keys = note.byId?.[q.id]
-  return keys ? keys.map(key => note.chapters[key]) : [note.sections[q.topic] || note.chapters[chapterOf(q)]]
+  return keys ? keys.map(key => note.chapters[key]) : [note.sections['@' + q.id] || note.sections[q.topic] || note.chapters[chapterOf(q)]]
 })
 </script>
 <template>

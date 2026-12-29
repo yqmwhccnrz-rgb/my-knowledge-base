@@ -18,7 +18,8 @@ onBeforeUnmount(() => {
 })
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  bank.value = await readData('dictation')
+  const rows = await readData('dictation')
+  bank.value = rows.map(row => ({...row, duration:row.t1 - row.t0}))
   try {
     Object.assign(drafts, JSON.parse(localStorage.getItem('dictation_drafts') || '{}'))
     const pos = JSON.parse(localStorage.getItem('dictation_pos') || '{}')

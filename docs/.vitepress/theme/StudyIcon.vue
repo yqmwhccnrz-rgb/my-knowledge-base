@@ -1,6 +1,7 @@
 <script setup>
 defineProps({name:String})
 const paths = {
+  书签:'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4Z',
   首页:'M3 10 12 3l9 7v10H15v-6H9v6H3Z',
   笔记:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   练习:'M16 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V9M8 12l4 4 10-12',

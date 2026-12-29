@@ -165,6 +165,7 @@
     opacity:0;
     transition:block-size var(--kb-dur-normal),opacity var(--kb-dur-fast),content-visibility var(--kb-dur-normal) allow-discrete;
   }
+  .vp-doc details.kb-reveal.kb-restoring::details-content {transition:none}
   .vp-doc details.kb-reveal[open]::details-content {block-size:auto;opacity:1}
   }
   .study-list,.cpa-practice .explanation,.VPLocalSearchBox .shell,.kb-tool-list {animation:kb-enter .2s ease-out}
@@ -261,8 +262,8 @@
   }
   .Layout .VPDoc.has-aside .vp-doc :is(h2,h3) {text-wrap:pretty}
   .kb-mark {display:inline-grid;place-items:center;width:28px;height:28px;vertical-align:middle;margin-inline-start:5px;font-size:18px;color:var(--vp-c-text-2);border-radius:6px}
-  .kb-mark::before {content:'☆'}
-  .kb-mark[aria-pressed=true]::before {content:'★';color:var(--kb-ink)}
+  .kb-mark svg {width:16px;height:16px}
+  .kb-mark[aria-pressed=true] svg {fill:currentColor;color:var(--kb-ink)}
   .kb-mark:hover {background:var(--kb-tint)}
   .kb-save-error {position:fixed;bottom:12%;left:50%;transform:translateX(-50%);background:var(--vp-c-bg);color:var(--vp-c-text-1);padding:12px;z-index:100}
   .vp-doc .kb-reveal {margin:12px 0}

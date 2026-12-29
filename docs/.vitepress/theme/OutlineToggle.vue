@@ -98,6 +98,13 @@ function reveal() {
   if (top < 48 || top + link.offsetHeight > pane.clientHeight)
     pane.scrollTop += top - pane.clientHeight * .35
 }
+function sectionBlocks(h) {
+  const blocks = []
+  for (let el = h.nextElementSibling; el && !el.matches('h2,h3'); el = el.nextElementSibling) {
+    blocks.push(el, ...el.querySelectorAll('details.kb-reveal'))
+  }
+  return blocks
+}
 function measure() {
   const line = window.innerWidth >= 960 ? 90 : 68
   // 目录跳转会在标题上方留白。提前识别已进入视野的标题，偏移仍按原基线记录。
@@ -131,6 +138,17 @@ function measure() {
 }
 function flush() {
   if (!last) return
+  const h = headings.find(item => item.id === last.id)
+  if (h) {
+    const blocks = sectionBlocks(h.el)
+    const line = window.innerWidth >= 960 ? 90 : 68
+    const index = blocks.findLastIndex(el => el.getBoundingClientRect().top <= line)
+    if (index >= 0) {
+      const rect = blocks[index].getBoundingClientRect()
+      if (rect.height) last.block = { index, fraction: (line - rect.top) / rect.height }
+    }
+    last.expanded = blocks.flatMap((el, i) => el.matches('details[open]') ? [i] : [])
+  }
   saveReading(last)
   last = null
 }
@@ -156,8 +174,31 @@ async function restore(row) {
     await nextTick()
   }
   const h = headings.find(h => h.id === row.id)
-  if (h) window.scrollBy({top:h.el.getBoundingClientRect().top + row.offset - (window.innerWidth >= 960 ? 90 : 68), behavior:'instant'})
-  else if (!row.id) window.scrollTo(0,row.offset)
+  if (h) {
+    const blocks = sectionBlocks(h.el)
+    const expanded = (row.expanded ?? []).map(i => blocks[i]).filter(el => el?.matches('details'))
+    for (const answer of expanded) {
+      answer.classList.add('kb-restoring')
+      answer.open = true
+    }
+    await document.fonts.ready
+    const el = blocks[row.block?.index] ?? h.el
+    // 长文的表格、公式进入视口后才有实际高度，等位置连续稳定再结束定位。
+    let stable = 0
+    for (let frame = 0; frame < 8 && stable < 2; frame++) {
+      if (!mounted.value || !el.isConnected) break
+      const rect = el.getBoundingClientRect()
+      const delta = el === h.el ? row.offset : row.block.fraction * rect.height
+      const top = rect.top + delta - (window.innerWidth >= 960 ? 90 : 68)
+      if (Math.abs(top) <= 1) stable++
+      else {
+        stable = 0
+        window.scrollBy({ top, behavior: 'instant' })
+      }
+      await new Promise(requestAnimationFrame)
+    }
+    for (const answer of expanded) answer.classList.remove('kb-restoring')
+  } else if (!row.id) window.scrollTo(0,row.offset)
 }
 function openIndex() {
   const index = document.querySelector('.vp-doc .kb-index')
@@ -188,8 +229,9 @@ onMounted(() => {
   if (!row && !location.hash && saved?.id && saved.id !== '全书目录' &&
       Number.isFinite(saved.offset) && headings.some(h => h.id === saved.id)) resume.value = saved
   frame = requestAnimationFrame(() => {
-    frame = requestAnimationFrame(() => {
-      if (row && !location.hash && Number.isFinite(row.offset)) restore(row)
+    frame = requestAnimationFrame(async () => {
+      if (row && Number.isFinite(row.offset)) await restore(row)
+      if (!mounted.value) return
       measure()
       window.addEventListener('scroll', schedule, {passive:true})
       window.addEventListener('resize', schedule)
@@ -198,6 +240,7 @@ onMounted(() => {
   })
 })
 onBeforeUnmount(() => {
+  mounted.value = false
   cancelAnimationFrame(frame)
   clearTimeout(timer)
   window.removeEventListener('storage', onStorage)
@@ -216,7 +259,7 @@ onBeforeUnmount(() => {
   </Teleport>
   <Teleport v-for="h in bookmarkTargets" :key="h.id" :to="h.el">
     <button class="kb-mark" :aria-label="'收藏章节 '+h.title" :aria-pressed="marked.has(h.id)"
-            :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"></button>
+            :title="marked.has(h.id)?'取消章节收藏':'收藏章节到此浏览器'" @click="mark(h)"><StudyIcon name="书签"/></button>
   </Teleport>
   <Teleport v-if="saveFailed" to="body"><button role="alert" class="kb-save-error" @click="saveFailed=false">浏览器无法保存书签，点击关闭</button></Teleport>
   <Teleport v-if="mounted" :to="focus ? 'body' : '.kb-doc-actions'">

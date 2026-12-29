@@ -28,19 +28,21 @@ const recite = ref(false)
 const pbRevealed = reactive({})
 
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  const data = await readData('reading')
-  for (const [key, list] of Object.entries(SRC)) {
-    if (!Array.isArray(data[key])) throw new TypeError(key)
-    list.value = data[key]
+  if (!initialized) {
+    const last = read('last')
+    if (last && (last.mode === 'dictation' || Object.hasOwn(SRC, last.mode))) {
+      mode.value = last.mode
+      level.value = last.level
+    }
+    initialized = true
   }
-  const last = read('last')
-  if (last && Object.hasOwn(SRC, last.mode)) {
-    mode.value = last.mode
-    level.value = last.level
-  }
+  if (mode.value === 'dictation') return
+  const src = SRC[mode.value]
+  if (!src.value.length) src.value = await readData('reading-' + mode.value)
   resume()
 })
 
+let initialized = false
 const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook, longsentence: longsentences }
 const list = computed(() => {
   if (mode.value === 'dictation') return []
@@ -94,7 +96,9 @@ function randomPick() {
 function switchMode(m) {
   if (mode.value === m) return
   mode.value = m
-  resume()
+  save('last', { mode: m, level: level.value })
+  ready.value = false
+  reloadData()
 }
 function onLevel() { resume() }
 

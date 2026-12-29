@@ -22,7 +22,7 @@ export function saveReading(row) {
     const history = recentNotes()
     const previous = history.find(r => r.path === row.path)
     if (previous?.id && (!row.id || row.id === '全书目录')) return
-    const rows = [row, ...history.filter(r => r.path !== row.path)]
+    const rows = [{...row, time: Date.now()}, ...history.filter(r => r.path !== row.path)]
     localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 25)))
     localStorage.setItem('kb-last-note', row.path)
   } catch { /* 浏览器禁用存储时仍允许正常阅读 */ }

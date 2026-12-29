@@ -76,7 +76,8 @@ function spaceIdeas(parts, Token) {
       if ('）」】”》)'.includes(c)) depth = Math.max(0, depth - 1)
       width++
       const nextItem = '，、'.includes(c) && '①②③④⑤⑥⑦⑧⑨⑩'.includes(part.content[j + 1])
-      if (!depth && ('。！？；'.includes(c) || nextItem)) cuts.push({i, end:j + 1, width})
+      const clause = !depth && '，、→'.includes(c) && width - (cuts.at(-1)?.width ?? 0) >= 56
+      if (!depth && ('。！？；'.includes(c) || nextItem || clause)) cuts.push({i, end:j + 1, width})
       if (depth === 1 && c === '；') cuts.push({i, end:j + 1, width, nested:true})
     }
   }

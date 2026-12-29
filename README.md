@@ -37,7 +37,7 @@ npm run dev
 
 - **笔记** · 直接编辑 [docs/notes](docs/notes/)，公式使用 KaTeX。不要用 `scripts/notes_source/` 的历史归档覆盖正文。请勿上传 CPA 原始教材、讲义、习题答案或文本提取件。
 - **数据** · [课程注册表](docs/public/data/subjects.json) 管理科目，[题库](docs/public/data/questions.json) 保存习题。英语材料位于同目录的 `reading.json`、`listening.json` 和 `dictation.json`。
-- **听力分篇** · 原录音与 `listening.json` 保留整套内容。[切点表](scripts/listening-cuts.json) 以秒记录原录音时长和各篇正文起止时间，顺序与英文标题一致。修改录音后同步核对切点、译文标题和题号。运行 `npm run sync` 会用 FFmpeg 无重编码切分音频并校验题目和时间戳，生成的 `docs/public/listening/clips/` 无需提交。
+- **听力分篇** · 原录音与 `listening.json` 保留整套内容。[切点表](scripts/listening-cuts.json) 以秒记录原录音时长和各篇正文起止时间，顺序与英文标题一致。修改录音后同步核对切点、译文标题和题号。调整双语分句时，同步更新[字幕对应表](scripts/listening-pairs.json)，每篇按顺序记录各组的 `[英文句数, 中文句数]`，中文题目单独展示。运行 `npm run sync` 会用 FFmpeg 无重编码切分音频并校验题目和时间戳，生成的 `docs/public/listening/clips/` 无需提交。
 - **部署** · VitePress + Vue 3。Cloudflare Pages 从 `main` 分支执行 `npm run build`，发布目录为 `docs/.vitepress/dist/`。
 - **云端功能** · 笔记收藏依赖 Pages Functions。本地静态预览不运行这些接口。生产环境需绑定 `KB_KV`、配置 `ANON_SECRET` 并确认 Cloudflare Access 覆盖 `/api/*`。
 

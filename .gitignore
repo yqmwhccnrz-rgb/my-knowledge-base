@@ -13,3 +13,4 @@ docs/public/data/questions-*.json
 test-results/
 docs/public/data/listening-*.json
 docs/public/listening/clips/
+docs/public/data/reading-*.json

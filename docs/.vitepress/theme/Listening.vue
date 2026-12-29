@@ -23,7 +23,7 @@ function expandRecording(row, i) {
     const { start, duration, index, next } = clip
     const segs = row.segs.slice(index + 1, next).map(s => ({ ...s, t0: s.t0 - start, t1: s.t1 - start }))
     const resume = old >= start && old < start + duration ? old - start : 0
-    return { ...clip, id: row.id + '-' + (n + 1), number: n + 1, segs, resume, group: n === 0 ? row.title : null }
+    return { ...clip, id: row.id + '-' + (n + 1), number: n + 1, segs, resume, group: n === 0 && activeChapter.value !== 4 ? row.title : null }
   })
   return [...clips, { ...row, title: '整套播放', full: true }]
 }
@@ -31,6 +31,12 @@ function expandRecording(row, i) {
 function openItem(id) {
   stopAll()
   opened.value = opened.value === id ? null : id
+  const view = read('view:' + id)
+  if (opened.value && view) {
+    enOpen[id] = view.en
+    zhOpen[id] = view.zh
+    nextTick(() => resumeFollow(id))
+  }
   save('open:' + currentPart.value.fileName, opened.value)
 }
 
@@ -39,7 +45,15 @@ const { read, save, unavailable } = useProgress('listen', true)
 const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   if (!groups.value.length) {
     groups.value = await readData('listening-index')
-    const saved = read('filter')
+    const target = new URLSearchParams(location.search).get('resume')?.match(/^c([1-5])-(\d+)(?:-\d+)?$/)
+    const saved = target ? {c:Number(target[1])-1, p:Math.floor((Number(target[2])-1)/(target[1] === '5' ? 1 : 3)), single:true} : read('filter')
+    if (saved?.c === 4 && !saved.single) {
+      const start = saved.p * 3
+      const id = read('open:listening-4-' + start)
+      saved.p = id ? Number(id.split('-')[1]) - 1 : start
+      if (id) save('open:listening-4-' + saved.p, id)
+      save('filter', { ...saved, single: true })
+    }
     if (saved && groups.value[saved.c]?.parts[saved.p]) {
       activeChapter.value = saved.c
       activePart.value = saved.p
@@ -52,12 +66,34 @@ const { ready, failed, retry: reloadData } = useDataLoad(async () => {
   const rows = await readData(file)
   currentItems.value = rows.flatMap(expandRecording)
   const saved = read('open:' + file)
-  const selected = currentItems.value.find(it => it.id === saved) ??
+  const requested = new URLSearchParams(location.search).get('resume')
+  const selected = currentItems.value.find(it => it.id === requested) ?? currentItems.value.find(it => it.id === saved) ??
     currentItems.value.find(it => it.resume > 0) ?? currentItems.value[0]
   opened.value = selected.id
+  if (requested) {
+    const url = new URL(location.href)
+    url.searchParams.delete('resume')
+    history.replaceState(history.state, '', url)
+    save('filter', { c:activeChapter.value, p:activePart.value, single:true })
+    save('open:' + file, selected.id)
+  }
+  const view = read('view:' + selected.id)
+  if (view) {
+    enOpen[selected.id] = view.en
+    zhOpen[selected.id] = view.zh
+  }
 })
 
-const chapterShort = (name) => (name || '').split(' ')[0]
+const categories = ['真题短文','长对话','短文','讲座','综合训练']
+watch(ready, async ok => {
+  if (!ok) return
+  await nextTick()
+  const id = opened.value
+  if (states[id]?.time > 0) {
+    document.querySelector('.listen-card.expanded')?.scrollIntoView({ block: 'nearest' })
+    resumeFollow(id)
+  }
+}, { flush: 'post' })
 
 function pickChapter(i) {
   if (i === activeChapter.value) return
@@ -72,14 +108,18 @@ function pickPart(i) {
 
 watch([activeChapter, activePart], () => {
   if (!ready.value) return
-  save('filter', { c: activeChapter.value, p: activePart.value })
+  save('filter', { c: activeChapter.value, p: activePart.value, single: true })
   ready.value = false
   reloadData()
 })
 
+const speeds = [0.75, 0.9, 1, 1.25, 1.5]
+const savedRate = read('rate')
+const rate = ref(speeds.includes(savedRate) ? savedRate : 1)
+watch(rate, value => save('rate', value))
 const { stopAll, loading, loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
   useAudioPlayer(currentItems, {
-    position: { read, save },
+    rate, position: { read, save },
     onTime: id => nextTick(() => followActive(id))
   })
 
@@ -90,17 +130,17 @@ const zhOpen = reactive({}) // id -> bool，默认隐藏
 
 const isQOpen = (id) => qOpen[id] === true
 
-const allZhOn = computed(
-  () => currentItems.value.length > 0 && currentItems.value.every((it) => zhOpen[it.id])
-)
+function saveView(id) {
+  save('view:' + id, { en: !!enOpen[id], zh: !!zhOpen[id] })
+}
 
 function toggleQ(id) {
   qOpen[id] = !isQOpen(id)
 }
 
 function toggleEn(id) {
-  if (loop.value?.id === id) loop.value = null
   enOpen[id] = !enOpen[id]
+  saveView(id)
   if (enOpen[id]) nextTick(() => resumeFollow(id))
 }
 
@@ -121,10 +161,6 @@ function paragraphsOf(id) {
       label = s.text
       continue
     }
-    if (s.text.trim() === '"') {
-      out.at(-1).at(-1).text += '"'
-      continue
-    }
     if (!out.length || paragraph !== s.p || label) out.push([])
     paragraph = s.p
     out.at(-1).push({ ...s, label, gi: gi++ })
@@ -134,15 +170,18 @@ function paragraphsOf(id) {
   return out
 }
 
-const playingSentences = computed(() =>
-  playingId.value ? paragraphsOf(playingId.value).flat() : [])
+const playingSentences = computed(() => opened.value ? paragraphsOf(opened.value).flat() : [])
 const active = computed(() => {
-  const id = playingId.value
+  const id = opened.value
   if (!id || !states[id]) return null
   const sentences = playingSentences.value
   const sentence = sentences.findLast(s => s.t0 <= states[id].time) ?? sentences[0]
-  return sentence && { id, sentence, count: sentences.length }
+  return { id, sentence }
 })
+function adjacent(step) {
+  const s = playingSentences.value[active.value.sentence.gi + step]
+  if (s) readSentence(opened.value, s)
+}
 function activeGi(id) {
   return active.value?.id === id ? active.value.sentence.gi : -1
 }
@@ -155,36 +194,19 @@ function sentenceCls(id, s) {
   return ''
 }
 
-// 中文翻译按句切分，并按英文转写顺序映射到对应时间；
-// 让英文原文与中文翻译两块字幕都随播放逐句高亮（原来只有英文有）。
 const zhCache = new Map()
 function zhLinesOf(id) {
-  if (zhCache.has(id)) return zhCache.get(id)
-  const it = itemById(id)
-  let out = []
-  if (it && it.zh) {
-    for (const para of it.zh.split(/\n+/).filter((x) => x.trim())) {
-      const ss = para.match(/[^。！？!?；;]+[。！？!?；;]?/g) || [para]
-      ss.forEach((s, i) => {
-        const text = s.trim()
-        if (text) out.push({ text: text + (i === ss.length - 1 ? '\n' : ''), gi: out.length })
-      })
-    }
+  if (!zhCache.has(id)) {
+    zhCache.set(id, itemById(id).segs.filter(s => s.translation).map(s => ({
+      group: s.group, text: s.translation + (s.translation.startsWith('——') ? '\n' : '')
+    })))
   }
-  zhCache.set(id, out)
-  return out
+  return zhCache.get(id)
 }
-
 function zhCls(id, s) {
-  const a = activeGi(id)
-  if (a < 0) return ''
-  const enCount = active.value.count
-  const zhCount = zhLinesOf(id).length
-  if (!enCount || !zhCount) return ''
-  const zi = Math.min(zhCount - 1, Math.floor((a * zhCount) / enCount))
-  if (s.gi === zi) return 'sentence-active'
-  if (s.gi < zi) return 'sentence-done'
-  return ''
+  if (id !== active.value?.id) return ''
+  const group = active.value.sentence.group
+  return s.group === group ? 'sentence-active' : s.group < group ? 'sentence-done' : ''
 }
 
 // ---------- 长文本限高后的可视区跟随 ----------
@@ -247,20 +269,24 @@ function followOne(key) {
   requestAnimationFrame(step)
 }
 
+let lastSecond
 function followActive(id) {
   if (playingId.value !== id || !isPlaying.value) return
+  const time = fmt(states[id].time)
+  if (lastSecond !== id + time) {
+    lastSecond = id + time
+    const item = itemById(id)
+    const label = activeChapter.value === 4 ? '第 ' + currentPart.value.label + ' 套 · ' : ''
+    save('recent', { name:'英语听力', title:label + item.title + ' · ' + time, time:Date.now(), search:'?resume=' + id })
+  }
   followOne(id)          // 英文原文
   followOne('zh:' + id)  // 中文翻译
 }
 
 function toggleZh(id) {
   zhOpen[id] = !zhOpen[id]
-}
-
-function toggleAllZh() {
-  const on = !allZhOn.value
-  for (const it of currentItems.value) zhOpen[it.id] = on
-  nextTick(refreshAllHints)
+  saveView(id)
+  if (zhOpen[id]) nextTick(() => resumeFollow(id))
 }
 
 // v-show 的元素隐藏时高度为 0，重新显示后需再判断一次是否该显示渐隐
@@ -280,15 +306,6 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <p v-else-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
     <template v-else>
-      <div class="listen-bar">
-        <span class="listen-total">
-          共 {{ total }} 篇 · 当前 {{ currentItems.filter(it => !it.full).length }} 篇
-        </span>
-        <button class="zh-all-btn" type="button" @click="toggleAllZh">
-          {{ allZhOn ? '隐藏中文翻译' : '显示中文翻译' }}
-        </button>
-      </div>
-
       <div class="listen-filter">
         <div class="chip-row">
           <button
@@ -300,29 +317,20 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
             :title="g.chapter"
             @click="pickChapter(i)"
           >
-            {{ chapterShort(g.chapter) }}
+            {{ categories[i] }}
           </button>
         </div>
-        <div v-if="parts.length > 1" class="chip-row chip-row-sub">
-          <button
-            v-for="(p, i) in parts"
-            :key="p.label"
-            type="button"
-            class="chip chip-sub"
-            :class="{ active: i === activePart }"
-            @click="pickPart(i)"
-          >
-            {{ p.label }}
-          </button>
+        <div class="listen-bar">
+          <select aria-label="选择听力分组" :value="activePart" @change="pickPart(Number($event.target.value))">
+            <option v-for="(p, i) in parts" :key="p.fileName" :value="i">
+              第 {{ p.label }} {{ activeChapter === 4 ? '套' : activeChapter ? '组' : '篇' }}
+            </option>
+          </select>
+          <span class="listen-total">共 {{ total }} 篇 · 当前 {{ currentItems.filter(it => !it.full).length }} 篇</span>
         </div>
       </div>
 
       <section v-if="currentChapter" class="listen-group">
-        <h2 class="listen-chapter">
-          {{ currentChapter.chapter }}
-          <span v-if="currentPart" class="listen-range">· {{ currentPart.label }}</span>
-        </h2>
-
         <template v-for="it in currentItems" :key="it.id">
           <h3 v-if="it.group" class="set-title">{{ it.group }}</h3>
           <article class="listen-card" :class="{ expanded: opened === it.id }">
@@ -362,13 +370,19 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
               </div>
 
               <p v-if="loading && playingId === it.id" role="status" class="listen-tip">音频加载中…</p>
+              <div class="transport" v-if="active">
+                <button :disabled="!active.sentence.gi" @click="adjacent(-1)">上一句</button>
+                <button :aria-pressed="loop?.id === it.id" @click="repeatSentence(it.id, active.sentence)">
+                  {{ loop?.id === it.id ? '停止循环' : '单句循环' }}
+                </button>
+                <button :disabled="active.sentence.gi + 1 === playingSentences.length" @click="adjacent(1)">下一句</button>
+                <select aria-label="播放速度" v-model.number="rate">
+                  <option v-for="v in speeds" :key="v" :value="v">{{ v }}×</option>
+                </select>
+              </div>
               <div class="listen-actions">
                 <button v-if="it.q" class="zh-btn" type="button" @click="toggleQ(it.id)">
                   {{ isQOpen(it.id) ? '隐藏题目' : '显示题目' }}
-                </button>
-                <button v-if="enOpen[it.id] && active?.id === it.id && isPlaying" class="zh-btn" type="button"
-                  :aria-pressed="loop?.id === it.id" @click="repeatSentence(it.id, active.sentence)">
-                  {{ loop?.id === it.id ? '停止循环' : '单句循环' }}
                 </button>
                 <button class="zh-btn" type="button" @click="toggleZh(it.id)">
                   {{ zhOpen[it.id] ? '隐藏中文翻译' : '显示中文翻译' }}
@@ -380,7 +394,7 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
 
               <div v-if="it.q" v-show="isQOpen(it.id)" class="listen-q">
                 <div class="q-label">Questions</div>
-                <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}</p>
+                <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}<template v-if="zhOpen[it.id] && it.qZh">{{ '\n\n' + it.qZh }}</template></p>
               </div>
               <p v-show="zhOpen[it.id]" class="zh listen-scroll" :ref="el => setTextBox('zh:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('zh:' + it.id)" @touchmove="markManual('zh:' + it.id)">
                 <template v-if="zhLinesOf(it.id).length">
@@ -415,30 +429,15 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   font-size: 13px;
   color: var(--vp-c-text-2);
 }
-.listen-bar {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
-  margin-bottom: 18px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
-}
-.listen-total {
-  font-size: 13px;
-  color: var(--vp-c-text-2);
-}
-.zh-all-btn {
-  margin-left: auto;
-  padding: 6px 14px;
-  font-size: 13px;
-  color: var(--vp-c-brand-1);
-  background: var(--vp-c-bg);
-  border: 1px solid var(--vp-c-brand-1);
-  border-radius: 6px;
-  cursor: pointer;
-}
+.listen-bar,.transport {display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:14px}
+.listen-bar {margin:10px 0}
+.listen-total {font-size:13px;color:var(--vp-c-text-2)}
+.listen select,.transport button {min-height:34px;padding:3px 6px;border-radius:6px;transition:background .18s,scale .18s}
+.listen select {appearance:auto;background:var(--vp-c-bg-soft)}
+.transport button:is(:hover,[aria-pressed=true]) {background:var(--vp-c-brand-soft);color:var(--vp-c-brand-1)}
+.transport button:disabled {opacity:.45}
+.transport button:active {scale:.96}
+@media(max-width:410px){.transport {font-size:13px}.transport button,.listen select {padding-inline:2px}}
 .listen-group {
   margin-bottom: 28px;
 }
@@ -448,13 +447,10 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
 .chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-}
-.chip-row-sub {
-  margin-top: 8px;
+  gap: 4px;
 }
 .chip {
-  padding: 6px 14px;
+  padding: 6px clamp(3px, 1.3vw, 10px);
   font-size: 13px;
   color: var(--vp-c-text-1);
   background: var(--vp-c-bg-soft);
@@ -471,22 +467,6 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   color: var(--vp-c-on-brand, #fff);
   background: var(--vp-c-brand-1);
   border-color: var(--vp-c-brand-1);
-}
-.chip-sub {
-  padding: 4px 12px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-}
-.listen-chapter {
-  margin: 0 0 12px;
-  padding-left: 10px;
-  font-size: 15px;
-  color: var(--vp-c-text-1);
-  border-left: 3px solid var(--vp-c-brand-1);
-}
-.listen-range {
-  font-weight: 400;
-  color: var(--vp-c-text-2);
 }
 /* 与习题测试 / 听力训练页保持同一套卡片观感 */
 .listen-card {

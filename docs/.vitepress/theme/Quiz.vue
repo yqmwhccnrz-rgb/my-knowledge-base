@@ -1,4 +1,5 @@
 <script setup>
+import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
 import { readData, useDataLoad } from './useDataLoad.js'
@@ -26,14 +27,17 @@ function noteName(note) {
 }
 
 // 按所选笔记 + 题型过滤题库；全部模式也只使用非 CPA 题目
-const bankForNote = computed(() => {
-  let list = selectedNote.value === 'all'
-    ? bank.value
-    : bank.value.filter((q) => q.note === selectedNote.value)
-  if (chapter.value) list = list.filter(q => chapterOf(q) === chapter.value)
-  if (typeFilter.value !== 'all') list = list.filter((q) => (q.type || 'choice') === typeFilter.value)
-  return list
-})
+const { frontmatter } = useData()
+const courseBank = computed(() => selectedNote.value === 'all' ? bank.value :
+  bank.value.filter(q => q.note === selectedNote.value))
+const chapterOptions = computed(() =>
+  Object.entries(frontmatter.value.questionLinks[selectedNote.value]?.chapters ?? {})
+    .filter(([key]) => /^\d+$/.test(key))
+    .map(([key, [, label]]) => ({ key, label, available: courseBank.value.some(q => chapterOf(q) === key) })))
+const scope = computed(() => chapter.value ? courseBank.value.filter(q => chapterOf(q) === chapter.value) : courseBank.value)
+const types = { choice:'单选', multi:'多选', judge:'判断', fill:'填空', program:'程序填空', essay:'计算分析' }
+const availableTypes = computed(() => Object.keys(types).filter(t => scope.value.some(q => q.type === t)))
+const bankForNote = computed(() => typeFilter.value === 'all' ? scope.value : scope.value.filter(q => q.type === typeFilter.value))
 const topicCount = computed(
   () => new Set(bankForNote.value.map((q) => q.topic)).size
 )
@@ -67,6 +71,10 @@ const { read, save, unavailable } = useProgress('quiz-v1')
 const filters = [selectedNote, chapter, size, typeFilter, mode]
 const groupKey = computed(() => JSON.stringify(filters.map(item => item.value)))
 function resume() {
+  if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) {
+    typeFilter.value = 'all'
+    return
+  }
   save('filters' + location.search, filters.map(item => item.value))
   const saved = read(groupKey.value)
   if (!saved) return start()
@@ -81,6 +89,7 @@ function resume() {
 }
 watch(filters, resume)
 watch([picked, answers, confirmed, submitted], () => {
+  if (Object.keys(answers.value).length) save('recent', {name:'课程刷题', title:noteName(selectedNote.value) + (chapter.value ? ' · 第 ' + chapter.value + ' 章' : ''), time:Date.now(), search:location.search})
   save(groupKey.value, {
     ids: picked.value.map(q => q.id), answers: answers.value,
     confirmed: [...confirmed.value], submitted: submitted.value
@@ -271,12 +280,7 @@ function retry() {
         题型
         <select v-model="typeFilter">
           <option value="all">全部</option>
-          <option value="choice">单选</option>
-          <option value="multi">多选</option>
-          <option value="judge">判断</option>
-          <option value="fill">填空</option>
-          <option value="program">程序填空</option>
-          <option value="essay">计算分析</option>
+          <option v-for="key in availableTypes" :key="key" :value="key">{{ types[key] }}</option>
         </select>
       </label>
       <label>
@@ -284,6 +288,13 @@ function retry() {
         <select v-model.number="size">
           <option :value="5">5 题</option>
           <option :value="10">10 题</option>
+        </select>
+      </label>
+      <label v-if="chapterOptions.length">
+        章节
+        <select v-model="chapter">
+          <option :value="null">全部章节</option>
+          <option v-for="c in chapterOptions" :key="c.key" :value="c.key" :disabled="!c.available">{{ c.label }}{{ c.available ? '' : '（暂无题目）' }}</option>
         </select>
       </label>
       <button class="quiz-btn" type="button" @click="start">换一组题</button>
@@ -491,6 +502,8 @@ function retry() {
 </template>
 
 <style scoped>
+.quiz-bar label {min-width:0;max-width:100%}
+.quiz-bar select {max-width:100%}
 .quiz {
   margin-top: 24px;
 }

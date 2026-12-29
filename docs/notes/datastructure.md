@@ -107,7 +107,7 @@ for (i = 1; i <= n; i++)
 - 随机存取 $O(1)$；但插入／删除需大量移动，且需预先分配空间（溢出或浪费）。
 
 关键算法（顺序表取值、插入、删除）：
-```c
+```cpp
 // 取值：O(1)
 Status GetElem(SqList L, int i, ElemType &e) {
     if (i < 1 || i > L.length) return ERROR;  // 位置合法性
@@ -168,7 +168,7 @@ Status ListDelete(SqList &L, int i) {
 <figure class="note-figure"><svg viewBox="0 0 360 106" role="img" aria-label="链表插入分两步，先让 X 指向 B，再改 A 的后继"><path d="M57 51V18H303V51" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><text x="180" y="14" fill="currentColor" text-anchor="middle">原连接</text><text x="57" y="70" fill="currentColor" text-anchor="middle">A</text><text x="180" y="70" fill="currentColor" text-anchor="middle">X</text><text x="303" y="70" fill="currentColor" text-anchor="middle">B</text><path d="M72 65h90l-7 -6m7 6l-7 6 M195 65h90l-7 -6m7 6l-7 6" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><text x="117" y="93" fill="currentColor" text-anchor="middle">② 改 A 的后继</text><text x="240" y="93" fill="currentColor" text-anchor="middle">① 保存后继</text></svg></figure>
 
 关键算法（单链表取/查/插/删/建表）：
-```c
+```cpp
 // 按值查找：O(n)
 LNode *LocateElem(LinkList L, ElemType e) {
     p = L->next;
@@ -253,9 +253,11 @@ void remove_all(struct Node *head, int x) {
 
 ### 2.5 其他链表（★★）
 - **循环链表**：表尾指针指向头结点，从任一结点可遍历全表；判空为 `rear->next == head`。
-- **双向链表**：结点含 `prior` 与 `next`，删除／插入需同时修改两个方向的指针（共 4 步指针操作），便于"向上／向下"双向遍历。
-  ```c
-  // 双链表插入（在 p 前/后）：注意 4 步指针修改顺序
+- **双向链表**可以沿 `prior` 找前驱，也可以沿 `next` 找后继。以下假设结点两侧都有邻居或哨兵。
+  - 在 `p` 前插入 `s`，先让新结点指向两侧，再让两侧指回它，共改 4 个链接。
+  - 删除 `p`，让前驱和后继直接相连，共改 2 个邻居链接，再释放 `p`。若是无哨兵的首尾结点，还要单独处理边界。
+  ```cpp
+  // 双链表插入（在 p 前）：注意 4 步指针修改顺序
   Status ListInsert_DuL(DuLinkList &L, int i, ElemType e) {
       if (!(p = GetElem_DuL(L, i))) return ERROR;   // p 指向第 i 个
       s = new DuLNode; s->data = e;
@@ -269,7 +271,7 @@ void remove_all(struct Node *head, int x) {
 ### 2.6 有序表合并（★★★）
 将两个**有序**顺序表合并为一个有序表（归并，$O(n+m)$）；以及一元多项式相加（链表按指数有序）。
 
-```c
+```cpp
 // 有序顺序表归并：O(n+m)，新表空间 O(n+m)
 void MergeList_Sq(SqList LA, SqList LB, SqList &LC) {
     LC.length = LA.length + LB.length;
@@ -311,7 +313,7 @@ void MergeList_Sq(SqList LA, SqList LB, SqList &LC) {
 - **共享栈**：两个栈底分别在数组两端，向中间增长，提高空间利用率。
 
 **关键算法（顺序栈、链栈）**：
-```c
+```cpp
 // 顺序栈入栈/出栈
 Status Push(SqStack &S, SElemType e) {
     if (S.top - S.base == S.stacksize) return ERROR;  // 栈满
@@ -341,7 +343,7 @@ Status Push(LinkStack &S, SElemType e) {
 - **链队**：队头指针 `front`、队尾指针 `rear`；入队改 `rear`，出队改 `front->next`；判空 `front==rear`。
 
 **关键算法（循环队列、链队）**：
-```c
+```cpp
 // 循环队列入队/出队：O(1)
 Status EnQueue(SqQueue &Q, QElemType e) {
     if ((Q.rear + 1) % MAXQSIZE == Q.front) return ERROR; // 队满（牺牲一单元）
@@ -588,7 +590,7 @@ void InorderTraverse(BiTree T) {
 - **哈夫曼编码**：左／右分支记 0/1，叶子对应字符，是前缀码（无歧义、压缩率高）。
 
 **关键算法（构造哈夫曼树）**：
-```c
+```cpp
 void CreateHuffmanTree(HuffmanTree &HT, int n) {
     if (n <= 1) return;
     m = 2 * n - 1;
@@ -918,7 +920,7 @@ int Search_Bin(SSTable ST, KeyType key) {
 > **跨科提示**：红黑树支撑 [Java](/notes/java.html) `TreeMap` 与 [操作系统](/notes/os.html) CFS/EEVDF；均为 $O(\log n)$，数据库磁盘索引通常选扇出更大的 B+树，见 [数据库](/notes/database.html)。
 
 关键算法（BST 查找、插入、删除-双子情况）：
-```c
+```cpp
 // 查找：O(h)
 BSTree SearchBST(BSTree T, KeyType key) {
     if (!T || key == T->data.key) return T;
@@ -1105,7 +1107,7 @@ int SearchHash(HashTable HT, KeyType key) {
 - 希尔排序按递减增量分组做插入排序，最后一轮增量为 1。时间复杂度取决于增量序列，不能统一记为某个固定幂次。跨组移动可能改变相等关键字的相对顺序，故不稳定。
 
 **关键算法（直接插入、折半插入）**：
-```c
+```cpp
 // 直接插入排序：监视哨 r[0]，最好 O(n)，最坏/平均 O(n^2)，稳定
 void InsertSort(SqList &L) {
     for (i = 2; i <= L.length; ++i)
@@ -1134,7 +1136,7 @@ void BInsertSort(SqList &L) {
 ```
 
 **希尔排序（代码＋例题）**：
-```c
+```cpp
 // 希尔排序按增量 dk 分组插入。最后一个增量为 1，耗时取决于增量序列。
 void ShellInsert(SqList &L, int dk) {
     for (i = dk + 1; i <= L.length; ++i)
@@ -1172,7 +1174,7 @@ void ShellSort(SqList &L, int dlta[], int t) {
 - **快速排序**：选枢轴划分，递归；平均 $O(n\log n)$、最坏（已序／逆序选端点为轴）$O(n^{2})$；**不稳定**；普通双递归的栈空间平均 $O(\log n)$、最坏 $O(n)$。只递归较短的一侧，较长的一侧用循环处理，可将最坏栈空间降至 $O(\log n)$，最坏时间仍为平方级。
 
 关键算法（冒泡、快排 Partition/QSort）：
-```c
+```cpp
 // 冒泡排序：flag 提前结束，最好 O(n)，最坏 O(n^2)，稳定
 void BubbleSort(SqList &L) {
     m = L.length - 1; flag = 1;
@@ -1214,7 +1216,7 @@ void QuickSort(SqList &L) { QSort(L, 1, L.length); }
 - 升序排序用**大顶堆**、降序用小顶堆；堆还常解 **Top-K 问题**（求最大 K 个数时维护大小为 K 的**小顶堆**，$O(n \log K)$）。
 
 **关键算法（堆调整、堆排序）**：
-```c
+```cpp
 // 筛选法调整堆（大根堆）：O(log n)
 void HeapAdjust(SqList &L, int s, int m) {
     rc = L.r[s];
@@ -1262,7 +1264,7 @@ void HeapSort(SqList &L) {
 </div>
 
 **简单选择排序（代码）**：
-```c
+```cpp
 // 简单选择排序：每趟选最小与未排序首元素交换，O(n^2)，不稳定
 void SelectSort(SqList &L) {
     for (i = 1; i < L.length; ++i) {
@@ -1278,7 +1280,7 @@ void SelectSort(SqList &L) {
 - 2-路归并：分治合并，时间复杂度固定为 $O(n\log n)$、空间 $O(n)$；排序**稳定**；适合外部排序与链表。
 
 关键算法（Merge、MergeSort）：
-```c
+```cpp
 // 合并两个有序段 R[low..mid] 与 R[mid+1..high]
 void Merge(RedType R[], RedType T[], int low, int mid, int high) {
     i = low; j = mid + 1; k = low;
@@ -1298,7 +1300,7 @@ void MergeSort(SqList &L) {
 - 按"位"分配-收集（LSD/MSD），不需比较关键字；时间 $O(d(n+r))$（d 位数、r 基数）；**稳定**；适合整数／字符串等长码。
 
 **基数排序（代码＋例题）**：
-```c
+```cpp
 // 基数排序（LSD，按位从低到高分配-收集，r=10 个桶）：O(d(n+r))，稳定
 void RadixSort(SqList &L) {
     for (i = 1; i <= L.length; ++i) L.r[i].next = i + 1;  // 建静态链表

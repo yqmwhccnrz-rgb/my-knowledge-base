@@ -1,6 +1,7 @@
 <script setup>
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
+import {useProgress} from './studyProgress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
 import {getFavorites, syncFailed} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
@@ -13,6 +14,9 @@ const visible = computed(() => {
   return props.cards.filter(card => group.ids.some(id => card.link === '/notes/' + id + '.html'))
 })
 const recent = ref([])
+function continueStudy(event, row) {
+  if (row.path) requestResume(event, row)
+}
 const savedNotes = ref([])
 const savedSections = ref([])
 const saved = computed(() => [...savedSections.value, ...savedNotes.value])
@@ -34,11 +38,21 @@ const shortcut = ref('Ctrl K')
 function search() {
   document.querySelector('.VPNavBar .DocSearch-Button')?.click()
 }
+const activities = [
+  [useProgress('listen', true), '/listening.html'],
+  [useProgress('cpa-v1'), '/cpa-practice.html'],
+  [useProgress('quiz-v1'), '/quiz.html']
+]
 function loadHistory() {
   recent.value = recentNotes().map(row => {
     const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
     return card && {...row, card}
-  }).filter(Boolean).slice(0,3)
+  }).filter(Boolean)
+  for (const [{read}, link] of activities) {
+    const item = read('recent')
+    if (item?.name && typeof item.search === 'string') recent.value.push({ ...item, card: { title:item.name, link:link + item.search } })
+  }
+  recent.value = recent.value.sort((a,b) => (b.time ?? -1) - (a.time ?? -1)).slice(0,3)
   loadSections()
 }
 onMounted(()=>{
@@ -63,8 +77,8 @@ onBeforeUnmount(()=>{
     <p v-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
-        <h2>最近阅读</h2>
-        <a v-for="row in recent" :key="row.path" :href="withBase(row.card.link)+(row.id?'#'+encodeURIComponent(row.id):'')" @click="requestResume($event,row)">
+        <h2>继续学习</h2>
+        <a v-for="row in recent" :key="row.card.link" :href="withBase(row.card.link)" @click="continueStudy($event,row)">
           <span>{{shortTitle(row.card.title)}}</span><small>{{row.title}}</small>
         </a>
       </section>
