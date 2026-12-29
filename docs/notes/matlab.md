@@ -1213,7 +1213,7 @@ surf(X,Y,Z); shading interp; colorbar
 ```
 
 ::: danger 易错点 · 忘记 meshgrid 与点运算
-`surf` 要求 X、Y、Z 是**同型矩阵**。先用 `meshgrid` 把向量扩展成网格矩阵，再用 `.*` `.^` 逐元素算 Z。写成 `X*exp(...)` 或 `X^2` 会报维度错误。
+`surf(X,Y,Z)` 可以接受与 Z 同型的 X、Y 网格矩阵，也可以接受对应 Z 列数、行数的一维坐标向量。用 `meshgrid` 生成网格矩阵，便于计算 Z 的逐点函数值，此时应按公式使用 `.*`、`.^` 等点运算，避免误用矩阵乘法或矩阵幂（可能报维度错误，也可能得到错误数值）。参见 [MathWorks surf 文档](https://www.mathworks.com/help/matlab/ref/surf.html)。
 :::
 
 ```matlab

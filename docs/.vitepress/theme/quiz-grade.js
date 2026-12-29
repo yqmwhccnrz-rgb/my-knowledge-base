@@ -8,9 +8,18 @@ export function fillAnswers(blank) {
   return Array.isArray(value) ? value : value == null ? [] : [value]
 }
 
+// 程序填空采用区分大小写的词法匹配；仅忽略 token 之间的空白。
+// 保留字符串内容、变量边界和连续运算符（例如 ++、**、.*），避免把非法代码判为正确。
+const CODE_TOKEN = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|>>>|<<=|>>=|\*\*|\.\*|\.\/|\.\^|\+\+|--|==|!=|<=|>=|&&|\|\||\+=|-=|\*=|\/=|::|->|<<|>>|[^\s]/g
+export function isProgramBlankCorrect(blank, answer) {
+  if (typeof answer !== 'string' || !answer.trim()) return false
+  const key = value => JSON.stringify(String(value).match(CODE_TOKEN) || [])
+  return fillAnswers(blank).some(value => key(value) === key(answer))
+}
 export function isFillCorrect(blank, a) {
+  if (typeof a !== 'string' || !a.trim()) return false
   const key = value => {
-    const text = normalize(value)
+    const text = blank.matchCase ? String(value).trim() : normalize(value)
     if (blank.type !== 'fill') return text
     return text.replace(/−/g, '-').replace(/\s*[;；，、]\s*/g, ';')
       .replace(/\s*([+\-*/=])\s*/g, '$1')
@@ -43,7 +52,7 @@ export function gradeQuestion(q, answer, { partialMulti = false } = {}) {
   if (q.type === 'fill') return isFillCorrect(q, answer) ? 1 : 0
   if (q.type === 'program') {
     if (!answer) return 0
-    return (q.blanks || []).every((blk, b) => answer[b] != null && isFillCorrect(blk, answer[b])) ? 1 : 0
+    return (q.blanks || []).every((blk, b) => answer[b] != null && isProgramBlankCorrect(blk, answer[b])) ? 1 : 0
   }
   if (q.type === 'multi') {
     if (partialMulti) return multiPartial(answer, q.answer)

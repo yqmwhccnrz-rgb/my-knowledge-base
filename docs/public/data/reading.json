@@ -5,7 +5,7 @@
    "level": "CET-4",
    "topic": "校园生活",
    "title": "Starting University",
-   "passage": "Many freshmen find it hard to {1} campus life in the first weeks. They must {2} a tighter budget, share a room, and plan their own time. The university has {3} a peer-mentoring programme to help. Students who {4} it say they quickly become {5} of campus resources such as the library writing centre. {6}, asking a senior for advice is often the fastest way to settle in.",
+   "passage": "Many freshmen find it hard to {1} campus life in the first weeks. They must {2} a tighter budget, share a room, and plan their own time. The university has {3} a peer-mentoring programme to help. Students who {4} it say they quickly become {5} campus resources such as the library writing centre. {6}, asking a senior for advice is often the fastest way to settle in.",
    "bank": [
     {
      "key": "A",
@@ -24,7 +24,7 @@
     },
     {
      "key": "D",
-     "en": "be aware of",
+     "en": "aware of",
      "zh": "意识到，知道"
     },
     {
@@ -61,7 +61,7 @@
     "2": "cope with 意为「应对、妥善处理」，宾语是 a tighter budget（更紧的预算）。",
     "3": "set up 意为「建立、设立」，与 programme 搭配；has 后用过去分词 set（set 三态同形）。",
     "4": "take part in 意为「参加」，指参与朋辈辅导项目。",
-    "5": "be / become aware of 意为「意识到、了解到」，后接 campus resources。",
+    "5": "become aware of 意为「意识到、了解到」，become 已在题干，故填 aware of。",
     "6": "above all 意为「尤其是、最重要的是」，位于句首作评注性状语，后用逗号隔开。"
    },
    "glossary": [
@@ -108,7 +108,7 @@
     },
     {
      "key": "E",
-     "en": "bring about",
+     "en": "brings about",
      "zh": "带来，引起"
     },
     {
@@ -143,7 +143,7 @@
     "4": "in the long run 意为「从长远来看」，作时间状语。",
     "5": "be aware of / become aware of 意为「意识到」，指弄清自己还讲不明白的内容。",
     "6": "pay attention to 意为「注意、重视」，后接 the mistakes。",
-    "7": "bring about 意为「带来、引起（结果）」，主语是 effort；give rise to 多指引起问题，语气偏负面，为干扰项。"
+    "7": "bring about 意为「带来、引起（结果）」，主语 effort 为不可数名词，动词用第三人称单数 brings。"
    },
    "glossary": [
     {
@@ -170,7 +170,7 @@
     },
     {
      "key": "B",
-     "en": "be in need of",
+     "en": "are in need of",
      "zh": "需要"
     },
     {
@@ -195,7 +195,7 @@
     },
     {
      "key": "G",
-     "en": "be aware of",
+     "en": "are aware",
      "zh": "意识到"
     },
     {
@@ -217,8 +217,8 @@
     "1": "give rise to 意为「引起、导致」，接抽象结果 poor concentration。",
     "2": "run out of 意为「用完、耗尽」，run out of energy 即「精力耗尽」。",
     "3": "bring about 意为「带来（某种结果）」，指咖啡又带来一个不眠之夜。",
-    "4": "be aware of 在此用 doctors are aware that… 的语义：医生「意识到/指出」；注意后接从句时用 be aware that。",
-    "5": "be in need of 意为「需要」，teens are in need of at least eight hours of rest。",
+    "4": "be aware that + 从句意为「意识到……」；主语 Doctors 为复数，填 are aware。",
+    "5": "be in need of 意为「需要」；主语 teens 为复数，填 are in need of。",
     "6": "object to 意为「反对」，to 是介词，后接动名词 using。",
     "7": "above all 意为「最重要的是」，用于强调规律作息。in addition（另外）为干扰项。"
    },
@@ -238,7 +238,7 @@
    "level": "CET-4",
    "topic": "环境保护",
    "title": "A Cleaner Campus",
-   "passage": "Our university has decided to {1} a recycling scheme this term. Volunteers will {2} a survey to find out how much waste each building produces, and the data will {3} about 60% of the total. Plastic bottles {4} the largest single category. The team hopes the project will {5} real changes in daily habits, and {6} a cleaner campus for everyone.",
+   "passage": "Our university has decided to {1} a recycling scheme this term. Volunteers will {2} a survey to find out how much waste each building produces, and the initial estimate shows that waste from the dining halls alone {3} about 60% of the total. Plastic bottles {4} the largest single category. The team hopes the project will succeed in {5} real changes in daily habits and that these changes will {6} a cleaner campus for everyone.",
    "bank": [
     {
      "key": "A",
@@ -247,12 +247,12 @@
     },
     {
      "key": "B",
-     "en": "bring about",
+     "en": "bringing about",
      "zh": "带来，引起"
     },
     {
      "key": "C",
-     "en": "account for",
+     "en": "accounts for",
      "zh": "（比例上）占；解释"
     },
     {
@@ -292,9 +292,9 @@
    "explain": {
     "1": "set up 意为「建立、设立」，与 scheme（方案/机制）搭配。",
     "2": "carry out 意为「开展、执行」，carry out a survey 即「做一项调查」。",
-    "3": "account for 意为「（在比例上）占」，后接 about 60% of the total。",
+    "3": "account for 意为「占（比例）」；主语 waste 不可数，此处填 accounts for。",
     "4": "make up 意为「构成、占（比例）」，主语是复数 Plastic bottles。",
-    "5": "bring about 意为「带来（变化）」，bring about real changes 是固定搭配。",
+    "5": "bring about 意为「带来（变化）」；succeed in 后接动名词 bringing about。",
     "6": "result in 意为「导致、结果是」，指最终带来更干净的校园；与 bring about 近义，此处按「项目 → 结果」使用。"
    },
    "glossary": [
@@ -313,7 +313,7 @@
    "level": "CET-4",
    "topic": "科技与生活",
    "title": "Living with Smartphones",
-   "passage": "Smartphones help us {1} friends and information instantly, but they can also {2} problems in class. A teacher may find it hard to {3} students who check messages every few minutes. Some schools now ask learners to {4} their devices during lessons. {5}, phones are useful tools; the key is to {6} them wisely rather than let them take over.",
+   "passage": "Smartphones help us {1} friends and get information instantly, but they can also {2} problems in class. A teacher may find it hard to {3} students who check messages every few minutes. Some schools now ask learners to {4} their devices during lessons. {5}, phones are useful tools; the key is to {6} them wisely rather than let them take over.",
    "bank": [
     {
      "key": "A",
@@ -402,12 +402,12 @@
     },
     {
      "key": "C",
-     "en": "divide up",
+     "en": "divided up",
      "zh": "分配"
     },
     {
      "key": "D",
-     "en": "be responsible for",
+     "en": "were responsible for",
      "zh": "负责"
     },
     {
@@ -417,12 +417,12 @@
     },
     {
      "key": "F",
-     "en": "come up with",
+     "en": "came up with",
      "zh": "想出，提出"
     },
     {
      "key": "G",
-     "en": "deal with",
+     "en": "dealt with",
      "zh": "处理"
     },
     {
@@ -442,12 +442,12 @@
    },
    "explain": {
     "1": "carry out 意为「开展、完成（一项任务）」，与 presentation 搭配。",
-    "2": "come up with 意为「想出、提出」，与 a rough plan 搭配。",
-    "3": "divide up 意为「分配」，divide the tasks among four members。",
-    "4": "be responsible for 意为「负责」，Two of us were responsible for the slides。",
-    "5": "deal with 意为「处理」，指另一组人处理数据。",
+    "2": "come up with 意为「想出、提出」，叙述过去的经历，填 came up with。",
+    "3": "divide up 意为「分配」，与 came up with 并列，使用过去式 divided up。",
+    "4": "be responsible for 意为「负责」；Two of us were responsible for the slides。",
+    "5": "deal with 意为「处理」；过去式 dealt with，指另一组人处理数据。",
     "6": "ahead of schedule 意为「提前」，与 started early 呼应。",
-    "7": "above all 意为「最重要的是」，句首强调团队合作才是关键。"
+    "7": "above all 意为「最重要的是」，此处作插入语，强调团队合作才是关键。"
    },
    "glossary": [
     {
@@ -546,7 +546,7 @@
    "level": "CET-6",
    "topic": "科研与发现",
    "title": "What the Data Show",
-   "passage": "The authors {1} the unexpected result to a small change in the sampling method. They note that such differences often {2} confusion among readers, and that a single striking number can {3} a misleading headline. {4} the storm of criticism, the team chose to {5} its original conclusion, while {6} that the finding {7} be replicated before it is applied.",
+   "passage": "The authors {1} the unexpected result to a small change in the sampling method. They note that such differences often {2} confusion among readers, and that a single striking number can {3} a misleading headline. {4} the storm of criticism, the team chose to {5} its original conclusion, while remaining {6} that further scrutiny {7} follow before the finding can be applied.",
    "bank": [
     {
      "key": "A",
@@ -560,7 +560,7 @@
     },
     {
      "key": "C",
-     "en": "be aware",
+     "en": "aware",
      "zh": "意识到（be aware that…）"
     },
     {
@@ -570,7 +570,7 @@
     },
     {
      "key": "E",
-     "en": "be bound to",
+     "en": "is bound to",
      "zh": "一定会，必然"
     },
     {
@@ -601,11 +601,11 @@
    "explain": {
     "1": "attribute A to B 意为「把 A 归因于 B」；句中已有 to，故填 attribute。",
     "2": "give rise to 意为「引起、导致」，接抽象名词 confusion。",
-    "3": "同样用 give rise to；一个显眼的数字也「催生」误导性标题（词组可重复使用，符合真题规则）。",
+    "3": "同样用 give rise to；一个显眼的数字也可能「催生」误导性标题（本组词组允许重复使用）。",
     "4": "in the wake of 意为「紧随…之后 / 作为…的后果」，后接 the storm of criticism。",
     "5": "adhere to 意为「坚持」，adhere to its original conclusion 即「坚持原有结论」。",
-    "6": "be aware 后接 that 从句，be aware that… 意为「意识到…」。",
-    "7": "be bound to 意为「一定会、必然」，后接动词原形 be replicated。"
+    "6": "be aware that + 从句意为「意识到……」；remaining 后填形容词 aware。",
+    "7": "be bound to 意为「一定会、必然」；主语 further scrutiny 为单数，填 is bound to，强调后续审查不可避免。"
    },
    "glossary": [
     {
@@ -636,7 +636,7 @@
     },
     {
      "key": "B",
-     "en": "be susceptible",
+     "en": "susceptible",
      "zh": "易受…影响的（be susceptible to）"
     },
     {
@@ -666,7 +666,7 @@
     },
     {
      "key": "H",
-     "en": "be accustomed",
+     "en": "accustomed",
      "zh": "习惯于（be accustomed to）"
     }
    ],
@@ -681,11 +681,11 @@
    },
    "explain": {
     "1": "in the wake of 意为「紧随…之后」，指洪水过后。",
-    "2": "be susceptible to 意为「易受…影响」，句中已有 to，故填 susceptible。",
+    "2": "be susceptible to 意为「易受……影响」；题干已有 were 与 to，填 susceptible。",
     "3": "in excess of 意为「超过」，far in excess of the design limit 即「远超设计上限」。",
     "4": "ward off 意为「防止、挡开」，ward off further damage。",
     "5": "abide by 意为「遵守（法规）」，与 stricter building codes 搭配。",
-    "6": "be accustomed to 意为「习惯于」，句中已有 to，填 accustomed。",
+    "6": "be accustomed to 意为「习惯于」；此处是省去 who were 的形容词短语，已有 to，填 accustomed。",
     "7": "above all 意为「最重要的是」；此处亦可理解为评注状语，强调整体态度。by virtue of 为干扰项。"
    },
    "glossary": [
@@ -708,11 +708,11 @@
    "level": "CET-6",
    "topic": "教育与公平",
    "title": "Who Gets a Place",
-   "passage": "{1} a new rule, children from low-income families are {2} paying tuition at the city college. The policy does not {3} every hardship, but it does {4} the most obvious barrier. Critics {5} the change, arguing that merit should {6} over background. {7} its defenders, however, equal access is a goal worth protecting.",
+   "passage": "{1} a new rule, children from low-income families are {2} paying tuition at the city college. The policy does not {3} every hardship, but it does {4} the most obvious barrier. Critics {5} the change, arguing that merit should {6} over background. Its defenders, however, evaluate the policy {7} the equal access it provides.",
    "bank": [
     {
      "key": "A",
-     "en": "be exempt from",
+     "en": "exempt from",
      "zh": "被免除"
     },
     {
@@ -762,12 +762,12 @@
    },
    "explain": {
     "1": "by virtue of 意为「凭借、由于」，引出政策依据。",
-    "2": "be exempt from 意为「被免除」，句中已有 from…（paying），填 exempt。",
+    "2": "be exempt from 意为「被免除」；题干已有 are，填 exempt from，后接动名词 paying。",
     "3": "allow for 意为「顾及、考虑到」，指政策无法顾及所有困难。",
     "4": "do away with 意为「消除、废除」，与 the most obvious barrier 搭配。",
     "5": "object to 意为「反对」，to 为介词。",
     "6": "take precedence over 意为「优先于」，句中已有 over，填 take precedence。",
-    "7": "in terms of 意为「就…而言」，in terms of its defenders 指「在其支持者看来」。"
+    "7": "in terms of 意为「从……角度看」；支持者从平等教育机会这一角度评价政策。"
    },
    "glossary": [
     {
@@ -793,7 +793,7 @@
    "bank": [
     {
      "key": "A",
-     "en": "be prone",
+     "en": "are prone",
      "zh": "易于…的（be prone to）"
     },
     {
@@ -842,7 +842,7 @@
     "7": "F"
    },
    "explain": {
-    "1": "be prone to 意为「易于、倾向于」，句中已有 to，填 prone。",
+    "1": "be prone to 意为「易于、倾向于」；先行词 People 为复数，句中已有 to，填 are prone。",
     "2": "crave 意为「渴望」，指偏爱看起来紧急的短任务。",
     "3": "attribute A to B 意为「把 A 归因于 B」；句中已有 to，填 attribute。",
     "4": "entail 意为「带来、使必然产生（后果）」，entail real losses。",
@@ -951,7 +951,7 @@
    "level": "CET-4",
    "topic": "社区与志愿",
    "title": "A Saturday Reading Club",
-   "passage": "Our community runs a Saturday reading club for children. Any student who wants to {1} the club must first fill in a form. Two volunteers are {2} each group of six children; they {3} the children during the two-hour session and answer their questions. Most children {4} one another quickly, so the room is noisy but happy. Every volunteer has to {5} a short report at the end of term. The work is unpaid, yet few volunteers {6} it.",
+   "passage": "Our community runs a Saturday reading club for children. Any student who wants to {1} the club must first fill in a form. Two volunteers are {2} each group of six children; they {3} the children during the two-hour session and answer their questions. Most children {4} one another quickly, so the room is noisy but happy. Every volunteer has to {5} a short report at the end of term. The work is unpaid, yet few volunteers {6} the work.",
    "bank": [
     {
      "key": "A",
@@ -1008,7 +1008,7 @@
     "3": "look after 意为「照顾、照看」，宾语是 the children。",
     "4": "get along with one another 意为「彼此相处融洽」，与后半句 noisy but happy 呼应。",
     "5": "hand in 意为「上交」，hand in a report 即「交一份报告」。",
-    "6": "give up 意为「放弃」；few volunteers give it up 指几乎没人放弃这份工作。"
+    "6": "give up 意为「放弃」；名词宾语 the work 可置于词组之后；代词宾语 it 则必须写 give it up。"
    },
    "glossary": [
     {
@@ -1040,7 +1040,7 @@
     },
     {
      "key": "C",
-     "en": "pick up",
+     "en": "picks up",
      "zh": "（车辆）中途搭载"
     },
     {
@@ -1065,7 +1065,7 @@
     },
     {
      "key": "H",
-     "en": "work out",
+     "en": "worked out",
      "zh": "算出；弄明白"
     }
    ],
@@ -1079,10 +1079,10 @@
    },
    "explain": {
     "1": "set off for… 意为「动身去…」，与 at seven 呼应。",
-    "2": "pick up passengers 指车辆「中途接乘客」。",
+    "2": "pick up passengers 指车辆「中途接乘客」；主语 A minibus 为单数，填 picks up。",
     "3": "in a hurry 意为「匆忙」，be always in a hurry 是常用表达。",
     "4": "run into 意为「偶然遇见」，与 now and then（时不时）呼应。",
-    "5": "work out 意为「弄明白、算出」；此处用过去式 worked out，填字母即可。",
+    "5": "work out 意为「弄明白、算出」；Last week 表过去时间，填 worked out。",
     "6": "at least 意为「至少」，at least ten minutes earlier。"
    },
    "glossary": [
@@ -1101,16 +1101,16 @@
    "level": "CET-4",
    "topic": "饮食与健康",
    "title": "The Dining Hall Menu",
-   "passage": "New students are not always {1} the food in the dining hall; most miss home cooking at first. Within a month, however, they {2} that habit and begin to {3} the cheap set meals, adding fruit from the market. Each term the manager {4} the whole menu and removes dishes that few people order. If the kitchen {5} a popular dish by mistake, students notice at once. The survey is never {6}; it opens on the first Monday of each term.",
+   "passage": "New students are not always {1} the food in the dining hall; most miss home cooking at first. Within a month, however, they {2} their initial reluctance and begin to {3} the cheap set meals, adding fruit from the market. Each term the manager {4} the whole menu and removes dishes that few people order. If the kitchen {5} a popular dish by mistake, students notice at once. The survey is never {6}; it opens on the first Monday of each term.",
    "bank": [
     {
      "key": "A",
-     "en": "be fond of",
+     "en": "fond of",
      "zh": "爱好，喜欢"
     },
     {
      "key": "B",
-     "en": "go over",
+     "en": "goes over",
      "zh": "检查；从头至尾温习"
     },
     {
@@ -1130,7 +1130,7 @@
     },
     {
      "key": "F",
-     "en": "leave out",
+     "en": "leaves out",
      "zh": "遗漏，省略"
     },
     {
@@ -1153,11 +1153,11 @@
     "6": "G"
    },
    "explain": {
-    "1": "be fond of 意为「喜欢」；are not always fond of 指起初并不总喜欢。",
-    "2": "get rid of 意为「摆脱、改掉」，宾语是 that habit（想家的习惯）。",
+    "1": "be fond of 意为「喜欢」；题干已有 are not always，填 fond of。",
+    "2": "get rid of 意为「摆脱、消除」；their initial reluctance 指起初不愿尝试食堂饭菜的态度。",
     "3": "take advantage of 意为「利用」，指开始利用便宜的套餐。",
-    "4": "go over 意为「仔细检查、逐一过一遍」，与 the whole menu 搭配。",
-    "5": "leave out 意为「遗漏、省去」，指厨房漏掉了某道受欢迎的菜。",
+    "4": "go over 意为「仔细检查」；the manager 为单数，填 goes over。",
+    "5": "leave out 意为「遗漏、省去」；the kitchen 为单数，填 leaves out。",
     "6": "put off 意为「推迟」；调查从不推迟，每学期第一个周一就开放。"
    },
    "glossary": [
@@ -1176,7 +1176,7 @@
    "level": "CET-4",
    "topic": "阅读与图书馆",
    "title": "A Book Nobody Borrowed",
-   "passage": "While looking for a novel, you may {1} an old book that nobody has borrowed for years — usually {2}, not because anyone planned it. Our librarian will {3} where it came from and {4} its publication year on the record card. The handwriting is so faint that it is hard to {5} the date. A small exhibition of such books {6} in the reading room every spring.",
+   "passage": "While looking for a novel, you may {1} an old book that nobody has borrowed for years — usually {2}, not because anyone planned it. Our librarian will {3} where it came from and {4} its publication year to visitors. The handwriting is so faint that it is hard to {5} the date. A small exhibition of such books {6} in the reading room every spring.",
    "bank": [
     {
      "key": "A",
@@ -1210,7 +1210,7 @@
     },
     {
      "key": "G",
-     "en": "take place",
+     "en": "takes place",
      "zh": "发生；举行"
     },
     {
@@ -1231,9 +1231,9 @@
     "1": "come across 意为「偶然发现」，与 While looking for… 的语境一致。",
     "2": "by accident 意为「偶然」，与后半句 not because anyone planned it 呼应。",
     "3": "look into 意为「调查、查一查」，指追查这本书的来源。",
-    "4": "point out 意为「指出、标明」，指在登记卡上标出出版年份。",
+    "4": "point out 意为「指出」；此处指向来访者指出该书的出版年份。",
     "5": "make out 意为「辨认出（模糊的字迹）」，与 The handwriting is so faint 呼应。",
-    "6": "take place 意为「举行」，展览每年春天举办。"
+    "6": "take place 意为「举行」；主语 A small exhibition 为单数，填 takes place。"
    },
    "glossary": [
     {
@@ -1330,12 +1330,12 @@
    "bank": [
     {
      "key": "A",
-     "en": "be good at",
+     "en": "are good at",
      "zh": "善于，擅长于"
     },
     {
      "key": "B",
-     "en": "carry on",
+     "en": "carries on",
      "zh": "继续开展，坚持下去"
     },
     {
@@ -1345,12 +1345,12 @@
     },
     {
      "key": "D",
-     "en": "fall behind",
+     "en": "falls behind",
      "zh": "落在…后面，跟不上"
     },
     {
      "key": "E",
-     "en": "take place",
+     "en": "takes place",
      "zh": "发生；举行"
     },
     {
@@ -1378,12 +1378,12 @@
     "6": "B"
    },
    "explain": {
-    "1": "take place 意为「举行」，指运动会在十月最后一个周五举办。",
+    "1": "take place 意为「举行」；The college sports day 为单数，填 takes place。",
     "2": "take part in 意为「参加」，take part in the races。",
-    "3": "be good at 意为「擅长」，not all of them are good at running。",
+    "3": "be good at 意为「擅长」；not all of them are good at running。",
     "4": "be in charge of 意为「负责」，一位老师负责每个项目。",
-    "5": "fall behind 意为「落后」，接力中早早落后的队伍。",
-    "6": "carry on doing 意为「继续做」，carry on cheering 一直加油到最后。"
+    "5": "fall behind 意为「落后」；关系从句先行词 the team 作为单数，填 falls behind。",
+    "6": "carry on doing 意为「继续做」；与单数主语 the team 一致，填 carries on。"
    },
    "glossary": [
     {
@@ -1515,7 +1515,7 @@
     },
     {
      "key": "H",
-     "en": "break out",
+     "en": "breaks out",
      "zh": "（暴雨、火灾等）突然发生"
     }
    ],
@@ -1528,7 +1528,7 @@
     "6": "C"
    },
    "explain": {
-    "1": "break out 意为「（暴风雨等）突然发生」，主语是 a storm。",
+    "1": "break out 意为「突然发生」；主语 a storm 为单数，填 breaks out。",
     "2": "put off 意为「推迟」，推迟航班/渡轮直到风小。",
     "3": "set off for 意为「动身前往」，已经出发去港口的旅客。",
     "4": "hold on 意为「稍等、坚持一下」，让大家在大厅等候。",
@@ -1551,7 +1551,7 @@
    "level": "CET-6",
    "topic": "工作与政策",
    "title": "Rules for Remote Work",
-   "passage": "{1} recent surveys, firms that allow remote work tend to {2} strict reporting rules rather than loosen them. Managers must {3} the fact that home environments differ, and schedule meetings {4} local time zones. Policies written {5} cutting costs often overlook junior staff. At the annual review, one manager speaks {6} the whole team, and the rules are revised.",
+   "passage": "{1} recent surveys, firms that allow remote work tend to {2} strict reporting rules rather than loosen them. Managers must {3} the fact that home environments differ, and schedule meetings {4} their regional teams to accommodate different time zones. Policies written {5} cutting costs often overlook junior staff. At the annual review, one manager speaks {6} the whole team, and the rules are revised.",
    "bank": [
     {
      "key": "A",
@@ -1606,7 +1606,7 @@
     "1": "in the light of 意为「根据、鉴于」，句首引出依据（近期调查）。",
     "2": "conform to 意为「遵守、符合」，tend to 后接原形。",
     "3": "make allowance for 意为「顾及、把…考虑在内」，must 后接原形。",
-    "4": "in conjunction with 意为「与…结合」，指结合当地时区安排会议。",
+    "4": "in conjunction with 意为「与……共同、协同」；此处指与各地团队协商安排会议，以兼顾不同的时区。",
     "5": "with a view to 意为「着眼于、为了」，to 是介词，后接动名词 cutting。",
     "6": "on behalf of 意为「代表」，speak on behalf of the whole team。"
    },
@@ -1705,7 +1705,7 @@
    "level": "CET-6",
    "topic": "语言与文化",
    "title": "Saving a Language",
-   "passage": "Linguists note that the loss of a language can rarely {1} a single event; more often it {2} decades of pressure on the community that speaks it. {3} a detailed survey, several schools have begun teaching local vocabulary again. {4} the 1990s, such efforts were almost unknown. Some archives still {5} recordings that no one has catalogued, while a few are {6} any documentation at all.",
+   "passage": "Linguists note that the loss of a language can rarely {1} a single event; more often it {2} decades of pressure on the community that speaks it. {3} the recommendations of a detailed survey, several schools have begun teaching local vocabulary again. {4} the 1990s, such efforts were almost unknown. Some archives still {5} recordings that no one has catalogued, while a few are {6} any documentation at all.",
    "bank": [
     {
      "key": "A",
@@ -1724,7 +1724,7 @@
     },
     {
      "key": "D",
-     "en": "stem from",
+     "en": "stems from",
      "zh": "源于，来自"
     },
     {
@@ -1734,7 +1734,7 @@
     },
     {
      "key": "F",
-     "en": "be devoid of",
+     "en": "devoid of",
      "zh": "缺乏，毫无"
     },
     {
@@ -1758,11 +1758,11 @@
    },
    "explain": {
     "1": "be attributed to 意为「归因于」；can rarely be attributed to a single event。",
-    "2": "stem from 意为「源于」，more often it stems from decades of pressure。",
+    "2": "stem from 意为「源于」；主语 it 为单数，填 stems from。",
     "3": "in accordance with 意为「依照、按照」，句首引出依据。",
     "4": "prior to 意为「在…之前」，Prior to the 1990s 指上世纪九十年代以前。",
     "5": "dispose of 意为「处理掉、清除」，指档案仍在处理无人编目的录音。",
-    "6": "be devoid of 意为「完全没有」；句中已有 are，填 devoid of。"
+    "6": "be devoid of 意为「完全没有」；题干已有 are，填 devoid of。"
    },
    "glossary": [
     {
@@ -1793,7 +1793,7 @@
     },
     {
      "key": "B",
-     "en": "be subject to",
+     "en": "subject to",
      "zh": "受…支配；易受…的"
     },
     {
@@ -1841,7 +1841,7 @@
     "3": "in addition to 意为「除…之外还」，指除增加成本外还有要求。",
     "4": "in excess of 意为「超过」，soil depth in excess of one metre。",
     "5": "in view of 意为「鉴于」，引出原因（夏季频繁高温）。",
-    "6": "be subject to 意为「受…约束」；此处用过去分词作后置定语，填 subject to。"
+    "6": "be subject to 意为「受……约束」；此处用形容词短语作补充说明，填 subject to。"
    },
    "glossary": [
     {
@@ -1872,12 +1872,12 @@
     },
     {
      "key": "B",
-     "en": "back up",
+     "en": "backs up",
      "zh": "支持，援助"
     },
     {
      "key": "C",
-     "en": "be concerned with",
+     "en": "concerned with",
      "zh": "关心，涉及"
     },
     {
@@ -1892,7 +1892,7 @@
     },
     {
      "key": "F",
-     "en": "be composed of",
+     "en": "composed of",
      "zh": "由…组成"
     },
     {
@@ -1902,7 +1902,7 @@
     },
     {
      "key": "H",
-     "en": "be cautious of",
+     "en": "cautious of",
      "zh": "留心…，谨防…"
     }
    ],
@@ -1915,12 +1915,12 @@
     "6": "H"
    },
    "explain": {
-    "1": "be composed of 意为「由…组成」；is composed of seven members。",
+    "1": "be composed of 意为「由……组成」；题干已有 is，填 composed of。",
     "2": "approve of 意为「赞成」，只有两位成员赞成该提议。",
-    "3": "be concerned with 意为「关注的是」，is concerned with sleep duration。",
-    "4": "back up 意为「支持、为…提供佐证」，back up its claims with data。",
+    "3": "be concerned with 意为「关注的是」；题干已有 is，填 concerned with。",
+    "4": "back up 意为「支持、为……提供佐证」；主语 it 为单数，填 backs up。",
     "5": "act on 意为「按…行事」，act on evidence 即依据证据行动。",
-    "6": "be cautious of 意为「对…留心、谨防」，提醒留意夜间屏幕。"
+    "6": "be cautious of 意为「对……留心、谨防」；题干已有 be，填 cautious of。"
    },
    "glossary": [
     {
@@ -1942,7 +1942,7 @@
    "level": "CET-6",
    "topic": "资源与环境",
    "title": "Pricing Water",
-   "passage": "Charges for household water are {1} seasonal review, and any increase {2} one percent must be published a month in advance. The authority must {3} households using very little water when it designs the tariff. {4} a dry winter, the region {5} stricter limits on irrigation. {6} these pressures, officials still refuse to describe the situation as a crisis.",
+   "passage": "Charges for household water are {1} seasonal review, and any increase {2} one percent must be published a month in advance. The authority must {3} households using very little water when it designs the tariff. {4} a dry winter, the region is {5} stricter limits on irrigation. {6} these pressures, officials are considering further measures but still refuse to describe the situation as a crisis.",
    "bank": [
     {
      "key": "A",
@@ -1971,7 +1971,7 @@
     },
     {
      "key": "F",
-     "en": "be subject to",
+     "en": "subject to",
      "zh": "受…支配；须经…"
     },
     {
@@ -1994,12 +1994,12 @@
     "6": "B"
    },
    "explain": {
-    "1": "be subject to 意为「须经、受…约束」；are subject to seasonal review（须按季复核）。",
+    "1": "be subject to 意为「须经、受……约束」；题干已有 are，填 subject to。",
     "2": "in excess of 意为「超过」，any increase in excess of one percent（任何超过 1% 的涨幅）。",
     "3": "make allowance for 意为「顾及、体谅」，must 后接原形。",
     "4": "in the wake of 意为「紧随…之后」，指干旱冬季之后。",
-    "5": "同样用 be subject to：the region is subject to stricter limits（须遵守更严格的灌溉限额）；词组可重复使用，符合真题规则。",
-    "6": "in view of 意为「鉴于」，句首引出让步背景：尽管有这些压力，官方仍不称其为危机。"
+    "5": "同样填 subject to；the region is subject to stricter limits 意为「该地区受到更严格的灌溉限制」。本组词组可重复使用。",
+    "6": "in view of 意为「鉴于、考虑到」，引出考虑进一步措施的背景；but 引出转折。"
    },
    "glossary": [
     {
@@ -2021,11 +2021,11 @@
    "level": "CET-6",
    "topic": "行为与决策",
    "title": "How Defaults Work",
-   "passage": "The effect is usually {1} a preference for the familiar rather than to any deliberate choice. {2} the experiment, participants were told they could change any setting, and most did not. {3} strict rules on disclosure, the form still {4} the old option first. Reviewers have warned that such designs {5} be challenged in court, {6} their claim that consent was freely given.",
+   "passage": "The effect is usually {1} a preference for the familiar rather than to any deliberate choice. {2} the experiment, participants were told they could change any setting, and most did not. {3} strict rules on disclosure, the form still {4} the old option first. Reviewers have warned that such designs {5} be challenged in court, {6} inadequate evidence that consent was freely given.",
    "bank": [
     {
      "key": "A",
-     "en": "be attributed to",
+     "en": "attributed to",
      "zh": "把…归因于"
     },
     {
@@ -2040,7 +2040,7 @@
     },
     {
      "key": "D",
-     "en": "be apt to",
+     "en": "are apt to",
      "zh": "易于，倾向于"
     },
     {
@@ -2073,12 +2073,12 @@
     "6": "B"
    },
    "explain": {
-    "1": "be attributed to 意为「归因于」；is usually attributed to a preference…。",
+    "1": "be attributed to 意为「归因于」；题干已有 is usually，填 attributed to。",
     "2": "in the course of 意为「在…过程中」，句首时间状语。",
     "3": "in accordance with 意为「依照」，指依照严格的信息披露规定。",
     "4": "set out 意为「列出、陈明」，the form still set out the old option first（表格仍把旧选项列在前面）。",
-    "5": "be apt to 意为「易于、往往会」；such designs are apt to be challenged。",
-    "6": "on the grounds of 意为「以…为理由」，指以「同意系自愿给出」为由（受到质疑）。"
+    "5": "be apt to 意为「易于、往往会」；主语 such designs 为复数，填 are apt to。",
+    "6": "on the grounds of 意为「以……为理由」，指以缺乏充分证据证明自愿同意为由提出质疑。"
    },
    "glossary": [
     {
@@ -2183,12 +2183,12 @@
    "bank": [
     {
      "key": "A",
-     "en": "make for",
+     "en": "made for",
      "zh": "朝……走去"
     },
     {
      "key": "B",
-     "en": "come across",
+     "en": "came across",
      "zh": "偶然遇到"
     },
     {
@@ -2198,7 +2198,7 @@
     },
     {
      "key": "D",
-     "en": "take in",
+     "en": "took in",
      "zh": "领略，享受"
     },
     {
@@ -2213,12 +2213,12 @@
     },
     {
      "key": "G",
-     "en": "reach",
+     "en": "reached",
      "zh": "到达"
     },
     {
      "key": "H",
-     "en": "go on",
+     "en": "went on",
      "zh": "继续"
     }
    ],
@@ -2232,11 +2232,11 @@
    },
    "explain": {
     "1": "set off 意为「出发、动身」，set off for the mountains 表示动身去山区。",
-    "2": "take in 意为「领略、享受」，与 the cold morning air 搭配。",
-    "3": "come across 意为「偶然遇到、碰见」，指路上偶遇一个小村庄。",
-    "4": "make for 意为「朝……走去」，make for a shelter 即朝避雨棚走去。",
-    "5": "go on 意为「继续」，go on walking 表示雨停后继续步行。",
-    "6": "reach 意为「到达」，reach the top 指抵达山顶。"
+    "2": "take in the cold morning air 指「吸进清冷的晨间空气」；过去式 took in。",
+    "3": "come across 意为「偶然遇到、碰见」；过去式 came across。",
+    "4": "make for 意为「朝……走去」；过去式 made for。",
+    "5": "go on doing 意为「继续做同一件事」；过去式 went on。",
+    "6": "reach 意为「到达」；过去式 reached，直接接 the top，无需介词。"
    },
    "glossary": [
     {
@@ -2254,7 +2254,7 @@
    "level": "CET-4",
    "topic": "健康与运动",
    "title": "Keeping a Habit",
-   "passage": "I {1} running three times a week two years ago. At first it was hard, but I {2} and soon began to enjoy it. My friend {3} me to join a local club, where we {4} with other runners every Saturday. The coach told us to {5} our speed on hot days. Now exercise has become part of my life and I never want to {6} .",
+   "passage": "I {1} running three times a week two years ago. At first it was hard, but I {2} and soon began to enjoy it. My friend {3} me to join a local club, where we {4} with other runners every Saturday. The coach told us to {5} on hot days. Now exercise has become part of my life and I never want to {6}.",
    "bank": [
     {
      "key": "A",
@@ -2404,7 +2404,7 @@
    "level": "CET-4",
    "topic": "饮食与文化",
    "title": "A Family Dinner",
-   "passage": "On New Year's Eve our family {1} a big dinner at home. My mother {2} the table with red candles, and my father {3} the cooking. We {4} old photos while waiting, and the children {5} opening their gifts. When the meal was ready, everyone {6} and shared the happy moment together.",
+   "passage": "On New Year's Eve our family {1} a big dinner at home. My mother {2} the table with red candles, and my father {3} the cooking. We {4} old photos while waiting, and the children {5} open their gifts. When the meal was ready, everyone {6} and shared the happy moment together.",
    "bank": [
     {
      "key": "A",
@@ -2479,7 +2479,7 @@
    "level": "CET-4",
    "topic": "友谊与社交",
    "title": "Helping a Friend",
-   "passage": "When Lisa lost her job, I {1} her and listened for hours. She was sad, but talking helped her {2} . A week later she {3} a new plan: to learn design online. I {4} some useful websites, and we {5} her resume together. Slowly her confidence {6} .",
+   "passage": "When Lisa lost her job, I {1} her and listened for hours. She was sad, but talking helped her {2}. A week later she {3} a new plan: to learn design online. I {4} some useful websites, and we {5} her resume together. Slowly her confidence {6}.",
    "bank": [
     {
      "key": "A",
@@ -2629,7 +2629,7 @@
    "level": "CET-6",
    "topic": "经济与消费",
    "title": "Smart Spending",
-   "passage": "Rising prices have {1} many families to rethink their budgets. Some {2} unnecessary subscriptions and {3} eating out. Experts {4} building an emergency fund before investing. Although it is tempting to {5} the latest phone, waiting often {6} better long-term value.",
+   "passage": "Rising prices have {1} many families to rethink their budgets. Some {2} unnecessary subscriptions and {3} eating out. Experts {4} building an emergency fund before investing. Although it is tempting to {5} the latest phone, waiting often {6} in the form of better long-term value.",
    "bank": [
     {
      "key": "A",
@@ -2779,7 +2779,7 @@
    "level": "CET-6",
    "topic": "城市与社区",
    "title": "Rethinking the City",
-   "passage": "The old district was once {1} , with empty shops and few visitors. A new plan {2} turning the main street into a walking area. Local artists {3} murals on the walls, which {4} tourists curious about the neighborhood. Small businesses began to {5} , and the area {6} into a lively cultural spot.",
+   "passage": "The old district was once {1}, with empty shops and few visitors. A new plan {2} turning the main street into a walking area. Local artists {3} murals on the walls, which {4} tourists curious about the neighborhood. Small businesses began to {5}, and the area was {6} into a lively cultural spot.",
    "bank": [
     {
      "key": "A",
@@ -2854,7 +2854,7 @@
    "level": "CET-6",
    "topic": "心理与压力",
    "title": "Managing Stress",
-   "passage": "Chronic stress can {1} both body and mind if left unchecked. Simple habits help: {2} your phone an hour before bed, and {3} deep breathing when anxious. People who {4} a hobby often report better sleep. It also helps to {5} tasks into small steps so nothing feels {6} .",
+   "passage": "Chronic stress can {1} both body and mind if left unchecked. Simple habits help: {2} your phone an hour before bed, and {3} deep breathing when anxious. People who {4} a hobby often report better sleep. It also helps to {5} tasks into small steps so nothing feels {6}.",
    "bank": [
     {
      "key": "A",
@@ -3079,11 +3079,11 @@
    "level": "CET-4",
    "topic": "时间管理",
    "title": "A Better Monday",
-   "passage": "Last term I kept arriving late to morning classes. I decided to {1} a simple plan: write down the three most important tasks the night before. To my surprise, I no longer had to {2} small decisions in the morning. I also {3} the habit of checking my phone first thing, which had wasted half an hour every day. My friend says the key is to {4} the first hour of the day and protect it. Within a month I was {5} my deadlines instead of chasing them, and I finally began to {6} the quiet hours before class.",
+   "passage": "Last term I kept arriving late to morning classes. I decided to {1} a simple plan: write down the three most important tasks the night before. To my surprise, I no longer had to {2} my priorities in the morning. I also {3} the habit of checking my phone first thing, which had wasted half an hour every day. My friend says the key is to {4} the first hour of the day and protect it. Within a month I was {5} my deadlines instead of chasing them, and I finally began to {6} difficult readings during the quiet hours before class.",
    "bank": [
     {
      "key": "A",
-     "en": "keep up with",
+     "en": "keeping up with",
      "zh": "跟上"
     },
     {
@@ -3118,7 +3118,7 @@
     },
     {
      "key": "H",
-     "en": "break away from",
+     "en": "broke away from",
      "zh": "摆脱"
     }
    ],
@@ -3132,11 +3132,11 @@
    },
    "explain": {
     "1": "stick to a plan 意为「坚持计划」，符合语境。",
-    "2": "decide on small decisions 指「就小事做决定」，与下文避免浪费时间呼应。",
-    "3": "break away from the habit 意为「改掉/摆脱习惯」。",
+    "2": "decide on 意为「选定、决定」；decide on my priorities 即决定优先事项。",
+    "3": "break away from the habit 意为「摆脱习惯」；过去式 broke away from。",
     "4": "take control of the first hour 指「掌控早晨第一小时」。",
-    "5": "keep up with deadlines 意为「赶上截止期限」，与 instead of chasing them 对应。",
-    "6": "make sense of the quiet hours 指「充分理解并利用安静时段」，此处引申为「用好」。"
+    "5": "keep up with 意为「跟上」；题干已有 was，填 keeping up with。",
+    "6": "make sense of 意为「理解、弄懂」；make sense of difficult readings 指弄懂较难的阅读材料。"
    },
    "glossary": [
     {
@@ -3154,7 +3154,7 @@
    "level": "CET-4",
    "topic": "健康生活",
    "title": "The Walking Group",
-   "passage": "A small group of students started walking together after dinner. At first they {1} only a few minutes; now they cover three kilometres most evenings. One member, who used to {2} from headaches, says the regular exercise has made a real difference. The group does not {3} anyone: beginners are welcome, and nobody is asked to {4} a fast pace. What began as a way to {5} stress has become a chance to {6} friends from different departments.",
+   "passage": "A small group of students started walking together after dinner. At first their walks {1} only a few minutes; now they cover three kilometres most evenings. One member, who used to {2} from headaches, says the regular exercise has made a real difference. The group does not {3} anyone: beginners are welcome, and nobody is asked to {4} a fast pace. What began as a way to {5} stress has become a chance to {6} friends from different departments.",
    "bank": [
     {
      "key": "A",
@@ -3163,7 +3163,7 @@
     },
     {
      "key": "B",
-     "en": "last",
+     "en": "lasted",
      "zh": "持续"
     },
     {
@@ -3206,7 +3206,7 @@
     "6": "D"
    },
    "explain": {
-    "1": "last only a few minutes 表示「只持续几分钟」。",
+    "1": "last 意为「持续」；叙述过去的散步，填 lasted。",
     "2": "suffer from headaches 固定搭配「患头痛」。",
     "3": "turn away anyone 指「拒绝任何人加入」。",
     "4": "keep up a fast pace 意为「保持快节奏」。",
@@ -3229,7 +3229,7 @@
    "level": "CET-4",
    "topic": "购物与服务",
    "title": "The Return Policy",
-   "passage": "When the jacket arrived, Lina found it was two sizes too large. She checked the website to {1} whether returns were free. The policy said items could be returned within thirty days, provided the tags were still {2}. She printed the form, packed the jacket, and took it to the post office. The clerk asked her to {3} a tracking number, which she did. Two weeks later the refund had not appeared, so she wrote to {4} about the delay. The company replied that the money would be {5} within three working days and {6} her for the trouble.",
+   "passage": "When the jacket arrived, Lina found it was two sizes too large. She checked the website to {1} whether returns were free. The policy said items could be returned within thirty days, provided the tags were still {2}. She printed the form, packed the jacket, and took it to the post office. The clerk asked her to {3} a tracking number, which she did. Two weeks later the refund had not appeared, so she wrote to {4} about the delay. The company replied that the money would be {5} within three working days and wrote to {6} her for the trouble.",
    "bank": [
     {
      "key": "A",
@@ -3318,7 +3318,7 @@
     },
     {
      "key": "C",
-     "en": "brighten",
+     "en": "brightened",
      "zh": "使愉快"
     },
     {
@@ -3361,7 +3361,7 @@
     "3": "break a long silence 意为「打破长久的沉默」。",
     "4": "fade away 指「逐渐淡去/消失」。",
     "5": "wait another year 指「再等一年」。",
-    "6": "brighten her week 意为「让她一周都开心」。"
+    "6": "brighten her week 意为「让她一周都开心」；题干已有 had，填过去分词 brightened。"
    },
    "glossary": [
     {
@@ -3858,7 +3858,7 @@
     },
     {
      "key": "F",
-     "en": "take in",
+     "en": "taking in",
      "zh": "吸收，理解"
     },
     {
@@ -3885,7 +3885,7 @@
     "2": "explain difficult ideas aloud 指「大声解释难懂的概念」。",
     "3": "make sense of what she understood 意为「弄清楚自己真正理解了什么」。",
     "4": "go over a whole chapter 指「把整章内容过一遍」。",
-    "5": "stop taking in information passively 意为「不再被动吸收信息」。",
+    "5": "stop doing 指「停止做某事」；stop taking in information passively 即不再被动吸收信息。",
     "6": "make sense of knowledge 与前文呼应，指「真正理解知识」；teach it 是最好的检验方式。"
    },
    "glossary": [
@@ -4283,7 +4283,7 @@
    "bank": [
     {
      "key": "A",
-     "en": "avoid",
+     "en": "avoided",
      "zh": "回避"
     },
     {
@@ -4335,7 +4335,7 @@
     "2": "shape expectations 指「影响/塑造预期」。",
     "3": "may give up before they try 意为「还没真正尝试就放弃」。",
     "4": "focus their attention 指「集中注意力」。",
-    "5": "challenge should be avoided 意为「应当回避挑战」，下文否定该结论。",
+    "5": "avoid 意为「避免」；题干已有 should be，填过去分词 avoided 构成被动语态。",
     "6": "should be framed with care 为被动语态，指「表述时需要谨慎」。"
    },
    "glossary": [
@@ -5348,7 +5348,7 @@
     },
     {
      "key": "D",
-     "en": "struggling",
+     "en": "struggle",
      "zh": "费力地阅读"
     },
     {
@@ -5380,7 +5380,7 @@
    },
    "explain": {
     "1": "review the key ideas 意为「回顾要点」。",
-    "2": "rather than struggling through pages 指「而不是费力地读完整页」。",
+    "2": "rather than struggle through pages 指「而不是费力地读完整页」；与 could review 并列，使用原形 struggle。",
     "3": "identify what she did not understand 意为「找出她不懂的地方」。",
     "4": "a tool for thinking about it 指「用来思考的工具」。"
    },
@@ -5684,7 +5684,7 @@
    "level": "CET-6",
    "topic": "教育与公平",
    "title": "The Open Exam",
-   "passage": "An university experimented with open-book examinations, expecting them to reduce memorisation and reward deeper understanding. The results were mixed. Strong students performed about the same, while weaker students sometimes did worse, because they assumed that finding information would be easy and wasted time {1} through notes. The exam also revealed a more subtle problem: when everything is available, students must still decide what is {2}. lecturers concluded that open-book tests do not remove difficulty but move it from recall to {3}, a shift that benefits those who have already learned how to {4} a subject.",
+   "passage": "A university experimented with open-book examinations, expecting them to reduce memorisation and reward deeper understanding. The results were mixed. Strong students performed about the same, while weaker students sometimes did worse, because they assumed that finding information would be easy and wasted time {1} through notes. The exam also revealed a more subtle problem: when everything is available, students must still decide what is {2}. Lecturers concluded that open-book tests do not remove difficulty but move it from recall to {3}, a shift that benefits those who have already learned how to {4} a subject.",
    "bank": [
     {
      "key": "A",
@@ -6114,7 +6114,7 @@
    "level": "CET-4",
    "topic": "健康与运动",
    "title": "Keeping Fit",
-   "passage": "Many people want to get fit but {1} giving up too soon. Experts say the key is to {2} a small, realistic goal and {3} it day by day. You don't need to {4} the gym every day; a twenty-minute walk after dinner can {5} wonders. Remember to {6} enough water and get plenty of sleep.",
+   "passage": "Many people want to get fit but {1} giving up too soon. Experts say the key is to {2} a small, realistic goal and {3} it day by day. You don't need to {4} a gym; a twenty-minute walk after dinner can {5} wonders. Remember to {6} enough water and get plenty of sleep.",
    "bank": [
     {
      "key": "A",
@@ -8163,7 +8163,7 @@
     },
     {
      "key": "E",
-     "en": "rank",
+     "en": "ranking",
      "zh": "排序，分级"
     },
     {
@@ -8193,7 +8193,7 @@
    "explain": {
     "1": "overwhelm 意为「使不知所措」，与 sheer volume 呼应。",
     "2": "manage the flood 意为「应对信息洪流」。",
-    "3": "rank sources by credibility 意为「按可信度给信息来源排序」。",
+    "3": "recommend doing sth. 意为「建议做某事」；ranking sources by credibility 即按可信度给信息来源排序。",
     "4": "set a fixed time 意为「设定固定时间」。",
     "5": "fragmented 意为「碎片化的」，作表语。",
     "6": "is crowded out 意为「被挤走」，被动语态。"
@@ -8214,7 +8214,7 @@
    "level": "CET-6",
    "topic": "社会政策",
    "title": "Housing Affordability",
-   "passage": "In many cities, rising house prices have {1} young couples from buying a home. Governments have tried to {2} the problem by building more affordable units, but supply alone may not {3}. Some analysts argue that measures should also {4} speculative demand and protect tenants from {5} eviction. Without a {6} approach, the gap between income and housing cost will keep widening.",
+   "passage": "In many cities, rising house prices have {1} many would-be buyers. Governments have tried to {2} the problem by building more affordable units, but supply alone may not {3}. Some analysts argue that measures should also {4} speculative demand and protect tenants from {5} eviction. Without a {6} approach, the gap between income and housing cost will keep widening.",
    "bank": [
     {
      "key": "A",
@@ -8514,7 +8514,7 @@
    "level": "CET-6",
    "topic": "能源与未来",
    "title": "Renewable Transition",
-   "passage": "Shifting to renewable energy is no longer a {1} ideal but an urgent necessity. Solar and wind power have become {2} cheaper, though storage remains a {3} challenge. Governments must {4} the pace of investment while ensuring a {5} transition for workers in traditional industries. If managed well, the shift can {6} both emissions and economic growth.",
+   "passage": "Shifting to renewable energy is no longer a {1} ideal but an urgent necessity. Solar and wind power have become {2} cheaper, though storage remains a {3} challenge. Governments must {4} the pace of investment while ensuring a {5} transition for workers in traditional industries. If managed well, the shift can {6} emissions without sacrificing economic growth.",
    "bank": [
     {
      "key": "A",
@@ -8571,7 +8571,7 @@
     "3": "a formidable challenge 意为「艰巨的挑战」。",
     "4": "accelerate the pace 意为「加快步伐」。",
     "5": "a just transition 意为「公正的转型」，关切工人利益。",
-    "6": "curb emissions 意为「减少排放」，与 economic growth 并列。"
+    "6": "curb emissions 意为「抑制、减少排放」；without sacrificing economic growth 表示不牺牲经济增长。"
    },
    "glossary": [
     {
@@ -8739,7 +8739,7 @@
    "level": "CET-6",
    "topic": "文化与传媒",
    "title": "The Fragility of Memory",
-   "passage": "News archives are often treated as permanent, yet digital formats can be surprisingly {1}. Links {2} and files become unreadable as software {3}. Historians warn that without {4} preservation, a whole era of record could vanish. Some institutions have begun to {5} their collections on multiple formats, a practice that may {6} future researchers from losing access.",
+   "passage": "News archives are often treated as permanent, yet digital formats can be surprisingly {1}. Links {2} and files become unreadable as software {3}. Historians warn that without {4} preservation, records of a whole era could vanish. Some institutions have begun to {5} their collections in multiple formats, a practice that may {6} future researchers from losing access.",
    "bank": [
     {
      "key": "A",
@@ -20577,11 +20577,15 @@
    "level": "CET-4",
    "topic": "传统节日",
    "title": "The Spring Festival",
-   "source": "春节是中国最重要的传统节日，通常在农历一月或二月。节日期间，全家人聚在一起吃团圆饭，孩子们还能收到压岁钱。",
+   "source": "春节是中国最重要的传统节日，始于农历正月初一，通常在公历一月或二月。节日期间，全家人聚在一起吃团圆饭，孩子们还能收到压岁钱。",
    "hints": [
     {
      "zh": "农历",
      "en": "the lunar calendar"
+    },
+    {
+     "zh": "公历",
+     "en": "the Gregorian calendar"
     },
     {
      "zh": "团圆饭",
@@ -20600,11 +20604,11 @@
      "en": "get together"
     }
    ],
-   "ref": "The Spring Festival is the most important traditional festival in China, which usually falls in January or February of the lunar calendar. During the festival, the whole family get together to enjoy a reunion dinner, and children can also receive lucky money.",
+   "ref": "The Spring Festival, the most important traditional festival in China, begins on the first day of the first lunar month, which usually falls in January or February of the Gregorian calendar. During the festival, family members get together to enjoy a reunion dinner, and children can also receive lucky money.",
    "points": [
-    "which 引导非限制性定语从句，补充说明春节的时间",
+    "which 引导非限制性定语从句，补充说明农历正月初一通常对应的公历时间",
     "fall in 表示节日'落在'某时间，比 be in 更地道",
-    "the lunar calendar 前需加定冠词 the"
+    "the Gregorian calendar 指公历；the lunar calendar 指农历，二者应区分。"
    ]
   },
   {
@@ -20721,7 +20725,7 @@
    "hints": [
     {
      "zh": "故乡",
-     "en": "hometown / birthplace"
+     "en": "birthplace"
     },
     {
      "zh": "茶文化",
@@ -20740,11 +20744,11 @@
      "en": "socializing"
     }
    ],
-   "ref": "China is the hometown of tea, and tea culture has a history of thousands of years. For many Chinese people, drinking tea not only quenches their thirst, but is also a way of relaxation and socializing.",
+   "ref": "China is the birthplace of tea, and tea culture has a history of thousands of years. For many Chinese people, drinking tea not only quenches their thirst, but is also a way to relax and socialize.",
    "points": [
     "have a history of... 表'有……的历史'，是翻译'历史悠久'的常用句型",
     "not only... but also... 连接两个并列谓语，注意主语 drinking tea 为第三人称单数",
-    "a way of doing 中 of 后接动名词"
+    "a way to do sth. 表示「做某事的一种方式」，to relax and socialize 为两个并列动词。"
    ]
   },
   {
@@ -20807,14 +20811,14 @@
     },
     {
      "zh": "涮",
-     "en": "rinse / cook in boiling soup"
+     "en": "cook briefly in hot broth"
     }
    ],
-   "ref": "Hot pot is one of the most popular ways of dining among Chinese people, especially in cold winter. Diners sit around a steaming pot and rinse sliced meat and vegetables in the boiling soup.",
+   "ref": "Hot pot is one of the most popular ways of dining among Chinese people, especially during the cold winter months. Diners sit around a steaming pot and cook sliced meat and vegetables in the simmering broth.",
    "points": [
     "one of the most popular + 复数名词，谓语动词用单数",
     "among 表'在……之中'，用于人群",
-    "sit around 和 rinse 由 and 连接，时态保持一致用一般现在时"
+    "sit 和 cook 由 and 连接，时态保持一致，用一般现在时；rinse 意为冲洗，并不表示烹煮。"
    ]
   },
   {
@@ -20845,9 +20849,9 @@
      "en": "best wishes"
     }
    ],
-   "ref": "Paper cutting is one of the oldest folk arts in China, which can date back to the sixth century AD. People often use paper cuttings to decorate doors and windows to express their best wishes for the New Year.",
+   "ref": "Paper cutting is one of the oldest folk arts in China and dates back to the sixth century AD. People often use paper cuttings to decorate doors and windows to express their best wishes for the New Year.",
    "points": [
-    "date back to 无被动语态，且用于一般现在时",
+    "date back to 通常用一般现在时，且不使用被动语态；主语 Paper cutting 为单数，故用 dates back to。",
     "use sth. to do sth. 表目的；句末 to express... 也是不定式作目的状语",
     "wishes for... 介词 for 引出祝愿的对象"
    ]
@@ -20857,15 +20861,15 @@
    "level": "CET-4",
    "topic": "传统艺术",
    "title": "Chinese Calligraphy",
-   "source": "书法是中国特有的一种传统艺术，与绘画、诗歌关系密切。练习书法不仅能让人写得一手好字，还能培养耐心和专注力。",
+   "source": "中国书法是一种独具特色的传统艺术，与绘画、诗歌关系密切。练习书法不仅能让人写得一手好字，还能培养耐心和专注力。",
    "hints": [
     {
      "zh": "书法",
      "en": "calligraphy"
     },
     {
-     "zh": "特有的",
-     "en": "unique"
+     "zh": "独具特色的",
+     "en": "distinctive"
     },
     {
      "zh": "关系密切",
@@ -20880,9 +20884,9 @@
      "en": "concentration"
     }
    ],
-   "ref": "Calligraphy is a traditional art form unique to China and is closely related to painting and poetry. Practicing calligraphy not only helps people write well, but also cultivates patience and concentration.",
+   "ref": "Chinese calligraphy is a distinctive traditional art form and is closely related to painting and poetry. Practicing calligraphy not only helps people write well, but also cultivates patience and concentration.",
    "points": [
-    "unique to China 形容词短语作后置定语修饰 art form",
+    "distinctive 意为「独具特色的」，在名词 art form 前作定语；中国书法具有鲜明特色，并非只有中国存在书法艺术。",
     "Practicing calligraphy 动名词短语作主语，谓语用单数",
     "cultivate patience 搭配地道，避免 train patience 的中式英语"
    ]
@@ -21160,9 +21164,9 @@
      "en": "hundreds of millions of"
     }
    ],
-   "ref": "Online shopping has become part of Chinese people's daily life, where all kinds of goods are available. During the annual \"Double Eleven\", hundreds of millions of orders are placed online.",
+   "ref": "Online shopping has become part of Chinese people's daily lives, and a wide variety of goods are available online. During the annual \"Double Eleven\", hundreds of millions of orders are placed online.",
    "points": [
-    "where 引导定语从句，先行词是抽象'场合'时可用 where",
+    "and 连接两个并列分句；a wide variety of goods 表示「各种各样的商品」。",
     "place an order 是固定搭配，'下订单'不说 do an order",
     "hundreds of millions of 注意 hundred/million 前有具体数字时不加 s，此处泛指用复数"
    ]
@@ -21694,9 +21698,9 @@
      "en": "dignified"
     }
    ],
-   "ref": "Faced with the caregiving burden on families, technology-empowered elderly care is quietly emerging. Smart wearable devices can monitor the health condition of elderly citizens living alone in real time and automatically send out alarms once an accident occurs, enabling them to live a more dignified life in their later years.",
+   "ref": "As families face caregiving burdens, technology-empowered models of elderly care are quietly emerging. Smart wearable devices can monitor the health of elderly citizens living alone in real time and automatically send out alarms once an accident occurs, enabling them to live a more dignified life in their later years.",
    "points": [
-    "Faced with 过去分词短语作状语，表'面对'，be faced with 的分词形式",
+    "As 引导状语从句，families 是 face 的主语；主句主语是 models of elderly care。避免使用逻辑主语不一致的分词结构。",
     "living alone 现在分词作后置定语修饰 citizens",
     "once 引导条件状语从句，用一般现在时表将来",
     "enabling... 现在分词作结果状语，live a... life 是同源宾语搭配"

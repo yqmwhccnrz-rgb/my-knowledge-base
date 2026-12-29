@@ -38,7 +38,47 @@ assert.equal(byQuestionId.get('tax514').options[byQuestionId.get('tax514').answe
 assert.match(byQuestionId.get('tax185').answer, /20×0\.025=9\.59/)
 assert.match(byQuestionId.get('tax326').answer, /300×2%=6 万元/)
 assert.match(byQuestionId.get('acc262').answer, /原材料入账=137×20\/100=27\.4/)
+// 2026-12-29 定向复核：记录本次核验依据，不冒充原题来源。
+assert.deepEqual(byQuestionId.get('tax095').answer, [1, 3])
+assert.match(byQuestionId.get('tax095').options[1], new RegExp((9200 / 1.03 * .02).toFixed(2)))
+assert.match(byQuestionId.get('tax095').options[3], new RegExp((20000 / 1.13 * .13).toFixed(2)))
+assert.equal(byQuestionId.get('tax087').options[byQuestionId.get('tax087').answer], ((1650 + 45) / 1.03 * .03).toFixed(2))
+assert.match(byQuestionId.get('tax087').question, /清包工.*1650.*45.*简易计税/)
+assert.deepEqual(byQuestionId.get('tax008').answer, [1, 2, 3])
+assert.match(byQuestionId.get('elq128').explanation, /LPR/)
+assert.match(byQuestionId.get('tax106').explanation, /修理修配/)
+for (const q of bank.filter(q => q.review)) {
+  assert.match(q.review.date, /^\d{4}-\d{2}-\d{2}$/, q.id)
+  assert.ok(q.review.scope && q.review.authorityUrl.startsWith('https://'), q.id)
+}
 console.log('CPA 全题库解析非空、无旧占位解析、公式可渲染，关键修订题回归通过')
+// 按现有笔记标题核对过的分章修订；跨章题、未编号的导论或附录仍保留在科目入口。
+const verifiedChapterIds = {
+  1: ['ml6', 'auq193'],
+  2: ['c9', 'c11', 'f1', 'ml9', 'ml10', 'ml21', 'ml22'],
+  3: ['ml33', 'ml34', 'ml35', 'ml36', 'ml39', 'ml40', 'ml41', 'ml42'],
+  4: ['c28', 'ml48', 'ml51', 'ml52'],
+  5: ['c10', 'ml57', 'ml61', 'ml62', 'ml66', 'ml67'],
+  6: ['ml68', 'ml69', 'ml70', 'ml71', 'ml72', 'ml73', 'ml74', 'ml75', 'ml76', 'ml77', 'ml78', 'ml79', 'macx19'],
+  7: ['ml81', 'ml83', 'ml84', 'ml86', 'ml87'],
+  8: ['f9', 'ml88', 'ml89', 'ml95'],
+  9: ['java186'], 12: ['elq155'], 21: ['auq192']
+}
+const chapterQuestionById = new Map(allQuestions.map(q => [q.id, q]))
+const noteLinks = read('question-links')
+for (const [chapter, ids] of Object.entries(verifiedChapterIds)) {
+  for (const id of ids) {
+    const q = chapterQuestionById.get(id)
+    assert.ok(q, id + ': 题目应保留')
+    assert.equal(chapterOf(q), chapter, id)
+    assert.ok(noteLinks[q.note].chapters[chapter], id + ': 笔记应包含对应章节')
+    assert.ok(poolFor(allQuestions, q.note, chapter).some(item => item.id === id), id + ': 应能从按章练习抽到')
+  }
+}
+for (const id of ['fin001', 'cd7', 'cd8', 'pg6', 'elq156', 'auq188', 'econ130', 'db138', 'micro140']) {
+  assert.equal(chapterOf(chapterQuestionById.get(id)), 'other', id + ': 不应强行归入单章')
+}
+console.log('52 道题的章节归类、真实章节与按章抽题回归通过')
 assert.ok(bank.filter(q => q.note === 'FCM').every(q => chapterOf(q) !== 'other'))
 assert.ok(poolFor(bank, 'Accounting', '1').every(q => q.note === 'Accounting' && chapterOf(q) === '1'))
 const ordered = sessionIds(bank, false)

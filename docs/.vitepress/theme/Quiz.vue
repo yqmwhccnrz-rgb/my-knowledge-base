@@ -5,7 +5,7 @@ import { chapterOf } from './cpa-practice.js'
 import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
-import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
+import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
@@ -266,7 +266,7 @@ function blankRight(q, i, b) {
   const a = answers.value[i]
   const val = a && a[b]
   const blk = q.blanks && q.blanks[b]
-  return val != null && blk && isFillCorrect(blk, val)
+  return val != null && blk && isProgramBlankCorrect(blk, val)
 }
 
 const gradableCount = computed(

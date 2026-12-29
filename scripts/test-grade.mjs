@@ -1,7 +1,7 @@
 // 判分规则单元测试（P1-3）：node scripts/test-grade.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { fillAnswers, normalize, isFillCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
+import { fillAnswers, normalize, isFillCorrect, isProgramBlankCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
 
 let pass = 0
 function test(name, fn) {
@@ -72,6 +72,45 @@ test('程序填空需全部空正确', () => {
   const q = { type: 'program', blanks: [{ answer: ['a'] }, { answer: ['b'] }] }
   assert.equal(gradeQuestion(q, ['a', 'b']), 1)
   assert.equal(gradeQuestion(q, ['a', 'x']), 0)
+})
+
+test('真实程序题区分大小写、保留运算符和字符串', () => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
+  const get = id => bank.find(q => q.id === id)
+  const programs = bank.filter(q => q.type === 'program')
+  for (const q of programs) {
+    const sample = q.blanks.map(b => fillAnswers(b)[0])
+    assert.equal(gradeQuestion(q, sample), 1, q.id)
+    for (const [i, blank] of q.blanks.entries()) {
+      for (const answer of fillAnswers(blank)) assert.ok(isProgramBlankCorrect(blank, answer), q.id + ':' + i)
+      assert.ok(!isProgramBlankCorrect(blank, ''), q.id + ':' + i)
+    }
+  }
+  assert.equal(gradeQuestion(get('pg3'), ['ISPRIME = 0', 'ISPRIME']), 0)
+  assert.equal(gradeQuestion(get('pg3'), ['isPrime = 0', 'isPrime']), 1)
+  assert.equal(gradeQuestion(get('pg2'), ['a [ 0 ]', 'a[i]>mx']), 1)
+  assert.equal(gradeQuestion(get('pg5'), ['df["SCORE"] > 70', 'len(passed)']), 0)
+  assert.equal(gradeQuestion(get('mlp2'), ['. *', 'plot']), 0)
+  assert.equal(gradeQuestion(get('mlp2'), ['.*', 'Plot']), 0)
+  assert.equal(gradeQuestion(get('java128'), ['Reader']), 0)
+  assert.equal(isProgramBlankCorrect({answer: 'x**2'}, 'x * * 2'), false)
+  assert.equal(isProgramBlankCorrect({answer: 'a++'}, 'a + +'), false)
+  assert.equal(isProgramBlankCorrect({answer: 'isPrime'}, 'is Prime'), false)
+})
+
+test('真实多空题必须按顺序完整作答，公式和代码名区分大小写', () => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
+  const get = id => bank.find(q => q.id === id)
+  assert.equal(gradeQuestion(get('int010'), 'iv'), 0)
+  assert.equal(gradeQuestion(get('int010'), 'id;iv'), 0)
+  assert.equal(gradeQuestion(get('int010'), 'iv；id'), 1)
+  assert.equal(gradeQuestion(get('int053'), 'δ'), 0)
+  assert.equal(gradeQuestion(get('int053'), 'δ;δ;δ'), 1)
+  assert.equal(gradeQuestion(get('ds19'), '数据'), 0)
+  assert.equal(gradeQuestion(get('ds19'), '数据；指针'), 1)
+  assert.equal(gradeQuestion(get('f9'), 'false'), 0)
+  assert.equal(gradeQuestion(get('f9'), 'False'), 1)
+  assert.equal(gradeQuestion(get('ml67'), 'MESHGRID'), 0)
 })
 
 test('难度筛选：all 或空不过滤', () => {
