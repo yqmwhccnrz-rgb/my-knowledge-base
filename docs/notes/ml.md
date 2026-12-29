@@ -690,7 +690,7 @@ print(classification_report(y_test, y_pred, zero_division=0))  # 某类无预测
 **阈值与曲线**：
 
 - 改变 `decision_function` 的阈值即是在 precision 与 recall 之间做折中，目标应由**业务目标**驱动（如「召回率至少 90%」）；
-- **PR 曲线**每个点对应一个阈值，其阶梯下面积为 AP（average precision，`average_precision_score`）；AP 不等同于对 PR 点做梯形积分得到的 PR-AUC。把所有样本判为正类可得 100% 召回率，此时精确率等于正类占比，稀有正类任务中尤其低；
+- **PR 曲线**每个点对应一个阈值，其阶梯下面积为 AP（average precision，`average_precision_score`）；AP 按召回率增量加权各阈值精确率，不等同于对 PR 点做梯形积分得到的 PR-AUC。把所有样本判为正类可得 100% 召回率，此时精确率等于正类占比，稀有正类任务中尤其低；
 - **ROC 曲线**以 FPR 为横轴、TPR 为纵轴，**AUC** 是曲线下面积，等于随机抽取一对正负样本时正类得分更高的概率加上并列概率的一半；AUC = 1.0 表示存在某个阈值可以完美分类。书中 `gamma=0.01` 的 SVC 准确率一般但 **AUC = 1.0**——只看准确率会漏掉这个好模型；
 - **多分类**：常用宏平均 / 微平均 / 加权平均的 F1；`classification_report` 逐类给出，宏平均同等看待各类，加权平均会受大类影响；
 - **回归**：$R^{2}$ 便于比较同尺度模型；业务上按误差单位选 MAE / RMSE，需求百分比且真值非零时用 MAPE，不能一律优先 $R^2$。

@@ -5,7 +5,7 @@
    "level": "CET-4",
    "topic": "校园生活",
    "title": "Starting University",
-   "passage": "Many freshmen find it hard to {1} campus life in the first weeks. They must {2} a tighter budget, share a room, and plan their own time. The university has {3} a peer-mentoring programme to help. Students who {4} it say they quickly become {5} campus resources such as the library writing centre. {6}, asking a senior for advice is often the fastest way to settle in.",
+   "passage": "Many freshmen spend the first few weeks {1} campus life. They must {2} a tighter budget, share a room, and plan their own time. The university has {3} a peer-mentoring programme to help. Students who {4} it say they quickly become {5} campus resources such as the library writing centre. {6}, asking a senior for advice is often the fastest way to settle in.",
    "bank": [
     {
      "key": "A",
@@ -44,7 +44,7 @@
     },
     {
      "key": "H",
-     "en": "adapt to",
+     "en": "adapting to",
      "zh": "适应"
     }
    ],
@@ -57,7 +57,7 @@
     "6": "G"
    },
    "explain": {
-    "1": "adapt to 意为「适应」，后接名词 campus life；find it hard to 后须用动词原形。",
+    "1": "adapt to 意为「适应」，后接 campus life；spend time doing sth. 后接动名词 adapting。",
     "2": "cope with 意为「应对、妥善处理」，宾语是 a tighter budget（更紧的预算）。",
     "3": "set up 意为「建立、设立」，与 programme 搭配；has 后用过去分词 set（set 三态同形）。",
     "4": "take part in 意为「参加」，指参与朋辈辅导项目。",
@@ -161,7 +161,7 @@
    "level": "CET-4",
    "topic": "健康生活",
    "title": "Sleep and Study",
-   "passage": "A short night of sleep can {1} poor concentration the next day. Students often {2} energy by noon and reach for coffee, which may {3} a second sleepless night. Doctors {4} that teens {5} at least eight hours of rest, and they {6} using phones in bed. {7}, a regular schedule matters more than an occasional early night.",
+   "passage": "A short night of sleep can {1} poor concentration the next day. Students often {2} energy by noon and reach for coffee, which sometimes {3} another restless night. Doctors {4} that teens {5} at least eight hours of rest, and they {6} using phones in bed. {7}, a regular schedule matters more than an occasional early night.",
    "bank": [
     {
      "key": "A",
@@ -185,8 +185,8 @@
     },
     {
      "key": "E",
-     "en": "in addition",
-     "zh": "另外"
+     "en": "on the contrary",
+     "zh": "恰恰相反"
     },
     {
      "key": "F",
@@ -200,7 +200,7 @@
     },
     {
      "key": "H",
-     "en": "bring about",
+     "en": "brings about",
      "zh": "带来，引起"
     }
    ],
@@ -216,11 +216,11 @@
    "explain": {
     "1": "give rise to 意为「引起、导致」，接抽象结果 poor concentration。",
     "2": "run out of 意为「用完、耗尽」，run out of energy 即「精力耗尽」。",
-    "3": "bring about 意为「带来（某种结果）」，指咖啡又带来一个不眠之夜。",
+    "3": "bring about 意为「带来某种结果」；which 指代不可数名词 coffee，使用第三人称单数 brings about。",
     "4": "be aware that + 从句意为「意识到……」；主语 Doctors 为复数，填 are aware。",
     "5": "be in need of 意为「需要」；主语 teens 为复数，填 are in need of。",
     "6": "object to 意为「反对」，to 是介词，后接动名词 using。",
-    "7": "above all 意为「最重要的是」，用于强调规律作息。in addition（另外）为干扰项。"
+    "7": "above all 意为「最重要的是」，用于强调规律作息；on the contrary 表示「恰恰相反」，不符合语境。"
    },
    "glossary": [
     {
@@ -465,7 +465,7 @@
    "level": "CET-6",
    "topic": "经济与政策",
    "title": "Weighing a New Policy",
-   "passage": "Before the council approved the plan, it had to {1} several objections raised by local residents. Critics argued that the project would expand the car park {2} the public garden, and that spending was already {3} the original budget. Officials replied that, {4} its scale, the scheme was modest, and that all contractors must {5} the safety rules. Any firm that failed to {6} the deadlines would {7} the delay.",
+   "passage": "Before the council approved the plan, it had to {1} several objections raised by local residents. Critics argued that the project would expand the car park {2} the public garden, and that spending was already {3} the original budget. Officials replied that, {4} its scale, the scheme was modest, and that all contractors must {5} the safety rules. Any firm that was not {6} the deadlines would {7} the delay.",
    "bank": [
     {
      "key": "A",
@@ -484,12 +484,12 @@
     },
     {
      "key": "D",
-     "en": "allow for",
-     "zh": "考虑到，预留"
+     "en": "carry over",
+     "zh": "转移，延续"
     },
     {
      "key": "E",
-     "en": "adhere to",
+     "en": "adhering to",
      "zh": "坚持，遵守"
     },
     {
@@ -523,7 +523,7 @@
     "3": "in excess of 意为「超过」，用于数量/金额，in excess of the original budget。",
     "4": "in terms of 意为「就…而言」，in terms of its scale 即「就规模而言」。",
     "5": "abide by 意为「遵守（法律、规则）」，与 the safety rules 搭配。",
-    "6": "adhere to 意为「坚持、遵守」，此处指遵守截止期限；与 abide by 近义，按搭配区分。",
+    "6": "adhere to 意为「坚持、遵守」；题干已有 was not，填 adhering to。",
     "7": "answer for 意为「对…负责」，would answer for the delay 即「须为延误负责」。"
    },
    "glossary": [
@@ -2100,7 +2100,7 @@
    "level": "CET-6",
    "topic": "工作与政策",
    "title": "A Shorter Week",
-   "passage": "{1} the trial, every department had to record how meetings were scheduled. {2} the first six months, output stayed level and staff reported less fatigue. {3} these results, the council voted to continue, though two members did not {4} the change. A full report is expected {5} the end of the year; {6} its findings, the council will decide whether the scheme becomes permanent.",
+   "passage": "{1} the trial, every department had to record how meetings were scheduled. {2} the first six months, output stayed level and staff reported less fatigue. {3} these encouraging results, the council voted to continue, though two members did not {4} the change. A full report is expected {5} the end of the year; {6} its findings, the council will decide whether the scheme becomes permanent.",
    "bank": [
     {
      "key": "A",
@@ -2114,8 +2114,8 @@
     },
     {
      "key": "C",
-     "en": "in view of",
-     "zh": "鉴于，考虑到"
+     "en": "encouraged by",
+     "zh": "受到……鼓舞"
     },
     {
      "key": "D",
@@ -2154,10 +2154,10 @@
    "explain": {
     "1": "prior to 意为「在…之前」，Prior to the trial（试点开始前）。",
     "2": "in the course of 意为「在…期间」，in the course of the first six months。",
-    "3": "in view of 意为「鉴于」，句首引出依据（这些结果）。",
+    "3": "encouraged by 为过去分词短语作状语，逻辑主语为 the council，表示受到这些结果鼓舞。",
     "4": "approve of 意为「赞成」，did not approve of the change。",
     "5": "subsequent to 意为「在…之后」，完整报告预计在年底之后发布。",
-    "6": "in the light of 意为「根据、参照」，in the light of its findings（参照报告结论再决定）。与 in view of 近义，按位置区分。"
+    "6": "in the light of 意为「根据、参照」，in the light of its findings 即依据报告结论再决定。"
    },
    "glossary": [
     {
@@ -2193,8 +2193,8 @@
     },
     {
      "key": "C",
-     "en": "set out",
-     "zh": "开始，着手"
+     "en": "look after",
+     "zh": "照看，照顾"
     },
     {
      "key": "D",
@@ -2554,7 +2554,7 @@
    "level": "CET-4",
    "topic": "环境与生活",
    "title": "A Cleaner Neighborhood",
-   "passage": "Our community {1} a clean-up day last month. Volunteers {2} the park and {3} bags of rubbish. The local shop {4} free gloves and water. More people began to {5} littering, and the streets {6} much tidier than before.",
+   "passage": "Our community {1} a clean-up day last month. Volunteers {2} the park and {3} bags of rubbish. The local shop {4} free gloves and water. More people began to {5} keeping the streets clean, and the streets {6} much tidier than before.",
    "bank": [
     {
      "key": "A",
@@ -2610,7 +2610,7 @@
     "2": "clean up 意为「清理」，志愿者清理公园。",
     "3": "pick up 意为「捡起」，捡起一袋袋垃圾。",
     "4": "hand out 意为「分发」，商店分发手套和饮用水。",
-    "5": "care about 意为「关心、在意」，更多人开始在意乱扔垃圾。",
+    "5": "care about 意为「关心、在意」，此处指开始在意保持街道清洁；about 后用动名词 keeping。",
     "6": "turn out 意为「结果是」，街道变得整洁得多。"
    },
    "glossary": [
@@ -2629,7 +2629,7 @@
    "level": "CET-6",
    "topic": "经济与消费",
    "title": "Smart Spending",
-   "passage": "Rising prices have {1} many families to rethink their budgets. Some {2} unnecessary subscriptions and {3} eating out. Experts {4} building an emergency fund before investing. Although it is tempting to {5} the latest phone, waiting often {6} in the form of better long-term value.",
+   "passage": "Rising prices have {1} many families to rethink their budgets. Some have been {2} unnecessary subscriptions; others choose to {3} separate fees by switching to a single family plan. Experts {4} building an emergency fund before investing. Although it is tempting to {5} the latest phone, waiting often {6} in the form of better long-term value.",
    "bank": [
     {
      "key": "A",
@@ -2638,8 +2638,8 @@
     },
     {
      "key": "B",
-     "en": "give up",
-     "zh": "放弃"
+     "en": "hold on",
+     "zh": "坚持，稍等"
     },
     {
      "key": "C",
@@ -2668,7 +2668,7 @@
     },
     {
      "key": "H",
-     "en": "cut back on",
+     "en": "cutting back on",
      "zh": "削减"
     }
    ],
@@ -2682,8 +2682,8 @@
    },
    "explain": {
     "1": "prompt 意为「促使、推动」，物价上涨促使家庭重审预算。",
-    "2": "cut back on 意为「削减」，削减不必要的订阅。",
-    "3": "do away with 意为「废除、去掉」，此处指不再外出就餐。",
+    "2": "cut back on 意为「削减、减少」；have been 后用现在分词 cutting back on。",
+    "3": "do away with 意为「取消、废除」；此处指采用一个家庭计划以取消多项单独收费。",
     "4": "advise 意为「建议」，专家建议先建应急金。",
     "5": "splurge on 意为「在……上挥霍」，克制买新手机的冲动。",
     "6": "pay off 意为「带来回报、划算」，等待往往更值。"
@@ -3604,7 +3604,7 @@
    "level": "CET-6",
    "topic": "心理与行为",
    "title": "Why We Procrastinate",
-   "passage": "Procrastination is rarely about laziness. Often we {1} a task because it feels vague or threatening. Researchers suggest that people who {2} a task into small steps are more likely to begin. A student who must write a thesis may {3} the first paragraph as \"open the document and write three lines\". Once started, the task loses much of its {4}. It also helps to {5} a fixed time and place for the work, so that beginning no longer requires a fresh decision every day. Small routines, repeated often, can {6} even strong resistance.",
+   "passage": "Procrastination is rarely about laziness. Often we {1} a task because it feels vague or threatening. Researchers suggest that people who {2} a task into small steps are more likely to begin. A student who must write a thesis may {3} the first step as \"open the document and write three lines\". Once started, the task loses much of its {4}. It also helps to {5} a fixed time and place for the work, so that beginning no longer requires a fresh decision every day. Small routines, repeated often, can {6} even strong resistance.",
    "bank": [
     {
      "key": "A",
@@ -3754,7 +3754,7 @@
    "level": "CET-6",
    "topic": "信息与媒体",
    "title": "Reading the Headline",
-   "passage": "During the election, one headline claimed that prices had \"never been higher\". A careful reader would {1} the claim: the article compared only food prices, not all goods. Journalists often {2} a single number because it attracts attention, but the full story may be less dramatic. Editors say they try to {3} such claims before publication, yet a striking phrase can {4} a correction that few readers notice. Media literacy classes now teach students to {5} the source and the data behind a headline rather than {6} the first impression it creates.",
+   "passage": "During the election, one headline claimed that prices had \"never been higher\". A careful reader would start by {1} the claim: the article compared only food prices, not all goods. Journalists often {2} a single number because it attracts attention, but the full story may be less dramatic. Editors say they try to {3} such claims before publication, yet a striking phrase can {4} a correction that few readers notice. Media literacy classes now teach students to {5} the source and the data behind a headline rather than {6} the first impression it creates.",
    "bank": [
     {
      "key": "A",
@@ -3768,7 +3768,7 @@
     },
     {
      "key": "C",
-     "en": "question",
+     "en": "questioning",
      "zh": "质疑"
     },
     {
@@ -3806,7 +3806,7 @@
     "6": "F"
    },
    "explain": {
-    "1": "question the claim 意为「质疑这一说法」。",
+    "1": "question 意为「质疑」，start by 后用动名词 questioning。",
     "2": "highlight a single number 指「突出某个数字」。",
     "3": "verify such claims 意为「核实这类说法」。",
     "4": "outlast a correction 指「比更正声明存续得更久」。",
@@ -3829,7 +3829,7 @@
    "level": "CET-4",
    "topic": "学习方法",
    "title": "Learning Out Loud",
-   "passage": "University lectures can be hard to follow when you are hearing new terms for the first time. Ana used to record every word and then {1} her notes at night, but she found the process slow. A tutor suggested that she {2} difficult ideas aloud to a friend. Speaking forced her to {3} what she really understood. Within weeks she was able to {4} a whole chapter in her own words. Her grades improved not because she studied longer, but because she stopped {5} information passively. She now believes that the best way to {6} knowledge is to teach it.",
+   "passage": "University lectures can be hard to follow when you are hearing new terms for the first time. Ana used to record every word and then {1} her notes at night, but she found the process slow. A tutor suggested that she {2} difficult ideas aloud to a friend. Speaking forced her to {3} unfamiliar concepts. Within weeks she was able to {4} a whole chapter in her own words. Her grades improved not because she studied longer, but because she stopped {5} information passively. She now believes that the best way to {6} something new is to teach it to someone else.",
    "bank": [
     {
      "key": "A",
@@ -3848,8 +3848,8 @@
     },
     {
      "key": "D",
-     "en": "break down",
-     "zh": "分解"
+     "en": "get on",
+     "zh": "上车；进展"
     },
     {
      "key": "E",
@@ -3868,8 +3868,8 @@
     },
     {
      "key": "H",
-     "en": "memorize",
-     "zh": "记忆"
+     "en": "turn down",
+     "zh": "拒绝；调低"
     }
    ],
    "answers": {
@@ -3883,10 +3883,10 @@
    "explain": {
     "1": "review her notes 意为「复习笔记」。",
     "2": "explain difficult ideas aloud 指「大声解释难懂的概念」。",
-    "3": "make sense of what she understood 意为「弄清楚自己真正理解了什么」。",
+    "3": "make sense of unfamiliar concepts 意为「弄懂不熟悉的概念」。",
     "4": "go over a whole chapter 指「把整章内容过一遍」。",
     "5": "stop doing 指「停止做某事」；stop taking in information passively 即不再被动吸收信息。",
-    "6": "make sense of knowledge 与前文呼应，指「真正理解知识」；teach it 是最好的检验方式。"
+    "6": "make sense of something new 指理解新的知识；把它教给别人是检验理解的一种方式。本组词组可重复使用。"
    },
    "glossary": [
     {
@@ -4729,7 +4729,7 @@
    "level": "CET-4",
    "topic": "饮食与健康",
    "title": "Reading the Label",
-   "passage": "When Lin bought a packet of biscuits, she turned it over to {1} the label. The first ingredient was sugar, which surprised her because the front of the packet said \"low fat\". She had assumed that low fat meant healthy, but the label told a different story. Her nutrition teacher had warned that advertising can {2} shoppers into believing something that is not true. Lin decided to {3} the information on the back rather than trust the front. She also learned to {4} the amount of sugar in a serving, not just in the whole packet. These small habits can {5} a big difference to what families {6} every day.",
+   "passage": "When Lin bought a packet of biscuits, she turned it over to {1} the label. The first ingredient was sugar, which surprised her because the front of the packet said \"low fat\". She had assumed that low fat meant healthy, but the label told a different story. Her nutrition teacher had warned that advertising can {2} shoppers into believing something that is not true. Lin decided to {3} the information on the back rather than trust the front. She also learned to {4} sugar content per serving across different products, rather than judge by the amount in a whole packet. These small habits can {5} a big difference to what families {6} every day.",
    "bank": [
     {
      "key": "A",
@@ -4784,7 +4784,7 @@
     "1": "check the label 意为「查看标签」。",
     "2": "mislead shoppers into believing 固定搭配「误导消费者以为」。",
     "3": "trust the information on the back 指「相信背面的信息」。",
-    "4": "compare the amount of sugar 意为「比较含糖量」。",
+    "4": "compare A across different products 指「比较不同产品的 A」；此处比较每份的含糖量而非包装大小不同的整袋含糖量。",
     "5": "make a big difference 固定搭配「产生很大影响」。",
     "6": "what families eat every day 意为「家人每天吃的东西」。"
    },
@@ -5471,7 +5471,7 @@
    "level": "CET-4",
    "topic": "节日与习俗",
    "title": "The Family Reunion",
-   "passage": "For many families, the most important part of a festival is not the food but the journey home. People travel hundreds of kilometres to {1} with relatives they see only once a year. The meal itself may be simple, yet the conversation around the table can {2} old stories and new plans. Children listen to how their parents once faced difficulties, which helps them {3} their own family history. When the visit ends, the relatives often promise to meet again soon, knowing that the promise may be hard to {4}.",
+   "passage": "For many families, the most important part of a festival is not the food but the journey home. People travel hundreds of kilometres to {1} with relatives they see only once a year. The meal itself may be simple, yet the conversation around the table can {2} memories of old stories and inspire new plans. Children listen to how their parents once faced difficulties, which helps them {3} their own family history. When the visit ends, the relatives often promise to meet again soon, knowing that the promise may be hard to {4}.",
    "bank": [
     {
      "key": "A",
@@ -5826,7 +5826,7 @@
    "level": "CET-6",
    "topic": "心理与行为",
    "title": "The Myth of Willpower",
-   "passage": "People who fail to keep a resolution often blame a lack of willpower. Psychologists suggest a different explanation: most resolutions depend on repeated decisions, and decisions are {1}. A person who wants to exercise must decide each morning whether to go, and each decision can be worn down by fatigue. A more reliable approach is to {2} the decision once — for example, by arranging to meet a friend at the gym. Behavioural scientists call this {3} design: making the desired action the easiest one. It does not require more strength, only a better {4}.",
+   "passage": "People who fail to keep a resolution often blame a lack of willpower. Psychologists suggest a different explanation: most resolutions depend on repeated decisions, and decisions are {1}. A person who wants to exercise must decide each morning whether to go, and the ability to make repeated decisions can be weakened by fatigue. A more reliable approach is to {2} the decision once — for example, by arranging to meet a friend at the gym. Behavioural scientists call this {3} design: making the desired action the easiest one. It does not require more strength, only a better {4}.",
    "bank": [
     {
      "key": "A",
@@ -5968,7 +5968,7 @@
    "level": "CET-6",
    "topic": "语言与文化",
    "title": "Words in Motion",
-   "passage": "Languages change not because speakers are careless but because communities {1} new words for new experiences. When a technology arrives, people need a name for it, and the name may be borrowed, invented or {2} from an older meaning. Linguists studying this process note that a word can travel across borders while keeping a {3} shape yet acquiring a different sense. Translators therefore face a difficult task: a familiar word may {4} a meaning that is not familiar at all. The history of a language is, in this sense, a record of human contact.",
+   "passage": "Languages change not because speakers are careless but because communities {1} new words for new experiences. When a technology arrives, people need a name for it, and a term may be borrowed or invented, or an existing word may be {2} to cover the new concept. Linguists studying this process note that a word can travel across borders while keeping a {3} shape yet acquiring a different sense. Translators therefore face a difficult task: a familiar word may {4} a meaning that is not familiar at all. The history of a language is, in this sense, a record of human contact.",
    "bank": [
     {
      "key": "A",
@@ -6019,7 +6019,7 @@
    },
    "explain": {
     "1": "communities create new words 意为「社群创造新词」。",
-    "2": "extended from an older meaning 指「由旧义引申而来」。",
+    "2": "extend a word to cover a new concept 指把已有词的含义引申到新的概念。",
     "3": "a recognisable shape 意为「可辨认的形式」。",
     "4": "may suggest a meaning 指「可能让人以为某种意思」。"
    },
@@ -7014,7 +7014,7 @@
    "level": "CET-4",
    "topic": "科技与生活",
    "title": "A Smart Home",
-   "passage": "Smart home devices can {1} daily life easier. You can {2} the lights with your voice, and the thermostat will {3} the temperature when you are away. Some people worry that these devices may {4} their privacy. Experts say the key is to {5} the settings carefully. Used wisely, technology can {6} our lives rather than control them.",
+   "passage": "Smart home devices can {1} daily life easier. You can {2} the lights with your voice, and the thermostat will {3} the temperature when you are away. Some people worry that these devices may {4} their privacy. Experts say the key is to {5} the settings carefully. Used wisely, technology can {6} us rather than control our lives.",
    "bank": [
     {
      "key": "A",
@@ -7071,7 +7071,7 @@
     "3": "adjust the temperature 意为「调节温度」。",
     "4": "threaten their privacy 意为「威胁隐私」。",
     "5": "check the settings 意为「检查设置」。",
-    "6": "serve our lives 意为「为我们的生活服务」，与 control 对照。"
+    "6": "serve us 意为「为我们服务」，与后文 control our lives 形成对比。"
    },
    "glossary": [
     {
@@ -7914,7 +7914,7 @@
    "level": "CET-6",
    "topic": "环境与城市",
    "title": "Urban Heat Islands",
-   "passage": "Cities often experience higher temperatures than nearby countryside, a phenomenon {1} as the urban heat island effect. Concrete and asphalt {2} heat during the day and release it slowly at night. Planting trees can {3} this effect by providing shade and cooling the air. Some cities have {4} reflective roofs to {5} the amount of absorbed sunlight. Such measures may seem small but can {6} a noticeable drop in temperature.",
+   "passage": "Cities often experience higher temperatures than nearby countryside, a phenomenon {1} as the urban heat island effect. Concrete and asphalt {2} heat during the day and release it slowly at night. Planting trees can help in {3} this effect by providing shade and cooling the air. Some cities have {4} reflective roofs to {5} the amount of absorbed sunlight. Such measures may seem small but can {6} a noticeable drop in temperature.",
    "bank": [
     {
      "key": "A",
@@ -7938,7 +7938,7 @@
     },
     {
      "key": "E",
-     "en": "mitigate",
+     "en": "mitigating",
      "zh": "缓解"
     },
     {
@@ -7968,7 +7968,7 @@
    "explain": {
     "1": "known as 是过去分词短语作后置定语，意为「被称为」。",
     "2": "absorb heat 意为「吸收热量」。",
-    "3": "mitigate this effect 意为「缓解这种效应」。",
+    "3": "mitigate 意为「缓解」；介词 in 后跟动名词 mitigating。",
     "4": "installed reflective roofs 意为「安装反光屋顶」。",
     "5": "reduce the amount of absorbed sunlight 意为「减少吸收的阳光量」。",
     "6": "lead to a drop in temperature 意为「带来气温下降」。"
@@ -8064,7 +8064,7 @@
    "level": "CET-6",
    "topic": "公共健康",
    "title": "Sedentary Lifestyles",
-   "passage": "Modern work has made our lives increasingly {1}, a trend linked to various chronic diseases. Health experts {2} that even moderate activity can {3} the risk of heart disease. Yet many people find it hard to {4} exercise into a packed schedule. One solution is to {5} short walks into the working day, which over time {6} significant health benefits.",
+   "passage": "Modern work has made our lives increasingly {1}, a trend linked to various chronic diseases. Health experts {2} that even moderate activity can {3} the risk of heart disease. Yet many people find it hard to {4} exercise into a packed schedule. One solution involves {5} short walks into the working day, which over time {6} significant health benefits.",
    "bank": [
     {
      "key": "A",
@@ -8073,7 +8073,7 @@
     },
     {
      "key": "B",
-     "en": "build",
+     "en": "building",
      "zh": "融入，逐步建立"
     },
     {
@@ -8120,8 +8120,8 @@
     "2": "maintain that 意为「坚持认为」，引出专家观点。",
     "3": "lower the risk 意为「降低风险」。",
     "4": "fit exercise into a schedule 意为「把锻炼塞进日程」。",
-    "5": "build short walks into the day 意为「把短途步行纳入一天」。",
-    "6": "yield benefits 意为「产生益处」，which 指代前面整件事故用单数 yields。"
+    "5": "build short walks into the day 意为「把短途步行纳入工作日安排」；involve 后用动名词 building。",
+    "6": "yield benefits 意为「产生益处」；which 指代前面整个做法，谓语使用单数 yields。"
    },
    "glossary": [
     {
@@ -8964,7 +8964,7 @@
    "level": "CET-6",
    "topic": "城市与规划",
    "title": "The Fifteen-Minute City",
-   "passage": "The idea of the fifteen-minute city {1} that residents should reach daily needs within a short walk or cycle. Supporters say it can {2} car dependency and {3} community life. Critics warn that it may {4} inequality if only wealthy districts are redesigned. Planners therefore stress that such models must be {5} to local conditions rather than copied {6} from one city to another.",
+   "passage": "The idea of the fifteen-minute city {1} that residents should be able to meet daily needs within a short walk or cycle. Supporters say it can {2} car dependency and {3} community life. Critics warn that it may {4} inequality if only wealthy districts are redesigned. Planners therefore stress that such models must be {5} to local conditions rather than copied {6} from one city to another.",
    "bank": [
     {
      "key": "A",
@@ -9041,7 +9041,7 @@
    "level": "CET-4",
    "topic": "校园生活",
    "title": "The Library at Night",
-   "passage": "The university library used to close at nine in the evening. Last term, after a survey showed that most students studied late, the school extended the closing time to midnight. The change was small but popular. Quiet reading rooms on the third floor now stay open, and a free shuttle bus runs every half hour to take students back to their dorms. Librarians say the number of evening visitors has doubled. Some staff members were worried about the extra cost, yet the school found that most of it went to lighting, which was already on for the security system. The library has also started a late-night help desk, where two senior students answer questions about finding books and using the databases.",
+   "passage": "The university library used to close at nine in the evening. Last term, after a survey showed that most students studied late, the school extended the closing time to midnight. The change was small but popular. Quiet reading rooms on the third floor now stay open, and a free shuttle bus runs every half hour to take students back to their dorms. Librarians say the number of evening visitors has doubled. Some staff members were worried about the extra cost, yet the school found that the extra lighting costs were small because much of the library was already lit for the security system. The library has also started a late-night help desk, where two senior students answer questions about finding books and using the databases.",
    "questions": [
     {
      "q": "Why did the school change the library's closing time?",
@@ -9052,7 +9052,7 @@
       "Librarians asked for shorter hours."
      ],
      "answer": 0,
-     "explain": "第一段明确说 after a survey showed that most students studied late（调查显示多数学生学习到很晚），因此延长开放时间。",
+     "explain": "文章开头明确说 after a survey showed that most students studied late（调查显示多数学生学习到很晚），因此延长开放时间。",
      "type": "detail"
     },
     {
@@ -9071,12 +9071,12 @@
      "q": "What can we learn about the extra cost?",
      "options": [
       "It was paid by the students.",
-      "Most of it was for lighting that was already on.",
+      "The extra lighting costs were small because lights were already on in much of the library.",
       "It forced the library to close earlier again.",
       "It was much higher than expected."
      ],
      "answer": 1,
-     "explain": "第二段说 most of it went to lighting, which was already on for the security system——照明本就因安保系统开着，因此新增成本有限。",
+     "explain": "文章说额外照明成本很小，因为安保系统本来就要求图书馆大部分区域保持照明。",
      "type": "inference"
     }
    ],
@@ -9107,7 +9107,7 @@
       "Skip lunch twice a week"
      ],
      "answer": 0,
-     "explain": "第一段：Half of them were asked to walk for fifteen minutes after lunch.",
+     "explain": "文章开头：Half of them were asked to walk for fifteen minutes after lunch.",
      "type": "detail"
     },
     {
@@ -9131,7 +9131,7 @@
       "They think the study was wasted."
      ],
      "answer": 0,
-     "explain": "第二段 were careful not to claim too much、sample was small 表明作者态度谨慎（cautious）。",
+     "explain": "文章后半部分 were careful not to claim too much、sample was small 表明作者态度谨慎（cautious）。",
      "type": "attitude"
     }
    ],
@@ -9166,7 +9166,7 @@
       "They are written to need more memory and faster processors."
      ],
      "answer": 3,
-     "explain": "第一段：new apps … ask for more memory and faster processors than an old phone can offer.",
+     "explain": "文章开头：new apps … ask for more memory and faster processors than an old phone can offer.",
      "type": "detail"
     },
     {
@@ -9182,7 +9182,7 @@
      "type": "detail"
     },
     {
-     "q": "What is the main idea of the last paragraph?",
+     "q": "What is the main idea of the final part of the passage?",
      "options": [
       "Batteries are more expensive than phones.",
       "Simple actions can make an old phone faster.",
@@ -9190,7 +9190,7 @@
       "New apps are badly designed."
      ],
      "answer": 1,
-     "explain": "末段列举删除不用应用、清理大视频、每周重启、换电池等低成本做法，主旨是「简单操作能让旧手机变快」。",
+     "explain": "文章末尾列举删除不用应用、清理大视频、每周重启、换电池等低成本做法，主旨是「简单操作能让旧手机变快」。",
      "type": "main"
     }
    ],
@@ -9629,13 +9629,13 @@
     {
      "q": "Why does the author mention solutions arriving in the shower?",
      "options": [
-      "To show that people think better when relaxed",
+      "To illustrate how relaxed moments can foster insights",
       "To introduce a new imaging technique",
       "To criticise poor working conditions",
       "To argue that showers save time"
      ],
      "answer": 0,
-     "explain": "「远非空转」的大脑会排演、模拟、重组已知，故答案常在淋浴时冒出——用以说明放松时思维仍在运作。",
+     "explain": "不执行指定任务时，大脑仍会重组信息。淋浴时产生灵感是这个例子；原文并未断言人在放松时总能思考得更好。",
      "type": "inference"
     },
     {
@@ -9923,7 +9923,7 @@
      "type": "detail"
     },
     {
-     "q": "What can be inferred from the last paragraph?",
+     "q": "What can be inferred from the final part of the passage?",
      "options": [
       "Older teachers use the app most.",
       "Most users think the scheme saves time.",
@@ -10837,7 +10837,7 @@
      "type": "detail"
     },
     {
-     "q": "What does the author say about better sleep and lower turnover?",
+     "q": "What does the author say about better sleep and less intention to leave?",
      "options": [
       "They prove the four-day week always works.",
       "They were not measured.",
@@ -10881,7 +10881,7 @@
    "level": "CET-4",
    "topic": "校园生活",
    "title": "The Quiet Study Corner",
-   "passage": "Our school library recently opened a small 'quiet corner' on the second floor. Unlike the busy reading halls, this area has soft chairs, warm lights, and no talking allowed. At first, few students went there. But after a poster described it as 'a place to slow down', more people started to use it between classes. Now it is often full in the afternoon. Librarians say students tell them they can focus better in the calm space, and some even finish homework faster than at home.",
+   "passage": "Our school library recently opened a small 'quiet corner' on the second floor. Unlike the busy reading halls, this area has soft chairs, warm lights, and no talking allowed. At first, few students knew about the room, so hardly anyone went there. But after a poster described it as 'a place to slow down', more people started to use it between classes. Now it is often full in the afternoon. Librarians say students tell them they can focus better in the calm space, and some even finish homework faster than at home.",
    "questions": [
     {
      "q": "Why was the quiet corner first unpopular?",
@@ -10893,7 +10893,7 @@
       "It was only open at night."
      ],
      "answer": 2,
-     "explain": "第一段说 At first, few students went there，随后靠海报宣传才更多人使用，说明起初知道的人少。"
+     "explain": "At first, few students knew about the room 明确指出起初很少有人知道该休息区。"
     },
     {
      "q": "What can we learn about the quiet corner?",
@@ -10948,7 +10948,7 @@
       "They felt happier and slept better."
      ],
      "answer": 3,
-     "explain": "第二段说 most reported better moods and slept more easily，即情绪更好、睡眠更佳。"
+     "explain": "文中说 most reported better moods and slept more easily，即情绪更好、睡眠更佳。"
     },
     {
      "q": "Besides exercise, what else helped according to the study?",
@@ -11293,7 +11293,7 @@
      "explain": "研究指出被动刷手机并非大脑真正的休息。"
     },
     {
-     "q": "Which activity lowered stress more in the study?",
+     "q": "Which activity was linked to steadier afternoon attention in the study?",
      "type": "detail",
      "options": [
       "A 20-minute walk.",
@@ -11302,7 +11302,7 @@
       "Playing video games."
      ],
      "answer": 0,
-     "explain": "研究发现午间步行 20 分钟者下午注意力更稳。"
+     "explain": "该研究比较午间步行和浏览社交媒体；步行 20 分钟者报告下午注意力更稳定，原文并没有说明该研究实际测量了压力激素。"
     },
     {
      "q": "How do the authors view rest?",
@@ -11513,7 +11513,7 @@
      "explain": "环境成本在购前开采金属、制造与运输阶段就产生了。"
     },
     {
-     "q": "What reduces the carbon footprint most, per the studies?",
+     "q": "Which action can cut a phone’s total carbon footprint by nearly a third, according to the passage?",
      "type": "inference",
      "options": [
       "Buying a new model yearly.",
@@ -11773,7 +11773,7 @@
    "level": "CET-4",
    "topic": "天气与出行",
    "title": "A Rainy Saturday",
-   "passage": "The weather app promised rain from noon, so we started early. By ten the sky was grey, and by eleven the first drops fell. We reached the museum just as the rain became heavy. Inside, the halls were quiet and cool, and we spent two hours looking at old maps of the city. When we came out, the street was shining and the air smelled of wet stone. We had planned to walk in the park, but that now seemed less attractive than a warm café. Sometimes a changed plan turns out to be the better one.",
+   "passage": "The weather app promised rain from noon, so we started early. By ten the sky was grey, and by eleven the first drops fell. We reached the museum just as the rain became heavy. Inside, the halls were quiet and cool, and we spent two hours looking at old maps of the city. When we came out, the street was shining and the air smelled of wet stone. We had planned to walk in the park, but we decided to visit a warm café instead. Sometimes a changed plan turns out to be the better one.",
    "questions": [
     {
      "q": "Why did the group start early?",
@@ -11788,7 +11788,7 @@
      "type": "detail"
     },
     {
-     "q": "What did they do instead of walking in the park?",
+     "q": "Which two places did the group visit?",
      "options": [
       "They took a bus back",
       "They visited a museum and later a café",
@@ -11796,7 +11796,7 @@
       "They bought umbrellas"
      ],
      "answer": 1,
-     "explain": "进博物馆两小时，出来后觉得 warm café 更有吸引力。",
+     "explain": "文中先说在博物馆度过两小时，走出博物馆后又决定去咖啡馆而不是公园。",
      "type": "detail"
     },
     {
@@ -11828,7 +11828,7 @@
    "level": "CET-6",
    "topic": "科研与发现",
    "title": "The Slow Experiment",
-   "passage": "A research team wanted to know why a certain plant flowered earlier in one valley than in another. They first assumed the difference was genetic. Seeds from both valleys were grown in the same greenhouse, and to their surprise, they flowered at the same time. The team then looked at the soil, the length of daylight and the amount of water. It was the last factor that mattered: the drier valley forced the plant to flower before the heat came. The finding was published in a short paper, and the authors ended with a warning: when conditions change, a trait that looks inherited may be learned by the environment.",
+   "passage": "A research team wanted to know why a certain plant flowered earlier in one valley than in another. They first assumed the difference was genetic. Seeds from both valleys were grown in the same greenhouse, and to their surprise, they flowered at the same time. The team then looked at the soil, the length of daylight and the amount of water. It was the last factor that mattered: the drier valley forced the plant to flower before the heat came. The finding was published in a short paper, and the authors ended with a warning: when conditions change, a trait that looks inherited may instead result from environmental conditions.",
    "questions": [
     {
      "q": "What was the team's first assumption?",
@@ -11872,10 +11872,10 @@
       "Greenhouses are unreliable",
       "Flowering is unpredictable",
       "Genes never matter",
-      "Environment can imitate an inherited trait"
+      "Environmental conditions can produce traits that appear to be inherited."
      ],
      "answer": 3,
-     "explain": "a trait that looks inherited may be learned by the environment。",
+     "explain": "两处种子在相同温室中同时开花，实际开花时间差异源于水分条件，说明表现出来的差异不一定来自遗传。",
      "type": "inference"
     }
    ],
@@ -11968,12 +11968,12 @@
      "q": "What is a \"quiet hour\"?",
      "options": [
       "A break for exercise",
-      "An hour with no meetings or notifications",
+      "An hour without meetings, when notifications are discouraged",
       "A longer lunch",
       "A time for team meetings"
      ],
      "answer": 1,
-     "explain": "meetings are banned and notifications are discouraged。",
+     "explain": "文中明确说 meetings are banned（禁止会议），notifications are discouraged（不鼓励通知，但未完全禁止）。",
      "type": "detail"
     },
     {
@@ -12178,7 +12178,7 @@
      "type": "detail"
     },
     {
-     "q": "Why did the first-year student used to hide questions?",
+     "q": "Why did the first-year student use to hide questions?",
      "options": [
       "She was afraid of seeming slow.",
       "She had no questions.",
@@ -12699,7 +12699,7 @@
    "level": "CET-6",
    "topic": "信息与媒体",
    "title": "The Correction Box",
-   "passage": "A newspaper decided to print its corrections in a fixed box on the front page rather than hiding them inside the paper. Editors worried that readers would lose trust if mistakes were made visible. The opposite happened. Over six months, letters to the editor increased, and the paper's subscriptions rose slightly. A communications researcher explained that visible correction signals to readers that the newsroom checks its work. The box also changed behaviour inside the paper: reporters began asking more questions before publication because errors were now harder to hide. The paper still makes mistakes, but it treats them as part of the process rather than as a embarrassment to be buried.",
+   "passage": "A newspaper decided to print its corrections in a fixed box on the front page rather than hiding them inside the paper. Editors worried that readers would lose trust if mistakes were made visible. The opposite happened. Over six months, letters to the editor increased, and the paper's subscriptions rose slightly. A communications researcher explained that visible correction signals to readers that the newsroom checks its work. The box also changed behaviour inside the paper: reporters began asking more questions before publication because errors were now harder to hide. The paper still makes mistakes, but it treats them as part of the process rather than as an embarrassment to be buried.",
    "questions": [
     {
      "q": "Where were corrections printed?",
@@ -12805,7 +12805,7 @@
      "type": "detail"
     },
     {
-     "q": "What is the researchers conclusion?",
+     "q": "What is the researcher's conclusion?",
      "options": [
       "Jokes should never be translated.",
       "Translation is a series of choices.",
@@ -13132,11 +13132,11 @@
      "options": [
       "There was no conversation.",
       "The food was cold.",
-      "The conversation was not burnt.",
+      "The conversation remained lively and enjoyable.",
       "They argued too much."
      ],
      "answer": 2,
-     "explain": "与 food was burnt 对比，指交谈从不「烧糊」、一直顺畅。",
+     "explain": "作者用食物烧焦来开玩笑；交谈并不会真的被烧焦，意思是饭菜有时不尽如人意，但聊天一直有趣。",
      "type": "vocab"
     },
     {
@@ -13207,7 +13207,7 @@
      "type": "detail"
     },
     {
-     "q": "What is the authors conclusion?",
+     "q": "What is the authors' conclusion?",
      "options": [
       "Teachers should not change methods.",
       "The effect depends on what happens during the year.",
@@ -13467,11 +13467,11 @@
      "options": [
       "Formats never change.",
       "Staff refuse the work.",
-      "No visible disaster makes the need obvious.",
+      "Without visible failures, the need for funding is hard to see.",
       "The work is purely technical."
      ],
      "answer": 2,
-     "explain": "budgets are regularly cut when no visible disaster has occurred。",
+     "explain": "档案保存成功意味着灾难没有发生，因而公众更难意识到持续投入的重要性。",
      "type": "detail"
     },
     {
@@ -13944,7 +13944,7 @@
      "type": "detail"
     },
     {
-     "q": "What is the writers attitude to the change?",
+     "q": "What is the writer's attitude to the change?",
      "options": [
       "Cautiously positive.",
       "Completely negative.",
@@ -13972,7 +13972,7 @@
    "level": "CET-6",
    "topic": "心理与行为",
    "title": "The Memory of a Name",
-   "passage": "Remembering a persons name is a small social skill with surprisingly large effects. In one study, participants who were addressed by name during a short conversation later rated the interaction more positively. The effect did not depend on flattery; it seemed to come from the signal that the speaker had paid attention. Trainees in a customer service course were therefore taught to repeat a name once, naturally, early in a conversation. The trainer warned against repeating it too often, which sounds artificial. The lesson is that attention, when it is visible, can matter more than the words used.",
+   "passage": "Remembering a person's name is a small social skill with surprisingly large effects. In one study, participants who were addressed by name during a short conversation later rated the interaction more positively. The effect did not depend on flattery; it seemed to come from the signal that the speaker had paid attention. Trainees in a customer service course were therefore taught to repeat a name once, naturally, early in a conversation. The trainer warned against repeating it too often, which sounds artificial. The lesson is that attention, when it is visible, can matter more than the words used.",
    "questions": [
     {
      "q": "What did the study find?",
@@ -14415,13 +14415,13 @@
     {
      "q": "What can we infer about the students?",
      "options": [
-      "They enjoyed the class and learned quickly.",
+      "They learned quickly and began applying the skills at home.",
       "They were all experienced cooks.",
       "They disliked cleaning up.",
       "They wanted to become chefs."
      ],
      "answer": 0,
-     "explain": "从未煮过蛋的学生一下午做出一餐饭并主动帮忙收拾，可推断学得快且投入。",
+     "explain": "有些学生之前连鸡蛋都没煮过，课程后能合作完成餐食；家长也说孩子开始在家帮忙做饭。",
      "type": "inference"
     }
    ],
@@ -14547,7 +14547,7 @@
      "type": "inference"
     },
     {
-     "q": "How do readers describe the rule?",
+     "q": "What does the ending suggest about the rule?",
      "options": [
       "Too difficult to follow.",
       "Only for office workers.",
@@ -15118,7 +15118,7 @@
    "level": "CET-4",
    "topic": " economical生活",
    "title": "The Price Tag",
-   "passage": "A shopper picked up two identical jackets. One was on sale at half price; the other was full price. She chose the expensive one. Her friend thought she was crazy, but she explained: the cheap jacket was last year's style and would be thrown away in a month, while the good one would last for years. 'A low price is not always a saving,' she said. Her friend finally agreed and started looking at quality rather than discounts.",
+   "passage": "A shopper picked up two similar-looking jackets. One was on sale at half price; the other was full price. She chose the expensive one. Her friend thought she was crazy, but she explained: the cheap jacket was poorly made and would soon wear out, while the good one would last for years. 'A low price is not always a saving,' she said. Her friend finally agreed and started looking at quality rather than discounts.",
    "questions": [
     {
      "q": "Why did the shopper choose the expensive jacket?",
@@ -15428,7 +15428,7 @@
       "Algorithms are always fair."
      ],
      "answer": 2,
-     "explain": "末段 a tool that learns from the past may reproduce the past's unfairness。",
+     "explain": "文章末尾 a tool that learns from the past may reproduce the past's unfairness。",
      "type": "main"
     },
     {
@@ -15633,7 +15633,7 @@
      "type": "vocab"
     },
     {
-     "q": "What does the researcher's words mean?",
+     "q": "What do the researcher's words mean?",
      "options": [
       "Forgetting is permanent.",
       "Students should stop studying.",
@@ -17732,7 +17732,7 @@
    "outline": [
     "第一段：信息爆炸时代，观点泥沙俱下，批判性思维尤为珍贵",
     "第二段：内涵（质疑、求证、多角度分析）与培养方法（多问为什么、核查信源、与不同观点辩论）",
-    "第三段：总结——独立思考是成熟 intellect 的标志"
+    "第三段：总结——独立思考是心智成熟的标志"
    ],
    "model": "We live in an age when opinions flood our screens, and false news often spreads faster than truth. In such a world, critical thinking is no longer a luxury but a necessity. It means refusing to swallow information whole: questioning sources, weighing evidence and examining a problem from different angles before forming a judgment. College students can cultivate it in daily life. When reading a hot post, we should ask who wrote it, what evidence supports it and whose voice is missing. In class, arguing respectfully with classmates who hold different views sharpens our logic. Critical thinking does not make us negative; rather, it keeps us clear-headed and truly free in a noisy world.",
    "expressions": [
@@ -17798,7 +17798,7 @@
     "第二段：危害（焦虑、浅思考、判断力下降）",
     "第三段：对策（筛选信源、深度阅读、定期数字断舍离）"
    ],
-   "model": "Every day we are bombarded with news, posts, videos and advertisements, and the amount of information we consume in a week may exceed what people in the last century absorbed in a lifetime. This information overload brings hidden costs. Our attention is cut into fragments, making deep thinking increasingly difficult; endless updates fuel anxiety and the fear of missing out; and with so many voices competing, our own judgment grows weak. To survive this age, we must become selective. I suggest choosing a few reliable sources instead of scanning everything, setting fixed times for checking messages, and reading one serious book each month to train our concentration. Information is a river; the wise build channels rather than drown in it.",
+   "model": "Every day we are bombarded with news, posts, videos and advertisements, and we often receive far more information than we can meaningfully process. This information overload brings hidden costs. Our attention is cut into fragments, making deep thinking increasingly difficult; endless updates fuel anxiety and the fear of missing out; and with so many voices competing, our own judgment grows weak. To survive this age, we must become selective. I suggest choosing a few reliable sources instead of scanning everything, setting fixed times for checking messages, and reading one serious book each month to train our concentration. Information is a river; the wise build channels rather than drown in it.",
    "expressions": [
     {
      "en": "be bombarded with",
@@ -18278,7 +18278,7 @@
     "第二段：青年的贡献（新理念、电商直播、现代农业技术）与收获（广阔舞台、人生价值）",
     "第三段：总结——把青春写在大地上"
    ],
-   "model": "While cities compete for graduates, many villages are left with the elderly and children, short of both labor and new ideas. Rural revitalization, therefore, urgently needs young blood. Young people bring exactly what the countryside lacks: knowledge of e-commerce that turns local fruit into nationwide best-sellers, modern farming techniques that raise harvests, and fresh thinking that revives dying folk crafts. In return, the countryside offers young people something cities cannot — a vast stage where their work changes real lives immediately, and a deep sense of being needed. Of course, encouraging youth to return requires better infrastructure and policies, but the call of the land has never been louder. Wherever talents go, vitality follows.",
+   "model": "While cities compete for graduates, many villages are left with the elderly and children, short of both labor and new ideas. Rural revitalization, therefore, urgently needs young blood. Young people bring exactly what the countryside lacks: knowledge of e-commerce that turns local fruit into nationwide best-sellers, modern farming techniques that raise harvests, and fresh thinking that revives dying folk crafts. In return, the countryside offers young people a different opportunity — a vast stage where their work changes real lives immediately, and a deep sense of being needed. Of course, encouraging youth to return requires better infrastructure and policies, but the call of the land has never been louder. Wherever talents go, vitality follows.",
    "expressions": [
     {
      "en": "rural revitalization",
@@ -18370,7 +18370,7 @@
    "prompt": "Directions: For this part, you are allowed 10 minutes to write an email of about 100-120 words on behalf of your department, inviting Professor Green from Oxford to give a talk at an academic seminar on AI and education. Cover the date, venue, audience and topic suggestions.",
    "promptZh": "以院系名义给牛津大学Green教授发邮件，邀请其在人工智能与教育研讨会上发言，写明时间地点与听众。",
    "outline": [
-    "第一段：自我介绍与诚挚邀请，说明研讨会主题与时间",
+    "第一段：代表院系诚挚邀请，说明研讨会主题与时间",
     "第二段：细节——地点、听众构成、时长、话题建议及差旅安排",
     "第三段：表达期待并请求回复"
    ],
@@ -19459,7 +19459,7 @@
    "promptZh": "写一封家书，表达感谢并汇报近况（书信格式）。",
    "outline": [
     "第一段：问候与写信缘由",
-    "第二段：感谢父母的 Support 与汇报学习生活",
+    "第二段：感谢父母的支持与汇报学习生活",
     "第三段：表达思念与祝福"
    ],
    "model": "Dear Mum and Dad,\n\nI hope this letter finds you well. I have been meaning to write for weeks, but busy days kept slipping by. Now that I have a quiet evening, I want to say how grateful I am for your constant support.\n\nLife at university is settling down. I have made several good friends and am enjoying my courses, though the final term is demanding. The advice you gave me about managing time has proved surprisingly useful. I also cook simple meals now, so you need not worry that I am living on instant noodles.\n\nPlease take care of yourselves and do not work too hard. I miss your cooking and the sound of our evening conversations. I will call this weekend.\n\nWith love,\nLi Hua",
@@ -19718,7 +19718,7 @@
     "第二段：习俗（赏月、月饼、团圆）",
     "第三段：文化含义——团圆与思念"
    ],
-   "model": "The Mid-Autumn Festival falls on the fifteenth day of the eighth lunar month and is one of China's most cherished traditional festivals. On that evening, families gather to admire the full moon, which symbolises completeness and reunion. Mooncakes, round pastries with sweet fillings, are shared among relatives and friends. In many places, lanterns are lit and poems about the moon are recited. For Chinese people, the festival carries a gentle emotion: even those far from home look at the same moon and think of loved ones. It is, in essence, a celebration of family and belonging. If you visit China in autumn, joining a family dinner under the moon will help you understand this warmth better than any explanation.",
+   "model": "The Mid-Autumn Festival falls on the fifteenth day of the eighth lunar month and is one of China's most cherished traditional festivals. On that evening, families gather to admire the full moon, which symbolises completeness and reunion. Mooncakes, round pastries with various fillings, are shared among relatives and friends. In many places, lanterns are lit and poems about the moon are recited. For Chinese people, the festival carries a gentle emotion: even those far from home look at the same moon and think of loved ones. It is, in essence, a celebration of family and belonging. If you visit China in autumn, joining a family dinner under the moon will help you understand this warmth better than any explanation.",
    "expressions": [
     {
      "en": "lunar month",
@@ -19846,7 +19846,7 @@
     "第二段：具体问题与造成的不便",
     "第三段：提出诉求并期待回复"
    ],
-   "model": "Dear Sir or Madam,\n\nI am writing to complain about a headphones set I purchased from your store last Saturday. The receipt shows the date and the product model.\n\nUnfortunately, the right earpiece stopped working after only two days of normal use. I tried changing the cable and checking the settings, but the problem remains. As a student, I relied on the headphones for online classes, and the fault has caused real inconvenience.\n\nI would appreciate it if you could either replace the product or arrange a full refund. I have kept the original packaging and am happy to return the item at your earliest convenience. Please reply within a week so that we can settle the matter quickly.\n\nYours faithfully,\nLi Hua",
+   "model": "Dear Sir or Madam,\n\nI am writing to complain about a pair of headphones I purchased from your store last Saturday. The receipt shows the date and the product model.\n\nUnfortunately, the right earpiece stopped working after only two days of normal use. I tried changing the cable and checking the settings, but the problem remains. As a student, I relied on the headphones for online classes, and the fault has caused real inconvenience.\n\nI would appreciate it if you could either replace the product or arrange a full refund. I have kept the original packaging and am happy to return the item at your earliest convenience. Please reply within a week so that we can settle the matter quickly.\n\nYours faithfully,\nLi Hua",
    "expressions": [
     {
      "en": "defective product",
@@ -19878,7 +19878,7 @@
     "第二段：说明问题与自己的感受",
     "第三段：提出可行的折中方案"
    ],
-   "model": "Dear Wang,\n\nI have noticed how hard you have been working lately, and I admire your dedication to your studies. Final exams can be stressful for all of us.\n\nI am writing because the desk lamp stays on until well after midnight, and the light makes it difficult for me to fall asleep. As a result, I often feel tired in morning classes. I know you have no intention to disturb anyone, so I hope you will not mind my mentioning it.\n\nPerhaps we could agree on a quiet time after eleven, or you could use the study room in the library for the last hour. I am happy to help you review your notes earlier in the evening if that would be useful. I hope this small adjustment works for both of us.\n\nYour friend,\nLi Hua",
+   "model": "Dear Wang,\n\nI have noticed how hard you have been working lately, and I admire your dedication to your studies. Final exams can be stressful for all of us.\n\nI am writing because the desk lamp stays on until well after midnight, and the light makes it difficult for me to fall asleep. As a result, I often feel tired in morning classes. I know you have no intention of disturbing anyone, so I hope you will not mind my mentioning it.\n\nPerhaps we could agree on a quiet time after eleven, or you could use the study room in the library for the last hour. I am happy to help you review your notes earlier in the evening if that would be useful. I hope this small adjustment works for both of us.\n\nYour friend,\nLi Hua",
    "expressions": [
     {
      "en": "dedication to",
@@ -19938,9 +19938,9 @@
    "prompt": "Directions: For this part, you are allowed 30 minutes to write an essay on the use of algorithms in recruitment. Discuss both its benefits and risks, and state your own view.",
    "promptZh": "讨论算法招聘的利弊并表明立场。",
    "outline": [
-    "第一段：算法筛选简历日益普遍",
-    "第二段：效率与一致性等益处",
-    "第三段：偏见与不透明风险，及监管建议"
+    "第一段：算法筛选简历日益普遍，具有效率与一致性等益处",
+    "第二段：分析历史数据偏见、解释不透明等风险",
+    "第三段：观点与建议——开展偏差审计，公开标准，保留人工复核"
    ],
    "model": "Algorithms now screen a large share of job applications, promising speed and consistency that human reviewers cannot always match. A well-designed system can process thousands of resumes without tiring, and it applies the same criteria to every candidate — a real improvement over hiring shaped by personal preference.\n\nYet efficiency alone is not justice. These systems learn from historical data, and if past hiring favoured one group, the model may quietly reproduce that pattern. Worse, the reasoning behind a rejection is often opaque, leaving applicants unable to challenge a decision. When no one can explain how a verdict was reached, accountability disappears.\n\nA sensible path is neither to ban algorithms nor to trust them blindly. Companies should audit models for bias, publish the criteria they use, and keep a human reviewer for borderline cases. Technology can support fair hiring only when transparency and responsibility are built into its design.",
    "expressions": [
@@ -19974,7 +19974,7 @@
     "第二段：灵活性与保障缺失并存",
     "第三段：制度如何跟上新型就业"
    ],
-   "model": "Gig work — short-term tasks arranged through digital platforms — has expanded rapidly. For many people it offers genuine freedom: workers choose their hours, work from home, and combine several sources of income. Students and parents especially value this flexibility.\n\nThe same flexibility, however, often hides insecurity. Gig workers may lack sick pay, insurance and a stable income, and the algorithm that assigns jobs can feel like an unpredictable manager. Because they are classified as independent contractors, they fall outside protections designed for employees.\n\nThe challenge for policymakers is to preserve flexibility while providing a safety net. Portable benefits that follow a worker across platforms, transparent pay rules and a fair rate floor are possible solutions. The goal should not be to force every job into an old mould, but to ensure that new forms of work do not push risk entirely onto individuals.",
+   "model": "Gig work — short-term tasks arranged through digital platforms — has expanded rapidly. For many people it offers genuine freedom: workers choose their hours, work from home, and combine several sources of income. Students and parents especially value this flexibility.\n\nThe same flexibility, however, often hides insecurity. Gig workers may lack sick pay, insurance and a stable income, and the algorithm that assigns jobs can feel like an unpredictable manager. Where they are classified as independent contractors, they may fall outside protections designed for employees.\n\nThe challenge for policymakers is to preserve flexibility while providing a safety net. Portable benefits that follow a worker across platforms, transparent pay rules and a fair rate floor are possible solutions. The goal should not be to force every job into an old mould, but to ensure that new forms of work do not push risk entirely onto individuals.",
    "expressions": [
     {
      "en": "gig work",
@@ -20102,7 +20102,7 @@
     "第二段：预防胜于治疗的措施",
     "第三段：营造支持性环境"
    ],
-   "model": "Universities have long offered counselling services, but demand now exceeds supply, and many students never seek help at all. Supporting mental health therefore cannot rely on appointments alone. Prevention matters as much as treatment.\n\nPractical measures include realistic deadlines, clear information about where to turn, and training for teachers to notice early signs of distress. Peer support programmes are especially promising: students often confide in a friend long before they approach a professional. Normalising conversation about压力 helps remove the shame that keeps problems hidden.\n\nUltimately, a campus culture matters more than a single office. When achievement is pursued without rest, and failure is treated as disgrace, anxiety will flourish. A university that values balance, sleeves and honest conversation gives its students something counselling alone cannot: a place where it is safe not to be perfect.",
+   "model": "Universities have long offered counselling services, but demand now exceeds supply, and many students never seek help at all. Supporting mental health therefore cannot rely on appointments alone. Prevention matters as much as treatment.\n\nPractical measures include realistic deadlines, clear information about where to turn, and training for teachers to notice early signs of distress. Peer support programmes are especially promising: students often confide in a friend long before they approach a professional. Normalising conversation about stress helps remove the shame that keeps problems hidden.\n\nUltimately, campus culture matters more than a single office. When achievement is pursued without rest, and failure is treated as disgrace, anxiety will flourish. A university that values balance, sleep and honest conversation gives its students something counselling alone cannot: a place where it is safe not to be perfect.",
    "expressions": [
     {
      "en": "counselling service",
@@ -20132,7 +20132,7 @@
    "outline": [
     "第一段：热浪成为城市常态",
     "第二段：基础设施与自然方案",
-    "第三段：公平视角—— hotspots 与弱势群体"
+    "第三段：公平视角——高温热点地区与弱势群体优先"
    ],
    "model": "Extreme heat is no longer an occasional emergency but a recurring feature of urban summers. Concrete surfaces absorb warmth during the day and release it slowly at night, creating heat islands that place vulnerable residents at risk.\n\nAdaptation requires both engineering and nature. Reflective roofing, shaded bus stops and better insulation reduce dependence on air conditioning. Planting trees and restoring wetlands cool the air while improving drainage. These measures work best together, since no single solution can offset poorly planned development.\n\nEquity must guide priorities. Low-income neighbourhoods often have the fewest trees and the oldest housing, yet their residents have least money to cope with heat waves. Cities should map hotspots and invest first where the danger is greatest. A cooler city is not only a more comfortable one; it is a fairer one.",
    "expressions": [
@@ -20262,7 +20262,7 @@
     "第二段：开放的益处与顾虑",
     "第三段：有条件开放的建议"
    ],
-   "model": "Taxpayers fund a large share of scientific research, and a growing movement argues that the resulting data should be freely available. Open data allows other scholars to verify findings, reuse expensive collections and avoid duplicating effort — all of which strengthen science.\n\nConcerns are legitimate. Researchers may fear losing credit or being 'scooped' before publishing; sensitive medical data also require careful protection. Commercial misuse is another worry. These objections are practical rather than principled, and they can be addressed by design.\n\nA workable policy is open by default with reasonable exceptions: an embargo period after publication, anonymisation of personal records and clear citation rules. Public investment creates a public good, and openness — managed responsibly — returns the greatest value to both science and society.",
+   "model": "Taxpayers fund a large share of scientific research, and a growing movement argues that the resulting data should be freely available. Open data allows other scholars to verify findings, reuse expensive collections and avoid duplicating effort — all of which strengthen science.\n\nConcerns are legitimate. Researchers may fear losing credit or being 'scooped' before publishing; sensitive medical data also require careful protection. Commercial misuse is another worry. Many of these risks can be reduced through careful safeguards.\n\nA workable policy is open by default with reasonable exceptions: a limited embargo until initial publication, anonymisation of personal records and clear citation rules. Public investment creates a public good, and openness — managed responsibly — returns the greatest value to both science and society.",
    "expressions": [
     {
      "en": "open data",
@@ -20390,7 +20390,7 @@
     "第二段：原因（不推卸责任）",
     "第三段：补救措施"
    ],
-   "model": "Dear Professor Smith,\n\nI am writing to apologise for submitting our group report three days after the deadline. I understand that late work disrupts your schedule and place other students at a disadvantage, and I take full responsibility.\n\nThe delay was caused by my poor planning. I assumed another member had compiled the final references and did not check until the evening before the deadline. That was my error, not a technical problem, and I have since created a shared checklist to prevent a repeat.\n\nI have attached the corrected report with the missing references highlighted, and I am happy to meet during office hours to explain any section you find unclear. Once again, I am sorry for the inconvenience.\n\nYours sincerely,\nLi Hua",
+   "model": "Dear Professor Smith,\n\nI am writing to apologise for submitting our group report three days after the deadline. I understand that late work disrupts your schedule and places other students at a disadvantage, and I take full responsibility.\n\nThe delay was caused by my poor planning. I assumed another member had compiled the final references and did not check until the evening before the deadline. That was my error, not a technical problem, and I have since created a shared checklist to prevent a repeat.\n\nI have attached the corrected report with the missing references highlighted, and I am happy to meet during office hours to explain any section you find unclear. Once again, I am sorry for the inconvenience.\n\nYours sincerely,\nLi Hua",
    "expressions": [
     {
      "en": "take full responsibility",
@@ -20422,7 +20422,7 @@
     "第二段：具体倡议",
     "第三段：号召行动"
    ],
-   "model": "Dear Fellow Students,\n\nEvery day, trays of untouched food are thrown away in our canteen. While millions still go hungry, such waste has become an unthinking habit rather than a deliberate choice.\n\nWe propose three simple changes. First, take smaller portions and return for more if needed — seconds are always possible, but wasted food is not. Second, use the canteen's 'half portion' options where available. Third, support the sharing fridge for unopened, properly sealed items. These steps cost nothing and can be adopted immediately.\n\nReducing waste is not about eating less; it is about respecting the effort behind every meal. Let us start with our own trays this week and encourage our friends to join. Small acts, repeated daily, add up to real change.\n\nThe Student Union",
+   "model": "Dear Fellow Students,\n\nEvery day, trays of untouched food are thrown away in our canteen. While millions still go hungry, such waste has become an unthinking habit rather than a deliberate choice.\n\nWe propose three simple changes. First, take smaller portions and return for more if needed — an extra serving can often be requested, but discarded food cannot be recovered. Second, use the canteen's 'half portion' options where available. Third, use the sharing fridge for unopened, properly sealed items where canteen policy permits. These steps cost nothing and can be adopted immediately.\n\nReducing waste is not about eating less; it is about respecting the effort behind every meal. Let us start with our own trays this week and encourage our friends to join. Small acts, repeated daily, add up to real change.\n\nThe Student Union",
    "expressions": [
     {
      "en": "food waste",
@@ -20651,7 +20651,7 @@
    "level": "CET-4",
    "topic": "传统节日",
    "title": "The Dragon Boat Festival",
-   "source": "端午节是为了纪念中国古代诗人屈原而设立的。每年这一天，人们会举行龙舟比赛，并吃一种用竹叶包裹糯米做成的粽子。",
+   "source": "端午节传统习俗与纪念中国古代诗人屈原密切相关。每年这一天，人们会举行龙舟比赛，并吃一种用竹叶包裹糯米做成的粽子。",
    "hints": [
     {
      "zh": "纪念",
@@ -20674,9 +20674,9 @@
      "en": "wrap"
     }
    ],
-   "ref": "The Dragon Boat Festival was established in memory of Qu Yuan, an ancient Chinese poet. On this day every year, people hold dragon boat races and eat zongzi, a kind of sticky rice dumpling wrapped in bamboo leaves.",
+   "ref": "The traditional customs of the Dragon Boat Festival are closely associated with commemorating Qu Yuan, an ancient Chinese poet. On this day every year, people hold dragon boat races and eat zongzi, a kind of sticky rice dumpling wrapped in bamboo leaves.",
    "points": [
-    "in memory of 表'为纪念……'，是固定搭配",
+    "be closely associated with 意为「与……密切相关」，with 后可接动名词 commemorating。",
     "wrapped in bamboo leaves 过去分词短语作后置定语，表被动",
     "同位语 a kind of... 用来解释 zongzi 是什么，避免生硬直译"
    ]
@@ -20709,11 +20709,11 @@
      "en": "the end of"
     }
    ],
-   "ref": "The Lantern Festival marks the end of the Spring Festival celebrations. On this day, people eat sweet rice balls, enjoy festive lanterns, and many places also hold activities of guessing lantern riddles.",
+   "ref": "The Lantern Festival marks the end of the Spring Festival celebrations. On this day, people eat sweet rice balls and admire festive lanterns. Many places also hold lantern riddle contests.",
    "points": [
     "mark 用一般现在时表客观事实，主语为节日（无灵主语）",
-    "and 连接的两个分句主语不同，many places 前需重新给出主语",
-    "guessing lantern riddles 动名词作介词 of 的宾语"
+    "and 连接两个并列动词 eat 与 admire，主语均为 people。",
+    "lantern riddle contests 意为「猜灯谜活动」。"
    ]
   },
   {
@@ -20900,7 +20900,7 @@
    "hints": [
     {
      "zh": "国粹",
-     "en": "national essence"
+     "en": "national treasure / quintessence of Chinese culture"
     },
     {
      "zh": "被称为",
@@ -20919,10 +20919,10 @@
      "en": "facial makeup"
     }
    ],
-   "ref": "Peking Opera is known as the \"national essence\" of China and has a history of more than 200 years. It combines singing, speaking, acting and acrobatics, and its gorgeous costumes and facial makeup are deeply loved by the audience.",
+   "ref": "Peking Opera is known as a national treasure of China and has a history of more than 200 years. It combines singing, recitation, acting and martial arts, and its gorgeous costumes and facial makeup are deeply loved by the audience.",
    "points": [
     "be known as 后接称号，be known for 后接原因，注意区分",
-    "singing, speaking... 动名词并列作 combines 的宾语",
+    "singing, recitation, acting and martial arts 为四个并列名词性成分，作 combines 的宾语。",
     "are deeply loved by 被动语态，by 引出动作发出者"
    ]
   },
@@ -20954,7 +20954,7 @@
      "en": "millions of"
     }
    ],
-   "ref": "The Great Wall was first built more than 2,000 years ago and is one of the greatest buildings in the world. Winding through mountains and ridges, it attracts millions of visitors from home and abroad every year.",
+   "ref": "The Great Wall was first built more than 2,000 years ago and is one of the greatest structures in the world. Winding through mountains and ridges, it attracts millions of visitors from home and abroad every year.",
    "points": [
     "was first built 一般过去时的被动语态，ago 常与过去时连用",
     "Winding through... 现在分词短语作状语，表主动和伴随",
@@ -21026,7 +21026,7 @@
    ],
    "ref": "Giant pandas are the national treasure of China and mainly live in mountainous areas in Sichuan and Shaanxi. They feed mainly on bamboo and spend more than ten hours a day eating.",
    "points": [
-    "feed on 表'以……为食'，主动形式表被动意义",
+    "feed on 表示「以……为食」，在这里使用主动语态，主语是大熊猫，食物由 on 引出。",
     "spend + 时间 + (in) doing 是固定句型，eating 用动名词",
     "more than ten hours a day 中 a day 表'每天'，用不定冠词"
    ]
@@ -21336,14 +21336,14 @@
     },
     {
      "zh": "锻炼身体",
-     "en": "build up one's body"
+     "en": "get exercise / improve physical fitness"
     }
    ],
-   "ref": "Square dancing is very popular among middle-aged and elderly women in China and has become a unique scene in cities. Participants dance to the music, which not only builds up their bodies but also helps them make friends.",
+   "ref": "Square dancing is very popular among middle-aged and elderly women in China and has become a unique scene in cities. By dancing to music, participants get exercise and make new friends.",
    "points": [
-    "among 用于三者以上群体之中",
-    "dance to the music 中 to 表'伴随、按照'，是固定搭配",
-    "which 引导非限制性定语从句，指代前面整个句子"
+    "among 可表示在一个群体或多个事物之间，并非只能用于三个以上的事物；此处表示在中国的中老年妇女之中。",
+    "dance to music 表示「伴着音乐起舞」；by dancing 表示实现结果的方式。",
+    "get exercise 与 make new friends 是并列谓语，共用主语 participants。"
    ]
   },
   {
@@ -21378,7 +21378,7 @@
    "points": [
     "In recent years 与现在完成时连用，has become",
     "be crowded with 表'挤满'，用被动形式表达状态",
-    "and 后省略了 has become，与 an important way 并列时需补出逻辑"
+    "has become 后并列形容词短语 increasingly popular 和名词短语 an important way...，描述旅游的日益流行和功能。"
    ]
   },
   {
@@ -21514,10 +21514,10 @@
      "en": "agricultural production"
     }
    ],
-   "ref": "The 24 solar terms are a time system created by ancient Chinese people according to the movement of the sun, which is used to guide agricultural production. They still influence Chinese people's daily life and eating habits today.",
+   "ref": "The 24 solar terms are a time system created by ancient Chinese people based on the apparent movement of the sun and used to guide agricultural production. They still influence Chinese people's daily life and eating habits today.",
    "points": [
-    "according to 表'根据'，后接名词短语",
-    "which is used to 非限制性定语从句修饰 time system",
+    "based on 意为「以……为依据」。",
+    "created by、based on 和 used to guide 为后置的过去分词结构，修饰体系，避免把指导农业误解为太阳运动本身的用途。",
     "created by 过去分词作定语；第二句主语 They 指代 solar terms，谓语用复数"
    ]
   },
@@ -21551,7 +21551,7 @@
    ],
    "ref": "Kite flying is a traditional folk activity in China, and Weifang in Shandong Province is known as the \"capital of kites\". As soon as spring arrives, people go to the suburbs and fly various kites into the blue sky.",
    "points": [
-    "As soon as 引导时间状语从句，从句用一般现在时表将来（主将从现）",
+    "As soon as 引导时间状语从句。此处主从句均用一般现在时，描述每年春季的惯常活动。",
     "be known as 后接称号",
     "fly... into the blue sky 中 into 表方向"
    ]
@@ -21658,12 +21658,12 @@
      "en": "emergency rescue services"
     }
    ],
-   "ref": "China has entered an aging society, where the proportion of the elderly population keeps rising and the demographic structure is undergoing a profound transition. To meet this challenge, communities across the country are accelerating the construction of old-age care service centers to provide the elderly with day care, emergency rescue services and so on.",
+   "ref": "China has become an aging society, in which the proportion of the elderly population keeps rising and the demographic structure is undergoing a profound transition. To meet this challenge, communities across the country are accelerating the construction of old-age care service centers to provide the elderly with day care, emergency rescue services and so on.",
    "points": [
-    "where 引导定语从句修饰 society，表抽象空间",
+    "in which 引导非限制性定语从句，修饰 society。",
     "keep rising 用现在分词表持续进行的动作",
     "To meet this challenge 不定式作目的状语置于句首，后置需加逗号",
-    "provide sb. with sth. 双宾语结构，注意介词 with"
+    "provide sb. with sth. 为固定介词搭配；也可说 provide sth. for sb.。"
    ]
   },
   {
@@ -22109,7 +22109,7 @@
    "level": "CET-6",
    "topic": "制造业",
    "title": "Manufacturing Upgrading",
-   "source": "在当前复杂的全球经济格局下，保持制造业的合理比重对保障国家经济安全至关重要。中国正加速推进传统产业的数智化转型，生产制造流程加速蜕变为'无人工厂'和'智能车间'。",
+   "source": "在当前复杂的全球经济格局下，保持制造业的合理比重对保障国家经济安全至关重要。中国正加速推进传统产业的数智化转型，传统生产制造流程正加速转型，更多工厂和车间实现智能化、自动化。",
    "hints": [
     {
      "zh": "全球经济格局",
@@ -22128,20 +22128,20 @@
      "en": "digital and intelligent transformation"
     },
     {
-     "zh": "蜕变",
-     "en": "evolve into"
+     "zh": "转型",
+     "en": "transform / transformation"
     },
     {
-     "zh": "无人工厂",
-     "en": "unmanned factory"
+     "zh": "智能化、自动化系统",
+     "en": "intelligent and automated systems"
     }
    ],
-   "ref": "Amid the current complex global economic landscape, maintaining a reasonable share of manufacturing is crucial to safeguarding national economic security. China is accelerating the digital and intelligent transformation of traditional industries, and production and manufacturing processes are rapidly evolving into \"unmanned factories\" and \"smart workshops\".",
+   "ref": "Amid the current complex global economic landscape, maintaining a reasonable share of manufacturing is crucial to safeguarding national economic security. China is accelerating the digital and intelligent transformation of traditional industries, and traditional manufacturing processes are being transformed, and more factories and workshops are adopting intelligent and automated systems.",
    "points": [
     "Amid 介词表'在……之中'，比 In 更正式",
     "maintaining... 动名词短语作主语，谓语用单数 is",
     "be crucial to 中 to 是介词，后接动名词 safeguarding",
-    "evolve into 表'演变成'，用现在进行时 are evolving 表趋势"
+    "are being transformed 为现在进行时的被动语态；are adopting 描述工厂和车间主动采用新系统。"
    ]
   },
   {
@@ -22149,7 +22149,7 @@
    "level": "CET-6",
    "topic": "文化遗产",
    "title": "The Mogao Caves",
-   "source": "敦煌莫高窟以精美的壁画和塑像闻名于世，见证了古代丝绸之路上东西方文明的交流互鉴。数字化技术的应用让这一千年瑰宝得以永久保存，并向全球观众敞开大门。",
+   "source": "敦煌莫高窟以精美的壁画和塑像闻名于世，见证了古代丝绸之路上东西方文明的交流互鉴。数字化技术有助于长期保存这一千年瑰宝的记录，并让全球观众了解它。",
    "hints": [
     {
      "zh": "莫高窟",
@@ -22176,11 +22176,11 @@
      "en": "treasure"
     }
    ],
-   "ref": "The Mogao Caves in Dunhuang are world-famous for their exquisite murals and statues, witnessing the exchange and mutual learning between Eastern and Western civilizations along the ancient Silk Road. The application of digital technology enables this thousand-year-old treasure to be preserved permanently and opened to audiences around the world.",
+   "ref": "The Mogao Caves in Dunhuang are world-famous for their exquisite murals and statues, witnessing the exchange and mutual learning between Eastern and Western civilizations along the ancient Silk Road. Digital technology helps preserve records of this thousand-year-old treasure over the long term and makes it accessible to audiences worldwide.",
    "points": [
     "be famous for 表'因……而闻名'",
     "witnessing 现在分词作伴随状语，石窟作为无灵主语'见证'历史",
-    "enable sth. to be done 使役结构中用不定式的被动式",
+    "help do sth. 意为「帮助做某事」；make sth. accessible to sb. 意为「使某人能够接触某物」。数字化保存的是记录，并不意味着实物永久保存。",
     "thousand-year-old 复合形容词，名词用单数并加连字符"
    ]
   },
@@ -22261,7 +22261,7 @@
     "emphasizing... 现在分词作伴随状语",
     "as well as 连接并列成分，相当于 and，但更正式",
     "have gained recognition from 现在完成时表已产生的影响",
-    "such as 举例时前不加逗号，列举内容紧跟其后"
+    "such as 后直接列举例子；是否在 such as 前使用逗号取决于该举例成分是限制性还是补充性。"
    ]
   },
   {
@@ -22416,11 +22416,11 @@
      "en": "open up a new path"
     }
    ],
-   "ref": "Livestreaming e-commerce has enabled agricultural products from remote areas to reach beyond the mountains and go straight to the tables of consumers nationwide. Mobile phones have become \"new farming tools\" and livestreaming a \"new farming job\", as the digital economy is opening up a new path for rural revitalization.",
+   "ref": "Livestreaming e-commerce has enabled agricultural products from remote areas to reach beyond the mountains and go straight to the tables of consumers nationwide. Mobile phones have become \"new farming tools\" and livestreaming has become a \"new farming job\", as the digital economy is opening up a new path for rural revitalization.",
    "points": [
     "enable sb./sth. to do 使役结构",
     "nationwide 作后置定语修饰 consumers，比 all over the country 更简洁",
-    "livestreaming a 'new farming job' 省略了 have become，避免重复",
+    "Mobile phones have become... 与 livestreaming has become... 是两个并列分句，主语单复数不同，因此分别使用 have 和 has。",
     "as 引导原因状语从句，置于句末不加逗号也可，此处加逗号更清晰"
    ]
   },
@@ -22616,11 +22616,11 @@
      "en": "foreign lands"
     }
    ],
-   "ref": "The Maritime Silk Road, which originated in the Qin and Han dynasties and flourished in the Tang and Song dynasties, was a maritime passage for trade and cultural exchanges between ancient China and foreign countries. Porcelain, silk and tea crossed the oceans along this route, which also brought back goods and civilizations from foreign lands.",
+   "ref": "The Maritime Silk Road, which originated in the Qin and Han dynasties and flourished in the Tang and Song dynasties, was a maritime passage for trade and cultural exchanges between ancient China and foreign countries. Porcelain, silk and tea crossed the oceans along this route, while ships returning to China brought goods and cultural influences from foreign lands.",
    "points": [
     "which originated... and flourished... 非限制性定语从句作插入成分，主句谓语 was 在其后",
     "for trade and cultural exchanges 介词短语表用途",
-    "along this route 作方式状语；which also brought back 定语从句修饰 route",
+    "along this route 表示沿途路径；while 连接两个对比的分句，returning to China 修饰 ships。",
     "bring back 表'带回'，可分动词短语"
    ]
   },
@@ -22656,11 +22656,11 @@
      "en": "reflect"
     }
    ],
-   "ref": "With the rise of the \"Guochao\" trend, traditional Chinese elements are cleverly integrated with modern designs, which are greatly favored by young consumers. From the Hanfu craze to cultural and creative products, the popularity of Guochao reflects the growing cultural confidence of the younger generation.",
+   "ref": "With the rise of the \"Guochao\" trend, the fusion of traditional Chinese elements and modern design has become popular among young consumers. From the Hanfu craze to cultural and creative products, the popularity of Guochao reflects the growing cultural confidence of the younger generation.",
    "points": [
     "With the rise of... 名词短语作状语",
-    "are integrated with 被动语态，integrate A with B 表'把 A 与 B 结合'",
-    "which 引导非限制性定语从句，指代前面整个主句内容",
+    "the fusion of A and B 表示「A 与 B 的融合」，中心名词 fusion 为单数，因此使用 has become。",
+    "become popular among 表示「在……之中受到欢迎」。",
     "From... to... 表范围；the growing cultural confidence 现在分词作定语"
    ]
   },
@@ -22788,7 +22788,7 @@
    "level": "CET-6",
    "topic": "古代科技",
    "title": "The Four Great Inventions",
-   "source": "造纸术、印刷术、火药和指南针被称为中国古代四大发明，深刻影响了世界文明的进程。它们经阿拉伯人传入欧洲后，为文艺复兴和地理大发现创造了重要条件。",
+   "source": "造纸术、印刷术、火药和指南针被称为中国古代四大发明，深刻影响了世界文明的进程。这些技术经过不同途径传向世界，对欧洲的技术变革和地理大发现产生了深远影响。",
    "hints": [
     {
      "zh": "四大发明",
@@ -22815,12 +22815,12 @@
      "en": "the course of world civilization"
     }
    ],
-   "ref": "Papermaking, printing, gunpowder and the compass are known as the Four Great Inventions of ancient China, which profoundly influenced the course of world civilization. After being introduced to Europe by the Arabs, they created important conditions for the Renaissance and the Age of Discovery.",
+   "ref": "Papermaking, printing, gunpowder and the compass are known as the Four Great Inventions of ancient China, which profoundly influenced the course of world civilization. Spreading around the world through different routes, these technologies profoundly influenced technological change in Europe and the Age of Discovery.",
    "points": [
     "are known as 后接称号；which 非限制性定语从句指代四大发明",
-    "After being introduced... 介词后接动名词的被动式 being done，作时间状语",
-    "create conditions for 表'为……创造条件'，介词 for 固定搭配",
-    "专有名词 the Renaissance 和 the Age of Discovery 前需加定冠词"
+    "Spreading... 现在分词短语作状语，描述技术经多种途径传播。",
+    "influence sth. 表示「影响某事」，是及物动词，直接接宾语。",
+    "专有名词 the Age of Discovery 前通常使用定冠词 the。四项发明传播的历史路径各不相同，不宜一概归为同一种渠道。"
    ]
   },
   {
@@ -22926,7 +22926,7 @@
      "en": "at close range"
     }
    ],
-   "ref": "The ancient city wall has a history of more than six hundred years and is one of the oldest buildings in the city. In recent years, the local government has repaired part of the wall and opened up a walking path, allowing visitors to see it at close range.",
+   "ref": "The ancient city wall has a history of more than six hundred years and is one of the oldest structures in the city. In recent years, the local government has repaired part of the wall and opened up a walking path, allowing visitors to see it at close range.",
    "points": [
     "has a history of 固定表达",
     "one of the + 最高级 + 复数名词",
@@ -23006,10 +23006,10 @@
      "en": "rather than"
     }
    ],
-   "ref": "The best way to develop a reading habit is to begin from an early age. Even twenty minutes of reading a day will bring noticeable changes after a few years. What matters is choosing books you are truly interested in rather than books that only appear on a reading list.",
+   "ref": "The best way to develop a reading habit is to begin from an early age. Even twenty minutes of reading a day will bring noticeable changes after a few years. What matters is choosing books you are truly interested in rather than choosing books merely because they appear on a reading list.",
    "points": [
     "The best way... is to do 不定式作表语",
-    "Even + 名词短语 作状语",
+    "Even 在这里修饰主语 twenty minutes of reading a day，强调「即使每日阅读二十分钟」。",
     "What matters is... 主语从句",
     "rather than 连接并列成分"
    ]
@@ -23067,11 +23067,11 @@
     },
     {
      "zh": "劳动人民",
-     "en": "working people"
+     "en": "farmers / working people"
     },
     {
      "zh": "总结",
-     "en": "summarize"
+     "en": "develop / compile"
     },
     {
      "zh": "指导",
@@ -23086,12 +23086,12 @@
      "en": "phenology"
     }
    ],
-   "ref": "The 24 Solar Terms are a system of knowledge about time summarized by ancient Chinese working people to guide agricultural production. They divide a year into twenty-four periods, reflecting changes in seasons, climate and phenology, and are still used among ordinary people today.",
+   "ref": "The 24 Solar Terms are a system of timekeeping developed by ancient Chinese farmers to guide agricultural production. They divide a year into twenty-four periods, reflecting changes in seasons, climate and phenology, and are still used among ordinary people today.",
    "points": [
-    "summarized by... 过去分词作后置定语",
+    "developed by... 为过去分词短语作后置定语，表示这一时间体系由人们总结发展而来。",
     "to guide 不定式表目的",
     "reflecting... 现在分词作伴随状语",
-    "still used 被动语态，与前句共用 are"
+    "第二句的 divide 与 are still used 为共享主语 They 的并列谓语，后者是被动语态。"
    ]
   },
   {
@@ -23139,7 +23139,7 @@
    "level": "CET-6",
    "topic": "公共精神",
    "title": "公共精神",
-   "source": "一个城市的文明程度，不仅体现在建筑与道路上，也体现在人们如何看待陌生人。排队、让座、遵守交通规则，这些细小的行为共同构成了公共生活的基础。",
+   "source": "一个城市的文明程度，不仅体现在建筑与道路上，也体现在人们如何对待陌生人。排队、让座、遵守交通规则，这些细小的行为共同构成了公共生活的基础。",
    "hints": [
     {
      "zh": "文明程度",
@@ -23219,7 +23219,7 @@
    "level": "CET-4",
    "topic": "饮食文化",
    "title": "饺子",
-   "source": "饺子是中国北方常见的传统食品，通常在节日时全家一起包。饺子的形状像元宝，因此被认为象征财富。包饺子需要几个人合作，这个过程本身就是一种家庭活动。",
+   "source": "饺子是中国北方常见的传统食品，通常在节日时全家一起包。饺子的形状像元宝，因此被认为象征财富。全家可以分工合作包饺子，这个过程本身就是一种家庭活动。",
    "hints": [
     {
      "zh": "饺子",
@@ -23246,12 +23246,12 @@
      "en": "family activity"
     }
    ],
-   "ref": "Dumplings are a common traditional food in northern China, and families often make them together during festivals. Their shape resembles ancient gold ingots, so they are believed to symbolise wealth. Making dumplings requires several people to cooperate, and the process itself is a family activity.",
+   "ref": "Dumplings are a common traditional food in northern China, and families often make them together during festivals. Their shape resembles ancient gold ingots, so they are believed to symbolise wealth. Family members can work together to make dumplings, and the process itself is a family activity.",
    "points": [
     "often make them together 表示习惯性动作",
     "Their shape resembles... 意为「形状类似」",
     "are believed to 被动语态",
-    "requires several people to cooperate 中不定式作宾补"
+    "work together to do sth. 意为「一起合作做某事」，不意味着包饺子必须由多人完成。"
    ]
   },
   {
@@ -23259,15 +23259,15 @@
    "level": "CET-4",
    "topic": "传统艺术",
    "title": "书法",
-   "source": "书法是中国特有的艺术形式，用毛笔书写汉字。学习书法需要长期练习，因为每一笔都有不同的力度和节奏。许多人认为，练字也是培养耐心的方式。",
+   "source": "中国书法是一种独具特色的艺术形式，传统上用毛笔书写汉字。学习书法需要长期练习，因为每一笔都有不同的力度和节奏。许多人认为，练字也是培养耐心的方式。",
    "hints": [
     {
      "zh": "书法",
      "en": "calligraphy"
     },
     {
-     "zh": "特有的",
-     "en": "unique to"
+     "zh": "独具特色的",
+     "en": "distinctive"
     },
     {
      "zh": "毛笔",
@@ -23286,10 +23286,10 @@
      "en": "patience"
     }
    ],
-   "ref": "Calligraphy is an art form unique to China, written with a writing brush. Learning calligraphy requires long-term practice, because every stroke differs in strength and rhythm. Many people believe that practising writing also helps develop patience.",
+   "ref": "Chinese calligraphy is a distinctive art form that traditionally involves writing Chinese characters with a brush. Learning calligraphy requires long-term practice, because every stroke differs in strength and rhythm. Many people believe that practising writing also helps develop patience.",
    "points": [
-    "unique to China 后置定语",
-    "written with... 过去分词短语作状语",
+    "distinctive 指具有鲜明特色；中国书法不是世界上唯一的书法艺术。",
+    "that 引导定语从句修饰 art form；involve doing sth. 表示「涉及做某事」。",
     "differs in 意为「在……方面不同」",
     "helps develop 后接动词原形"
    ]
@@ -23486,7 +23486,7 @@
      "en": "good fortune"
     }
    ],
-   "ref": "The dragon dance is a common folk performance during festivals. A long dragon is moved by several people together, and the movements require both strength and coordination. The audience usually claps to the drumbeats, creating a lively atmosphere. The activity not only displays skill but also expresses peoples hope for good fortune.",
+   "ref": "The dragon dance is a common folk performance during festivals. A long dragon is moved by several people together, and the movements require both strength and coordination. The audience usually claps to the drumbeats, creating a lively atmosphere. The activity not only displays skill but also expresses people's hopes for good fortune.",
    "points": [
     "is moved by 被动语态",
     "require both...and... 连接并列名词",
@@ -23606,7 +23606,7 @@
      "en": "limitations"
     }
    ],
-   "ref": "The value of cultural exchange lies not in proving that one culture is superior but in helping people understand the reasons behind differences. When a film or a book crosses borders, readers see not only a story but also another way of life. Genuine exchange requires listening patiently and recognising the limitations of ones own perspective.",
+   "ref": "The value of cultural exchange lies not in proving that one culture is superior but in helping people understand the reasons behind differences. When a film or a book crosses borders, audiences and readers encounter not only a story but also another way of life. Genuine exchange requires listening patiently and recognising the limitations of one's own perspective.",
    "points": [
     "lie not in...but in... 意为「不在于……而在于」",
     "When 引导时间状语从句",
@@ -23710,7 +23710,7 @@
    ],
    "ref": "Learning is a lifelong task. Even after graduating from university, we should keep reading and constantly update our knowledge so that we can keep up with the times.",
    "points": [
-    "Even after graduating 省略了主语 we are，避免重复",
+    "Even after graduating from university 是时间状语，graduate 的逻辑主语与主句 we 一致。",
     "keep doing 表示「持续做某事」",
     "so that 引导目的状语从句"
    ]
@@ -23844,7 +23844,7 @@
    "points": [
     "a large collection of 表示「大量的收藏」",
     "have 的主语是 library，用第三人称单数 has",
-    "like to do 表示具体某次偏好，like doing 表习惯，两者皆可"
+    "like to do 和 like doing 均可表达喜欢做某事；两者在部分语境中有侧重点差异，但都能用来描述习惯。"
    ]
   },
   {
@@ -23933,11 +23933,11 @@
      "en": "what has happened recently"
     }
    ],
-   "ref": "In China, it is important for the whole family to have dinner together. It is not just a meal but also a chance to share feelings and learn about what has happened recently.",
+   "ref": "In China, it is important for the whole family to have dinner together. It is not just a meal but also a chance to share feelings and catch up on one another’s lives.",
    "points": [
     "it is important for sb to do 是常用句型",
     "not just ... but also 连接并列表语",
-    "learn about 后接宾语从句 what has happened"
+    "catch up on one another’s lives 表示「了解彼此的近况」。"
    ]
   },
   {
@@ -24022,7 +24022,7 @@
      "en": "reuse"
     }
    ],
-   "ref": "Water is the source of life. We should save water in daily life, for example, by turning off the tap when not in use and reusing water for washing vegetables.",
+   "ref": "Water is the source of life. We should save water in daily life, for example, by turning off the tap when not in use and reusing water left over from washing vegetables.",
    "points": [
     "the source of life 为固定表达",
     "by doing 表示方式，后接两个并列动名词",
@@ -24343,7 +24343,7 @@
    "ref": "The building of ecological civilisation is vital to a country's long-term development. In recent years, the government has vigorously promoted afforestation and water resource protection while encouraging public participation in environmental action. Only through the joint efforts of the whole society can harmonious coexistence between humanity and nature be achieved.",
    "points": [
     "be vital to 表示「对……至关重要」",
-    "while encouraging 是 while it is encouraging 的省略",
+    "while encouraging 的逻辑主语与主句一致，均为 the government；此处表示两项行动同时推进。",
     "Only through ... can ... 是部分倒装结构，考查重点"
    ]
   },
@@ -24374,7 +24374,7 @@
    "ref": "Quality-oriented education aims to cultivate students' comprehensive abilities rather than focusing merely on examination results. It encourages independent thinking and the courage to explore, and fosters creativity through practice. Educators should recognise that every child possesses unique potential.",
    "points": [
     "aim to do / aim at doing 均可，此处用 aim to cultivate",
-    "rather than 后接动名词 focusing，与前面 to cultivate 并列",
+    "rather than focusing 说明所否定的方式，与前面的培养综合能力形成对比。也可使用 aim to cultivate... rather than focus... 保持结构平行。",
     "possess 比 have 更书面，符合六级语体"
    ]
   },
@@ -24507,9 +24507,9 @@
      "en": "essential skill"
     }
    ],
-   "ref": "We live in an age of information explosion. Vast amounts of information can be overwhelming, but knowledge of real value usually requires careful selection and accumulation. The ability to discern the reliability of information has become an essential skill for modern people.",
+   "ref": "We live in an age of information overload. Vast amounts of information can be overwhelming, but knowledge of real value usually requires careful selection and accumulation. The ability to discern the reliability of information has become an essential skill for modern people.",
    "points": [
-    "Vast amounts of information 作主语视为复数概念，但强调整体时用单数 can",
+    "Vast amounts of information 的中心词 amounts 为复数；情态动词 can 不因主语单复数而变化。",
     "of real value 相当于 valuable，作后置定语",
     "discern 比 distinguish 更强调「辨别真伪」"
    ]
@@ -24608,10 +24608,10 @@
      "en": "innovative performance formats"
     }
    ],
-   "ref": "Peking Opera, honoured as a national treasure of China, integrates four artistic means: singing, recitation, acting and martial arts. The different colours of facial makeup symbolise different personalities of the characters. In recent years, Peking Opera has attracted more young audiences through innovative performance formats.",
+   "ref": "Peking Opera, honoured as a national treasure of China, combines four forms of performance: singing, recitation, acting and martial arts. The different colours of facial makeup symbolise different personalities of the characters. In recent years, Peking Opera has attracted more young audiences through innovative performance formats.",
    "points": [
     "honoured as 过去分词短语作插入语",
-    "integrates 后冒号列举四种手段",
+    "combines four forms of performance 后用冒号列出四种表演手段。",
     "symbolise 与主语 colours 复数一致"
    ]
   },
@@ -24811,10 +24811,10 @@
     },
     {
      "zh": "不可逾越的底线",
-     "en": "an uncrossable bottom line"
+     "en": "a non-negotiable ethical obligation"
     }
    ],
-   "ref": "Integrity is the cornerstone of society. Once trust is lost, cooperation between people becomes hard to sustain. Therefore, both individuals and institutions should regard keeping promises as an uncrossable bottom line.",
+   "ref": "Integrity is the cornerstone of society. Once trust is lost, cooperation between people becomes hard to sustain. Therefore, both individuals and institutions should regard keeping promises as a non-negotiable ethical obligation.",
    "points": [
     "Once trust is lost 是 once 引导的条件从句的被动形式",
     "becomes hard to sustain 中 hard 后接不定式",
@@ -24900,7 +24900,7 @@
    "hints": [
     {
      "zh": "自我价值",
-     "en": "self-worth / one's value"
+     "en": "self-worth"
     },
     {
      "zh": "全身心投入",
@@ -24919,7 +24919,7 @@
      "en": "lose its colour"
     }
    ],
-   "ref": "The meaning of work lies not merely in earning a living but in realising one's value. When a person devotes himself wholeheartedly to a cause he loves, even drudgery can turn into enjoyment. Conversely, if one works only to survive, life easily loses its colour.",
+   "ref": "The meaning of work lies not merely in earning a wage but in finding a sense of self-worth. When a person devotes himself wholeheartedly to a cause he loves, even drudgery can turn into enjoyment. Conversely, if one works only to survive, life easily loses its colour.",
    "points": [
     "lie not merely in ... but in ... 表示「不仅在于……更在于」",
     "devote oneself to 中 to 是介词，后接名词或动名词",
@@ -24973,7 +24973,7 @@
     {
      "en": "sign up for",
      "zh": "报名参加",
-     "eg": "I signed up for an English speaking course.",
+     "eg": "I signed up for a spoken English course.",
      "egz": "我报名参加了一个英语口语课程。"
     },
     {
@@ -25312,7 +25312,7 @@
     },
     {
      "en": "come across",
-     "zh": "偶遇；给人……印象",
+     "zh": "偶遇；come across as… 给人……印象",
      "eg": "I came across an old friend in town.",
      "egz": "我在城里偶遇了一位老朋友。"
     },
@@ -25769,8 +25769,8 @@
      "egz": "答案在于更好的规划。"
     },
     {
-     "en": "owe to",
-     "zh": "归功于，因为",
+     "en": "owe A to B",
+     "zh": "把 A 归因于 B；欠 B（钱或人情）",
      "eg": "He owes his success to hard work.",
      "egz": "他把成功归功于努力。"
     },
@@ -25788,7 +25788,7 @@
     },
     {
      "en": "in an effort to",
-     "zh": "为努力",
+     "zh": "为了……；为努力实现……",
      "eg": "In an effort to save money, they moved.",
      "egz": "为了省钱，他们搬了家。"
     },
@@ -25861,7 +25861,7 @@
      "egz": "我代表我的团队领奖。"
     },
     {
-     "en": "as far as ... concerned",
+     "en": "as far as ... be concerned",
      "zh": "就……而言",
      "eg": "As far as I'm concerned, the plan works.",
      "egz": "就我而言，这个计划行得通。"
@@ -25981,8 +25981,8 @@
     {
      "en": "take medicine",
      "zh": "服药",
-     "eg": "Take the medicine after meals, twice a day.",
-     "egz": "饭后服药，一天两次。"
+     "eg": "Please take the medicine as instructed.",
+     "egz": "请按说明或医嘱服药。"
     },
     {
      "en": "recover from",
@@ -26013,7 +26013,7 @@
     {
      "en": "dress up",
      "zh": "打扮，盛装",
-     "eg": "Kids dress up in new clothes on New Year Day.",
+     "eg": "Kids dress up in new clothes on New Year's Day.",
      "egz": "孩子们新年穿上新衣。"
     },
     {
@@ -26032,7 +26032,7 @@
      "en": "turn up",
      "zh": "出现，到场",
      "eg": "He turned up late for the family dinner.",
-     "egz": "他家庭聚餐迟到了。"
+     "egz": "他参加家庭聚餐时迟到了。"
     },
     {
      "en": "take part in",
@@ -26282,7 +26282,7 @@
      "en": "give access to",
      "zh": "使能够使用",
      "eg": "The app gives access to free courses.",
-     "egz": "该应用提供免费课程的使用权。"
+     "egz": "该应用让用户能够免费学习课程。"
     },
     {
      "en": "raise concerns about",
@@ -26293,7 +26293,7 @@
     {
      "en": "be capable of",
      "zh": "能够",
-     "eg": "The system is capable of handling large data.",
+     "eg": "The system is capable of handling large amounts of data.",
      "egz": "该系统能处理大量数据。"
     },
     {
@@ -26571,8 +26571,8 @@
      "egz": "这个错误源于误会。"
     },
     {
-     "en": "attribute to",
-     "zh": "归因于",
+     "en": "attribute A to B",
+     "zh": "把 A 归因于 B",
      "eg": "She attributes her success to hard work.",
      "egz": "她把成功归因于努力。"
     },
@@ -26754,7 +26754,7 @@
      "en": "address an issue",
      "zh": "处理问题",
      "eg": "The report addresses the issue of waste.",
-     "egz": "报告处理了浪费问题。"
+     "egz": "这份报告论述了浪费问题。"
     },
     {
      "en": "in the long run",
@@ -27218,7 +27218,7 @@
     },
     {
      "en": "end up",
-     "zh": "最终成为",
+     "zh": "最终处于某种状态；最终做某事",
      "eg": "The discussion ended up in disagreement.",
      "egz": "讨论最终以分歧告终。"
     }
@@ -27765,8 +27765,8 @@
     {
      "en": "meet a deadline",
      "zh": "赶上截止日期",
-     "eg": "We met the deadline on time.",
-     "egz": "我们按时赶上了截止日期。"
+     "eg": "We met the deadline.",
+     "egz": "我们在截止日期前完成了任务。"
     },
     {
      "en": "look for a job",
@@ -27803,8 +27803,8 @@
     {
      "en": "catch a cold",
      "zh": "感冒",
-     "eg": "I caught a cold in the rain.",
-     "egz": "我在雨中淋感冒了。"
+     "eg": "I caught a cold last week.",
+     "egz": "我上周感冒了。"
     },
     {
      "en": "recover from",
@@ -27815,8 +27815,8 @@
     {
      "en": "take medicine",
      "zh": "吃药",
-     "eg": "Remember to take medicine after meals.",
-     "egz": "记得饭后吃药。"
+     "eg": "Remember to take your medicine as prescribed.",
+     "egz": "记得遵照医嘱用药。"
     },
     {
      "en": "stay up late",
@@ -28030,7 +28030,7 @@
     },
     {
      "en": "remind sb of",
-     "zh": "提醒某人某事",
+     "zh": "使某人想起……；提醒某人注意……",
      "eg": "This photo reminds me of my childhood.",
      "egz": "这张照片让我想起童年。"
     },
@@ -28309,7 +28309,7 @@
     {
      "en": "change trains",
      "zh": "换乘",
-     "eg": "You need to change trains at Beijing.",
+     "eg": "You need to change trains in Beijing.",
      "egz": "你需要在北京换乘。"
     },
     {
@@ -28631,8 +28631,8 @@
     {
      "en": "compare A with B",
      "zh": "把A与B比较",
-     "eg": "Compare the two plans carefully.",
-     "egz": "仔细比较这两个计划。"
+     "eg": "Compare this plan with the earlier one.",
+     "egz": "把这个方案与之前的方案作比较。"
     },
     {
      "en": "in contrast",
@@ -28960,7 +28960,7 @@
      "en": "address an issue",
      "zh": "处理问题",
      "eg": "The report addresses the issue of inequality.",
-     "egz": "报告处理了不平等问题。"
+     "egz": "这份报告讨论了不平等问题。"
     },
     {
      "en": "alleviate",
@@ -28971,8 +28971,8 @@
     {
      "en": "exacerbate",
      "zh": "加剧",
-     "eg": "The policy may exacerbate the gap.",
-     "egz": "该政策可能加剧差距。"
+     "eg": "The policy may exacerbate inequality.",
+     "egz": "该政策可能加剧不平等。"
     },
     {
      "en": "underscore",
@@ -29027,7 +29027,7 @@
     {
      "en": "curb inflation",
      "zh": "抑制通胀",
-     "eg": "The bank raised rates to curb inflation.",
+     "eg": "The central bank raised interest rates to curb inflation.",
      "egz": "央行加息以抑制通胀。"
     },
     {
@@ -29062,9 +29062,9 @@
     },
     {
      "en": "the bottom line",
-     "zh": "底线；最终利润",
-     "eg": "Profit is the bottom line for any business.",
-     "egz": "利润是任何企业的底线。"
+     "zh": "底线；净利润（财务意义）",
+     "eg": "Lower operating costs improved the company's bottom line.",
+     "egz": "运营成本的下降提高了公司的净利润。"
     },
     {
      "en": "undercut",
@@ -29176,7 +29176,7 @@
      "en": "vent one's frustration",
      "zh": "发泄沮丧",
      "eg": "He vented his frustration on his friends.",
-     "egz": "他向朋友发泄沮丧。"
+     "egz": "他把挫败感发泄在朋友身上。"
     },
     {
      "en": "be indifferent to",
@@ -29253,10 +29253,10 @@
      "egz": "分析控制了年龄变量。"
     },
     {
-     "en": "replicate a study",
-     "zh": "重复研究",
-     "eg": "Other teams failed to replicate the study.",
-     "egz": "其他团队未能重复该研究。"
+     "en": "replicate a finding / study",
+     "zh": "复现研究发现；重复开展研究",
+     "eg": "Other teams failed to replicate the findings.",
+     "egz": "其他团队未能复现这些研究结果。"
     },
     {
      "en": "peer review",
@@ -29298,9 +29298,9 @@
     },
     {
      "en": "beg the question",
-     "zh": "回避问题实质",
-     "eg": "That argument begs the question.",
-     "egz": "那个论证回避了问题实质。"
+     "zh": "（逻辑）循环论证；把待证结论预设为前提",
+     "eg": "To argue that a law is fair because it is just begs the question.",
+     "egz": "以一项法律是公正的为由证明它是公平的，等于预设了待证结论。"
     },
     {
      "en": "a false dilemma",
@@ -29532,7 +29532,7 @@
     },
     {
      "en": "whereas",
-     "zh": "然而，鉴于",
+     "zh": "（表对比）而、然而；（正式公文）鉴于",
      "eg": "Some agree, whereas others object.",
      "egz": "有些人同意，而另一些人反对。"
     },
@@ -29744,7 +29744,7 @@
      "en": "to a lesser extent",
      "zh": "在较小程度上",
      "eg": "This applies to a lesser extent elsewhere.",
-     "egz": "这在其他地方较小程度上也适用。"
+     "egz": "这一点在其他地方也适用，只是程度较低。"
     },
     {
      "en": "nothing short of",
@@ -29849,8 +29849,8 @@
     {
      "en": "credible source",
      "zh": "可靠来源",
-     "eg": "Always check for a credible source.",
-     "egz": "务必核实可靠来源。"
+     "eg": "Always check whether the information comes from a credible source.",
+     "egz": "务必核实信息是否来自可靠来源。"
     },
     {
      "en": "fact-check",
@@ -29860,7 +29860,7 @@
     },
     {
      "en": "echo chamber",
-     "zh": "回音室（信息茧房）",
+     "zh": "回音室效应（观点在同类声音中反复强化）",
      "eg": "Social media can become an echo chamber.",
      "egz": "社交媒体可能成为回音室。"
     },
@@ -29884,15 +29884,15 @@
     },
     {
      "en": "disinformation",
-     "zh": "虚假信息",
-     "eg": "Disinformation spreads faster than facts.",
-     "egz": "虚假信息比事实传播更快。"
+     "zh": "故意散布的虚假或误导性信息",
+     "eg": "The campaign deliberately spread disinformation.",
+     "egz": "该活动故意传播虚假信息。"
     },
     {
      "en": "be well-informed",
      "zh": "消息灵通的",
      "eg": "Read widely to stay well-informed.",
-     "egz": "广泛阅读以消息灵通。"
+     "egz": "广泛阅读，保持对信息的充分了解。"
     }
    ]
   },
@@ -29997,8 +29997,8 @@
     {
      "en": "mindfulness",
      "zh": "正念",
-     "eg": "Mindfulness reduces anxiety.",
-     "egz": "正念减轻焦虑。"
+     "eg": "Mindfulness can help some people manage stress.",
+     "egz": "正念练习能帮助一些人调节压力。"
     },
     {
      "en": "seek professional help",
@@ -30015,8 +30015,8 @@
     {
      "en": "preventive care",
      "zh": "预防性保健",
-     "eg": "Preventive care saves costs.",
-     "egz": "预防性保健节省成本。"
+     "eg": "Preventive care can reduce some healthcare costs.",
+     "egz": "预防性保健可以降低某些医疗成本。"
     },
     {
      "en": "a sedentary lifestyle",
@@ -30332,7 +30332,7 @@
     "地点状语：in the small room next to the library；目的状语：to discuss the books；定语从句：(that) they have read during the week 修饰 books。"
    ],
    "points": [
-    "多个状语按「时间—地点—目的」顺序排列。",
+    "本句实际按「时间—地点—目的」排列多个状语。英语中状语可因语境和强调重点改变位置，并无固定的唯一顺序。",
     "定语从句中关系代词作宾语时可省略。"
    ],
    "translation": "俱乐部成员每周六下午在图书馆旁的小屋里见面，讨论他们这一周读过的书。"
@@ -30388,16 +30388,16 @@
    "id": "ls4-15",
    "level": "CET-4",
    "topic": "倒装句",
-   "sentence": "Never before had the small town seen so many visitors in a single month, and hardly had the shops enough goods to sell.",
+   "sentence": "Never before had the small town seen so many visitors in a single month, and rarely did the shops have enough goods to sell.",
    "structure": [
-    "主干：Never before had the town seen so many visitors; hardly had the shops enough goods.",
-    "倒装：否定副词 Never / Hardly 置于句首，助动词 had 提前构成部分倒装。"
+    "两分句主干：the small town had never before seen so many visitors；the shops rarely had enough goods to sell。",
+    "倒装：Never before 与 Rarely 置于各分句句首，引发部分倒装，分别将助动词 had / did 提前。第二分句实义动词为原形 have。"
    ],
    "points": [
     "否定词置于句首须部分倒装：助动词 + 主语 + 谓语。",
-    "hardly... 此处表示「几乎不」，本身含否定意义。"
+    "rarely 表示「很少」，强调商店的商品很少能满足需求。"
    ],
-   "translation": "这个小镇从未在一个月里接待过这么多游客，商店的商品也几乎不够卖。"
+   "translation": "这个小镇从未在一个月里接待过这么多游客，商店也很少有足够的商品可售。"
   },
   {
    "id": "ls4-16",
@@ -30467,10 +30467,10 @@
    "sentence": "The first half of the lecture was easy to follow, but the second half introduced several new terms and many students began to take notes quickly.",
    "structure": [
     "主干（并列句）：The first half was easy; but the second half introduced... and many students began...",
-    "第二分句中 and 连接两个并列谓语 introduced / began。"
+    "第二、第三分句由 and 连接，introduced 的主语是 the second half，began 的主语是 many students。"
    ],
    "points": [
-    "but 连接两个转折关系的并列分句；and 连接并列谓语。",
+    "but 连接转折关系的并列分句；and 连接第二、第三分句，而不仅仅是连接同一主语的谓语。",
     "分清并列层级是理解长句的关键。"
    ],
    "translation": "讲座的前半部分容易听懂，但后半部分引入了几个新术语，许多学生开始迅速记笔记。"
@@ -30487,7 +30487,7 @@
    ],
    "points": [
     "what 主语从句 + that 表语从句 + which 定语从句三层嵌套。",
-    "not only... but also... 连接并列谓语，注意就近一致。"
+    "not only... but also... 连接同一主语 companies 的两个并列谓语 improve / reduce，均与复数主语一致。"
    ],
    "translation": "报告表明，投资于员工培训的公司不仅提高效率，从长远看还降低招聘新员工的成本。"
   },
@@ -30534,7 +30534,7 @@
     "名词化主语（expansion）使句子更正式，翻译时可转为动词。",
     "the extent to which... 为高频结构，意为「……的程度」。"
    ],
-   "translation": "在线学习的迅速扩张引发了教育者对学生在缺乏定期面授指导时能否保持自律的程度担忧。"
+   "translation": "在线学习的迅速发展引发了教育者的担忧：在缺乏定期面对面指导的情况下，学生究竟能在多大程度上保持自律？"
   },
   {
    "id": "ls6-5",
@@ -30580,7 +30580,7 @@
     "it 作形式主语，whether 从句为真正主语。",
     "given 在此为介词，意为「考虑到」。"
    ],
-   "translation": "考虑到这些问题本身的复杂性，地方政府出台的措施能否达到预期效果并不总是很清楚。"
+   "translation": "考虑到这些措施旨在应对的问题本身十分复杂，地方政府推出的措施能否达到预期效果并不总是明确。"
   },
   {
    "id": "ls6-8",
@@ -30610,7 +30610,7 @@
     "被动语态 were read to 中 to 不可省略（read to sb）。",
     "比较对象 those 指代 children，避免重复。"
    ],
-   "translation": "研究者发现，经常被朗读的儿童不仅词汇量增长更快，而且比父母很少朗读的孩子对书籍表现出更大兴趣。"
+   "translation": "研究者发现，经常有人给他们读书的儿童不仅词汇量增长更快，而且比父母很少给他们读书的儿童对书籍表现出更大的兴趣。"
   },
   {
    "id": "ls6-10",
@@ -30633,11 +30633,11 @@
    "topic": "强调与否定",
    "sentence": "It was not the quantity of information that mattered, but the way in which it was presented that determined whether readers could make sense of it.",
    "structure": [
-    "主干：It was not... but... that determined...",
-    "强调结构强调主语：not the quantity... but the way；定语从句：in which it was presented 修饰 way；宾语从句：whether readers could make sense of it。"
+    "并列强调结构：It was not the quantity of information that mattered, but (it was) the way ... that determined...；第二分句省略重复的 it was。",
+    "第一分句强调 the quantity of information（否定），第二分句强调 the way；in which it was presented 修饰 way；whether readers could make sense of it 作 determined 的宾语。"
    ],
    "points": [
-    "强调句中被强调部分可以是 not...but... 结构。",
+    "两处 that 分别引出强调句框架中的两个分句；对比分别涉及 mattered 与 determined，而不应合并为同一个动词。",
     "the way in which... 中 in which 可换 that 或省略。"
    ],
    "translation": "重要的不是信息的数量，而是信息呈现的方式决定了读者能否理解它。"
@@ -30740,10 +30740,10 @@
    "sentence": "Designed to reduce waste and built entirely from recycled materials, the new packaging has been praised by environmental groups, though its cost remains higher than many companies are willing to accept.",
    "structure": [
     "主干：the new packaging has been praised.",
-    "定语：Designed to reduce waste and built entirely from recycled materials（并列过去分词）；让步状语：though its cost remains higher；比较从句：than many companies are willing to accept。"
+    "状语：Designed to reduce waste and built entirely from recycled materials 为并列过去分词短语，补充说明主语 packaging 的设计目的和材料。"
    ],
    "points": [
-    "多个过去分词作定语，需注意与主语的被动关系。",
+    "句首并列过去分词短语作补充说明（状语），其逻辑主语为 packaging，表示被动关系。",
     "than 引导比较状语从句，从句中 accept 的宾语是 cost。"
    ],
    "translation": "这种新包装旨在减少浪费、完全由回收材料制成，受到环保组织称赞，不过其成本仍高于许多公司愿意接受的水平。"
@@ -30791,7 +30791,7 @@
     "定语从句：which it has itself created 修饰 inequalities；表语 one 后又接 that 引导的定语从句 few economists would be prepared to defend。"
    ],
    "points": [
-    "四层修饰叠加，主干被 lengthened 到句尾，需先锁定 The assumption ... is one。",
+    "多层修饰使主干拉长，先锁定 The assumption ... is one。",
     "one 为替代词，指代 assumption，后接定语从句。",
     "without qualification 意为「无条件地、毫无保留地」，作状语。"
    ],
@@ -30801,15 +30801,15 @@
    "id": "ls6-22",
    "level": "CET-6",
    "topic": "进阶·虚拟与倒装",
-   "sentence": "Were the government to intervene more decisively at the outset, the disparities that have since widened between urban and rural schools might never have reached the point where they now threaten the fairness of the whole system.",
+   "sentence": "Had the government intervened more decisively at the outset, the disparities that have since widened between urban and rural schools might never have reached the point where they now threaten the fairness of the whole system.",
    "structure": [
     "主干：the disparities might never have reached the point.",
-    "虚拟条件：Were the government to intervene...（= If the government were to intervene...，省略 if 的倒装）。",
+    "虚拟条件：Had the government intervened...（= If the government had intervened...，省略 if 后的倒装），表示对过去行为的反事实假设。",
     "定语从句：that have since widened between urban and rural schools 修饰 disparities。",
     "定语从句：where they now threaten the fairness... 修饰 the point。"
    ],
    "points": [
-    "Were + 主语 + to do 是与将来事实相反的虚拟条件倒装。",
+    "Had + 主语 + 过去分词 是对过去情况作反事实假设时的虚拟条件倒装。",
     "might never have reached 为对过去结果的虚拟推测。",
     "the point where... 中 where 引导定语从句，意为「到了……的地步」。"
    ],
@@ -30860,7 +30860,7 @@
     "主干：the evidence suggests that...",
     "让步状语：Although larger classes are often assumed to produce worse outcomes。",
     "独立主格：other things being equal（插入语，意为「在其他条件相同的情况下」）。",
-    "表语从句内部：what matters is less A than B；定语从句：that takes place between teacher and class 修饰 interaction。"
+    "宾语从句内部：what matters is less A than B；其中 what matters 是主语从句；that takes place between teacher and class 修饰 interaction。"
    ],
    "points": [
     "less A than B 是比较结构，意为「与其说 A，不如说 B」。",
@@ -30873,16 +30873,16 @@
    "id": "ls6-26",
    "level": "CET-6",
    "topic": "进阶·定语从句链",
-   "sentence": "The researcher whose findings were cited by the committee, whose report was later questioned by several members, has argued that the data on which the original conclusion was based were too limited to support the generalization that was subsequently drawn from them.",
+   "sentence": "The researcher, whose findings were cited by the committee and whose own report was later questioned by several members, has argued that the data on which the original conclusion was based were too limited to support the generalization that was subsequently drawn from them.",
    "structure": [
     "主干：The researcher has argued that...",
-    "定语从句一：whose findings were cited by the committee 修饰 researcher。",
-    "插入性定语从句：whose report was later questioned by several members 亦修饰 researcher。",
+    "非限制性定语从句一：whose findings were cited by the committee 修饰 researcher。",
+    "非限制性定语从句二：whose own report was later questioned by several members，也修饰 researcher，并通过 and 与前一从句并列。",
     "宾语从句：the data were too limited；定语从句：on which the original conclusion was based 修饰 data。",
     "定语从句：that was subsequently drawn from them 修饰 generalization。"
    ],
    "points": [
-    "两个 whose 定语从句连续修饰同一先行词，需分别识别。",
+    "and 并列两个 whose 引导的非限制性定语从句，whose own report 明确表示研究者自己的报告。",
     "on which 介词来自 be based on。",
     "too... to... 结构表示「太……以至于不能……」。"
    ],
@@ -30968,7 +30968,7 @@
    "sentence": "The extent to which a society can reconcile the demands of economic efficiency with the equally legitimate claims of social justice, without sacrificing either, remains the central question that the debate over the proposed reform has conspicuously failed to address.",
    "structure": [
     "主干：The extent remains the central question.",
-    "主语从句/定语：to which a society can reconcile... 修饰 extent。",
+    "定语从句：to which a society can reconcile... 修饰 extent；整段 The extent ... 为主句主语，并非主语从句。",
     "状语：without sacrificing either。",
     "定语从句：that the debate has failed to address 修饰 question；定语：over the proposed reform 修饰 debate。"
    ],
@@ -30977,7 +30977,7 @@
     "reconcile A with B 意为「调和 A 与 B」。",
     "conspicuously failed 表示「明显未能」，含批评意味。"
    ],
-   "translation": "一个社会能否在兼顾双方的前提下调和效率要求与社会正义的同等正当诉求，这场关于拟议改革的辩论明显未能触及这一核心问题。"
+   "translation": "一个社会能够在不牺牲任何一方的前提下，在多大程度上调和经济效率的要求与社会正义的同等正当诉求，仍是拟议改革的辩论明显未能触及的核心问题。"
   },
   {
    "id": "ls6-32",
@@ -31125,7 +31125,7 @@
     "两个定语从句：that were merely presentational / that altered the incentives；定语从句：which had produced the problem 修饰 incentives。"
    ],
    "points": [
-    "五个从句层层相扣，先抓 The claim rests on an assumption。",
+    "多个同位语从句、宾语从句与定语从句层层嵌套，先抓 The claim rests on an assumption。",
     "distinguish A from B 意为「区分 A 与 B」。",
     "in the first place 意为「最初、根本上」。"
    ],
@@ -31159,7 +31159,7 @@
     "主干：That... seemed almost too good to be true.",
     "主语从句：That the committee should have reached a decision so quickly。",
     "时间状语从句：when every earlier attempt to agree had collapsed。",
-    "定语：after weeks of argument 修饰 collapsed；定语从句：who had followed the process 修饰 observers。",
+    "时间状语：after weeks of argument 修饰 collapsed；定语从句：who had followed the process 修饰 observers。",
     "插入语：to the observers。"
    ],
    "points": [
@@ -31221,10 +31221,10 @@
    ],
    "points": [
     "It was not until... that... 强调时间，主句不倒装。",
-    "with it 指「随之」，bringing 意味隐含其中。",
+    "with it 的 it 指通信情况变得清晰这一过程，and with it the realisation 省略了重复的谓语 became clear 等，意为「随之也认识到」。",
     "on the basis of 意为「基于」。"
    ],
-   "translation": "直到档案向研究者开放，两人往来的全部通信范围才变得清晰，随之人们也认识到，有几项决定是依据从未落到纸面上的信息作出的。"
+   "translation": "直到档案向研究者开放，两个部委之间往来通信的全貌才变得清晰，随之人们也认识到，有几项决定是依据从未落到纸面上的信息作出的。"
   },
   {
    "id": "ls6-45",
@@ -31234,7 +31234,7 @@
    "structure": [
     "主干：the principles appear applicable to communities.",
     "让步状语：Although the scheme was designed for cities。",
-    "过去分词短语：with ageing populations 修饰 cities。",
+    "介词短语：with ageing populations 修饰 cities，表示这些城市具有老龄化人口结构。",
     "省略的状语从句：once (they are) stripped of their local details。",
     "定语从句：where younger residents are finding it difficult 修饰 communities；it 为形式宾语。"
    ],
@@ -31271,14 +31271,14 @@
    "sentence": "However impressive the figures quoted in the report may appear, they cannot establish that the policy caused the change, for the areas where it was introduced differed from the rest of the country in a dozen other respects that no one has yet examined carefully.",
    "structure": [
     "主干：they cannot establish that...",
-    "让步状语：However impressive the figures may appear（however + adj. 倒装）。",
+    "让步状语：However impressive the figures may appear（however + 形容词前置，主语 figures 在谓语 may appear 之前）。",
     "过去分词：quoted in the report 修饰 figures。",
     "宾语从句：that the policy caused the change。",
-    "原因状语：for the areas differed；定语从句：where it was introduced 修饰 areas；定语从句：that no one has yet examined 修饰 respects。"
+    "并列分句：for the areas differed...，for 为并列连词，引出解释理由；where it was introduced 修饰 areas；that no one has yet examined 修饰 respects。"
    ],
    "points": [
-    "However + 形容词 + 主语 + 谓语 构成让步倒装。",
-    "for 引导原因状语从句，语气比 because 弱。",
+    "However + 形容词 + 主语 + 谓语 引导让步状语从句，形容词被前置，但主谓本身仍为陈述语序。",
+    "for 在这里是并列连词，引出前一分句成立的理由或解释，不同于 because 引导的从属状语从句。",
     "in a dozen other respects 意为「在另外许多方面」。"
    ],
    "translation": "无论报告中引用的数字看起来多么令人印象深刻，它们都无法证明该政策导致了这一变化，因为引入该政策的地区在另外许多方面也与全国其他地区不同，而这些方面尚未有人仔细考察过。"
@@ -31335,7 +31335,7 @@
    ],
    "points": [
     "what 主语从句 + that 表语从句，中间插入状语。",
-    "beyond 意为「除……之外」，后接名词性从句。",
+    "beyond 在这里接名词短语 the immediate question of...，表示「超出……」；whether 从句是介词 of 的宾语，用于说明 question 的内容。",
     "be intended to do 意为「旨在」。"
    ],
    "translation": "这场关于改革的辩论所澄清的，早已不只是数字是否如实上报这一直接问题，而是：一个要求公民信任其数据的公共机构，必须首先愿意用普通读者能够理解的语言说明这些数字是如何产生的、它们原本想说明什么。"
@@ -31390,7 +31390,7 @@
     "定语：from the data；定语从句：that have been collected over the past decade 修饰 data。"
    ],
    "points": [
-    "however + 副词 + 主语 + 谓语 构成让步倒装。",
+    "however + 副词 + 主语 + 谓语 引导让步状语从句，副词 firmly 前置，主谓仍保持陈述语序。",
     "it 指代 belief，被动语态 is held 意为「被持有」。",
     "receive little support from 意为「几乎得不到……的支持」。"
    ],
@@ -31439,14 +31439,14 @@
    "topic": "进阶·强调与从句",
    "sentence": "It is not the cost of the programme that its critics object to, but the assumption behind it that those who cannot afford the service simply do not need it.",
    "structure": [
-    "主干（强调句）：It is not A but B that...",
+    "强调句主干：It is not the cost ... that its critics object to, but the assumption ...。",
     "被强调部分：not the cost... but the assumption。",
     "定语：behind it 修饰 assumption。",
     "同位语从句：that those... do not need it 说明 assumption。",
     "定语从句：who cannot afford the service 修饰 those。"
    ],
    "points": [
-    "It is...that... 强调主语，被强调部分含 not...but... 结构。",
+    "强调的成分是 object to 的宾语（not the cost ... but the assumption），不是被强调句的主语。",
     "object to 意为「反对」，介词 to 后接名词。",
     "afford 意为「负担得起」。"
    ],
@@ -31456,18 +31456,18 @@
    "id": "ls6-57",
    "level": "CET-6",
    "topic": "进阶·多层定语与结果",
-   "sentence": "The evidence produced by the trial, which was designed to last three years but ended after eleven months, was too limited to support any conclusion about whether the treatment could be recommended for patients whose condition differs from those studied.",
+   "sentence": "The evidence produced by the trial, which was designed to last three years but ended after eleven months, was too limited to support any conclusion about whether the treatment could be recommended for patients whose conditions differ from those of the patients studied.",
    "structure": [
     "主干：The evidence was too limited.",
     "过去分词：produced by the trial 修饰 evidence。",
     "非限定性定语从句：which was designed... but ended... 修饰 trial。",
     "结果状语：too limited to support any conclusion。",
-    "宾语从句：whether the treatment could be recommended；定语从句：whose condition differs 修饰 patients。"
+    "名词性从句：whether the treatment could be recommended；whose conditions differ from those of the patients studied 修饰 patients。"
    ],
    "points": [
     "too...to... 表示「太……而不能……」。",
     "which 从句中 but 连接两个并列谓语。",
-    "differ from those studied 中 those 指代 patients，studied 为后置定语。"
+    "those 在此代指 conditions，of the patients studied 指原受试患者的病情。比较的是病情与病情，而非病情与患者。"
    ],
    "translation": "该试验原本计划持续三年，却在十一个月后终止，它产生的证据过于有限，无法就这种疗法能否推荐给病情不同于受试者的患者得出任何结论。"
   },
@@ -31503,7 +31503,7 @@
     "方式状语：by referring to the law；原因状语：since the law reflects a view；定语从句：that many now regard as incomplete。"
    ],
    "points": [
-    "what 主语从句 + that 表语从句，中间是 whether 同位语从句。",
+    "What 引导主语从句，that 引导表语从句；whether 从句嵌套在表语从句的主语 the question of whether... 中。",
     "cannot be settled by doing 表示「不能靠做……来解决」。",
     "regard...as... 意为「把……视为」。"
    ],
@@ -31532,7 +31532,7 @@
    "id": "ls4-21",
    "level": "CET-4",
    "topic": "定语从句",
-   "sentence": "The book that I borrowed from the library last week, which has already been returned by another student, is now on my desk again.",
+   "sentence": "The book that I borrowed from the library last week, which had previously been returned by another student, is now on my desk again.",
    "structure": [
     "主干：The book is now on my desk again.",
     "定语1：that I borrowed from the library last week 修饰 The book",
@@ -31541,9 +31541,9 @@
    "points": [
     "两个定语从句层层修饰同一先行词，先抓主干 The book is ...",
     "that 引导限制性、which 引导非限制性（有逗号隔开）",
-    "非限制性从句中 has been returned 是现在完成时被动"
+    "非限制性定语从句中 had previously been returned 是过去完成时的被动语态，说明另一个学生归还发生在我借书之前。"
    ],
-   "translation": "我上周从图书馆借的那本书，已经被另一位学生还回来了，现在又在我的书桌上。"
+   "translation": "我上周从图书馆借的那本书，此前曾由另一名学生归还图书馆，现在又在我的书桌上。"
   },
   {
    "id": "ls4-22",
@@ -31657,7 +31657,7 @@
    ],
    "points": [
     "the + 比较级 ... the + 比较级 表示「越……越……」",
-    "practicse 后接动名词 speaking",
+    "practise 后接动名词 speaking。",
     "the fewer mistakes 中 fewer 修饰可数名词复数"
    ],
    "translation": "你练习说英语越多，就会越自信，交谈中犯的错误也越少。"
@@ -31675,7 +31675,7 @@
    "points": [
     "It is + adj. + for sb + to do 是形式主语句型",
     "realise 后接 that 宾语从句",
-    "从句主语 developing ... 是动名词短语，谓语用单数 can save"
+    "从句主语 developing good habits early 为动名词短语；情态动词 can 后接原形 save，情态动词不随主语单复数改变。"
    ],
    "translation": "对每个学生来说，尽早养成好习惯能长期节省大量时间，认识到这一点很重要。"
   },
@@ -31690,7 +31690,7 @@
     "非限制性定语：where he will be responsible for training 修饰 branch"
    ],
    "points": [
-    "for which 相当于 for the company，介词提前时只能用 which",
+    "for which 相当于 for the company；介词提前时，指事物通常用 which，指人可用 whom。",
     "where 引导非限制性定语从句，先行词是地点 branch",
     "be responsible for 后接动名词 training"
    ],
@@ -31709,7 +31709,7 @@
    "points": [
     "Asked 是过去分词作状语，与主语 the old man 是被动关系",
     "whether 引导宾语从句，作 Asked 的宾语",
-    "would 表示「会」，体现虚拟/假设语气"
+    "would 表示「会」，既可体现再次选择这一假设，也和前面的过去时 said 相呼应，表示过去视角中的将来。"
    ],
    "translation": "当被问及是否后悔那个决定时，老人摇摇头，说他会再做同样的选择。"
   },
@@ -31981,7 +31981,7 @@
     "并列：and many chronic conditions could be avoided altogether"
    ],
    "points": [
-    "Were + 主语 + to do 是 If ... were to do 的倒装形式，表示与将来事实相反的假设",
+    "Were + 主语 + to do 是 If ... were to do 的倒装形式，表示对将来情况的假设，常带有可能性较低或非现实的意味，并非断言与尚未发生的事实相反。",
     "主句用 would be reduced 和 could be avoided",
     "preventive healthcare 意为「预防性医疗」"
    ],
@@ -32053,7 +32053,7 @@
    "points": [
     "Exposed 过去分词作状语，与主语 the jury 是被动关系",
     "find it + adj. + to do 形式宾语句型",
-    "which 引导宾语从句，在从句中作主语"
+    "which 引导宾语从句，在其中作限定词修饰 version；整个名词短语 which version 作 was closer 的主语。"
    ],
    "translation": "由于接触到对同一事件相互矛盾的说法，陪审团难以判定哪一种版本更接近真相。"
   },

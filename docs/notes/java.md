@@ -39,7 +39,7 @@ Java 不只是一种语言，更是一个**平台**：
 - **自动垃圾回收（GC）**：程序员无需手动释放内存。
 
 ::: tip Java 与 C++ 的主要区别
-Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件、无结构/联合、无操作符重载、无虚基类、无多重继承（改用接口）；内存由 GC 自动管理。但保留了 `switch` 等语法。Java 语法可视为"C++ 的一个干净子集 + 面向对象 + 托管运行时"。
+Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件、无结构/联合、无操作符重载、无虚基类、无多重继承（改用接口）；内存由 GC 自动管理。但保留了 `switch` 等语法。Java 借鉴 C/C++ 语法，但不是 C++ 的子集，拥有自身的类型、对象与托管运行时规范。
 :::
 
 ### 1.2 白皮书 11 个关键术语（★★）
@@ -49,7 +49,7 @@ Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件�
 - **动态性**：运行时可装载类，适合从网络动态加载。
 
 ### 1.3 Java 发展简史与常见误解（★）
-- Java 1996 年发布，最初由 Sun 公司开发；现由 Oracle 维护。版本节奏：Java 8（LTS，2014）之后改为约每 6 个月一个特性版，LTS 版（8、11、17、21、25…）才是长期支持版。
+- Java 于 1995 年公开发布，首版 JDK 1.0 于 1996 年发布，最初由 Sun 公司开发；现由 Oracle 维护。版本节奏：Java 9 后改用约每 6 个月一个特性版，LTS 版（8、11、17、21、25…）才是长期支持版。
 - **常见误解纠正**："Java 很慢"——现代 JVM 有 JIT 即时编译与分层编译，性能已接近原生；"Java 只能写 Web"——它覆盖桌面、移动（Android 早期）、大数据、后端、嵌入式等。
 
 ### 1.4 JVM / JRE / JDK 三者关系（★★★）
@@ -75,7 +75,7 @@ Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件�
 | 简单性 | 去除 C++ 复杂易错特性 | 无指针运算、无头文件、无多重继承、无操作符重载、无手动内存释放 |
 | 面向对象 | 以类与接口组织程序 | 除基本类型外一切皆对象；单继承 + 多接口 |
 | 分布式 | 网络能力内置于类库 | `java.net`、RMI、HTTP、序列化 |
-| 健壮性 | 尽早发现错误、避免崩溃 | 强类型检查、异常机制、GC 消除悬垂指针/内存泄漏的常见来源 |
+| 健壮性 | 尽早发现错误、避免崩溃 | 强类型检查、异常机制、GC 避免手动释放导致的悬垂引用；可达但无用的对象仍可能造成内存泄漏 |
 | 安全性 | 运行时隔离与校验 | 字节码验证器、类加载器命名空间、安全管理器（已淡出）、无指针越界写 |
 | 体系结构中立 | 字节码与具体硬件无关 | `.class` 格式统一，`int` 恒 32 位，不随 OS 变化 |
 | 可移植性 | 数据类型与 API 有明确规范 | 基本类型长度固定、`String` 统一 UTF-16、标准库行为一致 |
@@ -111,7 +111,7 @@ public class HelloWorld {
 }
 ```
 - `javac HelloWorld.java` → 生成 `HelloWorld.class`（字节码）；`java HelloWorld` → 运行。
-- 一个 `.java` 文件中**最多只有一个 public 类**，且文件名须与 public 类名一致；`main` 必须是 `public static void`，参数为 `String[] args`。
+- 传统命名源文件中，公开顶级类通常与文件名一致，一个文件至多一个公开顶级类；传统入口为 `public static void main(String[] args)`（也可用可变参数）。Java 25 起还正式支持紧凑源文件与实例 main，见 13.7。
 
 ### 2.3 JShell（★）
 JDK 9+ 提供 `jshell` 交互式 REPL，可逐行执行 Java 表达式，省去写 `main` 与类声明的样板，适合快速验证语法与 API。
@@ -181,7 +181,7 @@ Java 是**强类型**语言，8 种基本类型：
 
 ::: danger 易错 · 类型
 - **不能用 `0` 代替 `false`**：`if (x = 0)` 在 C 中合法，在 Java 中编译报错（赋值结果是 int，不能用于布尔上下文）。
-- 浮点数有精度误差，禁止用 `==` 比较两个 double 是否相等（应用误差范围 `Math.abs(a-b) < 1e-9`）；金额等货币计算用 `BigDecimal`。
+- 近似数值计算不宜直接用 `==` 判等，可按尺度选择绝对/相对误差阈值；精确比较二进制浮点值时仍可用 `==`（注意 NaN、±0 的语义）；金额等货币计算用 `BigDecimal`。
 - 整数字面量默认 `int`，`10000000000` 超过 int 范围须加 `L`，否则编译期溢出错误。
 :::
 
@@ -203,13 +203,13 @@ System.out.println(s1 == s3);      // false —— new 强制新建对象
 System.out.println(s1.equals(s3)); // true  —— equals 比较内容
 ```
 
-- `==` 比较引用地址，`equals` 比较内容（字符串、包装类、大多数对象都应使用 `equals`）。
-- `substring`、`concat`、`replace`、`toUpperCase` 等均返回新 `String`。
+- 对引用，`==` 比较对象身份（是否同一对象），并不读取内存地址；`equals` 是否比较内容取决于类的实现（String 按内容，Object 默认也是身份比较）。
+- 这些操作均返回结果 `String`，不会改变原对象；结果可能复用原对象。
 - **码点与代码单元**：`String.length()` 返回 UTF-16 代码单元数，含增补字符（emoji）时与"字符数"可能不同；遍历用 `codePoints()` 更稳妥。
 - 构建可变字符串用 `StringBuilder`/`StringBuffer`（后者线程安全），避免循环里反复 `+` 拼接产生大量中间对象。
 
 ::: tip 字符串常量池
-字面量 `""` 在编译期入池，运行时相同字面量复用同一对象（`s1==s2` 为 true）。`new String("abc")` 一定在堆上新建对象，可用 `s3.intern()` 尝试入池并返回池中引用。
+字符串字面量与字符串常量表达式会被驻留，运行时相同字面量复用同一对象（`s1==s2` 为 true）。`new String("abc")` 语义上创建一个不同身份的对象，可用 `s3.intern()` 尝试入池并返回池中引用。
 :::
 
 > **跨科提示**：Java `String` 用 UTF-16 码元，网络/文件常用 UTF-8 字节；编码转换不同于 [组成原理](/notes/coa.html) 的大小端，见 [计算机网络](/notes/network.html)。
@@ -222,11 +222,11 @@ int n = in.nextInt();
 System.out.printf("%.2f%n", 3.14159);   // 格式化输出
 ```
 - 文件读取：`Scanner in2 = new Scanner(Path.of("a.txt"));` 或 `Files.readAllLines(Path.of("a.txt"))`（详见 13.5 节）。
-- `Scanner` 的 `nextInt()` 后紧接 `nextLine()` 会读到残留换行，需先多调用一次 `nextLine()` 消耗掉；`Scanner` 也实现了 `AutoCloseable`，用完应关闭。
+- `nextInt()` 后 `nextLine()` 会读到当前行剩余内容（若只剩换行则返回空串）；若想读下一整行，应先有意识地消费剩余行；`Scanner` 实现 `AutoCloseable`，用完应关闭自行拥有的输入资源；关闭包装 System.in 的 Scanner 也会关掉标准输入。
 
 ### 3.6 控制流程（★★★）
 `if / switch / for / while / do-while`，以及 `break / continue`。
-- `switch` 支持 `String`、`enum`、整数；Java 12+ 提供 **switch 表达式**（`->` 与 `yield`），避免贯穿（fall-through）错误：
+- `switch` 支持 `String`、`enum`、整数；Java 12/13 预览、Java 14 起正式提供 **switch 表达式**（`->` 与 `yield`），避免贯穿（fall-through）错误：
 ```java
 int days = switch (month) {
     case 1,3,5,7,8,10,12 -> 31;
@@ -268,7 +268,7 @@ for (int x : a) System.out.println(x);
 
 #### 3.8.2 数值转换与表达式类型提升
 
-**自动提升顺序**：`byte` → `short` → `int` → `long` → `float` → `double`（`char` 先转 `int`）。
+**数值拓宽转换常见顺序**：`byte` → `short` → `int` → `long` → `float` → `double`（`char` 也可拓宽转为 int、long、float、double；二元算术中 byte/short/char 先提升为 int）。
 
 ```java
 byte  b = 1;
@@ -301,8 +301,8 @@ long   big = 1_000_000_000L * 10;   // 10000000000，若漏掉 L 会先 int 溢�
 | 11 | `=` `+=` `-=` …（右结合） |
 
 - `&` / `|` 作用于布尔时**不短路**（两边都求值），`&&` / `||` 短路；`^` 是异或。
-- **`%` 取余结果的符号跟随被除数**：`-7 % 3 == -1`、`7 % -3 == 1`；整数除法**向零截断**（`-7 / 3 == -2`）。哈希取桶、循环取模时负数结果可能引发下标越界，惯用 `(x % n + n) % n` 或 `Math.floorMod(x, n)` 归一到非负。
-- `>>` 算术右移（保留符号位，负数补 1），`>>>` 逻辑右移（补 0）；对 `int` 移位次数实际取 `n & 31`。
+- **`%` 取余结果的符号跟随被除数**：`-7 % 3 == -1`、`7 % -3 == 1`；整数除法**向零截断**（`-7 / 3 == -2`）。哈希取桶、循环取模时负数结果可能引发下标越界，当 n>0 时优先用 `Math.floorMod(x, n)` 归一到非负；简单的 `(x % n + n) % n` 可能因整数溢出而失效。
+- `>>` 算术右移（保留符号位，负数补 1），`>>>` 逻辑右移（补 0）；对 `int` 移位次数实际取 `n & 31`，对 `long` 取 `n & 63`。
 - `i++` 与 `++i` 在单独成句时等价，在表达式中前者先取值后自增。
 
 #### 3.8.4 String 常用 API 与拼接真相
@@ -312,7 +312,7 @@ long   big = 1_000_000_000L * 10;   // 10000000000，若漏掉 L 会先 int 溢�
 | `length()` / `isEmpty()` | UTF-16 码元数 / 判空 | emoji 等增补字符占 2 个码元 |
 | `charAt(i)` / `codePoints()` | 取码元 / 按码点遍历 | 处理 emoji 用 `codePointCount` |
 | `substring(a,b)` | 取 `[a,b)` 子串 | 左闭右开 |
-| `indexOf` / `contains` / `startsWith` | 查找 | 找不到返回 −1 |
+| `indexOf` / `contains` / `startsWith` | 查找 | indexOf 不存在返回 −1；后两者返回布尔值 |
 | `equals` / `equalsIgnoreCase` / `compareTo` | 比较 | 千万别用 `==` |
 | `trim` / `strip` | 去空白 | `strip` 支持 Unicode 空白（JDK 11+） |
 | `split(regex)` / `join` / `replace` | 切分 / 连接 / 替换 | `split` 参数是**正则**，`.` `\|` 要转义 |
@@ -386,7 +386,7 @@ BigDecimal p = new BigDecimal("0.1").add(new BigDecimal("0.2"));
 System.out.println(p);                       // 0.3  —— 务必用字符串构造
 ```
 
-> `BigDecimal` 必须用 `new BigDecimal("0.1")` 或 `BigDecimal.valueOf(0.1)`，写成 `new BigDecimal(0.1)` 会把 double 的误差一起带进来。比较小数值用 `compareTo`（`equals` 还会比较标度：`0.30.equals(0.3)` 为 false）。
+> `BigDecimal` 必须用 `new BigDecimal("0.1")` 或 `BigDecimal.valueOf(0.1)`，写成 `new BigDecimal(0.1)` 会把 double 的误差一起带进来。比较小数值用 `compareTo`（`equals` 还会比较标度：`new BigDecimal("0.30").equals(new BigDecimal("0.3"))` 为 false）。
 
 **试一试**　两个分别用 new String("ab") 创建的字符串，用双等号和 equals 比较各得到什么？
 
@@ -428,19 +428,19 @@ public class Employee {
 
 ### 4.3 静态字段、常量与方法（★★★）
 - `static` 字段属于**类**而非实例（全类共享一份）；`static final` 定义常量（如 `Math.PI`、`System.out`）。
-- `static` 方法（如 `Math.pow`、`main`）无 `this`，只能访问静态成员，常用于工厂方法与工具方法。
+- `static` 方法（如 `Math.pow`、`main`）无 `this`，不能直接访问实例成员；可以通过具体实例访问其成员，常用于工厂方法与工具方法。
 - **工厂方法**：`LocalDate.now()`、`LocalDate.of(2026,1,1)` 比构造器更灵活、可返回缓存/子类对象。
 
 ### 4.4 对象构造（★★★）
 - **重载（overload）**：同名方法参数列表不同（与返回类型无关）。
 - 默认构造器：类无显式构造器时编译器提供无参构造；一旦定义任意构造器，默认构造器消失。
-- `this(...)` 可在构造器首行调用本类另一构造器，避免重复代码。
+- 传统 Java（如 8/17）中 `this(...)` 必须是构造器首条语句；Java 25 允许受限的构造器前置语句，避免重复代码。
 - 字段初始化顺序：默认 0/false/null → 显式初始化 → 构造器体。
 - **`finalize` 已废弃**：不要依赖它释放资源，用 `try-with-resources` 或显式 `close()`。
 
 ### 4.5 包与类路径（★★）
 - 包用 `package com.example.util;` 声明，目录结构须匹配；`import` 引入类，`import static` 静态导入。
-- 访问级别：`private`（类内）→ 默认（包内）→ `protected`（包内 + 子类）→ `public`（任意）。
+- 访问级别：`private`（同一顶级类范围内，包括嵌套类）→ 默认（包内）→ `protected`（包内 + 子类）→ `public`（任意）。
 - `classpath` 告诉 JVM 去哪找类；现代用 jar + 模块（JPMS，了解即可）。
 
 ### 4.6 参数传递与对象引用（★★★）
@@ -472,7 +472,7 @@ new B();
 // 输出：A静 B静 A实 A构 B实 B构
 ```
 
-顺序固定为：① 父类静态字段/静态块（按源码顺序，类加载时**只一次**）→ ② 子类静态 → ③ 父类实例字段默认值 → ④ 父类显式初始化/实例初始化块 → ⑤ 父类构造器体 → ⑥ 子类实例字段默认值 → ⑦ 子类显式初始化/实例块 → ⑧ 子类构造器体。
+顺序固定为：① 父类静态字段/静态块（按源码顺序，类初始化时通常**只一次**，不是类加载时）→ ② 子类静态 → ③ 分配对象并初始化全部实例字段为默认值 → ④ 父类显式字段初始化/实例初始化块 → ⑤ 父类构造器体 → ⑥ 子类显式字段初始化/实例块 → ⑦ 子类构造器体（Java 25 的构造器前置语句另有规则）。
 
 > 由此推出一个重要陷阱：**构造器里调用可覆盖方法**会在子类字段尚未初始化时就执行，可能读到 0/null。构造器应只调用 `private`、`final` 或 `static` 方法。
 
@@ -482,7 +482,7 @@ new B();
 | --- | --- | --- | --- | --- |
 | `private` | ✔ | ✘ | ✘ | ✘ |
 | 默认（包私有） | ✔ | ✔ | ✘ | ✘ |
-| `protected` | ✔ | ✔ | ✔（**须通过子类自身引用**） | ✘ |
+| `protected` | ✔ | ✔ | ✔（跨包访问实例成员时，限定表达式须为访问代码所在子类或其子类型） | ✘ |
 | `public` | ✔ | ✔ | ✔ | ✔ |
 
 - 封装不只是"字段私有 + getter/setter"：更关键的是**不返回可变内部对象的引用**（防御性拷贝），以及**在构造器和更改器里校验不变量**。
@@ -523,7 +523,7 @@ public class Manager extends Employee {      // is-a 关系（Employee 见 4.2�
     private double bonus;
 
     public Manager(String name, double salary, int id, double bonus) {
-        super(name, salary, id);             // 必须首行调用父类构造器
+        super(name, salary, id);             // 传统 Java 入口中须是第一个语句；Java 25 支持受限前置语句
         this.bonus = bonus;
     }
     public void setBonus(double b) { bonus = b; }
@@ -534,8 +534,8 @@ public class Manager extends Employee {      // is-a 关系（Employee 见 4.2�
     }
 }
 ```
-- **覆盖规则**：子类方法签名须与父类一致；修饰符不能更严格（如父类 `public` 子类不能降为 `protected`）；`@Override` 注解让编译器帮你校验是否真在覆盖。
-- **多态**：`Employee e = new Manager(); e.getSalary();` 运行时按**实际对象类型**调用 `Manager` 版本（动态绑定）。
+- **覆盖规则**：子类方法签名须与父类一致（泛型擦除等规则另有细节）；引用返回类型可协变，修饰符不能更严格（如父类 `public` 子类不能降为 `protected`）；`@Override` 注解让编译器帮你校验是否真在覆盖。
+- **多态**：`Employee e = new Manager("Ann", 1000, 1, 500); e.getSalary();` 运行时按**实际对象类型**调用 `Manager` 版本（动态绑定）。
 
 ::: danger 易错 · 继承与多态
 - **静态方法不能被覆盖**，只会被隐藏（调用取决于编译期引用类型）。
@@ -549,7 +549,7 @@ public class Manager extends Employee {      // is-a 关系（Employee 见 4.2�
 除 `Object` 本身外，类都直接或间接继承 `java.lang.Object`，关键方法：
 - `equals(Object)`：默认比较引用（`==`）；**重写须同时重写 `hashCode`**（详见 13.6 节）。
 - `hashCode()`：相等对象必须有相同的哈希码，反过来不成立。默认实现没有内存地址保证。例如字符串 `"FB"` 和 `"Ea"` 的哈希码均为 2236，但 `equals` 返回 `false`，在 `HashMap` 中可作为不同键。
-- `toString()`：默认 `类名@哈希`，建议覆盖为可读信息；`+` 拼接字符串时对象自动调 `toString`。
+- `toString()`：默认 `类名@十六进制哈希码`，建议覆盖为可读信息；`+` 拼接字符串时对象自动调 `toString`。
 - `getClass()`：返回运行时 `Class` 对象，用于反射与类型判断（`obj.getClass() == other.getClass()`）。
 - `clone()`：默认**浅拷贝**（嵌套引用字段仍指向同一对象），需实现 `Cloneable`；**深拷贝**须递归克隆引用字段（或序列化实现），工程上更推荐拷贝构造器；数组的 `clone()` 同样是浅拷贝。
 
@@ -560,11 +560,11 @@ Integer a = 100;        // 自动装箱 Integer.valueOf(100)
 int b = a;              // 自动拆箱 a.intValue()
 ```
 ::: danger 自动装箱缓存陷阱
-`Integer` 对 **-128 ~ 127** 做了缓存：`Integer.valueOf(127) == Integer.valueOf(127)` 为 `true`，但 `Integer.valueOf(128) == Integer.valueOf(128)` 的结果**不受规范保证**（常见默认缓存下为 `false`，实现也可缓存更大范围；`==` 比较引用身份）。比较同类型包装对象的值用 `equals`；可能为 null 时用 `Objects.equals(a, b)`。`Long/Short/Byte` 同样缓存 -128~127，`Character` 缓存 0~127，`Boolean` 缓存 TRUE/FALSE；`Float/Double` 无缓存。
+`Integer` 对 **-128 ~ 127** 做了缓存：`Integer.valueOf(127) == Integer.valueOf(127)` 为 `true`，但 `Integer.valueOf(128) == Integer.valueOf(128)` 的结果**不受规范保证**（常见默认缓存下为 `false`，实现也可缓存更大范围；`==` 比较引用身份）。比较同类型包装对象的值用 `equals`；可能为 null 时用 `Objects.equals(a, b)`。`Long/Short/Byte` 同样缓存 -128~127，`Character` 缓存 0~127，`Boolean` 缓存 TRUE/FALSE；Float/Double 的装箱身份没有上述缓存保证。
 :::
 
 ### 5.4 反射（★★，了解）
-`Class` 类 + `java.lang.reflect` 可在**运行时**探知类的字段/方法/构造器并调用，是框架（Spring、JUnit）的基石，但会绕过访问控制、带来安全风险，普通业务代码少用。
+`Class` 类 + `java.lang.reflect` 可在**运行时**探知类的字段/方法/构造器并调用，是框架（Spring、JUnit）的基石，但须经过访问权限检查；在允许开放访问时可能绕过封装，引入风险，普通业务代码少用。
 
 ### 5.5 方法调用解析全过程（★★★）
 
@@ -637,7 +637,7 @@ Object r = sub.invoke("Hello", 2);                  // "llo"
 ## 第 6 章 接口、lambda 表达式与内部类
 
 ### 6.1 接口（★★★）
-接口是**一组公开方法签名**的契约，Java 8 后可有默认/静态/私有方法。
+接口是**一组公开方法签名**的契约，Java 8 起可有默认/静态方法，Java 9 起可有私有方法。
 ```java
 // java.lang.Comparable 的真实定义：只有一个抽象方法，没有默认方法 / 静态方法
 public interface Comparable<T> {
@@ -728,17 +728,17 @@ IntUnaryOperator add = x -> x + base;   // OK，base 未被重新赋值
 ```
 
 ::: tip lambda 与匿名内部类的关键区别
-① lambda 的 `this` 指向**外围对象**，匿名内部类的 `this` 指向内部类自身；② lambda 编译为 `invokedynamic`（运行期生成），匿名内部类生成独立 `.class`；③ lambda 只能用于**函数式接口**（恰好一个抽象方法，`Object` 的 public 方法与 `default`/`static` 方法不计入）。局部变量捕获要求 effectively final，本质是因为捕获的是**值副本**，避免生命周期不一致导致的数据错乱。
+① lambda 的 `this` 指向**外围对象**，匿名内部类的 `this` 指向内部类自身；② javac 通常通过 `invokedynamic` 实现 lambda，匿名内部类生成独立 `.class`（不是语言规范要求的实现）；③ lambda 只能用于**函数式接口**（恰好一个抽象方法，`Object` 的 public 方法与 `default`/`static` 方法不计入）。局部变量捕获要求 effectively final，本质是因为捕获的是**值副本**，避免生命周期不一致导致的数据错乱。
 :::
 
 ### 6.6 内部类四类型与动态代理（★★）
 
 | 类型 | 定义位置 | 持有外部引用 | 典型用途 |
 | --- | --- | --- | --- |
-| 成员内部类 | 类体中，非 `static` | ✔（`Outer.this`） | 与外部实例强绑定，如 `Map.Entry` 实现 |
+| 成员内部类 | 类体中，非 `static` | ✔（`Outer.this`） | 与外部实例强绑定，如需要访问外部实例的迭代器 |
 | 静态嵌套类 | 类体中，`static` | ✘ | 更轻量，如 `Integer` 缓存、`Builder` |
-| 局部内部类 | 方法 / 代码块内 | ✔ | 仅方法内使用，可访问 effectively final 局部变量 |
-| 匿名内部类 | `new Interface() { /* 实现方法 */ }` | ✔ | 一次性实现；有多个抽象方法时仍需用它 |
+| 局部内部类 | 方法 / 代码块内 | 视外部上下文而定 | 仅方法内使用，可访问 effectively final 局部变量 |
+| 匿名内部类 | `new Interface() { /* 实现方法 */ }` | 视外部上下文而定 | 一次性实现；有多个抽象方法时仍需用它 |
 
 ```java
 // JDK 动态代理：基于接口，是 Spring AOP 的默认实现之一
@@ -807,7 +807,7 @@ try (InputStream is = new FileInputStream("a.txt");
 ```java
 try (BufferedReader br = Files.newBufferedReader(Path.of("a.txt"))) {
     return br.readLine();
-} catch (IOException e) { e.printStackTrace(); }   // 自动关闭后才把异常交给 catch
+} catch (IOException e) { throw new UncheckedIOException(e); }   // 自动关闭后才把异常交给 catch
 ```
 - **异常链**：`throw new RuntimeException("包装", cause);` 用 `getCause()` 追溯根因。
 
@@ -859,7 +859,7 @@ catch (ScoreException e) {
 | `WARN` | 可恢复的异常、降级、重试 |
 | `ERROR` / `SEVERE` | 需要人工介入的失败 |
 
-- 用**参数化日志** `log.info("user={} cost={}ms", name, cost)`，不要字符串拼接（关闭级别时不产生开销）；异常对象作为最后一个参数传入以打印堆栈。
+- 用**参数化日志** `log.info("user={} cost={}ms", name, cost)`，不要字符串拼接（关闭该级别时通常可避免格式化开销，但实参表达式仍会求值）；异常对象作为最后一个参数传入以打印堆栈。
 - 不要 `catch (Exception e) {}` 空吞异常；不要在循环中反复抛异常（构造堆栈开销大）；不要用异常做正常流程控制。
 - 受检异常 vs 未检查异常的选择：**调用方能合理恢复** → 受检；**编程错误 / 前置条件违反**（参数非法、状态不对）→ 未检查（`IllegalArgumentException`、`IllegalStateException`）。
 - 断言 `assert x > 0 : "x must > 0";` 只在 `-ea` 开启时生效，用于**内部不变量自检**；对外参数校验必须用 `if + throw`，否则用户关掉断言就绕过了校验。
@@ -911,17 +911,17 @@ List<Number> ns = Pair.singleton(Integer.valueOf(1)); // 目标类型推断为 N
 - **类型变量限定**：`<T extends Comparable<T>>` 要求 T 实现 Comparable。
 
 ### 8.3 类型擦除（★★★）
-JVM **没有泛型**——编译后泛型信息被"擦除"：
+普通 Java 泛型以擦除实现：运行时对象通常不携带具体类型实参，但类文件中的泛型签名仍可由反射部分读取：
 - `List<String>` 与 `List<Integer>` 运行时都是 `List`；
 - 限定类型被替换为第一个 bound（无 bound 则为 `Object`）；
 - 必要时编译器自动插入强制转换与**桥方法**以保持多态。
 
 ::: danger 泛型局限性
 1. **不能用基本类型实例化类型参数**：`List<int>` 非法，须 `List<Integer>`。
-2. 运行时类型查询只适用于**原始类型**：`if (a instanceof List)` 可以，`instanceof List<String>` 不行。
+2. 运行时无法从 Object 引用检验具体泛型实参：`a instanceof List<?>` 可以，`a instanceof List<String>` 通常非法；Java 16 起某些静态类型已确定的参数化 instanceof 可通过编译。
 3. 不能 `new T()`、不能 `new T[]`（类型擦除后未知）。
 4. 静态字段/方法不能使用类的类型变量。
-5. 不能抛出或捕获泛型类实例（`catch (T e)` 非法）。
+5. 泛型类不能继承 Throwable，不能用类型变量做 catch（`catch (T e)` 非法）；但可声明 `throws T` 并抛出符合 Throwable 上界的 T。
 :::
 
 ### 8.4 通配符与 PECS（★★★）
@@ -964,11 +964,11 @@ public int compareTo(Object o) { return compareTo((String) o); }  // 转发 + �
 | --- | --- | --- |
 | `List<int>` 非法 | 擦除后容器要装 `Object` | 用包装类 `List<Integer>`（有装箱开销） |
 | `new T()` / `new T[n]` | 运行时不知道 `T` 是什么 | 传入 `Class<T>` + 反射，或 `Supplier<T>`；数组用 `Array.newInstance(type, n)` |
-| `instanceof List<String>` | 运行时泛型信息已消失 | 只判断 `instanceof List`，再逐元素校验类型 |
+| `instanceof List<String>` | 运行时泛型信息已消失 | 通常判断 `instanceof List<?>`，再逐元素校验类型 |
 | 静态字段/方法用类的 `T` | 静态成员属于类，不属于某个参数化实例 | 改成**静态泛型方法**（自己声明 `<T>`） |
 | `catch (T e)` / 泛型异常类 | JVM 无法区分擦除后的异常类型 | 用具体异常类型；泛型信息放在异常字段里 |
 | 重载参数化类型 | 擦除后签名相同 | 换方法名或换参数个数 |
-| `List<String>` 赋给 `List<Object>` | 泛型**不协变** | 用 `List<? extends Object>` 只读视图，或 `Collections.unmodifiableList` |
+| `List<String>` 赋给 `List<Object>` | 泛型**不协变** | 用 `List<? extends Object>` 只读视图，或用 `new ArrayList<Object>(strings)` 得到可独立添加 Object 的副本 |
 
 > 泛型不协变是关键设计：若允许 `List<String>` 当 `List<Object>`，就能往里 `add(new Integer(...))`，类型安全彻底失效。数组却**是协变的**（`String[]` 可赋给 `Object[]`），代价是运行时用 `ArrayStoreException` 兜底——这是数组与泛型最重要的差异之一。
 
@@ -987,7 +987,7 @@ public static <T extends Comparable<? super T>> T max(List<? extends T> list) {
 }
 ```
 
-签名三处讲究：① `<T extends Comparable<? super T>>` 允许「父类实现了 Comparable」的子类（如某子类继承已实现 `Comparable<父类>` 的基类）；② 参数 `List<? extends T>` 让 `List<Integer>` 也能传给 `T = Number`；③ 用 `Iterator` 而非 `get(i)`，对 `LinkedList` 也是 $O(n)$。
+签名三处讲究：① `<T extends Comparable<? super T>>` 允许「父类实现了 Comparable」的子类（如某子类继承已实现 `Comparable<父类>` 的基类）；② 参数 `List<? extends T>` 允许传入元素类型为 T 的子类型的列表，前提是 T 自身满足 Comparable 上界；Number 不满足该上界；③ 用 `Iterator` 而非 `get(i)`，对 `LinkedList` 也是 $O(n)$。
 
 **试一试**　从 `List<? extends Number>` 读取元素为何可当 Number 用，却不能直接添加整数 1？
 
@@ -1014,22 +1014,22 @@ Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按�
 
 | 接口 | 实现类 | 底层 | 特点 / 复杂度 |
 | --- | --- | --- | --- |
-| `List` | `ArrayList` | 动态数组 | 随机访问 $O(1)$，插入删除尾部 $O(1)$、中间 $O(n)$ |
+| `List` | `ArrayList` | 动态数组 | 随机访问 $O(1)$，尾部追加摊还 $O(1)$、尾部删除 $O(1)$、中间 $O(n)$ |
 | | `LinkedList` | 双向链表 | 头尾插入删除 $O(1)$，随机访问 $O(n)$ |
-| `Set` | `HashSet` | 哈希表 | 增删查 $O(1)$，无序 |
+| `Set` | `HashSet` | 哈希表 | 哈希分布良好时增删查期望 $O(1)$，遍历顺序不保证 |
 | | `TreeSet` | 红黑树 | 有序，增删查 $O(\log n)$ |
 | | `LinkedHashSet` | 哈希 + 链表 | 保持插入顺序 |
 | `Queue` | `ArrayDeque` | 循环数组 | 双端队列，优于遗留 `Stack` |
 | | `PriorityQueue` | 堆 | 按优先级出队 |
-| `Map` | `HashMap` | 哈希表 | 增删查 $O(1)$ |
+| `Map` | `HashMap` | 哈希表 | 哈希分布良好时增删查期望 $O(1)$ |
 | | `TreeMap` | 红黑树 | 键有序 |
 | | `LinkedHashMap` | 哈希 + 链表 | 保持插入/访问顺序 |
-| | `Hashtable` | 哈希表 | 遗留、线程安全、`null` 键非法，不推荐 |
+| | `Hashtable` | 哈希表 | 遗留、线程安全、`null` 键和值均不允许，不推荐 |
 
 ::: info HashMap 底层要点（常考）
 - 底层是 `Node<K,V>[]` 数组 + 链表/红黑树。容量始终为 2 的幂。
 - 索引：`hash = (h = key.hashCode()) ^ (h >>> 16)` 再 `(n-1) & hash`，高位也参与运算以减少冲突。
-- 链表长度 $\ge$ 8（TREEIFY_THRESHOLD） 且数组容量 $\ge$ 64 时转红黑树；$\le$ 6 退化为链表。
+- 链表长度 $\ge$ 8（TREEIFY_THRESHOLD） 且数组容量 $\ge$ 64 时转红黑树（OpenJDK put 路径通常是向已有 8 个节点的链表再添加时尝试树化）；扩容分裂时子桶 $\le$ 6 可退化为链表，删除时则按树形判断。
 - `key` 须正确重写 `equals`+`hashCode`（见 13.6 节），否则找不到对应桶。
 :::
 
@@ -1055,7 +1055,7 @@ class Chain {
 每个节点只访问一次，时间为 $O(n)$，额外空间为 $O(1)$。空链表返回 `null`，单节点链表返回原节点。
 
 ### 9.3 迭代器与视图（★★★）
-- `Iterator`：`hasNext()/next()/remove()`；`for-each` 本质用 `Iterator`，遍历时不能直接用集合 `remove`，应改用 `iterator.remove()`。
+- `Iterator`：`hasNext()/next()/remove()`；集合上的 `for-each` 使用 `Iterator`（数组例外），遍历时不能直接用集合 `remove`，应改用 `iterator.remove()`。
 - **视图（Views）**：`keySet()/values()/entrySet()` 是原映射的"视图"，改动视图会反映到原映射。
 - 同步视图：`Collections.synchronizedList(...)`（每次访问加锁，效率低）；并发场景用 `java.util.concurrent`（见第 12 章）。
 - `Collections` 算法：`sort`（依赖 `Comparable`/`Comparator`）、`shuffle`、`binarySearch`、`max/min`。
@@ -1086,8 +1086,8 @@ static final int hash(Object key) {
 | 初始容量 | 16（懒初始化：第一次 put 才真正分配数组） |
 | 负载因子 | 0.75；$\text{阈值}=\text{容量}\times\text{负载因子}$ |
 | 扩容 | $\text{size}>\text{阈值}$ → 容量翻倍；JDK 8 用 `(hash & oldCap)` 判断高位，元素要么留原下标要么去 `原下标 + oldCap`，无需重新计算 `hash` |
-| 冲突处理 | 先链表尾插；同桶链表长度 $\ge8$ **且**数组容量 $\ge64$ → 转红黑树；容量不足 64 时优先扩容 |
-| 退化 | 树节点数 $\le6$ → 退回链表 |
+| 冲突处理 | 先链表尾插；现行 OpenJDK put 路径通常是在已有 8 个节点的链表插入新节点时尝试树化；容量至少 64 才树化，否则优先扩容（实现细节） |
+| 退化 | 扩容分裂时子桶节点数 $\le6$ 可退回链表；普通删除时另按树形判断 |
 | 判同 | 先比 `hash`，再用 `key.equals()`；相同则覆盖 value 并返回旧值 |
 | null | 允许 **1 个 null 键**（固定放桶 0）、多个 null 值 |
 
@@ -1098,7 +1098,7 @@ static final int hash(Object key) {
 > **跨科提示**：`HashMap` 的 $O(1)$ 是均摊假设，依赖 `equals/hashCode` 与低冲突；树化/桶链见 [数据结构](/notes/datastructure.html)，数据库范围查询应选 B+树，见 [数据库](/notes/database.html)。
 
 ::: tip 深挖 · HashMap 扩容源码要点与三大 Map 对比
-**扩容 resize() 为什么是 2 的幂 + 高位分流**：容量恒为 $2^{n}$，故 `(n-1)&hash` 等价于 `hash % n` 但位运算更快。扩容到 2 倍后，元素新下标 = 原下标 或 原下标 + oldCap，取决于 `hash & oldCap`（新增的最高位是 0 还是 1）——**无需重算 hash**，且能均匀把链表拆成两份，这是 JDK 8 的关键优化。树化阈值 8 来自泊松分布：理想哈希下桶长达到 8 的概率极低（约千万分之一），故 8 是"冲突确实严重"的信号；退化阈值取 6 而非 8 是为了避免在 8 附近反复树化/退化抖动。
+**扩容 resize() 为什么是 2 的幂 + 高位分流**：容量恒为 $2^{n}$，故 容量为正的 2 的幂时，`(n-1)&hash` 等价于 `Math.floorMod(hash, n)`（不是对负数的 Java %）。扩容到 2 倍后，元素新下标 = 原下标 或 原下标 + oldCap，取决于 `hash & oldCap`（新增的最高位是 0 还是 1）——**无需重算 hash**，且能均匀把链表拆成两份，这是 JDK 8 的关键优化。OpenJDK 源码以理想哈希分布下的泊松模型解释阈值 8：桶长很大的事件极少见，因此长链表示冲突严重；退化阈值取 6 而非 8 是为了避免在 8 附近反复树化/退化抖动。
 
 | 比较项 | `HashMap` | `ConcurrentHashMap`（JDK 8+） | `Hashtable` |
 | --- | --- | --- | --- |
@@ -1126,8 +1126,8 @@ while (it.hasNext()) { if ("b".equals(it.next())) it.remove(); }  // ✔ 用迭�
 ```
 
 - `ArrayList`/`HashMap` 的迭代器是 **fail-fast**：内部记录 `modCount`，遍历中检测到集合被结构性修改就立刻抛 `ConcurrentModificationException`（只是尽力而为的**错误检测**，不是并发保证）。
-- `java.util.concurrent` 的集合（如 `ConcurrentHashMap`）迭代器是**弱一致性 / fail-safe**，不抛该异常，但不保证看到所有并发更新。
-- `keySet()` / `values()` / `entrySet()` 返回的是**视图**（不是副本）：`map.keySet().remove(k)` 会真的删掉映射；想脱离原集合请用 `new ArrayList<>(...)` 或 `Collections.unmodifiableXxx`。
+- `ConcurrentHashMap` 等的迭代器是**弱一致性**；CopyOnWriteArrayList 的迭代器则是创建时快照，不抛该异常，但不保证看到所有并发更新。
+- `keySet()` / `values()` / `entrySet()` 返回的是**视图**（不是副本）：`map.keySet().remove(k)` 会真的删掉映射；想脱离原集合请用 `new ArrayList<>(...)` 或合适的 `copyOf`；`Collections.unmodifiableXxx` 仅为不可修改视图，仍反映底层修改。
 - `Arrays.asList(arr)` 返回固定大小 List（`set` 可以、`add/remove` 抛 `UnsupportedOperationException`），且改动会反映到原数组；`List.of(...)` 返回**不可修改的列表**、不允许 `null` 元素，但列表中的可变对象仍能被修改，不是深度不可变。见 [List API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)。
 
 ### 9.7 工作示例 · 词频统计（★★）
@@ -1204,9 +1204,9 @@ button.addActionListener(e -> System.out.println("clicked"));
 ```java
 JButton btn = new JButton("点击");
 btn.addActionListener(e -> System.out.println("clicked: " + e.getActionCommand()));
-btn.addActionListener(e -> System.out.println("第二个监听器"));  // 可注册多个，按注册顺序回调
+btn.addActionListener(e -> System.out.println("第二个监听器"));  // 可注册多个，回调顺序不应做业务假设
 
-// Swing 组件必须在 EDT（Event Dispatch Thread）上创建与访问
+// Swing 组件一般在 EDT（Event Dispatch Thread）上创建与访问（文档明确标为线程安全的方法除外）
 SwingUtilities.invokeLater(() -> {
     JFrame f = new JFrame("Demo");
     f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -1216,7 +1216,7 @@ SwingUtilities.invokeLater(() -> {
 ```
 
 ::: danger 易错 · Swing 线程规则
-所有对 Swing 组件的访问都要在 EDT 上进行；耗时任务（网络、I/O、大计算）绝不能放在 `ActionListener` 里同步执行，否则界面**冻结**。正确做法是用 `SwingWorker`（`doInBackground` 做后台、`done` 回 EDT 更新 UI）或线程池 + `invokeLater` 回投结果。
+除 API 明确声明线程安全的方法外，对 Swing 组件的访问应在 EDT 上进行；耗时任务（网络、I/O、大计算）绝不能放在 `ActionListener` 里同步执行，否则界面**冻结**。正确做法是用 `SwingWorker`（`doInBackground` 做后台、`done` 回 EDT 更新 UI）或线程池 + `invokeLater` 回投结果。
 :::
 
 **试一试**　Swing 按钮的监听方法直接做耗时计算，会怎样影响窗口？
@@ -1350,7 +1350,7 @@ public class CountDemo {
 正常完成时输出 2000。`incrementAndGet()` 防止两个线程的更新相互覆盖，`join()` 则让主线程等到结果完整。只做其中一件，仍可能读到小于 2000 的数。
 
 ### 12.3 线程安全集合（★★★）
-`java.util` 下的普通集合**非线程安全**。并发场景用 `java.util.concurrent`：
+大多数常用普通集合（如 ArrayList、HashMap）不是线程安全的；Vector、Hashtable 等例外也仅保证其规定的同步操作。并发场景用 `java.util.concurrent`：
 - **阻塞队列** `ArrayBlockingQueue`/`LinkedBlockingQueue`：生产者-消费者模型核心。
 - **并发 Map/Set**：`ConcurrentHashMap`（JDK 8+ 使用 CAS + `synchronized` 桶/树节点，高并发读写）、`ConcurrentSkipListMap`（有序）。
 - **写时复制** `CopyOnWriteArrayList`：读多写少场景，读无锁。
@@ -1393,8 +1393,8 @@ es.shutdown();
 | `TERMINATED` | `run()` 正常结束或未捕获异常退出 | 终态，不可再 `start()` |
 
 ::: danger 易错 · 线程控制
-- `start()` 才会开启新线程；直接调 `run()` 只是**当前线程里的普通方法调用**。同一个 `Thread` 对象**不能 `start()` 两次**（抛 `IllegalThreadStateException`）。
-- 停止线程用**协作式中断**：`t.interrupt()` 只是设置中断标志，阻塞方法（`sleep`/`wait`/`join`）会抛 `InterruptedException` 并**清除标志**，捕获后应恢复 `Thread.currentThread().interrupt()` 或向上抛出；绝不要用废弃的 `stop()`/`suspend()`。
+- `start()` 才会开启新线程；对普通平台 Thread，直接调 `run()` 只是当前线程的普通方法调用；虚拟线程的 run() 直接调用没有效果。同一个 `Thread` 对象**不能 `start()` 两次**（抛 `IllegalThreadStateException`）。
+- 停止线程用**协作式中断**：`t.interrupt()` 发出中断请求，通常设置中断标志，阻塞方法（`sleep`/`wait`/`join`）会抛 `InterruptedException` 并**清除标志**，捕获后应恢复 `Thread.currentThread().interrupt()` 或向上抛出；绝不要用废弃的 `stop()`/`suspend()`。
 - `wait()` / `notify()` / `notifyAll()` 必须在**持有该对象监视器锁**的 `synchronized` 块内调用，否则抛 `IllegalMonitorStateException`；`wait()` 会**释放锁**，`sleep()` 不会。`notify()` 只唤醒一个，通常更稳妥用 `notifyAll()`；等待条件必须放在 `while` 循环里防**虚假唤醒**。
 - 守护线程 `setDaemon(true)` 须在 `start()` 前设置；所有非守护线程结束后 JVM 直接退出，守护线程的 `finally` 不保证执行，不适合做关键清理。
 :::
@@ -1402,10 +1402,10 @@ es.shutdown();
 ### 12.6 synchronized、volatile 与 JMM（★★★）
 
 ```java
-// synchronized 的三种写法，锁对象各不相同
+// synchronized 的三种写法；若保护同一状态，要选同一把锁
 public synchronized void a() { counter++; }              // 锁 this（当前实例）
 public static synchronized void b() { total++; }          // 锁 类名.class（Class 对象）
-public void c() { synchronized (lock) { counter++; } }    // 锁指定对象，粒度最小、推荐
+public void c() { synchronized (lock) { otherCounter++; } } // 锁指定对象（例：保护另一状态）；锁粒度取决于范围
 
 // volatile：可见性 + 禁止重排序，但不保证复合操作原子性
 private volatile boolean running = true;            // 典型的停止标志
@@ -1415,18 +1415,18 @@ private volatile int counter;                       // counter++ 仍非原子！
 | 机制 | 原子性 | 可见性 | 有序性 | 开销 / 适用 |
 | --- | --- | --- | --- | --- |
 | `synchronized` | ✔ | ✔ | ✔（同一把锁内） | 悲观互斥，可重入，适合复合操作 |
-| `volatile` | ✘ | ✔ | ✔（禁止特定重排） | 轻量，适合状态标志、单次发布的不可变对象 |
+| `volatile` | 单次读写 ✔；复合 ✘ | ✔ | ✔（禁止特定重排） | 轻量，适合状态标志、单次发布的不可变对象 |
 | `AtomicInteger`（CAS） | ✔（单次操作） | ✔ | ✔ | 无锁，适合计数；高竞争下自旋耗 CPU |
 | `ReentrantLock` | ✔ | ✔ | ✔ | 可中断、可超时、可公平、需 `finally` 释放 |
 | `final` 字段 | — | ✔（正确构造发布后） | ✔ | 不可变对象天然线程安全 |
 
 ::: tip 深挖 · JMM 主内存 / 工作内存抽象
-**Java 内存模型（JMM）不是 JVM 内存结构（堆/栈/方法区）**——前者是并发可见性的**抽象规范**，后者是运行时数据区，别混。JMM 把变量分两层：
+**Java 内存模型（JMM）不是 JVM 内存结构（堆/栈/方法区）**——前者是并发可见性的**抽象规范**，后者是运行时数据区，别混。“主内存/工作内存”是常见教学比喻，并非现代 JLS 强制规定的物理内存层次：
 
 - **主内存**：所有共享变量的"权威值"存放处。
-- **工作内存**：每个线程私有的副本（对应寄存器、缓存），线程对变量的所有操作都在自己的工作内存中进行，再同步回主内存。
+- **工作内存**：每个线程私有的副本（对应寄存器、缓存），线程可观察到的读写行为由 Java 内存模型的 happens-before、同步顺序等规则约束。
 
-这解释了可见性问题：线程 A 改了共享变量却没刷回主内存，或线程 B 一直用自己缓存的旧值，`volatile` / `synchronized` 就是用来规定"何时必须刷新/失效"的规则。 八个原子操作：`lock` / `unlock`（作用于主内存，对应 synchronized）、`read` / `load` / `use` / `assign` / `store` / `write`（完成一次"工作内存 ↔ 主内存"的传递）。
+不要把该比喻理解成必须立即写回物理内存或具体 CPU 缓存；现代 JMM以 [JLS §17.4](https://docs.oracle.com/javase/specs/jls/se25/html/jls-17.html#jls-17.4) 的动作、同步顺序和 happens-before 关系为准。历史上的八操作模型不是现行规范的完整定义。
 
 三大特性：**原子性**（`synchronized`/`Atomic`）、**可见性**（`volatile`/`synchronized`/`final`）、**有序性**（`volatile` 禁重排 + happens-before）。注意 `volatile` 保证可见性与有序性，但**不保证复合操作的原子性**（`counter++` 仍需 `AtomicInteger` 或锁）。
 
@@ -1460,11 +1460,11 @@ Runnable r2 = () -> { synchronized (lockB) { synchronized (lockA) { } } };
 ```
 
 ::: tip synchronized 的锁升级（JDK 6+ 性能优化）
-无竞争时 JVM 并不会直接让线程陷入操作系统级互斥量，而是按「无锁 → 偏向锁 → 轻量级锁（CAS 自旋）→  heavyweight 重量级锁」逐级升级：只有一个线程访问时偏向锁把线程 ID 记在对象头里，几乎零开销；出现第二个线程竞争时升级为轻量级锁，用 CAS + 短暂自旋避免线程挂起；竞争激烈时才膨胀为重量级锁（真正阻塞线程）。锁只能升级不能降级（偏向锁在新版 JDK 中已默认废弃）。这解释了为什么"低竞争的 synchronized 并不慢"。
+无竞争时 JVM 并不会直接让线程陷入操作系统级互斥量，而是按「无锁 → 偏向锁 → 轻量级锁（CAS 自旋）→  heavyweight 重量级锁」逐级升级：只有一个线程访问时偏向锁把线程 ID 记在对象头里，几乎零开销；出现第二个线程竞争时升级为轻量级锁，用 CAS + 短暂自旋避免线程挂起；竞争激烈时才膨胀为重量级锁（真正阻塞线程）。这只反映旧版 HotSpot 的优化思路，不是 Java 规范。偏向锁 JDK 15 默认禁用、后续移除；新版轻量锁实现也变化，监视器可去膨胀，不能断言锁只升级不降级。这解释了为什么"低竞争的 synchronized 并不慢"。
 :::
 
 ::: tip 补充 · AQS（AbstractQueuedSynchronizer）
-`ReentrantLock`、`Semaphore`、`CountDownLatch` 的底层都是 AQS：内部一个 `volatile int state`（锁=重入次数、信号量=剩余许可、latch=计数）+ CLH 变体的 FIFO 双向等待队列。抢不到 `state` 的线程被封装成 Node 入队并 `park`，释放时按序 `unpark` 后继。分**独占模式**（ReentrantLock）与**共享模式**（Semaphore/CountDownLatch）；`Condition` 靠"每个条件一个条件队列，signal 时把节点转回同步队列"实现。公平锁与非公平锁只差一步：抢锁前是否先检查队列中有没有前驱在排队。
+`ReentrantLock`、`Semaphore`、`CountDownLatch` 的底层都是 AQS：内部一个 `volatile int state`（锁=重入次数、信号量=剩余许可、latch=计数）+ CLH 变体的 FIFO 双向等待队列。抢不到 `state` 的线程被封装成 Node 入队并 `park`，释放时按序 `unpark` 后继。分**独占模式**（ReentrantLock）与**共享模式**（Semaphore/CountDownLatch）；`Condition` 靠"每个条件一个条件队列，signal 时把节点转回同步队列"实现。公平模式通常在排队情况下尊重等待次序，非公平模式可插队；具体 acquire/tryAcquire 路径和公平性由同步器实现规定。
 :::
 
 > **跨科提示**：`synchronized` 是管程锁，AQS 的 CLH 队列对应 [操作系统](/notes/os.html) 的阻塞等待；数据库 S/X 锁跨事务保持，不能把 Java 临界区当事务。见 [数据库](/notes/database.html)。
@@ -1534,7 +1534,7 @@ synchronized (queue) {
 
 执行顺序：核心线程未满 → 建核心线程；否则入队；队列满且线程数 < maximum → 建临时线程；再满 → 触发拒绝策略。
 
-四种拒绝策略：`AbortPolicy`（**默认**，抛 `RejectedExecutionException`）、`CallerRunsPolicy`（由提交任务的调用线程自己执行，天然反压限流）、`DiscardPolicy`（静默丢弃新任务）、`DiscardOldestPolicy`（丢弃队首等待最久的任务后重试提交）。
+四种拒绝策略：`AbortPolicy`（**默认**，抛 `RejectedExecutionException`）、`CallerRunsPolicy`（线程池未关闭时由提交任务的调用线程执行，形成反压；已关闭则丢弃任务）、`DiscardPolicy`（静默丢弃新任务）、`DiscardOldestPolicy`（丢弃队首等待最久的任务后重试提交）。
 
 ::: danger 易错 · 线程池
 - `Executors.newFixedThreadPool` / `newSingleThreadExecutor` 用**无界** `LinkedBlockingQueue`，`newCachedThreadPool` 的 maximum 近乎无限，高并发下都可能 OOM。生产环境应显式 `new ThreadPoolExecutor(...)`，配有界队列和有意义的拒绝策略。
@@ -1624,25 +1624,25 @@ try { /* 访问受限资源 */ } finally { sem.release(); }
 
 ### 12.10 CompletableFuture 异步编排（★★）
 
-`Future` 只能 `get()` 阻塞取结果；`CompletableFuture` 把"回调编排"变成可能：一个阶段完成后自动触发下一阶段，避免阻塞与回调地狱。
+传统 Future 主要通过 get() 等方法取结果，也可检查完成状态或尝试取消；`CompletableFuture` 把"回调编排"变成可能：一个阶段完成后自动触发下一阶段，避免阻塞与回调地狱。
 
 ```java
 CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异步任务，pool 自定义线程池
     .thenApply(user -> user.getName())        // 同步转换（上一阶段结果 → 新结果）
     .thenCompose(name -> loadOrdersAsync(name)) // 异步转换：返回另一个 CF，自动展平（避免嵌套 CF）
     .thenAccept(orders -> render(orders))      // 消费结果，无返回
-    .exceptionally(ex -> { log.error(ex); return fallback; }) // 异常恢复
+    .exceptionally(ex -> { log.error("处理失败", ex); return null; }) // thenAccept 后的结果类型为 Void
     .thenRun(() -> metrics.record());          // 纯副作用，不依赖结果
 ```
 
 **四类方法命名规律**（记住前缀就能组合）：
-- `thenApply` / `thenAccept` / `thenRun`：结果转换（有返回 / 消费 / 纯运行）；带 `Async` 后缀的（如 `thenApplyAsync`）表示回调交给线程池异步执行，否则在触发它的线程同步执行。
+- `thenApply` / `thenAccept` / `thenRun`：结果转换（有返回 / 消费 / 纯运行）；带 `Async` 后缀的（如 `thenApplyAsync`）表示回调交给线程池异步执行，否则回调可由完成前一阶段的线程或调用完成方法的其他线程执行，不保证固定线程。
 - `thenCompose`：串联**有依赖**的异步任务（`A → B`，B 依赖 A 的结果）。`thenCombine`：合并**两个独立**的 CF 结果。
-- `allOf(cf1, cf2, ...)` / `anyOf(...)`：等待全部 / 任一完成（返回 `CompletableFuture<Void>`，要取各结果需自己保存）。
+- `allOf(...)` 等待全部完成，返回 `CompletableFuture<Void>`，各结果需分别取得；`anyOf(...)` 随任一完成，返回 `CompletableFuture<Object>`。
 - `exceptionally` / `handle`：异常处理；`complete` / `completeExceptionally`：手动完成，可把回调式 API 包装成 CF。
 
 ::: danger 易错
-- 不传线程池时默认用 `ForkJoinPool.commonPool()`，CPU 密集型任务会拖慢全局公共池，**生产环境应显式传入业务线程池**。
+- CompletableFuture 的异步方法未指定执行器时通常用 `ForkJoinPool.commonPool()`，CPU 密集型任务会拖慢全局公共池，**生产环境应显式传入业务线程池**。
 - `thenCompose` 与 `thenApply` 混用是高频错误：若回调返回 `CompletableFuture<T>` 却用 `thenApply`，会得到 `CompletableFuture<CompletableFuture<T>>` 嵌套，语义错误。
 - `get()` / `join()` 仍会阻塞；需要纯异步就一路编排下去，最后再统一 `allOf().join()`。
 :::
@@ -1663,7 +1663,7 @@ CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异
 ### 13.1 JVM 内存模型与垃圾回收（★★★）
 - **线程私有**：程序计数器、虚拟机栈（栈帧=方法调用）、本地方法栈。
 - **线程共享**：**堆（对象实例，GC 主战场）**、方法区/元空间（类信息、常量、静态变量）、Code Cache（JIT 编译后的本地代码，位于堆外）。
-- **垃圾回收**：判断对象是否存活用**可达性分析**（从 GC Roots 出发不可达即回收），而非引用计数。常见算法：标记-清除、复制（新生代）、标记-整理（老年代）；分代收集（Young/Old）是主流。
+- **垃圾回收**：判断对象是否存活用**可达性分析**（从 GC Roots 出发不可达的对象才有资格回收，回收时机不保证），而非引用计数。常见算法：标记-清除、复制（新生代）、标记-整理（老年代）；分代收集（Young/Old）是主流。
 - `OutOfMemoryError`：堆/元空间不足；`StackOverflowError`：栈深度超限（如无限递归）。**直接内存**（`DirectByteBuffer`，NIO 大量使用）不在堆内，由 `-XX:MaxDirectMemorySize` 控制，溢出表现为 native 内存不足。
 - **OOM / CPU 排查流程**：`jps` 定位 PID → `jstat -gcutil PID 1000` 看 GC 频率与各代占用 → `jmap -dump:live,format=b,file=heap.hprof PID` 导出堆 → MAT/VisualVM 按支配树找大对象；CPU 飙高则 `top -Hp PID` 找热线程 + `jstack PID` 对照线程栈。
 
@@ -1679,13 +1679,13 @@ JVM 栈与程序计数器随线程存在，堆和方法区由线程共享。垃�
 | 方法区静态字段 / 常量 | `static Object cache`、`String` 常量池引用 |
 | 本地方法栈 JNI 引用 | Native 代码持有的对象 |
 | 被同步锁持有的对象 | `synchronized` 锁定的对象 |
-| JVM 内部引用 | 系统类加载器、常驻异常对象、JMX Bean 等 |
+| JVM 内部引用 | 系统类加载器、由 JVM 保留的内部引用等 |
 
 ```text
 新对象 → Eden
 └─ Eden 满 → Minor GC ：存活对象复制到 Survivor （ S0/S1 来回倒），年龄 +1
-└─ 年龄达到阈值（默认 15 ）或 Survivor 放不下 → 晋升老年代
-└─ 老年代满 → Full GC （标记 - 整理 / 清除， STW 时间更长）
+└─ 年龄达到实际晋升阈值（由收集器和参数决定）或 Survivor 放不下 → 晋升老年代
+└─ 某些传统分代收集器老年代空间不足时可能触发 Full GC （标记 - 整理 / 清除， STW 时间更长）
 ```
 
 > 大对象可能**直接进老年代**（避免新生代反复复制）；`Minor GC` 频繁但快，`Full GC` 少但停顿长，调优目标就是减少 Full GC 次数与时长。
@@ -1714,8 +1714,8 @@ JVM 栈与程序计数器随线程存在，堆和方法区由线程共享。垃�
 | --- | --- | --- |
 | 强引用 `Object o = new Object()` | 永不回收（只要可达） | 普通对象 |
 | 软引用 `SoftReference` | 内存不足时回收 | 内存敏感缓存 |
-| 弱引用 `WeakReference` | 下次 GC 即回收 | `WeakHashMap`、`ThreadLocal` 的键 |
-| 虚引用 `PhantomReference` | 随时，仅用于收到回收通知 | 堆外内存（DirectBuffer）清理 |
+| 弱引用 `WeakReference` | GC 判定对象仅弱可达时清除，非固定时点 | `WeakHashMap`、`ThreadLocal` 的键 |
+| 虚引用 `PhantomReference` | 对象达到虚可达状态后由 GC 清理/入队，get() 恒为 null | 堆外内存（DirectBuffer）清理 |
 
 ::: danger 易错 · ThreadLocal
 `ThreadLocal` 的 Key 是**弱引用**，但 Value 是强引用；在线程池中线程长期不销毁，Key 被回收后 Value 仍挂在 `ThreadLocalMap` 里造成**内存泄漏**。使用完毕务必在 `finally` 中调用 `remove()`。
@@ -1762,7 +1762,7 @@ System.out.println(Size.valueOf("LARGE"));      // LARGE（名字严格匹配，
 System.out.println(Size.of("M").getCode());     // M
 ```
 
-- 枚举本质是 `java.lang.Enum` 的子类，隐式 `public static final`、构造器私有、**不可被继承**，天然线程安全且单例，是实现单例模式的推荐方式之一。
+- 枚举本质是 `java.lang.Enum` 的子类，各枚举常量为隐式 `public static final`，构造器私有；枚举类不允许显式继承（带常量特定类体的情形由编译器创建子类）。每个常量有唯一身份，但若含可变状态仍需考虑线程安全，是实现单例模式的推荐方式之一。
 - `values()` 返回全部常量数组；`EnumSet`（位向量实现，极高效）、`EnumMap`（数组实现）是枚举专用集合；`switch` 对枚举支持良好且编译器能检查覆盖情况。
 - 用枚举替代 `static final int` 常量：类型安全、可读、可携带字段与方法、不会被传入任意整数。
 
@@ -1772,7 +1772,7 @@ System.out.println(Size.of("M").getCode());     // M
 | --- | --- |
 | `@Retention` | 生命周期：`SOURCE`（编译期，如 `@Override`）/`CLASS`（字节码，默认）/`RUNTIME`（可被反射读取，框架用） |
 | `@Target` | 可标注位置：`TYPE`、`FIELD`、`METHOD`、`PARAMETER`、`CONSTRUCTOR`、`ANNOTATION_TYPE` … |
-| `@Documented` / `@Inherited` | 是否进 javadoc / 是否可被子类继承 |
+| `@Documented` / `@Inherited` | 是否进 javadoc / 类上的注解可随父类继承（不适用于方法或接口注解继承） |
 | `@Repeatable` | 同一位置可重复标注多次 |
 
 ```java
@@ -1829,7 +1829,7 @@ Instant back = old.toInstant();                          // 旧 → 新
 ::: danger 易错 · 日期时间
 - `java.time` 对象**不可变**：`plusDays`、`with`、`minusMonths` 都返回新对象，忘记接收返回值是常见 bug（旧 `Calendar` 则是可变对象）。
 - 月份从 **1** 开始（`Month.JANUARY.getValue() == 1`），而旧 `Calendar.MONTH` 从 0 开始；星期 `getDayOfWeek()` 返回枚举。
-- 格式化模式 `yyyy`（日历年）与 `YYYY`（周历年）不同，跨年周可能出诡异结果；`MM` 是月、`mm` 是分、`HH` 是 24 小时制。
+- 格式化模式 `yyyy`（纪元年）、`uuuu`（连续年份）与 `YYYY`（周历年）不同，跨年周可能出诡异结果；`MM` 是月、`mm` 是分、`HH` 是 24 小时制。
 - `SimpleDateFormat` **线程不安全**，多线程请改用 `DateTimeFormatter`；带时区的存储优先用 `Instant` 或 ISO-8601 字符串，避免隐式依赖服务器默认时区。
 :::
 
@@ -1853,7 +1853,7 @@ long count = words.parallelStream()
 
 | 类别 | 常用 API | 是否惰性 | 返回 |
 | --- | --- | --- | --- |
-| 中间 | `filter`、`map`、`flatMap`、`distinct`、`sorted`、`peek`、`limit`、`skip`、`mapToInt` | ✔（`sorted`/`distinct` 为有状态，需见到全部元素） | `Stream<T>` |
+| 中间 | `filter`、`map`、`flatMap`、`distinct`、`sorted`、`peek`、`limit`、`skip`、`mapToInt` | ✔（`sorted`/`distinct` 为有状态操作，不代表 distinct 必须遍历全部源） | `Stream<T>` |
 | 终止 | `collect`、`forEach`、`count`、`reduce`、`min`、`max`、`findFirst`、`anyMatch`、`allMatch`、`noneMatch`、`toArray` | ✘（触发整个流水线） | 具体值 / 集合 / `Optional` |
 
 #### 13.4.2 工作示例 · 分组、归约与 Optional
@@ -1891,7 +1891,7 @@ int sum = orders.parallelStream().reduce(0, (acc, o) -> acc + o.amount(), Intege
 ```java
 Path path = Path.of("data.txt");
 List<String> lines = Files.readAllLines(path);          // 读全部行
-Files.writeString(path, "hello", StandardOpenOption.APPEND); // 写
+Files.writeString(path, "hello", StandardOpenOption.CREATE, StandardOpenOption.APPEND); // 写
 try (Stream<String> s = Files.lines(path)) {            // 流式读，省内存（必须关闭）
     s.forEach(System.out::println);
 }
@@ -1925,7 +1925,7 @@ try (Stream<Path> paths = Files.walk(dir)) {        // walk 返回的流持有�
                       .mapToLong(p -> {
                           try (Stream<String> lines = Files.lines(p, StandardCharsets.UTF_8)) {
                               return lines.count();
-                          } catch (IOException e) { return 0L; }
+                          } catch (IOException e) { throw new UncheckedIOException(e); }
                       }).sum();
     System.out.println("Java 文件总行数：" + total);
 }
@@ -1959,10 +1959,10 @@ try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(Path.
 | 组件 | 作用 |
 | --- | --- |
 | `Buffer`（`ByteBuffer` 等） | 数据容器；`position/limit/capacity` 三指针，`flip()` 写模式切读模式，`clear()` 复位再写 |
-| `Channel`（`FileChannel`/`SocketChannel`/`ServerSocketChannel`） | **双向**通道，读写都必须经过 Buffer |
-| `Selector` | 单线程轮询多个 `Channel` 的就绪事件（可连接/可读/可写），Linux 底层为 `epoll` |
+| `Channel`（`FileChannel`/`SocketChannel`/`ServerSocketChannel`） | 可具有读、写、连接或接受连接能力；常见数据读写使用 Buffer |
+| `Selector` | 单线程轮询多个 `Channel` 的就绪事件（可连接/可读/可写），Linux 常见实现底层为 `epoll`，其他系统实现不同 |
 
-- 与传统 I/O 对比：I/O **面向流、阻塞、一连接一线程**；NIO 面向缓冲区、非阻塞、一线程管多连接。
+- 与传统阻塞 I/O 对比：网络 NIO 的可选择通道可配置非阻塞，用 Selector 让一个线程管理多个连接；FileChannel 不支持 Selector，NIO 也可阻塞操作。
 - **Reactor 模型**：`Selector.select()` 返回就绪 Channel 集合，按事件类型（ACCEPT/READ/WRITE）分派给 handler；Netty、Redis、Nginx 均基于此。
 
 ```java
@@ -2085,9 +2085,9 @@ sealed interface Shape permits Circle, Square {}         // Java 17+ 限制可�
 // JUnit 5 最小示例
 import static org.junit.jupiter.api.Assertions.*;
 class CalculatorTest {
-    @Test void divides() {
+    @org.junit.jupiter.api.Test void divides() {
         assertEquals(2, 6 / 3);
-        assertThrows(ArithmeticException.class, () -> 1 / 0);
+        assertThrows(ArithmeticException.class, () -> { int zero = 0; int ignored = 1 / zero; });
     }
 }
 ```
@@ -2112,7 +2112,7 @@ class CalculatorTest {
 | 主题 | 要点 |
 | --- | --- |
 | 基本类型位数 | `byte` 8 / `short` 16 / `int` 32 / `long` 64 / `float` 32 / `double` 64 / `char` 16 / `boolean` — |
-| 字符串 | `==` 比地址、`equals` 比内容；字面量入常量池 |
+| 字符串 | `==` 比引用身份、String.equals 比内容；字面量入常量池 |
 | 自动装箱缓存 | `Integer`/`Long`/`Short`/`Byte`:-128~127；`Character`:0~127；`Boolean`:`TRUE`/`FALSE`；`Float`/`Double` 无 |
 | 继承 | 单继承、多接口；覆盖方法签名一致、可见性不收窄；`@Override` 校验 |
 | `Object` | `equals`+`hashCode` 须成对重写；`toString` 建议重写 |
@@ -2144,7 +2144,7 @@ class CalculatorTest {
 ## 附录 B 各章易错点速查
 
 1. `boolean` 不是 0/1，不能参与整数运算或 `if(x=0)`。
-2. 浮点数禁止用 `==` 比较；金额用 `BigDecimal`。
+2. 浮点近似计算按场景选误差阈值；金额等精确十进制运算用 BigDecimal。
 3. 整数字面量超 int 须加 `L`；`long` 运算避免溢出。
 4. `String` 不可变；`+` 循环拼接性能差，用 `StringBuilder`。
 5. `==` 比引用、`equals` 比内容（字符串/包装/对象）。
@@ -2178,7 +2178,7 @@ class CalculatorTest {
 33. `wait/notify/notifyAll` 必须在持有该对象锁的 `synchronized` 块内调用；等待条件用 `while` 防虚假唤醒。
 34. `try` 块内声明的资源在 `finally` 中超出作用域，且 `close()` 抛受检异常——优先 `try-with-resources`。
 35. 泛型不协变；擦除导致 `f(List<String>)` 与 `f(List<Integer>)` 签名冲突，不能重载。
-36. 遍历中结构性修改集合会抛 `ConcurrentModificationException`；`java.util.concurrent` 的迭代器是弱一致性。
+36. 遍历中错误地结构性修改集合可能触发 fail-fast；并发集合的迭代器可能弱一致或使用快照，按 API 契约确认。
 37. `HashMap` 键参与比较的字段放入后不可变；只重写 `equals` 不重写 `hashCode` 会"存进去找不到"。
 38. `BigDecimal` 用字符串构造、用 `compareTo` 比较数值；`new BigDecimal(0.1)` 会带入浮点误差。
 39. `volatile` 不保证 `i++` 原子；`wait()` 释放锁而 `sleep()` 不释放；`notify()` 只唤醒一个。

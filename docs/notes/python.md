@@ -62,7 +62,7 @@ import seaborn as sns
 `ndarray` 是 numpy 的核心多维数组对象，有三个关键特性：
 
 1. **多维性**：可以是零维（标量）、一维、二维、三维……`shape` 用元组表示各维度长度。
-2. **同质性**：数组里所有元素的类型必须相同；如果混入了不同类型的元素，numpy 会**强制转换成同一种类型**（例如整数和浮点数混在一起会变成浮点，字符串和数字混在一起会变成字符串）。
+2. **同质性**：数组采用统一的 dtype；混合类型通常会被转换成兼容的 dtype（如整数和浮点数通常变成浮点），也可能转换失败。object dtype 可保存不同类型的 Python 对象引用。
 3. **高效性**：底层由 C 实现，向量化运算（一次对整个数组做运算）比 Python 的 `for` 循环快得多。
 
 ::: tip 提示
@@ -97,7 +97,7 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 | `dtype` | 元素类型 | `arr.dtype` |
 | `T` | 转置 | `arr.T` |
 | `itemsize` | 单个元素占的字节数 | `arr.itemsize` |
-| `nbytes` | 数组总内存占用量 | `arr.nbytes` |
+| `nbytes` | 元素缓冲区字节数（不含对象等额外开销） | `arr.nbytes` |
 | `flags` | 内存存储方式（如是否连续） | `arr.flags` |
 
 **试一试**　一个数组存着 20 名学生各 3 门课的成绩，每行一人。它的维数、形状和元素总数各是多少？
@@ -126,8 +126,8 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 
 **基于数值范围生成**：
 
-- `np.arange(开始, 结束, 步)` —— **左闭右开，取不到结束值**，常用于时间序列、坐标网格
-- `np.linspace(开始, 结束, 份数)` —— **包含两端点**，等间隔取 `份数` 个点
+- `np.arange(开始, 结束, 步)` —— 通常左闭右开；浮点步长可能因舍入包含或越过结束值，常用于时间序列、坐标网格
+- `np.linspace(开始, 结束, 份数)` —— 默认包含两端点（点数为 1 时仅返回起点），等间隔取 `份数` 个点；可设置 `endpoint=False`
 - `np.logspace(开始, 结束, 份数, base=底数)` —— 对数间隔；`base` 不写默认以 10 为底
 
 **特殊矩阵生成**：
@@ -139,7 +139,7 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 
 - 0~1 均匀分布：`np.random.rand(行, 列)`
 - 指定区间均匀浮点：`np.random.uniform(开始, 结束, (行, 列))`
-- 指定区间随机整数：`np.random.randint(开始, 结束, (行, 列))`
+- 指定区间随机整数（含起点、不含终点）：`np.random.randint(开始, 结束, (行, 列))`
 - 标准正态分布（均值 0、方差 1）：`np.random.randn(行, 列)`
 - **设置随机种子**：`np.random.seed(数字)` —— 同一种子下生成的随机数组相同，便于复现实验结果
 - **新版随机数生成器（推荐）**：`rng = np.random.default_rng(数字)`；用 `rng.random((行,列))`、`rng.integers(...)`、`rng.standard_normal(...)`，避免改动全局随机状态
@@ -301,7 +301,7 @@ NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依
 | `np.round(x)` | 四舍五入（见下方易错点：银行家舍入） |
 | `np.ceil(x)` | 向上取整 |
 | `np.floor(x)` | 向下取整 |
-| `np.isnan(x)` | 检测缺失值（`NaN`） |
+| `np.isnan(x)` | 检测数值中的 `NaN`（一般缺失值用 `pd.isna`） |
 
 ### 3.2 基本统计函数
 
@@ -313,7 +313,7 @@ NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依
 | `np.var` | 方差 |
 | `np.std` | 标准差 |
 | `np.max` / `np.min` | 最大值 / 最小值 |
-| `np.argmax` / `np.argmin` | 最大值 / 最小值的**下标位置** |
+| `np.argmax` / `np.argmin` | 最大值 / 最小值的**下标位置**（默认展平；可指定轴） |
 | `np.percentile(x, q)` | 分位数，`q` 取 0~100 |
 | `np.cumsum` / `np.cumprod` | 累积和 / 累积积 |
 
@@ -350,7 +350,7 @@ np.linalg.inv(A)         # 逆矩阵
 np.linalg.det(A)         # 行列式
 np.linalg.eig(A)         # 特征值与特征向量 → (w, v)
 np.linalg.solve(A, b)    # 解线性方程组 Ax=b（数值上优于先求 inv 再相乘）
-np.linalg.norm(v)        # 向量 / 矩阵范数
+np.linalg.norm(v)        # 默认向量 2 范数、二维矩阵 Frobenius 范数
 ```
 
 **试一试**　对形状为 (20, 3) 的成绩矩阵，想得到每门课的均分，应沿哪个轴求平均？
@@ -380,7 +380,7 @@ s = pd.Series({'a': 1, 'b': 2, 'c': 3})          # 用字典创建，键即索�
 | 属性 / 方法 | 含义 | 示例 |
 | --- | --- | --- |
 | `index` | 索引对象 | `s.index` |
-| `values` | 值（numpy 数组） | `s.values` |
+| `values` | 值（NumPy 数组或扩展数组；用 `to_numpy()` 显式转为 ndarray） | `s.values` |
 | `dtype` | 元素类型 | `s.dtype` |
 | `shape` / `ndim` / `size` | 形状 / 维度 / 元素个数 | `s.shape` |
 | `name` | 名称 | `s.name` |
@@ -397,7 +397,7 @@ s.head(n)          # 看前 n 条，不填默认前 5 条
 s.tail(n)          # 看后 n 条，不填默认后 5 条
 ```
 
-带 `i` 的（`iloc` / `iat`）按**位置**，不带 `i` 的（`loc` / `at`）按**标签**——记住这一条就不会混。
+带 `i` 的（`iloc` / `iat`）按**位置**，不带 `i` 的（`loc` / `at`）按**标签**。常见有序标签的 `loc` 切片含结束标签，`iloc` 切片不含结束位置。
 
 ### 4.3 常用方法
 
@@ -410,16 +410,16 @@ s.tail(n)          # 看后 n 条，不填默认后 5 条
 | `s.sort_values()` / `s.sort_index()` | 按值排序 / 按索引排序 |
 | `s.quantile()` | 分位数（填 **0~1** 的数，和 numpy 不同） |
 | `s.mode()` | 众数 |
-| `s.value_counts()` | 每个元素出现的次数 |
+| `s.value_counts()` | 每个元素出现的次数（默认忽略缺失值） |
 | `s.drop_duplicates()` / `s.unique()` | 去重（返回类型不同） |
-| `s.nunique()` | 去重后的元素个数 |
+| `s.nunique()` | 去重后的元素个数（默认忽略缺失值） |
 | `s.diff()` | 相邻元素之差；`s.diff().abs()` 取差值绝对值 |
 
 时间序列相关：
 
 ```python
 idx = pd.date_range('2024-01-01', periods=10, freq='D')   # 生成日期索引，D=天
-s = pd.Series(range(10), index=idx)                      # 重采样要求 DatetimeIndex
+s = pd.Series(range(10), index=idx)                      # 重采样需要时间类索引（也可指定时间列）
 s.resample('ME').mean()    # 重采样，ME=按月求均值（旧版 pandas 用 M；季/年/周同理）
 ```
 
@@ -485,7 +485,7 @@ df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
 
 **易错**　
 
-① `df['score']` 返回 Series，`df[['score']]` 返回 DataFrame
+① 列名唯一时，`df['score']` 返回 Series，`df[['score']]` 返回 DataFrame
 
 ② 筛选时多个条件需用 `&`/`|` 并加括号，**不能用** `and`/`or`
 
@@ -651,23 +651,25 @@ targets = pd.DataFrame({'门店': ['A', 'B'], '月目标': [300, 400]})
 monthly = sales.groupby(['门店', '月份'], as_index=False)['销售额'].sum()
 joined = monthly.merge(targets, on='门店', how='left', validate='many_to_one')
 summary = joined.groupby('门店', as_index=False).agg(
-    总销售额=('销售额', 'sum'), 月目标=('月目标', 'first')
+    总销售额=('销售额', 'sum'), 总目标=('月目标', 'sum')
 )
 pivot = joined.pivot_table(
     index='门店', columns='月份', values='销售额', aggfunc='sum'
 ).reset_index()
 report = summary.merge(pivot, on='门店')
-report['完成率'] = report['总销售额'] / report['月目标']
+report['完成率'] = report['总销售额'] / report['总目标']
 print(report.to_csv(index=False, float_format='%.2f'), end='')
 ```
 
 输出：
 
 ```text
-门店,总销售额,月目标,1,2,完成率
-A,450,300,250,200,1.50
-B,420,400,80,340,1.05
+门店,总销售额,总目标,1,2,完成率
+A,450,600,250,200,0.75
+B,420,800,80,340,0.53
 ```
+
+上例按有销售记录的月份计目标；若需纳入无销售月份，应先补齐门店×月份组合，再合并目标。
 
 **试一试**　左表同一个客户有 2 行订单，右表该客户有 3 行记录，按客户号做内连接会产生几行？
 
@@ -723,7 +725,7 @@ ax2.plot(x, y2, color='red')
 
 import seaborn as sns
 sns.histplot(df['列'], kde=True)   # 分布直方图 + 核密度
-sns.heatmap(df.corr(), annot=True) # 相关性热力图
+sns.heatmap(df.corr(numeric_only=True), annot=True) # 相关性热力图
 sns.pairplot(df)                   # 两两散点图矩阵
 ```
 
@@ -749,8 +751,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 等频分箱 | `pd.qcut(s, 4, labels=False)` | 按分位数切四等份；分位点重复时会报错可改秩次或 `duplicates='drop'` |
 | 滚动窗口 | `s.rolling(7).mean()`、`.std()`、`.sum()` | 前 `window-1` 行为 NaN；`min_periods` 控制最少样本；先按时间排序 |
 | 扩展窗口 | `s.expanding().mean()` | 从首行起累计；与滚动区别在于窗口不固定 |
-| 重采样 | `s.resample('ME').sum()`（pandas 2.2+；旧版用 `'M'`） | 需 `DatetimeIndex`；`'QE'` 季度、`'YE'` 年 |
-| 分组变换 | `df.groupby('k')['v'].transform('mean')` | 返回与原表等长，可直接 `df['v_std']=...`；`agg` 是汇总、`apply` 更灵活 |
+| 重采样 | `s.resample('ME').sum()`（pandas 2.2+；旧版用 `'M'`） | 需时间类索引或指定时间列；`'QE'` 季度、`'YE'` 年 |
+| 分组变换 | `df.groupby('k')['v'].transform('mean')` | 返回与原表等长，可直接 `df['v_mean']=...`；`agg` 是汇总、`apply` 更灵活 |
 | 缺失填充 | `df['v'].ffill()` / `df['v'].bfill()`（避免旧版 `fillna(method=...)` 写法） | 时序前向填充；组内 `groupby('k')['v'].ffill()` |
 | 绘图中文 | `plt.rcParams['font.sans-serif']=['SimHei','Arial Unicode MS']`；`plt.rcParams['axes.unicode_minus']=False` | 解决中文方框与负号显示 |
 
@@ -844,8 +846,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 
 **小数比较。** 用常见的二进制浮点数计算，`0.1 + 0.2 == 0.3` 返回 `False`。需要判断近似相等时，可用 `math.isclose(0.1 + 0.2, 0.3)`。比较接近零的量时，还要按数据精度设定绝对容差。
 
-- 数值 `int` / `float` / `complex`：`7/2 → 3.5`（真除）、`7//2 → 3`（整除）、`7%2 → 1`（取余）、`2**10`（幂）
-- `==` 比较值，`is` 比较是否同一对象；判值一律用 `==`（CPython 常见实现缓存 -5~256，`is` 可能「碰巧」为真）
+- 数值 `int` / `float` / `complex`：`7/2 → 3.5`（真除）、`7//2 → 3`（向下取整，-7//2 为 -4）、`7%2 → 1`（取余）、`2**10`（幂）
+- `==` 比较值，`is` 比较是否同一对象；比较普通值用 `==`，判断 `None` 用 `is None`（CPython 常见实现缓存 -5~256，`is` 可能「碰巧」为真）
 - `None`、`False`、数值零和空容器（如 `''`、`[]`、`()`、`{}`、`set()`）都判为假。自定义对象可用 `__bool__` 或 `__len__` 决定真值。
 - 字符串**不可变**；切片规则同列表：`s[1:4]` 左闭右开、`s[::-1]` 反转
 - 常用方法：`split` / `join` / `strip` / `replace` / `find` / `upper` / `lower`；格式化 `f'x={x:.2f}'`
@@ -857,7 +859,7 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 列表 list | `[1, 2, 3]` | 可变 | `append` / `extend` / `insert` / `pop` / `remove` / `sort` / 切片 |
 | 元组 tuple | `(1, 2)` | 不可变 | 所有元素均可哈希时才能作字典键，如 `(1, [])` 不行；单元素必须写 `(1,)` |
 | 字典 dict | `{'a': 1}` | 可变 | `keys()` / `values()` / `items()`、`get(k, 默认)`，3.7 起保持插入序 |
-| 集合 set | `{1, 2, 3}` | 可变 | 自动去重；交并差 `&` `\|` `-` |
+| 集合 set | `{1, 2, 3}` | 可变 | 自动去重（空集合写 `set()`）；交并差 `&` `\|` `-` |
 
 ```python
 [x * 2 for x in lst if x > 1]          # 列表推导式
@@ -878,7 +880,7 @@ g = lambda x: x + 1                 # 匿名函数，只能写单个表达式
 ```
 
 - ⚠️ 默认参数只在定义时求值一次：`def f(x, lst=[])` 会跨调用累积，应写 `lst=None` 再在函数体内新建
-- 作用域 LEGB：局部 → 外层函数 → 全局 → 内置；函数内要给全局变量赋值须先 `global 名`
+- 作用域 LEGB：局部 → 外层函数 → 全局 → 内置；函数内重绑定全局变量须先 `global 名`，重绑定外层函数变量用 `nonlocal 名`
 
 ### A.4 文件、异常、OOP 与生成器
 
@@ -887,12 +889,12 @@ with open('a.txt', encoding='utf-8') as f:   # 退出 with 块自动 close
     data = f.read()                          # 也可 readlines() 或 for line in f
 
 try: n = int(s)
-except ValueError as e: print('转换失败:', e)   # else 无异常才执行；finally 必执行；raise 主动抛异常
+except ValueError as e: print('转换失败:', e)   # else 无异常才执行；finally 在正常 Python 控制流离开时执行；raise 主动抛异常
 ```
 
 ```python
 class Dog(Animal):                        # 括号里写父类即继承
-    def __init__(self, name):             # 构造方法，self 是实例自身
+    def __init__(self, name):             # 初始化方法，self 是已创建的实例
         super().__init__()                # 调用父类构造
         self.name = name
     def __str__(self):                    # 魔术方法：print(实例) 时的字符串形式

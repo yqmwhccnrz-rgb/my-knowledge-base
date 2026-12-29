@@ -150,12 +150,12 @@ DBMS 的主要功能：① 数据定义（DDL）；② 数据操纵（DML）；�
 | **主码 Primary key** | 从候选码中选定的一个，用于唯一标识元组 |
 | 主属性 / 非主属性 | 包含在**任一候选码**中的属性 / 其余属性 |
 | 全码 All-key | 关系模式的全部属性构成候选码 |
-| **外码 Foreign key** | 本关系中用于引用另一关系**候选码**的属性（组）；可以是候选码的一部分或单独属性，SQL 中通常引用主码或 `UNIQUE` 列 |
+| **外码 Foreign key** | 本关系中用于引用另一关系或本关系的**候选码**的属性（组）；可以是候选码的一部分或单独属性，SQL 中通常引用主码或 `UNIQUE` 列 |
 
 | 完整性 | 规则 | 违反示例 |
 | --- | --- | --- |
-| **实体完整性** | 主码的任何属性**不能取 NULL 且不能重复** | 学生表插入两条相同学号 |
-| **参照完整性** | 外码取值要么为 NULL，要么等于被参照关系中某元组的主码值 | SC 表出现不存在的学号 |
+| **实体完整性** | 主码的所有分量均不能取 NULL，**整个主码值（组合）唯一**；联合主键的单独分量可以重复 | 学生表插入两条相同学号 |
+| **参照完整性** | 外码取值要么为 NULL，要么等于被参照关系中某元组的被引用候选码值（组合外码的 NULL 处理依 MATCH 规则而定；MySQL 默认近似 MATCH SIMPLE） | SC 表出现不存在的学号 |
 | **用户定义完整性** | 针对具体应用的语义约束（NOT NULL/UNIQUE/CHECK/触发器） | 年龄为 −5、成绩 > 100 |
 
 ::: danger 易错 · 参照完整性与外码
@@ -167,7 +167,7 @@ DBMS 的主要功能：① 数据定义（DDL）；② 数据操纵（DML）；�
 
 ### 2.3 关系代数（★★★）
 
-关系代数是**过程化**的查询语言，运算对象与结果都是关系（封闭性）。传统集合运算（并、差、交、笛卡尔积）要求两关系**相容**（属性数目相同且对应域相同）。
+关系代数是**过程化**的查询语言，运算对象与结果都是关系（封闭性）。并、差、交要求两关系**并相容**（属性数目相同且对应域相同）；笛卡尔积不要求两关系相容，但必要时重命名属性以避免歧义。
 
 | 运算 | 记号 | 含义 |
 | --- | --- | --- |
@@ -192,7 +192,7 @@ $$
 &\text{(3)} \; \text{查询选修了「全部课程」的学生学号（除运算的经典用法）：} \\
 &\pi_{Sno,Cno}(SC) \div  \pi_{Cno}(Course) \\
 &\text{(4)} \; \text{查询未选修任何课程的学生姓名：} \\
-&\pi_{Sname}(Student)- \pi_{Sname}(Student ⋈ SC)
+&\pi_{Sname}\big(Student \bowtie (\pi_{Sno}(Student)-\pi_{Sno}(SC))\big)
 \end{aligned}
 $$
 **要点**：自然连接会**自动按同名属性**拼接并去掉重复列；若两表没有同名属性却直接写 `⋈`，结果退化为笛卡尔积，是常见错误。除运算几乎总对应 SQL 中的 `NOT EXISTS … NOT EXISTS` 双重否定或 `GROUP BY + HAVING COUNT` 写法。
@@ -204,7 +204,7 @@ $$
 
 ::: tip 连接运算的三个易漏点
 - **等值连接 vs 自然连接**：前者保留两列同名属性，后者去重只留一列。
-- **外连接**：左外连接保留左表全部元组、右表无匹配补 NULL；另有右外连接、全外连接（MySQL 不直接支持 FULL OUTER JOIN，可用 `LEFT JOIN UNION RIGHT JOIN` 模拟）。
+- **外连接**：左外连接保留左表全部元组、右表无匹配补 NULL；另有右外连接、全外连接（MySQL 不直接支持 FULL OUTER JOIN；可用左连接结果 UNION ALL 右表未匹配的行，避免 UNION 误删重复记录）。
 - **悬浮元组**：自然连接中因无匹配而被丢弃的元组；外连接正是为保留它们。
 :::
 
@@ -237,12 +237,14 @@ SELECT DISTINCT s.Sno FROM SC s
 WHERE NOT EXISTS (
   SELECT 1 FROM Course c
   WHERE NOT EXISTS (SELECT 1 FROM SC x WHERE x.Sno=s.Sno AND x.Cno=c.Cno));
--- 写法 B：计数法（课程无重复、SC 无重复选课时等价）
+-- 写法 B：计数法（假定 Course.Cno 唯一且 SC.Cno 有有效外键；与 A 一样以 SC 中已有学号为候选）
 SELECT Sno FROM SC GROUP BY Sno
 HAVING COUNT(DISTINCT Cno) = (SELECT COUNT(*) FROM Course);
 ```
 
-教学库上两种写法在本例都返回**空集**（无人选修全部 4 门课）。若把课程表只留 3 门，李勇（选 1、2、3）才会被选出。
+若要以全体 Student 为候选（尤其关注课程表为空时的逻辑真值），应使用外层 Student 的双重 NOT EXISTS，或 Student LEFT JOIN SC 再分组计数。
+
+教学库上两种写法在本例都返回**空集**（无人选修全部 4 门课）。若课程只剩 1、2、3 且有效选课表也相应调整，李勇（选 1、2、3）才会被选出。
 
 </details>
 
@@ -276,7 +278,7 @@ SQL（Structured Query Language）是关系数据库的**标准语言**，集 DD
 数据定义改变结构，数据操纵读写记录，权限语句管理访问，事务语句控制提交或回滚。MySQL 接收查询后解析、优化并执行，通过存储引擎访问记录。
 
 ::: tip TCL 与 DDL 隐式提交：两个易漏要点
-① 标准 SQL 还有 **TCL 事务控制**（COMMIT/ROLLBACK/SAVEPOINT），且 `TRUNCATE` 属 DDL（隐式提交、不可回滚、重置自增值）而非 DML；② DDL 在 MySQL 中大多**隐式提交**，无法被事务回滚（MySQL 8.0 的部分原子 DDL 除外），这与 `DELETE` 可回滚形成鲜明对比。
+① 标准 SQL 还有 **TCL 事务控制**（COMMIT/ROLLBACK/SAVEPOINT），且 `TRUNCATE` 属 DDL（隐式提交、不可回滚、重置自增值）而非 DML；② DDL 在 MySQL 中大多**隐式提交**，无法被事务回滚（MySQL 8.0 的原子 DDL 是崩溃时全成或全败，不意味着用户事务可回滚 DDL），这与 `DELETE` 可回滚形成鲜明对比。
 :::
 
 ### 3.2 MySQL 体系结构与一条 SQL 的执行路径（★★★）
@@ -292,7 +294,7 @@ $$
 
 | 步骤 | 做什么 |
 | --- | --- |
-| 连接 | TCP 握手、身份认证、权限读取、分配线程；连接建立后权限不再随管理员改动即时生效（需重连或 FLUSH PRIVILEGES） |
+| 连接 | TCP 握手、身份认证、权限读取、分配线程；权限改动生效时点随层级而异：表/列权限下一个请求生效，数据库级通常在下次 USE 时，静态全局权限需新连接，动态全局权限可立即生效 |
 | 解析 | 词法/语法分析生成解析树，检查表与列是否存在 |
 | 预处理 | 语义检查、视图展开、权限校验 |
 | **优化** | 基于代价选择索引、决定连接顺序与算法、改写子查询；`EXPLAIN` 可查看执行计划 |
@@ -302,7 +304,7 @@ $$
 - SQL 标准用 `||` 拼接字符串，MySQL 用 `CONCAT()`（除非开启 `PIPES_AS_CONCAT`）。
 - MySQL 的 `LIMIT n OFFSET m`（或 `LIMIT m, n`）是方言，标准 SQL 用 `OFFSET … FETCH FIRST … ROWS ONLY`。
 - 反引号 `` ` `` 是 MySQL 标识符引用符，标准 SQL 用双引号；字符串统一用单引号。
-- 聚合函数与 `GROUP BY`：MySQL 在非 `ONLY_FULL_GROUP_BY` 模式下允许 SELECT 非分组列，结果**不确定**；标准 SQL 与严格模式都禁止。
+- 聚合函数与 `GROUP BY`：MySQL 在非 `ONLY_FULL_GROUP_BY` 模式下允许 SELECT 非分组列，结果**不确定**；严格模式也允许函数依赖于分组列的非分组列等情形，不是简单地一律禁止。
 :::
 
 ### 3.3 MySQL 8.0 重要新特性
@@ -317,7 +319,7 @@ $$
 | 移除查询缓存 | 高并发下命中率低且锁竞争严重，改用应用层缓存（Redis） |
 | `CHECK` 约束生效、隐藏列、EXPLAIN ANALYZE | 完整性增强与执行计划实测 |
 
-::: tip 工作示例 · 窗口函数：每系成绩排名
+::: tip 工作示例 · 窗口函数：每系选课成绩排名（每条选课记录单独排名；不是学生综合成绩）
 ```sql
 SELECT Sno, Sdept, Grade,
        RANK() OVER (PARTITION BY Sdept ORDER BY Grade DESC) AS rk
@@ -417,9 +419,9 @@ DROP DATABASE IF EXISTS teaching;
 
 | 类别 | 类型 | 要点 |
 | --- | --- | --- |
-| 整数 | `TINYINT(1B) / SMALLINT(2B) / MEDIUMINT(3B) / INT(4B) / BIGINT(8B)` | `INT(11)` 的 11 只是**显示宽度**，不限制取值范围（配合 `ZEROFILL` 才生效，8.0.17 起废弃） |
+| 整数 | `TINYINT(1B) / SMALLINT(2B) / MEDIUMINT(3B) / INT(4B) / BIGINT(8B)` | `INT(11)` 的 11 只是**显示宽度**，不限制取值范围（旧客户端显示格式或 ZEROFILL 可使用该宽度；8.0.17 起废弃） |
 | 定点/浮点 | `DECIMAL(M,D)` / `FLOAT` / `DOUBLE` | **金额必须用 `DECIMAL`**，`FLOAT`/`DOUBLE` 有二进制精度误差 |
-| 字符串 | `CHAR(n)` / `VARCHAR(n)` / `TEXT` / `BLOB` | `CHAR` 定长、末尾空格处理不同；`VARCHAR` 变长需 1~2 字节记长度；`n` 在 MySQL 4.0+ 是**字符数**不是字节数 |
+| 字符串 | `CHAR(n)` / `VARCHAR(n)` / `TEXT` / `BLOB` | `CHAR` 定长、末尾空格处理不同；`VARCHAR` 变长需 1~2 字节记长度；CHAR/VARCHAR 的 n 在现代 MySQL 中为字符数而非字节数（TEXT/BLOB 类型的长度规则不同） |
 | 日期时间 | `DATE / TIME / DATETIME / TIMESTAMP / YEAR` | `TIMESTAMP` 基础占 4 字节且受时区影响、范围 1970–2038；`DATETIME` 与时区无关，MySQL 5.6.4+ 通常 5 字节（小数秒另加） |
 | 枚举集合 | `ENUM / SET` | `ENUM` 单选、内部按序号存；改枚举项代价大，慎用 |
 | 其他 | `JSON`（5.7+）、`BOOLEAN`（=TINYINT(1)）、`BIT` | `JSON` 列可用 Generated Column + 索引优化 |
@@ -433,11 +435,11 @@ DROP DATABASE IF EXISTS teaching;
 | 约束 | 写法 | 作用 |
 | --- | --- | --- |
 | `PRIMARY KEY` | 列级或表级 | 实体完整性；自动 `NOT NULL` + `UNIQUE`；**每表最多一个**（可组合多列） |
-| `FOREIGN KEY … REFERENCES …` | 表级 | 参照完整性；要求被参照列有唯一索引，两表通常同为 InnoDB |
+| `FOREIGN KEY … REFERENCES …` | 表级 | 参照完整性；建议被参照列为主键或唯一非空键，两表均需支持外键。旧版 InnoDB 非唯一被引用索引为非标准扩展，8.4 默认限制且已废弃 |
 | `UNIQUE` | 列级/表级 | 唯一性；**允许多个 `NULL`**（MySQL） |
 | `NOT NULL` | 列级 | 禁止 `NULL` |
 | `DEFAULT` | 列级 | 未给值时填默认值 |
-| `CHECK` | 列级/表级 | 域约束（MySQL 8.0.16 起才真正生效，之前仅解析忽略） |
+| `CHECK` | 列级/表级 | 检查约束（MySQL 8.0.16 起生效；条件需为 TRUE 或 UNKNOWN，若也要拒绝 NULL 另加 NOT NULL） |
 | `AUTO_INCREMENT` | 列级 | 自增，必须被索引，通常作代理主键 |
 
 ```sql
@@ -504,7 +506,7 @@ TRUNCATE TABLE tmp_log;                                     -- DDL：清全表�
 | 释放空间/重置自增 | 不一定 | ✔ | ✔（连表结构一起删） |
 | 触发 DELETE 触发器 | ✔ | ✘ | ✘ |
 
-另外：`UPDATE/DELETE` 忘记写 `WHERE` 会作用于**全表**（生产事故高发）；MySQL 可用 `sql_safe_updates=1` 强制要求 WHERE 中含键列。
+另外：`UPDATE/DELETE` 忘记写 `WHERE` 会作用于**全表**（生产事故高发）；MySQL 可用 `sql_safe_updates=1` 保护部分不安全的 UPDATE/DELETE（通常要求 WHERE 使用键或有 LIMIT），不能替代核对影响行。
 :::
 
 **试一试**　表中已有两名同名学生，更新其中一人的分数为什么要带学号和课程号？
@@ -547,7 +549,7 @@ FROM <表名/视图> [JOIN … ON …]
 ⑦ LIMIT/OFFSET     取前若干行
 ```
 
-查询的逻辑顺序为 FROM 与 JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT。行过滤放在分组前，聚合结果过滤放在分组后。实际执行计划可重排。
+查询的逻辑顺序为 FROM 与 JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT。行过滤放在分组前，聚合结果过滤放在分组后。实际执行计划可重排。含窗口函数时逻辑上先完成 WHERE/GROUP BY/HAVING，再计算窗口，之后才 DISTINCT/ORDER BY/LIMIT。
 
 ::: tip 工作示例 · 单表与分组查询（含实际结果）
 ```sql
@@ -603,7 +605,7 @@ JOIN Course co ON sc.Cno = co.Cno
 WHERE co.Cname = '数据库' AND sc.Grade > 80;
 -- 结果：李勇 | 92
 
--- ② 统计每名学生的选课门数（含一门未选的学生）
+-- ② 统计每名学生的选课门数（可保留未选课的学生）
 SELECT s.Sname, COUNT(sc.Cno) AS cnt
 FROM Student s LEFT JOIN SC sc ON s.Sno = sc.Sno
 GROUP BY s.Sno, s.Sname ORDER BY cnt DESC, s.Sname;
@@ -618,10 +620,10 @@ GROUP BY s.Sno, s.Sname ORDER BY cnt DESC, s.Sname;
 
 | 类型 | 写法 | 说明 |
 | --- | --- | --- |
-| 标量子查询 | `WHERE Sage > (SELECT AVG(Sage) FROM Student)` | 返回单值 |
+| 标量子查询 | `WHERE Sage > (SELECT AVG(Sage) FROM Student)` | 至多一行一列（无行返回 NULL，多行报错） |
 | `IN` 子查询 | `WHERE Sno IN (SELECT Sno FROM SC …)` | 返回一列多行；含 NULL 时小心 |
-| 比较 + `ANY/ALL` | `> ANY(…)`（大于最小）/ `> ALL(…)`（大于最大） | 与聚合 MAX/MIN 等价 |
-| `EXISTS` 相关子查询 | `WHERE EXISTS (SELECT 1 FROM SC WHERE …)` | 逐行求值、找到即停，通常效率高 |
+| 比较 + `ANY/ALL` | `> ANY(…)`（存在一个小于它的值）/ `> ALL(…)`（大于返回的每个值） | 非空且无 NULL 的子查询分别等价于 > MIN / > MAX；空集 ANY 为假、ALL 为真，NULL 需考虑三值逻辑 |
+| `EXISTS` 相关子查询 | `WHERE EXISTS (SELECT 1 FROM SC WHERE …)` | 判断是否存在行（优化器可改写为半连接等，无须保证逐行执行） |
 | `NOT EXISTS` 双重否定 | 表达「全部 / 所有」 | 对应关系代数除运算 |
 | 派生表 / CTE | `FROM (SELECT …) AS t` / `WITH cte AS (...)` | MySQL 8.0 支持 CTE 与窗口函数 |
 
@@ -657,9 +659,9 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno = co.Cno);
 
 ::: danger 易错 · 查询章
 - `WHERE` 不能用聚合函数与 `SELECT` 定义的别名；`HAVING` 才用于组过滤。
-- `GROUP BY` 后 SELECT 只能出现分组列或聚合表达式（严格模式 `ONLY_FULL_GROUP_BY`）。
+- `ONLY_FULL_GROUP_BY` 下 SELECT 中非聚合表达式应是分组列、函数依赖于分组列或由适用约束限定为单值；否则报错。
 - `ORDER BY` 默认 ASC，`NULL` 在 MySQL 升序中排**最前**（Oracle 中排最后）。
-- `LIMIT` 必须配合 `ORDER BY` 才有确定的「前 N 名」语义。
+- `LIMIT` 配合能确定完整顺序的 ORDER BY 才有确定的前 N 名；并列时可追加唯一键作排序次键。
 - `UNION` 会去重且可能有去重/排序开销，但 SQL 不保证最终结果有序，需 `ORDER BY`；确认无重复时优先 `UNION ALL`。
 :::
 
@@ -686,8 +688,8 @@ WHERE 只保留 TRUE 的行，FALSE 与 UNKNOWN 都被丢弃
 ```text
 ✔ 明确列名，避免 SELECT *
 ✔ 条件中的列保持"裸列"，不做函数/运算/隐式转换
-✔ 大表分页避免 LIMIT 1000000, 20，改用游标式 WHERE id > last_id LIMIT n
-✔ 用 EXISTS 替代大 IN 集合；UNION ALL 优先于 UNION
+✔ 按 id 排序的大表深分页改用游标式 WHERE id > last_id ORDER BY id LIMIT n
+✔ EXISTS、IN 按语义选择后看计划；无需去重时优先 UNION ALL
 ✔ 批量插入用多值 INSERT / LOAD DATA，减少往返
 ✔ 事务尽量短，按固定顺序更新多行以防死锁
 ✔ 定期 ANALYZE TABLE 更新统计信息，检查慢查询日志
@@ -739,12 +741,12 @@ DROP VIEW IF EXISTS v_CS_Student;
 
 把联合索引理解成按姓、再按名排序的名单。给出姓，可以定位到一段连续记录。只给名，同名的人可能散在不同的姓下面。这就是看执行计划时先检查索引列顺序的原因。
 
-索引是**独立于数据的、有序的数据结构**，用于加速检索；本质是「以空间换时间 + 以写入代价换读取速度」。
+索引是辅助数据定位的数据结构（B+树有序，哈希索引不保证有序；InnoDB 聚簇索引叶节点直接存数据），用于加速检索；本质是「以空间换时间 + 以写入代价换读取速度」。
 
 | 分类维度 | 类型 | 特点 |
 | --- | --- | --- |
 | 数据结构 | **B+树**（InnoDB 默认）、HASH（MEMORY / 自适应哈希）、全文 FULLTEXT、空间 R-Tree | B+树支持范围查询与排序，HASH 只适等值 |
-| 物理存储 | **聚簇索引（主键索引）** / 二级（辅助）索引 | 聚簇索引叶子节点存**整行数据**，一张表只有一个；二级索引叶子存**主键值**，查完整行需**回表** |
+| 物理存储 | **聚簇索引（主键索引）** / 二级（辅助）索引 | 聚簇索引叶子节点存**整行数据**，一张表只有一个；二级索引叶子存**索引键及聚簇索引键值**，查完整行需**回表** |
 | 逻辑约束 | 普通 / 唯一 UNIQUE / 主键 PRIMARY / 全文 | UNIQUE 自动建唯一索引 |
 | 列数 | 单列 / **联合（复合）索引** | 联合索引遵守**最左前缀原则** |
 
@@ -806,18 +808,18 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 
 | 列 | 含义与判读 |
 | --- | --- |
-| `type` | 访问类型，**性能从好到差**：`system > const > eq_ref > ref > range > index > ALL`。目标是至少 `range`，最好 `ref`/`eq_ref`；`ALL` 是全表扫描 |
+| `type` | 访问类型，常见选择性由高到低（不能等同于实际性能）：`system > const > eq_ref > ref > range > index > ALL`。目标是至少 `range`，最好 `ref`/`eq_ref`；`ALL` 是全表扫描 |
 | `possible_keys` / `key` | 可能用到 / 实际用到的索引；`key=NULL` 说明没用索引 |
 | `key_len` | 实际用到的索引字节数，可判断联合索引用了几列（越接近定义长度用得越充分） |
-| `rows` | 预估要扫描的行数，**越小越好** |
+| `rows` | 预估扫描行数；与连接循环数、过滤率和代价一起看 |
 | `Extra` | `Using index` 表示覆盖索引。`Using where` 表示按条件筛行，单凭它不能判断是否回表。`Using filesort` 表示额外排序，`Using temporary` 表示使用临时表 |
 
 **慢 SQL 调优五步法**：
 1. **定位**：开慢查询日志 `slow_query_log=ON`、`long_query_time=1`，用 `mysqldumpslow` / pt-query-digest 找出高频慢 SQL。
 2. **看计划**：对问题 SQL 跑 `EXPLAIN`（或 `EXPLAIN ANALYZE` 看真实执行统计），重点看 `type`、`rows`、`Extra`。
 3. **查索引**：按 WHERE / JOIN / ORDER BY 的列设计联合索引，遵守**最左前缀**；结合等值过滤、范围过滤、排序和覆盖需求决定列序，不应只看选择性；尽量用**覆盖索引**避免回表。
-4. **改写 SQL**：`SELECT *` 改成只取需要的列；大分页 `LIMIT 100000,20` 改为基于主键的游标分页 `WHERE id > last_id LIMIT 20`；避免 `OR` 拆成 `UNION ALL`；子查询改写为 JOIN。
-5. **验证与权衡**：再跑 EXPLAIN 对比 `rows` 是否下降；索引不是越多越好——每个索引都拖慢写操作并占空间，定期用 `sys.schema_unused_indexes` 清理无用索引。
+4. **改写 SQL**：`SELECT *` 改成只取需要的列；按主键排序的大分页可改为 `WHERE id > last_id ORDER BY id LIMIT 20`；拆 OR 为 UNION ALL 必须确保不重复计行，子查询改写为 JOIN 需避免多重匹配改变结果。
+5. **验证与权衡**：再跑 EXPLAIN 对比 `rows` 是否下降；索引不是越多越好——每个索引都拖慢写操作并占空间，可用 `sys.schema_unused_indexes` 发现候选，结合采集覆盖周期、唯一约束/外键需求及实际负载核实再删除。
 :::
 
 ::: danger 易错
@@ -845,13 +847,15 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 -- 用户管理
 CREATE USER 'app'@'%' IDENTIFIED BY 'Str0ng!Pass';
 ALTER USER 'app'@'%' IDENTIFIED BY 'New!Pass';
-RENAME USER 'app'@'%' TO 'app_ro'@'%';
-DROP USER IF EXISTS 'app'@'%';
+-- RENAME USER / DROP USER 是独立管理示例，不在下面授权前执行
+-- RENAME USER 'app'@'%' TO 'app_ro'@'%';
+-- DROP USER IF EXISTS 'app'@'%';
 SELECT USER(), CURRENT_USER();        -- 连接身份 vs 生效权限身份
 
 -- 授权与回收
 GRANT SELECT, INSERT ON teaching.Student TO 'app'@'%';
-GRANT ALL PRIVILEGES ON teaching.* TO 'admin'@'localhost' WITH GRANT OPTION;
+-- 如已创建 admin 管理账号，可为其授予必要的管理权限（不应用于业务账号）
+-- GRANT ALL PRIVILEGES ON teaching.* TO 'admin'@'localhost' WITH GRANT OPTION;
 REVOKE INSERT ON teaching.Student FROM 'app'@'%';
 SHOW GRANTS FOR 'app'@'%';
 
@@ -879,9 +883,10 @@ sql = f"SELECT * FROM users WHERE name='{name}' AND pwd='{pwd}'"
 # 若 name 输入  ' OR '1'='1' --  则条件恒成立，绕过认证
 
 # 正确：参数化查询（预处理语句）
-cur.execute("SELECT * FROM users WHERE name=%s AND pwd=%s", (name, pwd))
+cur.execute("SELECT password_hash FROM users WHERE name=%s", (name,))
+# 使用成熟密码哈希库验证用户输入密码与返回的哈希，数据库不存明文密码。
 ```
-**原理**：参数化把 SQL **结构与数据**分离，参数永远被当作字面值而非可解析的 SQL 片段，因此注入串无法改变语法树。注意表名/列名不能参数化，若要动态须用**白名单映射**。
+**原理**：正确使用驱动参数绑定或安全参数化可将值与 SQL 结构分离，避免该处注入；PyMySQL 通常在客户端处理参数转义，并不等同于服务器端预处理。注意表名/列名不能参数化，若要动态须用**白名单映射**。
 
 | 安全原则 | 落地做法 |
 | --- | --- |
@@ -894,7 +899,7 @@ cur.execute("SELECT * FROM users WHERE name=%s AND pwd=%s", (name, pwd))
 ::: danger 易错 · 权限与注入
 - `GRANT` 创建用户是旧语法，MySQL 8.0 起必须先 `CREATE USER` 再 `GRANT`。
 - `REVOKE` 不会删除用户，只回收权限；删除用户须 `DROP USER`。
-- 授权后不必 `FLUSH PRIVILEGES`（`GRANT/CREATE USER` 会自动生效）；只有直接改 `mysql.user` 表才需要。
+- 授权后不必 `FLUSH PRIVILEGES`（`GRANT/CREATE USER` 无需 FLUSH；现有连接的生效时点随权限层级而异）；只有直接改 `mysql.user` 表才需要。
 - 「前端做校验」不能替代参数化查询；转义函数（`mysql_real_escape_string`）也容易因字符集设置不当被绕过。
 :::
 
@@ -917,6 +922,7 @@ cur.execute("SELECT * FROM users WHERE name=%s AND pwd=%s", (name, pwd))
 
 ```sql
 START TRANSACTION;   -- 或 BEGIN
+  -- 真实转账须检查余额足够、源/目标行存在，且两次更新行数符合预期，否则回滚
   UPDATE account SET balance = balance - 100 WHERE id = 1;
   UPDATE account SET balance = balance + 100 WHERE id = 2;
   SAVEPOINT sp1;
@@ -972,14 +978,14 @@ SET GLOBAL  TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 - **不可重复读**看同一行能否重复读到原值，**幻读**看同一谓词匹配的行集合是否改变。两者可能同时出现。
 - 例如第一次查询 `score >= 60` 得到甲、乙。另一事务把甲从 65 改为 55、丙从 55 改为 65 后提交。若第二次查询看到乙、丙，即使没有插入、删除，行数也没变，仍发生了幻读。
 - 只锁住已读记录未必能阻止新记录进入范围。InnoDB 的可重复读要区分一致性快照读与加锁范围读，后者常用 Next-Key Lock。
-- 「丢失修改」是最低级别也不能容忍的，一级封锁协议即可防止；它不在 SQL 标准四级别表里单列，但常出现在教材并发异常清单中。
+- 教材一级封锁协议用于防丢失修改，但对读-改-写必须在读取旧值前获取 X 锁或将锁定读与更新结合；低隔离级别仍可能有应用层读写丢失更新；它不在 SQL 标准四级别表里单列，但常出现在教材并发异常清单中。
 :::
 
 ### 9.3 封锁、封锁协议与两段锁（★★★）
 
 | 锁 | 别名 | 相容性 |
 | --- | --- | --- |
-| **排他锁 X**（写锁） | Exclusive | 与其它任何锁都不相容；加 X 锁后他人既不能读也不能写 |
+| **排他锁 X**（写锁） | Exclusive | 同一锁资源上的 S/X 互斥；MVCC 一致性快照读仍可读取合适的历史版本（不请求冲突锁） |
 | **共享锁 S**（读锁） | Shared | 多个 S 可共存，但与 X 互斥 |
 | 意向锁 IS/IX | 表级 | 表明"表里某行将被加 S/X"，避免逐行检查表锁冲突 |
 | 间隙锁 / Next-Key Lock | 范围 | InnoDB RR 下防止幻读 |
@@ -988,7 +994,7 @@ SET GLOBAL  TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
 | 协议 | 规则 | 防止 |
 | --- | --- | --- |
-| 一级 | 事务 T 修改数据 R 前加 **X 锁，直到事务结束**才释放 | **丢失修改** |
+| 一级 | 事务 T 修改数据 R 前加 **X 锁，直到事务结束**才释放（若需先读旧值来计算修改，须先取得 X 锁再读） | **丢失修改** |
 | 二级 | 一级 + 读 R 前加 **S 锁，读完即释放** | 丢失修改 + **脏读** |
 | 三级 | 一级 + 读 R 前加 **S 锁，直到事务结束**才释放 | 再加 **不可重复读** |
 
@@ -1004,7 +1010,7 @@ SET GLOBAL  TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 ::: tip MVCC 如何做到「读不加锁」
 InnoDB 每行有隐藏列 `DB_TRX_ID`（最后修改事务 ID）、`DB_ROLL_PTR`（指向 undo log 中旧版本）；多版本通过回滚指针串成**版本链**。事务发起一致性读时生成 **ReadView**（含当前活跃事务 ID 列表、最小/最大事务 ID），沿版本链找到「对当前 ReadView 可见」的版本返回。
 - `READ COMMITTED`：每条 SELECT 都生成新 ReadView → 能看到别的事务新提交的修改（不可重复读）。
-- `REPEATABLE READ`：只在第一次普通 SELECT 生成 ReadView，之后复用 → 可重复读。
+- `REPEATABLE READ`：通常在首次一致性快照读时建立 ReadView（WITH CONSISTENT SNAPSHOT 可更早建立），之后复用 → 可重复读。
 - 快照读（普通 SELECT）走 MVCC 不加锁；当前读（`SELECT … FOR UPDATE` / `LOCK IN SHARE MODE` / `UPDATE` / `DELETE`）走锁与 Next-Key Lock。
 :::
 
@@ -1019,7 +1025,7 @@ InnoDB 每行有隐藏列 `DB_TRX_ID`（最后修改事务 ID）、`DB_ROLL_PTR`
 | `min_trx_id <= trx_id < max_trx_id` 且**不在** `m_ids` | 生成 ReadView 前已提交，**可见** |
 | `min_trx_id <= trx_id < max_trx_id` 且**在** `m_ids` 中 | 仍活跃，**不可见** |
 
-不可见就沿 `DB_ROLL_PTR` 找 undo log 里的上一个版本重试。`READ COMMITTED` 每条语句新生成 ReadView，`REPEATABLE READ` 只在首次快照读生成并复用——这是二者行为差异的根源。
+不可见就沿 `DB_ROLL_PTR` 找 undo log 里的上一个版本重试。`READ COMMITTED` 每条语句新生成 ReadView，`REPEATABLE READ` 通常在首次快照读生成并复用（也可显式请求一致性快照）——这是二者行为差异的根源。
 
 **Next-Key Lock = 记录锁（Record Lock）+ 间隙锁（Gap Lock）**，锁住"索引记录本身 + 其与前一条记录之间的开区间"，左开右闭。InnoDB 在 RR 下当前读用它能防幻读：
 
@@ -1055,11 +1061,11 @@ $$
 &\text{优先图：} \; \text{T1} \leftrightarrow \text{T2} \; \text{（有环）} \; \Rightarrow \; \text{该调度}\textbf{不是冲突可串行化}\text{的}
 \end{aligned}
 $$
-若优先图无环，则拓扑序即等价的串行次序（如 $T1 \to T2$）。2PL 保证可串行化但不保证无死锁；时间戳排序、乐观并发控制（OCC/MVCC）是另外的实现路线。
+若优先图无环，则拓扑序即等价的串行次序（如 $T1 \to T2$）。2PL 保证可串行化但不保证无死锁；时间戳排序、乐观并发控制 OCC 是另外的实现路线；MVCC 是维护多版本的机制，可与锁、时间戳或其他控制协议结合。
 
 ::: tip 并发控制的三条技术路线（对比记忆）
 - **封锁法（悲观）**：先加锁再操作，2PL 保证可串行化，代价是并发度下降与死锁。
-- **时间戳排序**：每个事务分配全局递增时间戳 TS(T)，冲突时按 TS 决定谁先谁后（TS 小的先执行），TS 大的事务被拒绝则**回滚并重新盖章**，天然无死锁但可能反复重启。
+- **时间戳排序**：每个事务分配全局递增时间戳 TS(T)，冲突时按 TS 决定谁先谁后（TS 小的先执行），违反时间戳顺序的操作所对应事务通常回滚，具体拒绝哪个事务依读/写时间戳规则，不是总拒绝较大的时间戳，天然无死锁但可能反复重启。
 - **乐观并发控制（OCC）**：读-校验-写三阶段，先不加锁地做，提交前校验读集是否被他人改过，冲突则回滚重试；适合**读多写少、冲突率低**的场景（应用层版本号乐观锁即其简化版）。
 :::
 
@@ -1083,14 +1089,14 @@ $$
 | 维度 | 分类 | 说明 |
 | --- | --- | --- |
 | 备份内容 | **逻辑备份**（`mysqldump` / `mysqlpump` / `mydumper`，导出 SQL 语句）／**物理备份**（直接拷贝数据文件，`XtraBackup`） | 逻辑备份跨版本好、慢；物理备份快、适合大库 |
-| 数据范围 | **完全备份**（全量）／**增量备份**（自上次备份以来的变化）／**差异备份**（自上次全量以来的变化） | 增量恢复要按序回放所有增量，差异只需全量+最后一次差异 |
+| 数据范围 | **完全备份**（全量）／**增量备份**（通常指自上次全量或增量备份以来的变化）／**差异备份**（自上次全量以来的变化） | 增量恢复要按序回放所有增量，差异只需全量+最后一次差异 |
 | 运行状态 | 冷备（停机）／温备（只读）／**热备**（在线不中断，InnoDB + XtraBackup） | 生产一般热备 |
-| 一致性 | 一致性备份（含 `--single-transaction`）／非一致性 | `mysqldump --single-transaction` 借 MVCC 取得一致快照且**不锁表** |
+| 一致性 | 一致性备份（含 `--single-transaction`）／非一致性 | `mysqldump --single-transaction` 借 MVCC 取得 InnoDB 一致快照；配合记录 binlog 位点等选项可能短暂取得全局读锁，不能保证非事务表的一致性 |
 
 ```bash
 # 逻辑备份（单库 / 全库 / 仅结构 / 带 binlog 位点）
 mysqldump -u root -p --single-transaction --routines --triggers \
-          --master-data=2 teaching > teaching_$(date +%F).sql
+          --source-data=2 teaching > teaching_$(date +%F).sql
 mysqldump -u root -p --all-databases > full.sql
 mysqldump -u root -p --no-data teaching > schema.sql
 
@@ -1135,12 +1141,12 @@ $$
 | **系统故障（软故障）** | 断电、OS/DBMS 崩溃，内存丢失但磁盘完好 | 重启后**自动恢复**：UNDO 所有未提交事务，REDO 所有已提交但可能未刷盘的事务 |
 | **介质故障（硬故障）** | 磁盘损坏、磁头划伤，数据文件丢失 | 重装数据库 + 转储副本 + 重放日志（REDO），需 DBA 介入，代价最大 |
 
-记忆：事务故障靠 UNDO；系统故障 UNDO+REDO；介质故障靠备份+日志重放。恢复子系统核心组件是日志 + 检查点（checkpoint）——检查点缩小了崩溃后需要扫描重放的日志范围。
+记忆：事务故障靠 UNDO；系统故障通常依赖日志 redo/undo（具体顺序和方式因恢复算法而异）；介质故障靠备份+日志重放。恢复子系统核心组件是日志 + 检查点（checkpoint）——检查点缩小了崩溃后需要扫描重放的日志范围。
 :::
 
 ::: tip 经典日志记录与检查点恢复规则（常考简答）
 - **更新日志记录**的字段：事务 ID、操作类型、**前像（旧值）、后像（新值）**；UNDO 用前像写回、REDO 用后像重做。
-- 检查点恢复规则（按事务相对检查点的状态分四类）：① 检查点前开始且已提交 → **无需处理**；② 检查点前开始、尚未提交 → **UNDO**；③ 检查点后开始且已提交（更新可能未落盘）→ **REDO**；④ 检查点后开始、尚未提交 → UNDO。
+- 检查点恢复规则（按事务相对检查点的状态分四类）：① 检查点前开始且已提交 → **无需处理**；② 检查点时仍活跃：若恢复时已提交则按需要 REDO，若崩溃时未提交则 UNDO；③ 检查点后开始且已提交（更新可能未落盘）→ **REDO**；④ 检查点后开始、尚未提交 → UNDO。
 :::
 
 ::: tip 工作示例 · 并发调度与检查点恢复（综合）
@@ -1174,7 +1180,7 @@ T1: X1(A); R1(A)=105; W1(A)=95; X1(B); R1(B)=0; W1(B)=10
 - `TRUNCATE` 是 DDL、隐式提交，**不能靠 undo 回滚**；误删表只能靠备份 + binlog 恢复。
 - binlog 是 **Server 层**逻辑日志，redo 是 **InnoDB 层**物理日志；MyISAM 没有 redo。
 - 「有备份」≠「能恢复」：RPO（最多丢多少数据）由备份频率 + binlog 决定，RTO（多久恢复）由备份大小与回放速度决定；必须**定期演练恢复**。
-- `mysqldump` 默认不加 `--single-transaction` 时会锁表；MyISAM 表无法用该参数保证一致性。
+- `mysqldump` 默认选项通常包含 --lock-tables；--single-transaction 可在事务表上避免长期锁表；MyISAM 表无法用该参数保证一致性。
 - 主从复制是**高可用/读扩展**手段，**不是备份**：主库误删会同步到从库，仍须独立备份与延迟从库。
 :::
 
@@ -1375,7 +1381,7 @@ $$
 ::: tip 多值依赖与 4NF 判定（补充）
 - **多值依赖** $X \twoheadrightarrow Y$（$Z= U- X- Y$）：给定 x 值，Y 的取值集合与 Z 的取值**无关**（同一 x 下 $Y \times Z$ 成对出现）；非平凡 MVD 要求 `Y ⊄ X` 且 $X \cup Y \ne U$。
 - 关键性质：① $X \to Y$ 则 $X \twoheadrightarrow Y$（**函数依赖是多值依赖的特例**）；② 互补性：$X \twoheadrightarrow Y$ 则 $X \twoheadrightarrow Z$。
-- 一个关系中存在**两个及以上相互独立的多值事实**（如 CTB 中 课程↔教师、课程↔教材相互独立）时，即使每个决定因素组合都是码（满足 BCNF）也**不是 4NF**，必须按每个 MVD 分解（CT + CB）。
+- 一个关系中存在**两个及以上相互独立的多值事实**（如 CTB 中 课程↔教师、课程↔教材相互独立）时，即使仅从函数依赖看满足 BCNF，若独立多值事实的决定因素 Course 不是超码，则仍**不满足 4NF**，必须按每个 MVD 分解（CT + CB）。
 :::
 
 ::: danger 易错 · 规范化
@@ -1444,9 +1450,9 @@ $$
 
 | 联系 | 例子 | 转换方式 |
 | --- | --- | --- |
-| 1:1 | 班级 ↔  班长 | 在任一方加入另一方主码 + 联系属性；或单独建关系（较少） |
+| 1:1 | 班级 ↔  班长 | 在合适一方加入另一方主码作唯一外键 + 联系属性（根据参与约束决定 NOT NULL）；也可单独建联系关系 |
 | **1:n** | 系 ↔  学生 | 通常在 **n 端**关系中加入 1 端主码作外码 + 联系属性；若 1:n 联系单独建表，需约束 n 端码唯一 |
-| **m:n** | 学生 ↔  课程 | **必须新建**一个关系，主码为两端主码的组合，含联系自身的属性（如成绩） |
+| **m:n** | 学生 ↔  课程 | **必须新建**一个关系，若每对实体只发生一次联系，主码可为两端主码的组合；可能重复发生时另用批次键或代理键配合业务唯一约束，保留联系属性（如成绩） |
 | 多元 / 自联系 | 供应商-项目-零件 / 员工-经理 | 新建关系；自联系用角色名区分两个外码 |
 
 一对多联系通常在多端加入一端的键，多对多另建联系表并保存联系属性。一对一可在合适一端设置唯一外键，并按参与约束决定是否允许空值。
@@ -1454,7 +1460,7 @@ $$
 ::: tip 工作示例 · 把 E-R 图转成关系模式（完整答案）
 某教学系统：
 - 实体：`系(系号, 系名, 系主任)`、`学生(学号, 姓名, 性别)`、`课程(课程号, 课程名, 学分)`
-- 联系：`系—学生` 为 **1:n**（"隶属于"，含属性"入学年份"）；`学生—课程` 为 **m:n**（"选修"，含属性"成绩"）
+- 联系：`系—学生` 为 **1:n**（“隶属于”，含联系属性“入学年份”）；`学生—课程` 为 **m:n**（"选修"，含属性"成绩"）
 
 $$
 \begin{aligned}
@@ -1503,7 +1509,7 @@ $$
 | 评估 | 估算存储空间、I/O 次数与响应时间，权衡时间/空间/维护代价 |
 
 ::: tip 分区与分库分表
-- **分区**：逻辑上一张表、物理上多个段，应用**无感**；分区键必须出现在唯一索引中（MySQL 限制）。
+- **分区**：逻辑上一张表、物理上多个段，应用**无感**；MySQL 要求每个唯一键（包括主键）包含分区表达式引用的全部列。
 - **分库分表**：水平拆分（按用户 ID 取模/范围）、垂直拆分（按列拆冷热）；引入分片键选择、跨片 JOIN、分布式事务、全局唯一 ID（雪花算法）、分页与排序等难题，通常借助中间件（ShardingSphere、MyCat）或分布式数据库（TiDB、OceanBase）。
 - **读写分离**：主库写、从库读，靠 binlog 复制；须处理**主从延迟**带来的"刚写就读不到"（可强制读主库或等待 GTID）。
 :::
@@ -1512,7 +1518,7 @@ $$
 
 ```text
 ① 用 DDL 建库建表、定义完整性约束与视图
-② 数据装载（批量导入：LOAD DATA INFILE / mysqlimport，注意先禁索引与外键加速）
+② 数据装载（批量导入：LOAD DATA INFILE / mysqlimport，仅在隔离导入且充分验证完整性时评估是否暂缓建立索引或约束；恢复外键检查不会自动重新校验此前数据）
 ③ 编写调试应用程序，联调测试
 ④ 试运行：小流量验证功能与性能，实测并调整索引/参数
 ⑤ 正式运行：监控（QPS、慢查询、连接数、锁等待、磁盘、复制延迟）
@@ -1523,7 +1529,7 @@ $$
 | 常见性能问题 | 排查与对策 |
 | --- | --- |
 | 慢查询 | 慢查询日志 → `EXPLAIN` → 补/改索引、改写 SQL、避免 `SELECT *` |
-| 锁等待 / 死锁 | `SHOW ENGINE INNODB STATUS`、缩短事务、按固定顺序更新、降隔离级别 |
+| 锁等待 / 死锁 | `SHOW ENGINE INNODB STATUS`、缩短事务、按固定顺序更新；仅在业务一致性允许并验证后调整隔离级别 |
 | 连接数打满 | 排查长事务与连接泄漏，用连接池、限制 `max_connections` |
 | 磁盘/内存 | 冷热分离、归档历史表、调整 Buffer Pool、清理 binlog 过期 |
 
@@ -1561,7 +1567,7 @@ $$
 
 ### 15.2 存储过程（★★★）
 
-**存储过程**是预编译并存储在数据库中的一段 SQL 程序，可由 `CALL` 调用，可带参数并多次复用。
+**存储过程**是定义并存储在数据库中的一段 SQL 程序（执行时仍可能解析及优化），可由 `CALL` 调用，可带参数并多次复用。
 
 ```sql
 DELIMITER //
@@ -1587,7 +1593,7 @@ DROP PROCEDURE IF EXISTS sp_get_student;
 
 | 优点 | 缺点 |
 | --- | --- |
-| 减少网络传输（多语句一次调用）、预编译执行快、封装业务逻辑、便于权限控制 | 与应用代码耦合、调试与版本管理困难、移植性差、占数据库 CPU（业务逻辑应尽量放应用层） |
+| 减少网络传输（多语句一次调用）、可减少网络往返与重复编写，但性能取决于执行计划及工作负载、封装业务逻辑、便于权限控制 | 与应用代码耦合、调试与版本管理困难、移植性差、占数据库 CPU（业务逻辑应尽量放应用层） |
 
 ### 15.3 自定义函数与游标（★★）
 
@@ -1610,14 +1616,16 @@ DELIMITER //
 CREATE PROCEDURE sp_loop_score()
 BEGIN
   DECLARE done INT DEFAULT 0;
-  DECLARE v_sno CHAR(7); DECLARE v_g INT;
-  DECLARE cur CURSOR FOR SELECT Sno, Grade FROM SC;
+  DECLARE v_sno CHAR(7); DECLARE v_cno CHAR(2); DECLARE v_g INT;
+  DECLARE cur CURSOR FOR SELECT Sno, Cno, Grade FROM SC;
   DECLARE CONTINUE HANDLER FOR NOT FOUND SET done = 1;
   OPEN cur;
   read_loop: LOOP
-    FETCH cur INTO v_sno, v_g;
+    FETCH cur INTO v_sno, v_cno, v_g;
     IF done = 1 THEN LEAVE read_loop; END IF;
-    IF v_g IS NULL THEN UPDATE SC SET Grade = 0 WHERE Sno = v_sno; END IF;
+    IF v_g IS NULL THEN
+      UPDATE SC SET Grade = 0 WHERE Sno = v_sno AND Cno = v_cno AND Grade IS NULL;
+    END IF;
   END LOOP;
   CLOSE cur;
 END //
@@ -1631,9 +1639,9 @@ DELIMITER ;
 | 返回值 | 通过 OUT 参数/结果集，可无返回值 | **必须** `RETURNS` 且 `RETURN` 单值 |
 | 参数 | IN / OUT / INOUT | 只有 IN |
 | 事务 | 过程内可 `COMMIT/ROLLBACK`（须自行管理） | 一般不允许显式事务 |
-| 声明特征 | 可选 | 必须声明 `DETERMINISTIC / NO SQL / READS SQL DATA / MODIFIES SQL DATA` 之一（开启 binlog 时） |
+| 声明特征 | 可选 | 开启 binlog 且默认 log_bin_trust_function_creators=0 时，须显式声明 DETERMINISTIC、NO SQL 或 READS SQL DATA 至少一项；应如实声明。 |
 
-游标 `NOT FOUND` 处理器必须在**游标 DECLARE 之后**；否则 `FETCH` 到末尾会直接报错而不是置 done。
+游标 `NOT FOUND` 处理器必须在**游标 DECLARE 之后**；DECLARE 顺序不正确会导致定义语法错误。如果不定义相应处理器，FETCH 到末尾的 NOT FOUND 无法按循环逻辑置 done。。
 :::
 
 **试一试**　在 MySQL 中，需要在 SELECT 表达式里调用并取得一个标量结果，应优先考虑存储过程还是存储函数？
@@ -1714,8 +1722,8 @@ DROP EVENT IF EXISTS ev_purge_log;
 ::: danger 易错 · 触发器与事件
 - 触发器与触发它的语句在**同一事务**内，触发器失败或 `SIGNAL` 抛错使触发它的语句失败。若涉及的表均为事务型（如 InnoDB），该语句改动回滚；之前已成功的事务内其他语句不一定自动回滚，应用需按错误类型决定是否回滚整个事务。非事务表不能保证撤销。见 [MySQL 触发器文档](https://dev.mysql.com/doc/refman/8.4/en/trigger-syntax.html)。
 - 触发器隐式执行的 SQL 对应用「不可见」，是排查数据被莫名修改的常见盲区；上线前应 `SHOW TRIGGERS` 盘点。
-- 触发器开销随 DML 量线性增长，大批量导入时可临时禁用或改用批处理校验。
-- 事件依赖 `event_scheduler=ON`，默认可能关闭；创建成功但没执行应先查该变量与 `SHOW EVENTS` 的状态。
+- 触发器开销随 DML 量线性增长，MySQL 没有通用的 DISABLE TRIGGER 语句，大批量导入可采用经验证的批处理方案；不能简单绕过行校验。
+- 事件依赖 `event_scheduler=ON`，默认可能关闭；MySQL 8.4 默认 ON，但仍应查该变量与 SHOW EVENTS，并注意事件的时区、权限与状态。
 :::
 
 **试一试**　每次新增订单就写审计记录，与每天凌晨汇总订单，分别适合什么机制？
@@ -1778,8 +1786,8 @@ try (Connection c = DriverManager.getConnection(url, user, pwd);
 | 对比 |  Statements | PreparedStatement / 参数化 |
 | --- | --- | --- |
 | SQL 结构 | 每次拼接完整字符串 | 结构预编译，参数单独绑定 |
-| 注入风险 | 高 | **无** |
-| 重复执行 | 每次重新解析 | 可复用执行计划，更快 |
+| 注入风险 | 拼接外部输入时高 | 值参数正确绑定时可防该处注入；动态标识符仍需白名单 |
+| 重复执行 | 可能重复解析 | 服务端预处理可减少解析成本，是否采用服务器预处理及计划重用取决于驱动/数据库实现 |
 | NULL / 特殊字符 | 需手工转义 | 驱动自动处理 |
 
 ### 17.2 事务边界与连接池（★★★）
@@ -1929,7 +1937,7 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 不加控制时，T1、T2 同时读到 100，各算出 90 并写回。最终余额是 90（应为 80），发生了丢失修改。
 
 对策：
-- **一级封锁协议**：写前对 A 加 X 锁并保持到事务结束，第二个事务必须等待 → 最终 80。
+- **一级封锁协议**：在读 A 以计算更新前加 X 锁并持有至事务结束，第二个事务等待后读取最新余额 → 最终 80。
 - **原子更新**：`UPDATE account SET bal=bal-10 WHERE id=1`（数据库对该行加行锁）→ 同样避免。
 - **悲观锁**：`SELECT bal FROM account WHERE id=1 FOR UPDATE` 后再更新。
 - **乐观锁**：`UPDATE … SET bal=bal-10 WHERE id=1 AND bal=100`，检查 affected rows，失败则重试。
@@ -2088,7 +2096,7 @@ finally:
 | 31 | 显式加锁 | `SELECT … FOR UPDATE`（$X$）/ `LOCK IN SHARE MODE`（$S$，8.0 可用 `FOR SHARE`） |
 | 32 | 三级封锁 | 一级：写前 $X$ 锁至事务末（防丢失修改）；二级：+读 $S$ 锁读完放（防脏读）；三级：+读 $S$ 锁至末（防不可重复读） |
 | 33 | 2PL | 扩展阶段只加锁、收缩阶段只放锁 ⇒ 冲突可串行化（充分非必要），不保证无死锁 |
-| 34 | 备份 | `mysqldump -u root -p --single-transaction --routines --triggers --master-data=2 db > db.sql` |
+| 34 | 备份 | `mysqldump -u root -p --single-transaction --routines --triggers --source-data=2 db > db.sql` |
 | 35 | 还原 | `mysql -u root -p db < db.sql`；`SOURCE /path/db.sql;` |
 | 36 | PITR | `mysqlbinlog --start-datetime=… --stop-datetime=… mysql-bin.00000N \| mysql -u root -p` |
 | 37 | 日志分工 | binlog（Server/逻辑，复制+PITR）、redo（InnoDB/物理，崩溃恢复）、undo（回滚+MVCC） |
@@ -2153,7 +2161,7 @@ finally:
 35. SELECT 的书写顺序不是执行顺序；真实顺序是 FROM→WHERE→GROUP BY→HAVING→SELECT→ORDER BY→LIMIT。
 36. `WHERE` 不能用聚合函数，也不能用 SELECT 中定义的别名。
 37. `HAVING` 用于**组**过滤；没有 GROUP BY 时聚合函数把整个结果当一组。
-38. 严格模式下 `GROUP BY` 后 SELECT 只能出现分组列或聚合表达式。
+38. 严格模式下非聚合选择列须属于分组列，或符合函数依赖/单值限制等 MySQL 规则。
 39. `NULL = NULL` 结果是 UNKNOWN；判空必须用 `IS NULL / IS NOT NULL`。
 40. `COUNT(*)` 计全部行，`COUNT(col)` 跳过 NULL；`AVG/SUM` 也忽略 NULL。
 41. 标量 `NOT IN` 子查询含 NULL，单独作为 WHERE 条件时结果为空（FALSE 或 UNKNOWN 均不通过）；反连接宜用相关 `NOT EXISTS` 并按业务处理外层 NULL。
@@ -2187,12 +2195,12 @@ finally:
 66. 两段锁协议保证冲突可串行化，但一般不能排除死锁。优先图有环时，只能断定调度不具备冲突可串行化性质。
 67. X 锁与任何锁互斥；多个 S 锁可共存但与 X 互斥。
 68. 快照读走 MVCC 不加锁；`FOR UPDATE` 等当前读走锁。
-69. RC 每条 SELECT 生成新 ReadView，RR 只在第一次普通 SELECT 生成。
+69. RC 每次一致性读生成新 ReadView，RR 通常在首次一致性读建立并复用（也可提前建立）。
 
 70. binlog 是 Server 层逻辑日志（复制/PITR），redo 是 InnoDB 层物理日志（崩溃恢复）。
 71. undo log 同时服务于事务回滚与 MVCC 版本链；MyISAM 没有 redo/undo。
 72. redo/binlog 内部两阶段提交按 binlog 是否完整决定崩溃后提交或回滚；异步从库仍可能有复制延迟。
-73. `TRUNCATE/DROP` 是 DDL、隐式提交，误删只能靠备份 + binlog 恢复。
+73. `TRUNCATE/DROP` 是 DDL、隐式提交，误删通常需借助可用备份、连续 binlog 或其他可验证恢复途径。
 74. 主从复制**不是备份**（误删会同步到从库），仍需独立备份与恢复演练。
 75. RPO 看备份频率 + binlog，RTO 看备份体积与回放速度；有备份不等于能恢复。
 

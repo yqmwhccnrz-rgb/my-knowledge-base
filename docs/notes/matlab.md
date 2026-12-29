@@ -15,9 +15,9 @@ summary: "14 章 MATLAB 笔记：从矩阵与运算、程序流程控制、绘�
 | 科目 | 衔接要点 |
 | --- | --- |
 | [C 语言](/notes/welcome.html) | MEX 桥接；C 行优先/0 基 vs MATLAB 列优先/1 基。 |
-| [Python 数据分析](/notes/python.html) | `dim` 对应 `axis`；MATLAB 冒号含右端，NumPy 切片不含。 |
+| [Python 数据分析](/notes/python.html) | `dim` 对应 `axis`；MATLAB 冒号右端仅在步长可达时包含，NumPy 切片不含右端。 |
 | [数据挖掘](/notes/datamining.html) | `std` 默认 $n-1$，NumPy 默认 $n$；描述统计后接推断/建模。 |
-| [机器学习理论](/notes/mltheory.html) | `A\b` 对应正规方程，`fminunc/fmincon` 对应梯度与约束优化。 |
+| [机器学习理论](/notes/mltheory.html) | `A\b` 可直接求解线性系统/最小二乘，无须构造正规方程，`fminunc/fmincon` 对应梯度与约束优化。 |
 | [Python 机器学习](/notes/ml.html) | 统计工具箱的拟合—变换—评估对应 Pipeline。 |
 
 ## 全书目录
@@ -60,7 +60,7 @@ MATLAB 起源于矩阵运算，现已把数值计算、符号计算、图形处�
 | 数值计算 | 以矩阵为基本数据对象，提供国际公认的可靠算法与高度优化的函数库，是 MATLAB 的立身之本 |
 | 符号计算 | 可求解析解；原书时代借助 MuPAD 引擎(详见附录 B.1) |
 | 绘图 | 分**高层绘图**（`plot` 等，给参数即出图）与**低层绘图**（直接操作图形对象句柄，更灵活）两个层次 |
-| 程序设计语言 | 具备流程控制、函数调用、数据结构、输入输出、面向对象等特征，是解释性语言 |
+| 程序设计语言 | 具备流程控制、函数调用、数据结构、输入输出、面向对象等特征，是交互式高级语言，现代实现结合即时编译优化 |
 | 工具箱扩展 | 分**功能性工具箱**（扩充符号计算、仿真、文字处理等）与**学科性工具箱**（Control System、Signal Processing、Optimization、Statistics 等） |
 
 ### 1.3 操作界面与搜索路径
@@ -79,7 +79,7 @@ R2012b 起的主窗口主要由以下部分组成：
 
 1. 是否为工作区中的变量
 2. 是否为当前目录下的文件
-3. 是否为搜索路径中的文件（内置函数优先级最高）
+3. 是否为搜索路径中的文件（按路径顺序与函数优先级查找；内部还涉及局部/嵌套/私有函数、类方法等）
 
 ::: danger 易错点
 若你的 M 文件不在当前目录、也不在搜索路径中，运行会报「未定义函数或变量」。用 `addpath('D:\mycode')` 临时加入，或 `pathtool` 图形化设置；`which foo -all` 可以查看 MATLAB 最终会调用哪个同名文件——**同名遮蔽**是常见 bug 来源。
@@ -105,7 +105,7 @@ x =
 >> format long      % 改变输出显示精度（不改变内部存储精度）
 ```
 
-常用 `format`：`short`（默认，4 位小数）、`long`（15 位）、`short e` / `long e`（科学记数）、`rat`（有理数近似）、`hex`（十六进制机器表示）、`compact` / `loose`（空行疏密）。`format` 单独使用恢复默认。
+常用 `format`：`short`（默认，4 位小数）、`long`（15 位）、`short e` / `long e`（科学记数）、`rat`（有理数近似）、`hex`（十六进制机器表示）、`compact` / `loose`（空行疏密）。`format default` 恢复默认显示。
 
 
 
@@ -198,16 +198,16 @@ linspace(0,pi,6)% → [0 0.6283 1.2566 1.8850 2.5133 3.1416]
 logspace(a,b,n) % 10^a 到 10^b 之间 n 个对数等分点
 ```
 
-`linspace(a,b,n)` 等价于 `a:(b-a)/(n-1):b`。
+n≥2 时数学上步长为 (b-a)/(n-1)，但浮点冒号可能因舍入略有不同；linspace 确保 n 个点和指定端点。n=1 返回 b，n≤0 返回空向量。
 
 
 #### 2.2.3 矩阵元素的引用
 
-**下标（Subscript）方式**：`A(3,2)` 表示第 3 行第 2 列，下标必须是正整数。
+**下标（Subscript）方式**：`A(3,2)` 表示第 3 行第 2 列，数值下标必须是正整数；逻辑下标另用 logical 数组。
 
 ```matlab
 A = [1,2,3; 4,5,6];
-A(3,2) = 200        % 下标越界 → 自动扩展矩阵，未赋值的新位置补 0
+A(3,2) = 200        % 赋值时可自动扩展数值矩阵，未赋值新位置补 0；单纯读取越界会报错
 ```
 
 序号（Index / 线性索引）方式：MATLAB **按列存储**元素，序号即内存中的排列顺序。
@@ -253,14 +253,14 @@ z = reshape(y, 2, 6)       % 再排成 2×6（元素总数必须不变）
 矩阵大小相关函数：`size(A)` 返回 `[行数, 列数]`、`length(A)` 返回**最长维长度**、`ndims(A)` 返回维数、`numel(A)` 返回元素总数、`isempty(A)` 判空。
 
 ::: danger 易错点 · length 对矩阵
-`length(A)` 返回 `max(size(A))`，对 3×5 矩阵返回 5，对 5×3 矩阵也返回 5——**它不是元素个数**。要元素总数用 `numel(A)`，要行数用 `size(A,1)`。
+非空数组的 `length(A)` 返回 `max(size(A))`，空数组返回 0，对 3×5 矩阵返回 5，对 5×3 矩阵也返回 5——**它不是元素个数**。要元素总数用 `numel(A)`，要行数用 `size(A,1)`。
 :::
 
 ### 2.3 变量及其操作
 
 #### 2.3.1 变量名与赋值
 
-变量名**以字母开头**，后接字母、数字或下划线，最多 63 个字符，**区分大小写**。
+变量名**以字母开头**，后接字母、数字或下划线，R2025a 前最多 63 个字符，R2025a 起 2048 个字符；以 `namelengthmax` 查询当前版本为准，**区分大小写**。
 
 ```matlab
 myexamp12        % 合法
@@ -285,7 +285,7 @@ _myexamp12       % 非法：下划线开头
 | `ans` | 最近一次无赋值运算的结果 | `pi` | 圆周率 $\pi$ |
 | `i` / `j` | 虚数单位 | `eps` | 浮点相对精度（约 2.22e-16） |
 | `inf` / `Inf` | 无穷大（如 `1/0`） | `NaN` / `nan` | 非数（如 `0/0`、`inf/inf`） |
-| `realmax` | 最大正实数 | `realmin` | 最小正实数 |
+| `realmax` | 最大有限正浮点数 | `realmin` | 最小正正规浮点数（次正规数更小） |
 | `nargin` | 函数调用时输入实参个数 | `nargout` | 调用时输出实参个数 |
 
 ::: danger 易错点 · 不要给预定义变量赋值
@@ -307,7 +307,7 @@ load mydata         % 载入 mydata.mat 中的变量
 
 ### 2.4 常用内部函数
 
-内部函数（系统函数/库函数）的**自变量规定为矩阵**，运算法则是**逐元素作用**，结果与自变量同型。
+许多数值基础函数（如 sqrt、sin）对数组逐元素作用、保持形状；统计、线性代数、排列等函数不遵循这一统规则，应按 API 使用。
 
 ```matlab
 A = [4,2; 3,6];
@@ -322,23 +322,23 @@ B = sqrt(A)         % → [2.0000 1.4142; 1.7321 2.4495]
 | 指数对数 | `exp` `log`（自然对数）`log10` `log2` `sqrt` `pow2` |
 | 取整 | `fix`（向 0）`floor`（向下）`ceil`（向上）`round`（四舍五入） |
 | 余数 | `rem`（求余）`mod`（求模） |
-| 其他 | `abs`（绝对值/复模/ASCII）`sign` `gcd` `lcm` `factorial` `isprime` `primes` `perms` `randperm` |
+| 其他 | `abs`（绝对值/复模），字符编码用 double(char)`sign` `gcd` `lcm` `factorial` `isprime` `primes` `perms` `randperm` |
 
 ```matlab
->> abs(-4), abs(3+4i), abs('a')      % → 4, 5, 97
+>> abs(-4), abs(3+4i), double('a')      % → 4, 5, 97
 >> fix(2.45), floor(2.45), ceil(2.45), round(2.45)   % → 2 2 3 2
 >> fix(-2.65), floor(-2.65), ceil(-2.65), round(-2.65) % → -2 -3 -2 -3
 ```
 
 ::: danger 易错点 · `rem` 与 `mod` 对负数不同
-`rem(a,b) = a - b.*fix(a/b)`，商向 **0** 取整，结果符号随 `a`；
-`mod(a,b) = a - b.*floor(a/b)`，商向 **负无穷** 取整，结果符号随 `b`。
+`rem(a,b) = a - b.*fix(a./b)`，商向 **0** 取整，结果符号随 `a`；
+`mod(a,b) = a - b.*floor(a./b)`，商向 **负无穷** 取整，结果符号随 `b`。
 
 ```matlab
 >> rem(-7,4), mod(-7,4)     % → -3, 1
 >> rem(7,-4), mod(7,-4)     % →  3, -1
 ```
-`a`、`b` 同号时两者相等；异号时 `mod(a,b) = rem(a,b) + b`。另外 `rem(a,0)=NaN`，`mod(a,0)=a`。
+`a`、`b` 同号时两者相等；异号且余数不为零时，mod(a,b) = rem(a,b) + b；整除时二者均为零。浮点数据下 rem(a,0)=NaN、mod(a,0)=a；整数类型另查 API。
 :::
 
 #### 2.4.2 矩阵超越函数
@@ -353,7 +353,7 @@ funm(A, @fun)    % 一般矩阵函数，@fun 可取 @exp @log @sin @cos @sinh @c
 ```
 
 ::: danger 易错点 · `sqrt(A)` 与 `sqrtm(A)` 完全不同
-`sqrt(A)` 是对**每个元素**开方；`sqrtm(A)` 求的是满足 `B*B = A` 的**矩阵** B。同理 `exp(A)` 逐元素求指数，`expm(A)` 才是矩阵指数。含负特征值的矩阵 `sqrtm` 会得到复矩阵；像 `[0 1; 0 0]` 这样的矩阵不存在平方根。
+`sqrt(A)` 是对**每个元素**开方；`sqrtm(A)` 求的是满足 `B*B = A` 的**矩阵** B。同理 `exp(A)` 逐元素求指数，`expm(A)` 才是矩阵指数。含负实特征值时主矩阵平方根可能是复矩阵（需考虑矩阵结构及主根存在条件）；像 `[0 1; 0 0]` 这样的矩阵不存在平方根。
 :::
 
 ### 2.5 MATLAB 运算
@@ -423,7 +423,7 @@ k = find(A > 4);                    % 找出大于 4 的元素序号（线性索
 A(k)                                % 用序号取出这些元素
 ```
 
-常用关系/判定函数：`all`（全非零）、`any`（存在非零）、`find`（非零元素位置）、`exist`（变量/文件是否存在）、`isempty`、`isinf`、`isnan`、`isfinite`、`isinteger`、`isnumeric`、`isreal`、`isfloat`。
+常用关系/判定函数：`all`（指定维是否全非零）、`any`（指定维是否存在非零；全数组可用 all(A(:))/any(A(:))）、`find`（非零元素位置）、`exist`（变量/文件是否存在）、`isempty`、`isinf`、`isnan`、`isfinite`、`isinteger`、`isnumeric`、`isreal`、`isfloat`。
 
 
 
@@ -463,13 +463,13 @@ k = find(ch>='a' & ch<='z');        % 找小写字母位置
 ch(k) = ch(k) - ('a'-'A');         % 小写转大写（ASCII 运算）
 length(k)                           % 统计个数
 
-abs('MATLAB')                       % → [77 65 84 76 65 66]（ASCII 码）
+double('MATLAB')                       % → [77 65 84 76 65 66]（ASCII 码）
 char([77 65 84 76 65 66])          % 反转为字符串
-char(abs('MATLAB')+32)              % → 'matlab'
+lower('MATLAB')              % → 'matlab'
 num2str(3.14), str2num('3.14'), str2double('3.14'), int2str(3)
 ['Room temperature is ', num2str(21.1111), ' degrees C.']
 strcat('ss','ff','DD','1234')
-eval('[t, sin(t), cos(t)]')         % 把字符串当命令执行
+t = (0:3).'; [t, sin(t), cos(t)]  % 用明确表达式，避免 eval 动态执行字符串
 
 strcmp('abc','abc'), strcmpi('A','a')           % 串比较 → 1 1（区分 / 不区分大小写）
 strfind('ababab','ab'), contains('hello','ell') % 找子串位置 / 是否包含
@@ -481,7 +481,7 @@ strsplit('a,b,c',','), strjoin({'a','b'},'-')   % 分割 / 拼接
 
 
 
-R2016b 起还提供 **string 类型**：`s = "hello"`（双引号），用 `+` 拼接（`"x=" + 3.14` 自动把数转成串），长度用 `strlength(s)` 或 `s.Length`，与 char 用 `string()` / `char()` 互转。
+R2016b 起还提供 **string 类型**：`s = "hello"`（双引号），用 `+` 拼接（`"x=" + 3.14` 自动把数转成串），字符数用 `strlength(s)`；`length(s)` 是字符串数组长度（不是字符数），与 char 用 `string()` / `char()` 互转。
 
 #### 2.6.3 结构数据与单元数据
 
@@ -542,10 +542,10 @@ y = 0.6 + sqrt(0.1)*randn(5);   % 均值 0.6、方差 0.1 的正态随机矩阵
 
 | 函数 | 生成 |
 | --- | --- |
-| `magic(n)` | `n` 阶魔方矩阵，每行/列/两对角线和相等，为 `n*(n^2+1)/2` |
+| `magic(n)` | 通常 n≥3 时为 n 阶正常幻方，每行/列/两主对角线和为 n*(n^2+1)/2；2阶不存在通常意义的正常幻方 |
 | `vander(V)` | 以向量 `V` 为基础向量的范德蒙矩阵（最后一列全 1） |
 | `hilb(n)` / `invhilb(n)` | `n` 阶希尔伯特矩阵及其逆矩阵（小阶数下可精确表示） |
-| `toeplitz(x,y)` / `toeplitz(x)` | 托普利兹矩阵（对称版） |
+| `toeplitz(x,y)` / `toeplitz(x)` | 托普利兹矩阵（单实向量构造对称阵；复数单向量构造共轭对称形式，具体见文档） |
 | `compan(p)` | 多项式 `p` 的伴随矩阵 |
 | `pascal(n)` | `n` 阶帕斯卡矩阵 |
 | `hadamard(n)` | `n` 阶哈达玛矩阵 |
@@ -581,7 +581,7 @@ tril(A)  / tril(A,k)   % 下三角
 ```
 
 ::: danger 易错点 · `diag(diag(A))` 与 `diag(A)`
-`diag(A)`（A 为矩阵）**提取**对角线得到向量；`diag(v)`（v 为向量）**构造**对角阵。想「只保留 A 的对角线、其余置零」要写 `diag(diag(A))` 两次。原书习题也考了这个。
+`diag(A)`（A 为矩阵）**提取**对角线得到向量；`diag(v)`（v 为向量）**构造**对角阵。想「只保留 A 的对角线、其余置零」要写 对非向量方阵 A 写 `diag(diag(A))`；矩形矩阵需按原尺寸重建。原书习题也考了这个。
 :::
 
 #### 3.2.2 转置与旋转
@@ -655,7 +655,7 @@ cond(A)                            % 1e8
 ```matlab
 E = eig(A)              % 只返回全部特征值（列向量）
 [V, D] = eig(A)         % V 的列是特征向量，D 是对角阵，满足 A*V = V*D
-eigs(A, k)              % 求大型稀疏矩阵的前 k 个特征值
+eigs(A, k)              % 默认求模最大的 k 个特征值；可指定 sigma 选择其他目标
 ```
 
 
@@ -703,7 +703,7 @@ M 文件是以 `.m` 为扩展名的文本文件，用 `edit 文件名` 新建或
 
 | 类型 | 特点 |
 | --- | --- |
-| **脚本文件 (Script)** | 无输入输出参数；直接键入文件名运行；变量**留在基本工作区**；共享调用者的工作区 |
+| **脚本文件 (Script)** | 无输入输出参数；直接键入文件名运行；变量留在调用者工作区（从命令行执行时为基本工作区） |
 | **函数文件 (Function)** | 以 `function` 行开头；有输入输出参数；必须以调用方式运行；内部变量是**局部变量**，执行完不保留 |
 
 ```matlab
@@ -771,7 +771,9 @@ end
 ```matlab
 % 例：判断字符类型
 c = input('请输入一个字符：','s');
-if c >= 'A' && c <= 'Z'
+if numel(c) ~= 1
+    disp('请输入且仅输入一个字符');
+elseif c >= 'A' && c <= 'Z'
     disp('大写字母');
 elseif c >= 'a' && c <= 'z'
     disp('小写字母');
@@ -847,7 +849,7 @@ end
 执行要点（原书总结得很到位）：
 1. 冒号表达式的三个值**只在循环开始时计算一次**，循环体内改它们不影响循环次数。
 2. 循环体内修改循环变量，下一轮开始时会被**重新赋为向量下一个元素**，改动不累积。
-3. 退出循环后，循环变量等于向量的**最后一个元素值**。
+3. 正常结束且循环体未修改循环变量时，变量保留最后一列/元素；若 break 或循环体最后修改变量，退出值不同。
 4. 向量为空时循环体**一次也不执行**（如 `1:-2:10`）。
 5. 循环变量还可以是**列向量**：`for v = A` 时每次取 A 的**一列**。
 
@@ -971,7 +973,7 @@ end
 - **函数文件名一般与函数名一致**。不一致时 MATLAB 以**文件名为准**调用（忽略内部函数名），强烈建议统一。
 - 紧随 `function` 行的**连续 `%` 注释**构成 `help 函数名` 的输出；`lookfor 关键词` 只搜第一行。
 - `return` 可提前结束函数，通常省略（执行完自动返回）。
-- `end` 作为函数结尾在现代 MATLAB 中可选；但含子函数/嵌套函数时必须写 `end`。
+- `end` 作为函数结尾在现代 MATLAB 中可选；存在嵌套函数时，文件中的所有函数都必须以 end 结束；其他情形推荐统一写 end。
 
 #### 4.3.2 函数调用与递归
 
@@ -979,10 +981,11 @@ end
 [输出实参表] = 函数名(输入实参表)
 ```
 
-实参的**顺序、个数**要与形参一致。函数可以调用自身（递归）：
+实参顺序应符合定义；参数个数可通过 nargin/nargout 或 varargin/varargout 支持可选参数。函数可以调用自身（递归）：
 
 ```matlab
 function f = fact(n)      % 自定义函数避免覆盖内置 factor
+validateattributes(n, {'numeric'}, {'scalar','integer','nonnegative','<=',170});
 if n <= 1
     f = 1;
 else
@@ -998,7 +1001,9 @@ end
 
 ```matlab
 function fout = charray(a,b,c)
-if nargin == 1
+if nargin < 1 || nargin > 3
+    error('需要 1 至 3 个输入参数');
+elseif nargin == 1
     fout = a;
 elseif nargin == 2
     fout = a + b;
@@ -1059,7 +1064,7 @@ profile on;  myfun();  profile viewer   % 逐函数耗时剖析
 
 ```matlab
 A = zeros(1, n);      % 预分配，避免循环中反复扩容复制内存
-y = sin(x) ./ x;      % 对整条向量一次算完，远快于 for 逐元素
+y = sin(x) ./ x;      % 对整条向量一次算完，可能比逐元素循环快（现代 JIT 和临时数组开销使具体性能依场景而定）
 ```
 
 **试一试**　循环开始前已知要存 1000 个标量结果，为什么先创建长度为 1000 的向量？
@@ -1298,7 +1303,7 @@ movie(F, 2, 30)              % 播放 2 遍，每秒 30 帧
 ### 6.1 数据统计分析
 
 ::: danger 最重要的规则 · 默认按列
-MATLAB 的统计函数默认沿**第一个非单例维度**计算；普通多行矩阵即按每一列（`dim=1`），单行向量则沿第 2 维。想固定按列或按行，显式指定 `dim=1` 或 `dim=2`。NumPy `axis=0` 同样按列、`axis=1` 同样按行；真正要区分的是 MATLAB 的 1 基下标与 NumPy/C 的 0 基下标。
+MATLAB 的统计函数默认沿**第一个非单例维度**计算；普通多行矩阵即按每一列（`dim=1`），单行向量则沿第 2 维。NumPy 的 mean/sum 不指定 axis 时默认对整个数组，而 MATLAB 默认逐第一非单例维处理。想固定按列或按行，显式指定 `dim=1` 或 `dim=2`。NumPy `axis=0` 同样按列、`axis=1` 同样按行；真正要区分的是 MATLAB 的 1 基下标与 NumPy/C 的 0 基下标。
 :::
 
 ```matlab
@@ -1313,7 +1318,7 @@ mean(A,2)       % → [2; 5]
 
 ```matlab
 max(A)               % 各列最大值
-[Y,U] = max(A)       % Y 为最大值，U 为对应位置（行号）
+[Y,U] = max(A)       % Y 为最大值，U 为该操作维度中的位置（普通多行矩阵为行号）
 max(A,[],dim)        % 指定维
 max(A,B)             % 两同型矩阵逐元素取较大者
 max(A,[],'all')      % 全矩阵最大值
@@ -1341,7 +1346,7 @@ cumsum(A,2)          % 按行累加
 #### 6.1.4 标准差与相关系数
 
 ```matlab
-std(A)               % 各列标准差，默认 flag=0（除以 n-1，样本标准差）
+std(A)               % 各列标准差，默认 flag=0（n>1 时除以 n-1，n=1 时按 n，即标准差 0；空数据另处理）
 std(A,1)             % flag=1（除以 n，总体标准差）
 std(A,flag,dim)      % 完整格式
 var(A)               % 方差（同样有 flag/dim）
@@ -1391,7 +1396,7 @@ polyder(p1,p2)       % 乘积 p1*p2 的导数
 
 ```matlab
 polyval(p, x)        % 逐元素求值：把 x 的每个元素代入多项式
-polyvalm(p, A)       % 矩阵多项式：p(2) 项用 A*A（矩阵乘），常数项用 eye
+polyvalm(p, A)       % 矩阵多项式按降幂矩阵乘法，常数项为相应系数乘单位阵
 ```
 
 ::: danger 易错点 · polyval 与 polyvalm 本质不同
@@ -1455,7 +1460,7 @@ plot(x, y, 'o', x, polyval(p,x), '-'); legend('数据','拟合')
 ```
 
 ::: danger 易错点 · 阶数不是越高越好
-n 太大会**过拟合**（曲线完美穿过噪声点，但泛化极差），且高次多项式数值不稳定。一般先看散点图选 2~3 次，必要时用 `polyfit` 的带中心化三输出形式：
+n 太大会**过拟合**（曲线完美穿过噪声点，但泛化极差），且高次多项式数值不稳定。一般先看散点图选 2~3 次，必要时用 `polyfit` 的带中心化三输出形式（x 不能全部相同）：
 ```matlab
 [p, S, mu] = polyfit(x, y, n);   % mu 为 [mean(x), std(x)]
 y1 = polyval(p, x1, S, mu);      % 求值也要传 S、mu
@@ -1486,7 +1491,7 @@ y1 = polyval(p, x1, S, mu);      % 求值也要传 S、mu
 #### 7.1.1 差分与差商
 
 ```matlab
-diff(X)              % 相邻元素之差（一阶差分），结果比 X 少 1 个元素
+diff(X)              % 相邻元素之差（一阶差分），向量结果长度少 1；矩阵沿操作维少一层
 diff(X, n)           % n 阶差分
 diff(A, n, dim)      % 矩阵按指定维差分
 ```
@@ -1536,8 +1541,8 @@ I3 = integral3(@(x,y,z) x.*y.*z, 0,1, 0,1, 0,1)   % 三重积分（内层限也�
 **离散数据积分**：
 
 ```matlab
-x = 0:0.1:pi;  y = sin(x);
-I = trapz(x, y)          % 梯形法，≈ 1.9975
+x = linspace(0,pi,33); y = sin(x);
+I = trapz(x,y)           % 梯形法覆盖 [0,pi]，约 1.9984
 ```
 
 #### 7.2.3 多重积分
@@ -1564,13 +1569,14 @@ x = sin(2*pi*50*t) + 0.5*sin(2*pi*120*t);
 Y = fft(x);
 P2 = abs(Y/length(x));
 P1 = P2(1:floor(length(x)/2)+1);
+P1(2:end-1) = 2*P1(2:end-1); % N=1000 为偶数，排除 DC 与 Nyquist
 f = Fs*(0:floor(length(x)/2))/length(x);
 plot(f, P1); xlabel('f (Hz)'); ylabel('|P1|')   % 在 50、120 Hz 处出现峰
 ```
 
 ::: danger 易错点 · fft 的三个坑
 1. 结果是**双边谱**且未按频率排序，`fftshift` 才把 0 频放中间。
-2. 幅度要除以 `N = length(x)`；单边谱只取前 `N/2+1` 点，除直流与 Nyquist 点外幅度要 ×2。
+2. 幅度要除以 `N = length(x)`；实值信号的单边幅度谱取前 floor(N/2)+1 点，除 DC 与（仅偶数 N 的）Nyquist 点外乘2；奇数 N 最后一项也应乘2。
 3. `fft` 假设信号**周期延拓**，非整周期截断会**频谱泄漏**，需加窗（`hann`、`hamming`）。
 :::
 
@@ -1618,7 +1624,7 @@ x = pcg(A, b, 1e-8, 1000);
 
 ```matlab
 null(A)          % 齐次方程组 A*x=0 的基础解系（正交规范基）
-null(A,'r')      % 有理形式
+null(A,'r')      % 有理形式（非正交规范基）
 rref([A b])       % 增广矩阵的行最简形，用于人工分析秩与自由变量
 ```
 
@@ -1660,7 +1666,7 @@ r = roots([1 0 -2 -5]);
 ```
 
 ```matlab
-options = optimoptions('fminbnd','Display','iter','TolX',1e-8); % 现代写法
+options = optimset('Display','iter','TolX',1e-8); % fminbnd 使用 optimset 结构体
 [x,fval] = fminbnd(@(x) (x-3).^2,0,5,options);
 ```
 
@@ -1681,10 +1687,10 @@ plot(t, y)
 
 | 求解器 | 适用 | 说明 |
 | --- | --- | --- |
-| `ode45` | **非刚性，首选** | 四/五阶 Runge-Kutta-Fehlberg，中等精度 |
-| `ode23` | 非刚性，低精度/有奇点 | 二/三阶 RK，步长更粗 |
+| `ode45` | **非刚性，首选** | 四/五阶显式 Runge-Kutta（Dormand–Prince 对），中等精度 |
+| `ode23` | 非刚性，低精度/有奇点 | 二/三阶 RK（Bogacki–Shampine），低精度或较宽容差时可选 |
 | `ode113` | 非刚性，高精度 | 变阶 Adams-Bashforth-Moulton |
-| `ode15s` | **刚性** | 变阶 BDF，刚性问题必用 |
+| `ode15s` | **刚性** | 变阶 NDF/BDF，常用于刚性问题；并非唯一选项 |
 | `ode23s` / `ode23t` / `ode23tb` | 刚性，低精度 | 不同隐式格式 |
 
 ```matlab
@@ -1731,12 +1737,13 @@ fprintf('y(-ln2) = %.6f\n', y(end));   % ≈ 0.500000
 ```matlab
 syms x y              % 一次性声明多个符号变量（推荐）
 x = sym('x');         % 等价写法
-a = sym(1/3);         % 近似有理数；要精确 1/3 应写 sym('1/3') 或 sym(1)/3
-S = sym('a*x^2 + b*x + c');
+a = sym(1)/3;         % 从整数开始建立精确有理数
+syms a1 b1 c1
+S = a1*x^2 + b1*x + c1;  % 或 str2sym('a*x^2 + b*x + c')
 ```
 
 ::: danger 易错点 · sym(1/3) 与 sym('1/3')
-`sym(1/3)` 先把 1/3 算成 double（$0.3333 \cdots$）再转符号，会得到近似有理数；要精确值应写 `sym('1/3')` 或 `sym(1)/3`。`sym(pi)` 与 `sym('pi')` 都可表示符号常量 $\pi$；一般浮点输入仍需注意近似值。
+`sym(1/3)` 的输入先舍入为 double，默认 rational 模式通常识别为精确 1/3，但一般浮点运算后的舍入无法可靠逆推原数学表达式。稳妥方法为 `sym(1)/3`（转换前不做浮点除法）。`sym(pi)` 与 `sym('pi')` 都可表示符号常量 $\pi$；一般浮点输入仍需注意近似值。
 :::
 
 ```matlab
@@ -1757,7 +1764,7 @@ factor(x^2 - 1)       % 因式分解 → (x-1)*(x+1)
 collect(f, x)         % 按 x 合并同类项
 numden(f)             % 提取分子分母
 subs(f, x, 2)         % 代入 x=2 → 9
-vpa(pi, 50)           % 变精度：π 的 50 位有效数字
+vpa(sym(pi), 50)      % 从符号 π 求 50 位有效数字
 double(sym(sqrt(2)))  % 转成双精度数值
 pretty(f)             % 类数学排版显示
 ```
@@ -1768,7 +1775,7 @@ pretty(f)             % 类数学排版显示
 
 #### 9.1.3 符号运算中变量的确定
 
-未指定自变量时，MATLAB 按 `symvar` 的规则选取：优先 `x`，然后按字母**离 x 最近**的顺序（如 `y`、`z`、`w`…）。显式指定更稳妥：
+未指定自变量时，MATLAB 按 `symvar` 的规则选取：默认按最接近 x 的字母顺序选择变量；等距离及大小写等细节依 symvar 规则，显式指定最稳妥。显式指定更稳妥：
 
 ```matlab
 symvar(f)             % 列出表达式中所有符号变量（替代已移除的 findsym）
@@ -1828,7 +1835,7 @@ dsolve(diff(y,x) == y, y(0) == 1)  % → exp(x)
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-普通数值除法先产生浮点近似。写成 `sym(1)/3` 可从第一步使用符号有理数。
+普通数值除法先舍入为浮点近似，sym 可能识别简单分数但不保证一般运算的精确信息可恢复；用 sym(1)/3 从第一步保持精确。
 
 </details>
 
@@ -1904,7 +1911,7 @@ delete(h)                  % 删除对象
 ```matlab
 surf(X,Y,Z); shading interp
 light('Position',[1 0 1], 'Style','infinite');
-lighting gouraud           % 或 flat / phong
+lighting gouraud           % 或 flat；phong 为旧版选项（现代版本不推荐）
 material shiny             % 或 dull / metal / [ka kd ks]
 camlight headlight
 ```
@@ -1939,7 +1946,7 @@ function myCallback(src, event)
 end
 ```
 
-常用控件 `Style`：`pushbutton`（按钮）、`togglebutton`、`radiobutton`、`checkbox`、`edit`（编辑框）、`text`（静态文本）、`slider`、`listbox`、`popupmenu`、`frame`、`axes`。
+常用控件 `Style`：`pushbutton`（按钮）、`togglebutton`、`radiobutton`、`checkbox`、`edit`（编辑框）、`text`（静态文本）、`slider`、`listbox`、`popupmenu`；axes 是独立坐标轴对象，frame 为旧版控件。
 
 常用属性：`String`（显示文字）、`Value`（当前值）、`Position`（[左 下 宽 高]）、`Callback`（回调函数句柄）、`Enable`、`Visible`、`Tag`、`UserData`。
 
@@ -1953,7 +1960,7 @@ end
 f = figure;
 m = uimenu(f, 'Text','文件');          % 推荐属性 Text（旧版 Label）
 uimenu(m, 'Text','打开', 'Callback',@openfile);
-cm = uicontextmenu;                     % 快捷（右键）菜单
+cm = uicontextmenu(f);                  % 快捷（右键）菜单
 ```
 
 
@@ -2004,24 +2011,29 @@ Simulink 是 MATLAB 下的**动态系统建模与仿真**集成环境，用**框
 模块操作：选中、复制、删除、旋转（`Ctrl+R`）、连线（拖动端口）、设置参数（双击）、加标注。
 
 ```matlab
+new_system('mymodel'); open_system('mymodel');
 add_block('simulink/Sources/Sine Wave','mymodel/Sin')
+add_block('simulink/Math Operations/Gain','mymodel/Gain')
+add_block('simulink/Sinks/Out1','mymodel/Out1')
 set_param('mymodel/Gain','Gain','2')
 add_line('mymodel','Sin/1','Gain/1')
+add_line('mymodel','Gain/1','Out1/1')
 ```
 
 ### 12.3 仿真参数与结果分析
 
 ```matlab
-set_param('mymodel','StopTime','10','Solver','ode45')
+set_param('mymodel','StopTime','10','Solver','ode45', ...
+    'SaveTime','on','TimeSaveName','tout','SaveOutput','on', ...
+    'OutputSaveName','yout','SaveFormat','Array','ReturnWorkspaceOutputs','on');
 simOut = sim('mymodel');
-tout = simOut.tout;  yout = simOut.yout;
-plot(tout, yout)
+plot(simOut.tout, simOut.yout)  % 有 Outport 且设为 Array 格式时
 ```
 
 关键参数：`StartTime` / `StopTime`、求解器（`ode45` 变步长 / `ode15s` 刚性 / `FixedStepDiscrete`）、`MaxStep`、相对与绝对容差。
 
 ::: danger 易错点 · 代数环与刚性
-模型里若出现**无延迟的反馈环**（代数环），Simulink 会报警告甚至无法求解，需在环中插入 `Unit Delay` 或 `Memory` 模块。含快慢悬殊时间尺度的模型要换 `ode15s` 等刚性求解器。
+代数环是由直接馈通模块组成的无状态反馈闭环；Simulink 可求解一些代数环，若不能收敛应先检查模型与求解器，只有物理模型允许时才插入 Unit Delay/Memory（它会改变系统动态）。含快慢悬殊时间尺度的模型要换 `ode15s` 等刚性求解器。
 :::
 
 ### 12.4 子系统及其封装
@@ -2120,7 +2132,9 @@ whos('-file','data.mat')          % 不载入也能查看内容
 **调谐振荡电路**：先由基尔霍夫定律列出微分方程/状态方程，再用 `ode45` 求数值解，或建立传递函数用 `tf` / `step` / `bode`（Control System Toolbox）分析频响。
 
 ```matlab
-sys = tf([1], [L*C, R*C, 1]);     % 二阶 RLC 传递函数
+% 串联 RLC 电路，输入为电源电压，输出为电容电压
+R = 2; L = 1e-3; C = 1e-6;
+sys = tf(1, [L*C, R*C, 1]);
 step(sys);  bode(sys);
 ```
 
@@ -2135,6 +2149,7 @@ step(sys);  bode(sys);
 实现要点（对应第 4 章的递归 / 循环 + 第 5 章的 plot）：
 ```matlab
 function koch(p1, p2, n)
+    p1 = p1(:); p2 = p2(:); % 统一为 2×1 列向量，R*d 才能矩阵相乘
     if n == 0
         plot([p1(1) p2(1)], [p1(2) p2(2)]); hold on
     else
@@ -2150,7 +2165,8 @@ function koch(p1, p2, n)
 end
 ```
 
-保存为 `koch.m` 后调用：`koch([0 0], [1 0], 5); axis equal; axis off`。
+保存为 koch.m 后（n 为非负整数，点各有两个坐标）调用：
+`koch([0;0], [1;0], 5); axis equal; axis off`。
 
 ::: danger 易错点 · 递归要有终止条件
 递归函数必须有 `n == 0` 之类的基线分支，否则无限递归直到栈溢出。科赫曲线层数 `n=5` 时线段数是 $4^{5}=1024$，`n` 再大绘制会明显变慢。
@@ -2185,7 +2201,7 @@ end
 | --- | --- | --- |
 | 1 | `*` 与 `.*` 混用 | 逐元素运算一律加点；向量化函数内部也要 `.*` `.^` `./` |
 | 2 | 统计函数默认按列 | 按行要加 `dim=2`：`mean(A,2)`、`max(A,[],2)` |
-| 3 | 线性索引按列优先 | `A(3)` 是第 1 列第 3 行；`reshape` 也按列 |
+| 3 | 线性索引按列优先 | 对 m 行矩阵，A(k) 先走完 m 行再进入下一列；reshape 也按列 |
 | 4 | `length(A)` 是最大维长度 | 元素总数用 `numel(A)`，行数用 `size(A,1)` |
 | 5 | `i`/`j` 被覆盖 | 复数写 `1i`、`7+5i`，别拿 `i` 当循环变量 |
 | 6 | `A'` 与 `A.'` | 复数矩阵 `A'` 是共轭转置，纯转置用 `A.'` |
@@ -2224,7 +2240,7 @@ end
 | `findsym` | `symvar` | 9.1 |
 | `lasterr` | `MException` / `ME.message` | 4.2 |
 | `xlsread` / `xlswrite` | `readtable` / `writetable` / `readmatrix` | 13 |
-| `optimset` | `optimoptions` | 8.3 |
+| `optimset`（仍适用于 fminbnd/fminsearch/fzero/lsqnonneg） | 其他支持的 Optimization Toolbox 求解器用 optimoptions | 8.3 |
 | `bsxfun`（不再必需） | 隐式扩展（R2016b 起） | 2.5 |
 | `GUIDE` / `guide` | `appdesigner` + `uifigure` | 11 |
 | MATLAB Notebook / Excel Link | Live Script / `readtable` 系列 | 13 |
