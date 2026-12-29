@@ -9,7 +9,10 @@ function comparison(tokens, start, end) {
   for (let i = start + 1; i < end; i++) {
     const token = tokens[i]
     if (token.type === 'th_open' && !token.attrGet('scope')) labels.push(tokens[i + 1].content)
-    if (token.type === 'td_open' || token.attrGet('scope') === 'row') cells.push(token)
+    if (token.type === 'td_open') {
+      if (!tokens[i + 1].content.trim()) return
+      cells.push(token)
+    }
     if (token.type === 'inline' && token.content.length >= 20) longText = true
     if (token.type === 'inline' && (/[$<>|`%％￥]/.test(token.content) ||
         /^[-+.,\d\s]+$/.test(token.content))) return
@@ -23,12 +26,32 @@ function comparison(tokens, start, end) {
   })
 }
 
+// 宽表独立滚动。单列讲解按原换行分步，真正的多列对齐和嵌套环境仍交给 KaTeX。
+function readingBlocks(token, Token) {
+  if (token.type !== 'table_open' && token.type !== 'table_close' && token.type !== 'math_block') return token
+  const div = name => {
+    const open = new Token('div_open', 'div', 1)
+    open.attrSet('class', name)
+    return open
+  }
+  if (token.type === 'table_open') return [div('kb-table'), token]
+  if (token.type === 'table_close') return [token, new Token('div_close', 'div', -1)]
+  const match = token.content.trim().match(/^\\begin\{aligned\}([\s\S]+)\\end\{aligned\}$/)
+  if (!match || match[1].includes('\\begin')) return token
+  const lines = match[1].split('\\\\').map(line => line.trim())
+  if (!lines.every(line => /^&[^&]+$/.test(line))) return token
+  const steps = lines.map(line => Object.assign(new Token('math_block', 'math', 0), { content:line.slice(1) }))
+  return [div('kb-steps'), ...steps, new Token('div_close', 'div', -1)]
+}
+
 export function reading(md, subjects, questions) {
   const pools = new Set(questions.map(q => q.note + '/' + chapterOf(q)))
   md.core.ruler.push('course-layout', state => {
     const path = '/' + state.env.relativePath?.replace(/\.md$/, '.html')
     const course = subjects.find(s => s.enabled && s.notePath === path)
-    if (course) layout(state, course, pools)
+    if (!course) return
+    layout(state, course, pools)
+    state.tokens = state.tokens.flatMap(token => readingBlocks(token, state.Token))
   })
   md.core.ruler.after('row-headers', 'note-reading', ({ tokens }) => {
     let start = -1
@@ -43,9 +66,12 @@ export function reading(md, subjects, questions) {
       const parts = token.children
       parts.forEach((part, j) => {
         if (part.type !== 'math_inline' || part.content.length < 46) return
+        const prev = parts[j - 1]
         const next = parts[j + 1]
-        const punctuation = next?.type === 'text' && /^[：，。；、！？]/.test(next.content) ? next.content[0] : ''
-        if (punctuation) next.content = next.content.slice(1)
+        // 括注留在句中。独立公式带上紧跟的单位和标点，避免它们单独成行。
+        if (prev?.type === 'text' && /[（「“][^）」”]*$/.test(prev.content)) return
+        const punctuation = next?.type === 'text' ? next.content.match(/^(?:\s*(?:万元|元|股|万)(?=[，。；！？]|$))?[：，。；、！？]?/)[0] : ''
+        if (punctuation) next.content = next.content.slice(punctuation.length)
         part.meta = { punctuation }
       })
     }
@@ -53,19 +79,45 @@ export function reading(md, subjects, questions) {
   const render = md.renderer.rules.math_inline
   md.renderer.rules.math_inline = (tokens, index, ...args) => {
     const html = render(tokens, index, ...args)
-    const meta = tokens[index].meta
+    const { content, meta } = tokens[index]
+    // 短算式整体换行，避免比较符和结果分落在两行。
+    if (content.length <= 16 && /[=+<>-]/.test(content)) return html.replace('class="katex"', 'class="katex kb-short"')
     return meta ? '<span class="kb-equation">' + html + meta.punctuation + '</span>' : html
   }
 }
 
 // 只在普通文本的句界插入视觉间隔。链接、公式、代码和标点仍使用原来的 token。
 function spaceIdeas(parts, Token) {
+  const breaks = []
   let width = 0, depth = 0, link = false
-  const cuts = []
+  let candidates = []
+  function finish() {
+    let start = 0
+    while (width - start >= 66) {
+      // 优先完整句。只在仍然很长时才按分句或并列项断开。
+      const choices = candidates.filter(c => c.width >= start + 30 && c.width <= width - 16)
+      const cut = choices.find(c => c.rank === 1 && c.width <= start + 82)
+        || choices.find(c => c.rank <= 2 && c.width >= start + 45 && c.width <= start + 88)
+        || (width - start > 90 && choices.find(c => c.width >= start + 52))
+      if (!cut) break
+      breaks.push(cut)
+      start = cut.width
+    }
+    width = 0
+    candidates = []
+  }
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i]
     if (part.type === 'link_open') link = true
     if (part.type === 'link_close') link = false
+    if (part.type === 'softbreak') {
+      const next = parts[i + 1]
+      if (next?.type === 'strong_open' || /^(?:[①-⑳]|（\d+）)/.test(next?.content)) part.type = 'hardbreak'
+    }
+    if ((part.type === 'math_inline' && part.meta) || part.type === 'hardbreak' || part.content === '<br>') {
+      finish()
+      continue
+    }
     if (part.type !== 'text' || link) {
       width += Math.min(part.content.length, 30)
       continue
@@ -75,20 +127,14 @@ function spaceIdeas(parts, Token) {
       if ('（「【“《('.includes(c)) depth++
       if ('）」】”》)'.includes(c)) depth = Math.max(0, depth - 1)
       width++
-      const nextItem = '，、'.includes(c) && '①②③④⑤⑥⑦⑧⑨⑩'.includes(part.content[j + 1])
-      const clause = !depth && '，、→'.includes(c) && width - (cuts.at(-1)?.width ?? 0) >= 56
-      if (!depth && ('。！？；'.includes(c) || nextItem || clause)) cuts.push({i, end:j + 1, width})
-      if (depth === 1 && c === '；') cuts.push({i, end:j + 1, width, nested:true})
+      if (!'。！？；，、→'.includes(c)) continue
+      const nextItem = /^[①-⑳]/.test(part.content[j + 1])
+      if (depth > 1 || (depth && c !== '；')) continue
+      const rank = !depth && ('。！？；'.includes(c) || nextItem) ? 1 : '，；'.includes(c) ? 2 : 3
+      candidates.push({i, end:j + 1, width, rank})
     }
   }
-  if (width < 66) return
-  let start = 0
-  const breaks = []
-  for (const cut of cuts) {
-    if (cut.width - start < (cut.nested ? 80 : 32) || width - cut.width < 16) continue
-    breaks.push(cut)
-    start = cut.width
-  }
+  finish()
   for (const {i, end} of breaks.reverse()) {
     const gap = new Token('html_inline', '', 0)
     gap.content = '<span class="kb-pause" aria-hidden="true"></span>'
@@ -119,7 +165,7 @@ function layout({ tokens, Token, md }, course, pools) {
       const title = tokens[i + 1].content
       headings.push({ i, id:token.attrGet('id'), title, num:title.match(/^第\s*(\d+)\s*章/)?.[1] })
     }
-    if (token.type === 'inline' && token.content.length >= 66 &&
+    if (token.type === 'inline' && (token.content.length >= 66 || token.content.includes('\n')) &&
         ['paragraph_open','td_open'].includes(tokens[i - 1]?.type)) spaceIdeas(token.children, Token)
   })
   const [toc, first] = headings

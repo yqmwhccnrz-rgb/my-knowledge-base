@@ -5,7 +5,7 @@ import decode from '../docs/.vitepress/decode.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 const anchors = new Map()
-let linkCount = 0, solutions = 0
+let linkCount = 0, solutions = 0, tableCount = 0
 for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filter(f => f.endsWith('.md'))) {
   const src = read('notes/' + name).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
   const path = '/notes/' + name.replace(/\.md$/, '.html')
@@ -18,6 +18,22 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   }
   if (name !== 'overview.md') {
     const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
+    assert.doesNotMatch(body, /<p>\s*:::|<p>\s*\|[^<]+?\||<p class="katex-block katex-error"/, name + ' 正文残留标记')
+    const tables = [...body.matchAll(/<div class="kb-table">\s*<table[^>]*>([\s\S]*?)<\/table>/g)]
+    const originals = src.match(/^\|.*(?:\n\|.*)*/gm) || []
+    assert.equal(tables.length, originals.length, name + ' 表格数量')
+    const expectedRows = originals.map(raw => {
+      const rows = raw.split('\n')
+      const label = name + ' ' + rows[0]
+      assert.ok(rows.length >= 3 && /^\|[- :|]+\|\s*$/.test(rows[1]), label + ' 缺少表头、分隔行或表体')
+      const columns = rows[0].split(/(?<!\\)\|/).length - 2
+      for (const row of rows) assert.equal(row.split(/(?<!\\)\|/).length - 2, columns, label + ' 列数不符')
+      return rows.length - 1
+    })
+    // 目录会提前展示，原稿的跨科表在目录之后。
+    const actualRows = tables.map(([,table]) => table.match(/<tr>/g).length)
+    assert.deepEqual(actualRows.sort(), expectedRows.sort(), name + ' 正文误入表格或表格缺行')
+    tableCount += tables.length
     assert.doesNotMatch(body, /<strong>(?:(?!<\/strong>).)*?<strong>/s, name + ' 嵌套加粗')
     assert.ok(body?.includes('<details class="kb-index">'), name + ' 折叠目录')
     assert.doesNotMatch(body.replace(/<[^>]*>/g, ''), /★|重要度/, name + ' 可见星级')
@@ -90,7 +106,7 @@ assert.ok(practiceCount >= 306, '按章练习入口数量下降')
 console.log('已定位题目', linked, '按章练习入口', practiceCount)
 console.log('笔记渲染检查通过', anchors.size, '页，题库目标锚点', linkCount, '项')
 
-console.log('折叠解析检查通过：' + solutions + ' 处')
+console.log('表格结构检查通过', tableCount, '张，折叠解析', solutions, '处')
 
 const home = read('.vitepress/dist/index.html')
 for (const href of ['notes/overview','quiz','cpa-practice','reading']) {

@@ -404,14 +404,14 @@ body.kb-resizing .VPDoc.has-aside .main {
   max-width: 100%;
   overflow-x: auto;
 }
-/* VitePress 在表格外生成一层无 class 的 div。表内含长公式（KaTeX 的
-   .katex-base 强制 nowrap）时，表格最小宽度会超出正文列并撑破页面；
-   让这层容器接管横向滚动，桌面端也不会出现整页横向溢出。 */
-.vp-doc div:has(> table) {
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
+@media screen {
+  .vp-doc .kb-table {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    margin: 22px 0;
+  }
+  .vp-doc .kb-table table { margin: 0; }
 }
 .vp-doc th,
 .vp-doc td {
@@ -421,49 +421,21 @@ body.kb-resizing .VPDoc.has-aside .main {
   vertical-align: top;
   line-height: 1.7;
 }
-/* 桌面端表头不换行：短表头（如「重要度」「章」「主题」）原本会被压成
-   竖排单字，观感差。移动端仍允许换行，避免宽表头撑宽横滑区。 */
-@media screen and (min-width: 768px) {
-  .vp-doc th { white-space: nowrap; }
-}
 .vp-doc th:first-child,
 .vp-doc td:first-child {
   min-width: 6.5em;
   max-width: 28em;
 }
-/* 移动端：宽表（如多列数字表）改为块级 + 横向滚动，防止撑破页面。
-   桌面端维持 display: table 的列宽自适应行为；打印规则另行恢复 table。 */
 @media screen and (max-width: 767px) {
-  .vp-doc table {
-    display: block;
-    width: 100%;
-    max-width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+  .vp-doc .kb-table table:not(:has([data-column])) :is(th,td) {
+    min-width: 5.5em;
+    padding: 8px 10px;
   }
-  /* 多列表格给单元格保留可读的最小宽度：容器仍 100% 宽，内容在表格内部横滑 */
-  .vp-doc table:has(th:nth-child(3)) th,
-  .vp-doc table:has(th:nth-child(3)) td { min-width: 110px; }
-  .vp-doc table:has(th:nth-child(4)) th,
-  .vp-doc table:has(th:nth-child(4)) td { min-width: 130px; }
-  .vp-doc table:has(th:nth-child(5)) th,
-  .vp-doc table:has(th:nth-child(5)) td { min-width: 120px; }
-  .vp-doc table:has(th:nth-child(6)) th,
-  .vp-doc table:has(th:nth-child(6)) td { min-width: 110px; }
-  /* 两列表格在窄屏下每格仅约 130px，长句会被挤成每行 8 个字。
-     改为上下堆叠、每格占满行宽，显著减少行数与页面高度。 */
-  .vp-doc table:has(tr > th:nth-child(2):last-child) thead,
-  .vp-doc table:has(tr > th:nth-child(2):last-child) tbody,
-  .vp-doc table:has(tr > th:nth-child(2):last-child) tfoot { display: block; width: 100%; }
-  .vp-doc table:has(tr > th:nth-child(2):last-child) tr { display: block; }
-  .vp-doc table:has(tr > th:nth-child(2):last-child) th,
-  .vp-doc table:has(tr > th:nth-child(2):last-child) td {
-    display: block;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
+  .vp-doc .kb-table table:has(th:nth-child(3)):not(:has([data-column])) :is(th,td):not(:first-child) {
+    min-width: 7em;
   }
+  .vp-doc div[class*="language-"] { margin-inline: 0; border-radius: 8px; }
+  .vp-doc [class*="language-"] code { padding-inline: 12px; }
   /* 内容区矢量结构图保留可读宽度，交给段落横向滚动，避免缩到 390px 后文字不可读 */
   .vp-doc p:has(> img[src$=".svg"]) {
     overflow-x: auto;
@@ -775,7 +747,7 @@ body.kb-resizing .vp-doc h3 {
   .vp-doc :is(.study-case,.kb-reveal) p {margin:4pt 0; line-height:1.55}
   .vp-doc :is(.study-case,.kb-reveal) {break-inside:avoid}
   .vp-doc :is(.study-case,.kb-reveal):has(table, p:nth-of-type(6), pre .line:nth-child(20)) {break-inside:auto}
-  .vp-doc .kb-reveal p:has(+ table) {break-after:avoid}
+  .vp-doc .kb-reveal p:has(+ .kb-table) {break-after:avoid}
   .vp-doc .study-case > :first-child {margin-top:0}
   .vp-doc .study-case details > :last-child {margin-bottom:0}
   .vp-doc :is(p,li) {line-height:1.58; orphans:2; widows:2}
@@ -841,9 +813,11 @@ body.kb-resizing .vp-doc h3 {
     break-inside:avoid;
   }
   .vp-doc .katex-display > .katex > .katex-html {white-space:normal}
+  .vp-doc .kb-steps .katex-display > .katex {text-align:left}
+  .vp-doc .kb-steps .katex-display {margin:3pt 0 !important}
   .vp-doc .katex .katex-base {break-inside:avoid}
   .vp-doc .katex[style*="--kb-print-size"] {font-size:min(1em, var(--kb-print-size)) !important}
-  .vp-doc div:has(> table), .vp-doc div.kb-example:has(> div.kb-sol) {overflow:visible}
+  .vp-doc div.kb-example:has(> div.kb-sol) {overflow:visible}
   .vp-doc table:has(th:nth-child(6)) :is(th,td) {padding-inline:3pt !important; min-width:0}
   .vp-doc :is(th,td) .katex {white-space:normal}
   .vp-doc .vp-code span {color:#222 !important}
@@ -1061,6 +1035,7 @@ select:focus-visible {
 }
 .vp-doc :is(p,li,td,th) .katex { font-size: 1em; }
 .vp-doc :is(p,li,td,th) > .katex { margin-inline: .14em; }
+.vp-doc :is(p,li) > .kb-short { display: inline-block; white-space: nowrap; }
 
 @media screen {
   .vp-doc :is(.katex-display,.kb-equation) {
@@ -1071,13 +1046,20 @@ select:focus-visible {
     overflow: auto hidden;
     overscroll-behavior-x: contain;
     scrollbar-width: thin;
-    white-space: nowrap;
   }
-  .vp-doc :is(.katex-display,.kb-equation) > .katex {
-    display: inline-block;
-    min-width: max-content;
+  .vp-doc .katex .cjk_fallback { font-family: var(--kb-font-sans); }
+  .vp-doc :is(.katex-display,.kb-equation) .katex-html {
+    white-space: normal;
+    line-height: 1.6;
   }
-  .vp-doc .katex-display { text-align: center; }
+  .vp-doc :is(.katex-display,.kb-equation) .katex-base { margin-block: .14em; }
+  .vp-doc .katex-display > .katex { width: fit-content; max-width: 100%; margin: auto; }
+  .vp-doc .kb-steps .katex-display > .katex { margin: 0; text-align: left; }
+  /* 讲解文字可随行折返，分式、矩阵等内部结构保持不可拆。 */
+  .vp-doc :is(.kb-steps,.kb-equation) .katex-html > .katex-base:has(> .text) { display: inline; }
+  .vp-doc :is(.kb-steps,.kb-equation) .katex-html > .katex-base > .text { white-space: normal; }
+  .vp-doc .kb-steps .katex-block .katex-display { margin: 0; }
+  .vp-doc .kb-steps > p { margin: 0; }
   .vp-doc .kb-equation, .vp-doc .kb-reveal .katex-display { margin: 12px 0; }
   .vp-doc :is(td,th) .katex-display { margin: .45em 0; }
 }

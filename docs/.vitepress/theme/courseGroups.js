@@ -38,5 +38,5 @@ export const anchors = ['cpa-注册会计师六科','数学与经济金融','_40
 
 // 旧标题里的星级仍参与锚点生成，避免收藏、题库和外部链接失效。
 export function cleanHeading(title) {
-  return title.replace(/（★+）|，★+(?=）)|★+[， ]*/g, '')
+  return title.replace(/（★+）|，★+(?=）)|★+[， ]*/g, '').replace(/^第(\d+)章 /, '第 $1 章 ')
 }

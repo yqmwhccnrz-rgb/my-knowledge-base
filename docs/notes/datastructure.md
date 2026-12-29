@@ -405,7 +405,7 @@ Status DeQueue(LinkQueue &Q, QElemType &e) {
 </div>
 
 ::: tip 补充考点 · 合法出栈序列的个数（卡特兰数）
-n 个元素按 $1,2, \cdots,n$ 依次入栈，可能的**合法出栈序列数** = 卡特兰数 `C(2n,n)/(n+1)`：$n=1 \to 1$、$n=2 \to 2$、$n=3 \to 5$、$n=4 \to 14$、$n=5 \to 42$。判断某序列是否合法：模拟入栈出栈过程，或检查是否存在"大小中"型禁式（对任意 i<j<k，输出中不能出现 `p_j < p_k < p_i`）。这是选择题高频考点。
+n 个元素按 $1,2, \cdots,n$ 依次入栈，可能的**合法出栈序列数** = 卡特兰数 $\binom{2n}{n}/(n+1)$：$n=1 \to 1$、$n=2 \to 2$、$n=3 \to 5$、$n=4 \to 14$、$n=5 \to 42$。判断某序列是否合法：模拟入栈出栈过程，或检查是否存在"大小中"型禁式（对任意 i<j<k，输出中不能出现 $p_j < p_k < p_i$）。这是选择题高频考点。
 :::
 
 **试一试**　循环队列数组长度为 8，留一格判满。队头下标 6，下一次入队位置为 2，已有几个元素？
@@ -471,11 +471,13 @@ KMP 的精髓是"模式串自己跟自己比"，预先算出每个位置失配�
 
 ::: danger 易错 · next 手算（例题）
 求模式 `ababaabab` 的 next 与 nextval（下标从 1 起）：
+
 | j | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 字符 | a | b | a | b | a | a | b | a | b |
 | next | 0 | 1 | 1 | 2 | 3 | 4 | 2 | 3 | 4 |
 | nextval | 0 | 1 | 0 | 1 | 0 | 4 | 1 | 0 | 1 |
+
 手算要点：j=5 时看 $p_{1} \cdots p_{4}$ `abab`，最长相等前后缀 `ab`（长 2）→ next[5]=2+1=3；j=6 时看 `ababa`，最长相等前后缀 `aba`（长 3）→ next[6]=4。务必是"真"前后缀（不含自身）。
 :::
 
@@ -1398,7 +1400,7 @@ void RadixSort(SqList &L) {
 
 ### 9.2 分治法与 Master 定理（★★★）
 分治三步骤：分解（原问题 → 若干规模更小的子问题）、解决（递归求解子问题）、合并（子问题解 → 原问题解）。递归方程 $T(n)= aT\left(\dfrac{n}{b}\right)+ f(n)$（a≥1，b>1）。
-**主定理**：记 `c = log_b a`，比较 `f(n)` 与 `n^c`：
+**主定理**：记 $c = \log_b a$，比较 `f(n)` 与 $n^c$：
 1. 若 $f(n)=O(n^{c-\epsilon})$（$\epsilon>0$），则 $T(n)=\Theta(n^c)$；
 2. 若 $f(n)= \Theta(n^c \log^k n)$，则 $T(n)= \Theta(n^c \log^{k+1} n)$；
 3. 若 $f(n)= \Omega(n^{c+\epsilon})$ 且正规（$a f\left(\dfrac{n}{b}\right) \le c f(n)$），则 $T(n)= \Theta(f(n))$。
@@ -1498,7 +1500,7 @@ void NQueens(int k, int n) {
 | 哈夫曼 WPL | $WPL=\sum w_{i}l_{i}$（最小） |
 | 折半查找 ASL | 等概率成功 $ASL\approx\log_{2}(n+1)-1$，$O(\log n)$；判定树高 $\lceil\log_{2}(n+1)\rceil$ |
 | 分块查找 ASL | $L_{I}+ L_{S}$（索引＋块内）；二者均顺序查找时 $s= \sqrt{n}$ 最小 $\approx \sqrt{n}+ 1$ |
-| AVL | 平衡因子 $BF \in{- 1,0,1}$，失衡用 LL/RR/LR/RL 旋转，$O(\log n)$ |
+| AVL | 平衡因子 $BF \in\{-1,0,1\}$，失衡用 LL/RR/LR/RL 旋转，$O(\log n)$ |
 | 哈希 ASL（链地址） | 等概率成功 $\approx 1+\dfrac{\alpha}{2}$（$\alpha$ 为装填因子） |
 | 图 MST | Prim $O(V^{2})$、Kruskal $O(E \log E)$ |
 | 图 最短路 | Dijkstra $O(V^{2})$（无负权）、Floyd $O(V^{3})$ |

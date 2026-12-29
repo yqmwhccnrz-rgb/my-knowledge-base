@@ -268,7 +268,7 @@ for (int x : a) System.out.println(x);
 
 #### 3.8.2 数值转换与表达式类型提升
 
-**自动提升顺序**：$byte \to short \to int \to long \to float \to double$（`char` 先转 `int`）。
+**自动提升顺序**：`byte` → `short` → `int` → `long` → `float` → `double`（`char` 先转 `int`）。
 
 ```java
 byte  b = 1;
@@ -281,7 +281,7 @@ long   big = 1_000_000_000L * 10;   // 10000000000，若漏掉 L 会先 int 溢�
 ```
 
 ::: danger 易错 · 精度与溢出
-$long \to float$、$int \to float$ 属于**可能丢失精度**的隐式转换（float 尾数只有 24 位），但编译器不报错；反向一律需要强制转换。`Math.round`、`Math.floor`、`Math.ceil` 的返回类型也要注意（`round(float)` 返回 `int`，`round(double)` 返回 `long`）。
+`long` → `float`、`int` → `float` 属于**可能丢失精度**的隐式转换（float 尾数只有 24 位），但编译器不报错；反向一律需要强制转换。`Math.round`、`Math.floor`、`Math.ceil` 的返回类型也要注意（`round(float)` 返回 `int`，`round(double)` 返回 `long`）。
 :::
 
 #### 3.8.3 运算符优先级与常见陷阱
@@ -554,7 +554,7 @@ public class Manager extends Employee {      // is-a 关系（Employee 见 4.2�
 - `clone()`：默认**浅拷贝**（嵌套引用字段仍指向同一对象），需实现 `Cloneable`；**深拷贝**须递归克隆引用字段（或序列化实现），工程上更推荐拷贝构造器；数组的 `clone()` 同样是浅拷贝。
 
 ### 5.3 自动装箱与包装类（★★★）
-$int \leftrightarrow Integer$ 自动转换（autoboxing / unboxing）：
+`int` ↔ `Integer` 自动转换（autoboxing / unboxing）：
 ```java
 Integer a = 100;        // 自动装箱 Integer.valueOf(100)
 int b = a;              // 自动拆箱 a.intValue()
@@ -1100,7 +1100,7 @@ static final int hash(Object key) {
 ::: tip 深挖 · HashMap 扩容源码要点与三大 Map 对比
 **扩容 resize() 为什么是 2 的幂 + 高位分流**：容量恒为 $2^{n}$，故 `(n-1)&hash` 等价于 `hash % n` 但位运算更快。扩容到 2 倍后，元素新下标 = 原下标 或 原下标 + oldCap，取决于 `hash & oldCap`（新增的最高位是 0 还是 1）——**无需重算 hash**，且能均匀把链表拆成两份，这是 JDK 8 的关键优化。树化阈值 8 来自泊松分布：理想哈希下桶长达到 8 的概率极低（约千万分之一），故 8 是"冲突确实严重"的信号；退化阈值取 6 而非 8 是为了避免在 8 附近反复树化/退化抖动。
 
-| | `HashMap` | `ConcurrentHashMap`（JDK 8+） | `Hashtable` |
+| 比较项 | `HashMap` | `ConcurrentHashMap`（JDK 8+） | `Hashtable` |
 | --- | --- | --- | --- |
 | 线程安全 | ✘ | ✔ | ✔（全表 `synchronized`，低效） |
 | 实现机制 | 数组+链表/红黑树 | **桶级 synchronized + CAS**，无全局锁 | 整张表一把锁 |
@@ -1109,10 +1109,10 @@ static final int hash(Object key) {
 | 锁粒度演进 | — | JDK 7 是 Segment 分段锁（默认 16 段），JDK 8 改为每桶加锁，并发度更高 | 表级锁 |
 
 `ConcurrentHashMap` 的 `putVal` 要点：桶为空时用 **CAS** 无锁插入（最快）；桶非空只对**该桶首节点** `synchronized`，锁粒度极小；扩容时多线程协作搬运（transfer），配合 `ForwardingNode` 标志已迁移的桶。`size()` 用 `CounterCell` 分片计数避免单一热点。
+:::
 
 ::: danger 易错
 `ConcurrentHashMap` 的**单个操作**线程安全，但"先 get 再 put"这类**复合操作**不是原子的，要用 `putIfAbsent` / `computeIfAbsent` / `replace(k, old, new)` 等原子方法。另外它的迭代器是弱一致性的——遍历时其他线程的修改可能反映也可能不反映，不抛异常。
-:::
 :::
 
 ### 9.6 fail-fast 与视图（★★★）
@@ -1440,6 +1440,7 @@ happens-before（JMM 的核心，判断"上一个写入能否被看到"）：
 | 线程启动 | `start()` happens-before 新线程中的任何操作 |
 | 线程终止 | 线程中所有操作 happens-before 其他线程成功返回的 `join()`，或检测到该线程已终止（如 `isAlive()` 返回 `false`） |
 | 传递性 | A hb B、$B hb C \Rightarrow A hb C$ |
+:::
 
 **例题 · 自增丢失**　共享变量 `volatile int count = 0;`，两个线程各执行一次 `count++`，主线程等两者结束后能否读到 1？
 
@@ -1455,7 +1456,7 @@ happens-before（JMM 的核心，判断"上一个写入能否被看到"）：
 Object lockA = new Object(), lockB = new Object();
 Runnable r1 = () -> { synchronized (lockA) { synchronized (lockB) { } } };
 Runnable r2 = () -> { synchronized (lockB) { synchronized (lockA) { } } };
-// 预防：所有线程按**固定全局顺序**获取锁，或用 tryLock 超时后回退重试
+// 预防：所有线程按固定全局顺序获取锁，或用 tryLock 超时后回退重试
 ```
 
 ::: tip synchronized 的锁升级（JDK 6+ 性能优化）
@@ -1485,7 +1486,6 @@ class Singleton {
 }
 // 更简单的写法：静态内部类 Holder（懒加载 + 类加载机制保证线程安全）或枚举单例
 ```
-:::
 
 ### 12.7 工作示例 · 生产者-消费者（★★★）
 
@@ -1984,7 +1984,7 @@ HashSet 先用哈希定位候选桶，再判等。相等对象必须有相同哈
 
 这是面试高频且极易写错的点：
 1. **自反** `x.equals(x)` 为 true；
-2. **对称** $x.equals(y) \Leftrightarrow y.equals(x)$；
+2. **对称** `x.equals(y)` ⇔ `y.equals(x)`；
 3. **传递** $x=y, y=z \Rightarrow x=z$；
 4. **一致** 比较所用字段不变则结果不变；
 5. `x.equals(null)` 返回 false（不要用 `== null` 之外的方式，先 `instanceof` 判断）。

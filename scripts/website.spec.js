@@ -238,12 +238,32 @@ test('按需预取单篇笔记，长公式仅在自身区域滚动', async ({ pa
   await math.click()
   await expect(page.locator('.vp-doc .kb-mark').first()).toBeAttached()
   expect(notes).toEqual(['math'])
+  const short = page.locator('.vp-doc p > .kb-short').first()
+  await expect(short).toHaveCSS('white-space', 'nowrap')
   const equation = page.locator('.kb-equation').first()
   await equation.scrollIntoViewIfNeeded()
   await expect(equation).toHaveCSS('overflow-x', 'auto')
   await expect(equation.locator('.katex-mathml')).toBeAttached()
   await expect(equation.locator('.katex-html')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('宽表独立滚动，含绝对值的公式保留在正确列', async ({page, isMobile}) => {
+  await page.goto('/notes/datastructure.html')
+  const wide = page.locator('.kb-table:has(th:nth-child(10))').first()
+  await wide.scrollIntoViewIfNeeded()
+  await expect(wide).toHaveCSS('overflow-x', 'auto')
+  if (isMobile) {
+    await expect.poll(() => wide.evaluate(el => {
+      el.scrollLeft = 40
+      return el.scrollLeft
+    })).toBeGreaterThan(0)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+  await page.goto('/notes/mltheory.html')
+  const row = page.locator('.vp-doc tr').filter({hasText:'Hoeffding + 有限'})
+  await expect(row.locator('td')).toHaveCount(4)
+  await expect(row.locator('td').last().locator('.katex')).toHaveCount(1)
 })
 
 test('笔记首屏、章节目录、续读与按章练习', async ({page}) => {

@@ -294,13 +294,12 @@
   .vp-doc .study-case details[open] > summary {border-bottom:1px solid var(--vp-c-divider);padding-bottom:6px}
   .vp-doc .study-case p,.vp-doc .kb-reveal > p {margin:10px 0;line-height:1.8}
   .vp-doc .study-case details > :last-child {margin-bottom:0}
-  .vp-doc .study-case table {margin:12px 0;max-width:100%;overflow-x:auto}
+  .vp-doc .study-case .kb-table {margin:12px 0}
   .vp-doc .study-case :is(th,td) {padding:7px 12px;line-height:1.6;font-variant-numeric:tabular-nums}
 }
 @media screen and (max-width:640px){
   .vp-doc .study-case {padding:12px;margin:16px 0}
   .vp-doc .study-case :is(th,td) {padding:6px 8px;font-size:13px;word-break:normal}
-  .vp-doc .study-case table {display:block}
   .vp-doc .study-case td {min-width:4.5em}
   .vp-doc .study-case td[align=right] {white-space:nowrap}
 }
@@ -309,15 +308,10 @@
   .study-personal summary {cursor:pointer;font-weight:600;line-height:32px}
   .vp-doc .kb-reveal[open] {border-inline-start:2px solid var(--vp-c-divider);padding-inline-start:14px}
   .vp-doc .kb-reveal > summary {display:list-item;min-height:44px;line-height:1.6;padding-block:10px}
-  .vp-doc table {overscroll-behavior-x:contain}
   .vp-doc :is(.study-case,.kb-example,.kb-sol,.kb-reveal) {min-width:0;overflow-wrap:anywhere}
 }
 @media screen and (max-width:640px) {
-  .vp-doc table :is(th,td) {padding:8px 10px;line-height:1.6;min-width:5em}
   .vp-doc .kb-reveal[open] {padding-inline-start:10px}
-  .vp-doc :is(.kb-equation,.katex-display) > .katex {min-width:0;max-width:100%}
-  .vp-doc :is(.kb-equation,.katex-display) .katex-html {white-space:normal;text-align:left}
-  .vp-doc table:not(:has([data-column])) :is(th,td) {overflow-wrap:anywhere}
   .study-tabs button,.rd-nav button,.listen-filter button,.quiz-bar select {min-height:44px}
 }
 
@@ -331,12 +325,12 @@
       contain-intrinsic-block-size:auto 64px;
     }
     .VPDoc.has-aside .vp-doc > div > :is(ul,ol,blockquote,.custom-block,.kb-tile-2col,.kb-example,.kb-exercise),
-    .vp-doc :is(table,.katex-display,.study-case,div[class*="language-"]) {
+    .vp-doc :is(.kb-table,.katex-display,.study-case,div[class*="language-"]) {
       content-visibility:auto;
       contain-intrinsic-block-size:auto 120px;
     }
     .vp-doc .katex-display {contain-intrinsic-block-size:auto 52px}
-    .vp-doc table {contain-intrinsic-block-size:auto 230px}
+    .vp-doc .kb-table {contain-intrinsic-block-size:auto 230px}
   }
 }
 
@@ -392,8 +386,7 @@
   .Layout .VPDoc.has-aside .vp-doc .custom-block.tip {border-color:var(--kb-ink)}
   .Layout .VPDoc.has-aside .vp-doc .custom-block.danger {border-color:#cf5252}
   .Layout .VPDoc.has-aside .study-case {background:var(--vp-c-bg-soft);border:0}
-  .Layout .VPDoc.has-aside .vp-doc table {margin:22px 0}
-  .Layout .VPDoc.has-aside .vp-doc table:has([data-column]) :is(th,td):first-child {min-width:6em}
+  .VPDoc.has-aside .vp-doc :is(th,td) {min-width:4.5em}
   .Layout .VPDoc.has-aside .vp-doc tr {background:transparent}
   .Layout .VPDoc.has-aside .vp-doc :is(th,td) {
     font-size:var(--note-small);line-height:1.65;border:0;border-bottom:1px solid var(--kb-edge);
@@ -421,7 +414,8 @@
   .Layout .VPDoc.has-aside {--note-size:17px}
   .Layout .VPDoc.has-aside .vp-doc h2 {font-size:23px}
   .Layout .VPDoc.has-aside .vp-doc h3 {font-size:20px}
-  .VPDoc.has-aside table:has([data-column]) thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .VPDoc.has-aside table:has([data-column]) {display:block}
+  .VPDoc.has-aside table:has([data-column]) thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;display:block}
   .VPDoc.has-aside table:has([data-column]) :is(tbody,tr) {display:block;width:100%}
   .Layout .VPDoc.has-aside .vp-doc table:has([data-column]) tr {border-top:1px solid var(--kb-edge);padding:14px 0}
   .Layout .VPDoc.has-aside .vp-doc table:has([data-column]) :is(td,th) {

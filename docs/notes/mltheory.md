@@ -1744,11 +1744,12 @@ $Q(s,a)=0.5$、$r=1$、$\gamma=0.9$、$\max_{a'}Q(s',\cdot)=0.8$、$\alpha=0.1$�
 TD 目标 $= 1+ 0.9 \times 0.8= 1.72$；$\delta= 1.72- 0.5= 1.22$；
 
 $$Q \leftarrow 0.5+ 0.1 \times 1.22= 0.622$$
+:::
 
 ::: danger 易错 · 别把「表格型 Q 更新」与「函数逼近的参数更新」混为一谈
 上面计算的是**表格型** Q-learning：直接改表里格子里的数 $Q(s,a)$。课件 RL-2 的 $\Delta w=\alpha(\text{目标}-\text{预测})\cdot x(s,\!a)$ 是**函数逼近**（线性模型 $\hat Q(s,a)=w^{\top}x(s,a)$）下的**参数更新**，两者层次不同：
 
-| | 表格型（本例） | 函数逼近（RL-2） |
+| 比较项 | 表格型（本例） | 函数逼近（RL-2） |
 | --- | --- | --- |
 | 更新对象 | 表格项 $Q(s,a)$ | 权重向量 $w$ |
 | 更新式 | $Q\!\leftarrow\! Q+\alpha\delta$ | $\Delta w=\alpha\delta\,x(s,a)$ |
@@ -1763,7 +1764,6 @@ Q-learning 用下一状态**最大** $Q$ 作目标，故是 off-policy（可按�
 
 ::: tip 补充 · SARSA 更新式与期望 SARSA
 SARSA 的更新为 $Q(s,a) \leftarrow Q(s,a)+ \alpha[ r+ \gamma Q(s',a')- Q(s,a)]$，其中 $a'$ 是**实际按当前策略选出的动作**（如 $\epsilon$-贪心）；Q-learning 则把它换成 $\max_{a'}Q(s',a')$，即按「贪心改进后的策略」自举，因此即使行为策略带探索也能学到最优策略。期望 SARSA 折中两者：目标取 $\sum_{a}\pi(a\mid s')Q(s',a)$，方差更低但每步需遍历动作。
-:::
 :::
 
 ### 11.3 大规模强化学习
@@ -1982,7 +1982,8 @@ $$\log p_\theta(x) \ge \underbrace{E_{q_\phi(z|x)}[\log p_\theta(x|z)]}_{\text{�
 
 $$
 \begin{aligned}
-\min_{G}\max_{D}\ V(D,G)=&\ \mathbb{E}_{x\sim p_{\text{data}}}\!\left[\log D(x)\right]\\
+&\min_{G}\max_{D}\ V(D,G) \\
+&=\mathbb{E}_{x\sim p_{\text{data}}}\!\left[\log D(x)\right]\\
 &+\mathbb{E}_{z\sim p_{z}}\!\left[\log\!\left(1-D(G(z))\right)\right]
 \end{aligned}
 $$
@@ -2824,7 +2825,7 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 | 推导 | 起点 | 关键一步 | 结论 |
 | --- | --- | --- | --- |
 | 偏差-方差分解 | $E[(y-\hat{f})^{2}]$ | 插入 $\pm E\hat{f}$ 展开，交叉项为 0 | $\mathrm{Bias}^{2}+\operatorname{Var}+\sigma^{2}$（仅平方损失） |
-| 泛化界 | Hoeffding + 有限 $|H|$ | 一致收敛并集界 | $\sqrt{\dfrac{\ln|H|+\ln\left(\dfrac{2}{\delta}\right)}{2N}}$ |
+| 泛化界 | Hoeffding + 有限 $\lvert H\rvert$ | 一致收敛并集界 | $\sqrt{\dfrac{\ln\lvert H\rvert+\ln\left(\dfrac{2}{\delta}\right)}{2N}}$ |
 | 交叉熵 | Bernoulli 似然 | 取负对数 | $-[y \log \hat{y}+(1- y)\log(1- \hat{y})]$ |
 | 牛顿/IRLS | $\nabla L=X^{T}(\hat{y}- y)$、$H=X^{T}RX$ | $w \leftarrow w- H^{-1} \nabla L$ | 加权最小二乘迭代 |
 | 正规方程 | $\nabla_{w} \dfrac{1}{2} \| Xw- y \|^{2}=0$ | $X^{T}(Xw- y)=0$ | $w^{*}=(X^{T}X)^{-1}X^{T}y$ |

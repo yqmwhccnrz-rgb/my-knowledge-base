@@ -195,7 +195,7 @@ $$
 &\pi_{Sname}(Student)- \pi_{Sname}(Student ⋈ SC)
 \end{aligned}
 $$
-**要点**：自然连接会**自动按同名属性**拼接并去掉重复列；若两表没有同名属性却直接写 `⋈`，结果退化为笛卡尔积，是常见错误。除运算几乎总对应 SQL 中的 $NOT EXISTS \cdots NOT EXISTS$ 双重否定或 `GROUP BY + HAVING COUNT` 写法。
+**要点**：自然连接会**自动按同名属性**拼接并去掉重复列；若两表没有同名属性却直接写 `⋈`，结果退化为笛卡尔积，是常见错误。除运算几乎总对应 SQL 中的 `NOT EXISTS … NOT EXISTS` 双重否定或 `GROUP BY + HAVING COUNT` 写法。
 :::
 
 **关系演算**：以数理逻辑谓词为基础，是**非过程化**的。元组关系演算（如 ALPHA：`GET W (Student.Sname): Student.Sdept='CS'`）、域关系演算（如 QBE）。SQL 在表达能力上等价于关系代数 + 关系演算，且**具有关系完备性**；实际 SQL 还带聚合、分组、更新等超出的能力。
@@ -300,7 +300,7 @@ $$
 
 ::: danger 易错 · SQL 标准与 MySQL 方言
 - SQL 标准用 `||` 拼接字符串，MySQL 用 `CONCAT()`（除非开启 `PIPES_AS_CONCAT`）。
-- MySQL 的 `LIMIT n OFFSET m`（或 `LIMIT m, n`）是方言，标准 SQL 用 $OFFSET \cdots FETCH FIRST \cdots ROWS ONLY$。
+- MySQL 的 `LIMIT n OFFSET m`（或 `LIMIT m, n`）是方言，标准 SQL 用 `OFFSET … FETCH FIRST … ROWS ONLY`。
 - 反引号 `` ` `` 是 MySQL 标识符引用符，标准 SQL 用双引号；字符串统一用单引号。
 - 聚合函数与 `GROUP BY`：MySQL 在非 `ONLY_FULL_GROUP_BY` 模式下允许 SELECT 非分组列，结果**不确定**；标准 SQL 与严格模式都禁止。
 :::
@@ -396,7 +396,7 @@ DROP DATABASE IF EXISTS teaching;
 
 ::: danger 易错 · 字符集与建库
 - `DROP DATABASE` 会删除库中**所有表与数据**且不可回滚；生产环境必须先备份。
-- 「改了库的默认字符集」**不会**自动转换已有表/列的字符集，需 $ALTER TABLE \cdots CONVERT TO CHARACTER SET utf8mb4$。
+- 「改了库的默认字符集」**不会**自动转换已有表/列的字符集，需 `ALTER TABLE … CONVERT TO CHARACTER SET utf8mb4`。
 - 字符集不一致会导致 JOIN 时索引失效或报 `Illegal mix of collations`；工程上全库统一 utf8mb4。
 :::
 
@@ -496,7 +496,7 @@ TRUNCATE TABLE tmp_log;                                     -- DDL：清全表�
 ```
 
 ::: danger 易错 · DELETE / TRUNCATE / DROP
-| | DELETE | TRUNCATE | DROP |
+| 比较项 | DELETE | TRUNCATE | DROP |
 | --- | --- | --- | --- |
 | 类型 | DML | **DDL** | DDL |
 | 可带 WHERE | ✔ | ✘ | ✘ |
@@ -584,7 +584,7 @@ SELECT DISTINCT Sdept FROM Student ORDER BY Sdept ASC LIMIT 2;
 
 | 连接 | 结果 | 记忆 |
 | --- | --- | --- |
-| $INNER JOIN \cdots ON$ | 两表都匹配的行 | 交集 |
+| `INNER JOIN … ON` | 两表都匹配的行 | 交集 |
 | `LEFT [OUTER] JOIN` | 左表全部 + 右表匹配（无匹配补 NULL） | 左表不丢 |
 | `RIGHT [OUTER] JOIN` | 右表全部 + 左表匹配 | 右表不丢 |
 | `CROSS JOIN` | 笛卡尔积 | 忘写 ON 的后果 |
@@ -620,7 +620,7 @@ GROUP BY s.Sno, s.Sname ORDER BY cnt DESC, s.Sname;
 | --- | --- | --- |
 | 标量子查询 | `WHERE Sage > (SELECT AVG(Sage) FROM Student)` | 返回单值 |
 | `IN` 子查询 | `WHERE Sno IN (SELECT Sno FROM SC …)` | 返回一列多行；含 NULL 时小心 |
-| 比较 + `ANY/ALL` | $> ANY( \cdots)$（大于最小）/ $> ALL( \cdots)$（大于最大） | 与聚合 MAX/MIN 等价 |
+| 比较 + `ANY/ALL` | `> ANY(…)`（大于最小）/ `> ALL(…)`（大于最大） | 与聚合 MAX/MIN 等价 |
 | `EXISTS` 相关子查询 | `WHERE EXISTS (SELECT 1 FROM SC WHERE …)` | 逐行求值、找到即停，通常效率高 |
 | `NOT EXISTS` 双重否定 | 表达「全部 / 所有」 | 对应关系代数除运算 |
 | 派生表 / CTE | `FROM (SELECT …) AS t` / `WITH cte AS (...)` | MySQL 8.0 支持 CTE 与窗口函数 |
@@ -818,10 +818,10 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 3. **查索引**：按 WHERE / JOIN / ORDER BY 的列设计联合索引，遵守**最左前缀**；结合等值过滤、范围过滤、排序和覆盖需求决定列序，不应只看选择性；尽量用**覆盖索引**避免回表。
 4. **改写 SQL**：`SELECT *` 改成只取需要的列；大分页 `LIMIT 100000,20` 改为基于主键的游标分页 `WHERE id > last_id LIMIT 20`；避免 `OR` 拆成 `UNION ALL`；子查询改写为 JOIN。
 5. **验证与权衡**：再跑 EXPLAIN 对比 `rows` 是否下降；索引不是越多越好——每个索引都拖慢写操作并占空间，定期用 `sys.schema_unused_indexes` 清理无用索引。
+:::
 
 ::: danger 易错
 `EXPLAIN` 的 `rows` 是**预估值**，受统计信息影响，不等于真实扫描行数；`Using filesort` 不一定真的写磁盘（可能在内存排序），但都意味着额外排序开销。优化要看整体 I/O，不是消除所有 `Extra` 提示。
-:::
 :::
 
 **试一试**　EXPLAIN 显示 possible_keys 有索引名，key 为 NULL，能说本次已经用它加速查找吗？
@@ -1031,10 +1031,10 @@ SELECT * FROM t WHERE age > 15 FOR UPDATE;
 ```
 
 要点：① 间隙锁之间**不冲突**（两个事务可同时锁同一间隙），只有插入意向锁与间隙锁冲突；② RR 下使用唯一索引的全部列进行唯一等值搜索且命中记录时，通常只锁该索引记录（Record Lock）；若未命中、只用联合唯一索引的前缀或条件为范围查询，则不能套用该例外，可能锁住间隙。③ 范围锁在 RC 下基本关闭，故 RC 允许幻读；④ Next-Key Lock 可能放大锁范围 → 并发下降甚至死锁，索引设计不当是常见诱因。
+:::
 
 ::: danger 易错 · 快照读与当前读混用会"看到幻读"
 RR 下若先普通 SELECT（快照读，不加锁），再 `UPDATE` 一个别的事务新插入的行（当前读），会因版本链判断出现"明明快照里没有却更新到"的现象。解决方案：需要严格一致的读写用当前读（加 `FOR UPDATE`）统一口径。
-:::
 :::
 
 > **跨科提示**：2PL（两阶段加锁）≠ 2PC（两阶段提交）；S/X 锁与 [操作系统](/notes/os.html) 死锁、[Java](/notes/java.html) 监视器锁都需检测/规约，但持有范围不同。
@@ -1304,7 +1304,7 @@ F 的最小覆盖 $F_{min}$ 满足三条件：① 每个 FD 右部都是**单属
 
 **例题 · 求候选码（含完整推导）**
 
-设 `R(A,B,C,D,E)`，$F={AB \to C, C \to D, D \to E, E \to A}$，求候选码。
+设 `R(A,B,C,D,E)`，$F=\{AB \to C, C \to D, D \to E, E \to A\}$，求候选码。
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
@@ -1312,13 +1312,13 @@ F 的最小覆盖 $F_{min}$ 满足三条件：① 每个 FD 右部都是**单属
 $$
 \begin{aligned}
 &\text{(1)} \; \text{分类：} \; \text{L} \; \text{类（只在左出现）} \; \text{B} \; \text{；} \; \text{R} \; \text{类（只在右）无；} \; \text{N} \; \text{类（都不出现）无；} \; \text{LR} \; \text{类} \; \text{A,C,D,E} \\
-&\text{(2) B} \; \text{必属于候选码。求} \; B^{+}={B} \; \text{，无法再扩} \; \to \; \text{不是码} \\
+&\text{(2) B} \; \text{必属于候选码。求} \; B^{+}=\{B\} \; \text{，无法再扩} \; \to \; \text{不是码} \\
 &\text{(3)} \; \text{逐个把} \; \text{LR} \; \text{属性加入} \; \text{B} \; \text{再求闭包：} \\
-&(AB)^{+}={A,B} \to AB \to C \; \text{加} \; C \to C \to D \; \text{加} \; D \to D \to E \; \text{加} \; \text{E = {A,B,C,D,E} }\checkmark \; \text{候选码} \\
-&(BC)^{+}={B,C} \to C \to D \to D \to E \to E \to A={A,B,C,D,E} \checkmark \; \text{候选码} \\
-&(BD)^{+}={B,D} \to D \to E \to E \to A \to AB \to C={A,B,C,D,E} \checkmark \; \text{候选码} \\
-&(BE)^{+}={B,E} \to E \to A \to AB \to C \to C \to D= \; \text{全部} \; \checkmark \; \text{候选码} \\
-&\text{(4)} \; \text{故候选码为} \; \text{AB} \; \text{、} \; \text{BC} \; \text{、} \; \text{BD} \; \text{、} \; \text{BE} \; \text{（四个）；主属性} \; \text{= {A,B,C,D,E}} \; \text{全部，非主属性为空}
+&(AB)^{+}=\{A,B\} \to AB \to C \; \text{加} \; C \to C \to D \; \text{加} \; D \to D \to E \; \text{加} \; \text{E = \{A,B,C,D,E\} }\checkmark \; \text{候选码} \\
+&(BC)^{+}=\{B,C\} \to C \to D \to D \to E \to E \to A=\{A,B,C,D,E\} \checkmark \; \text{候选码} \\
+&(BD)^{+}=\{B,D\} \to D \to E \to E \to A \to AB \to C=\{A,B,C,D,E\} \checkmark \; \text{候选码} \\
+&(BE)^{+}=\{B,E\} \to E \to A \to AB \to C \to C \to D= \; \text{全部} \; \checkmark \; \text{候选码} \\
+&\text{(4)} \; \text{故候选码为} \; \text{AB} \; \text{、} \; \text{BC} \; \text{、} \; \text{BD} \; \text{、} \; \text{BE} \; \text{（四个）；主属性} \; \text{= \{A,B,C,D,E\}} \; \text{全部，非主属性为空}
 \end{aligned}
 $$
 
@@ -1346,16 +1346,16 @@ $$
 $$
 \begin{aligned}
 &\text{R = SLC(Sno, Sdept, Sloc, Cno, Grade)} \\
-&F={(Sno,Cno) \to Grade, Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc} \\
+&F=\{(Sno,Cno) \to Grade, Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc\} \\
 &\text{候选码} \; \text{(Sno,Cno)} \; \text{；非主属性} \; \text{Sdept, Sloc, Grade} \\
 &\text{【判定】} \; \text{Sdept} \; \text{、} \; \text{Sloc} \; \text{只依赖} \; \text{Sno} \; \text{（主码的一部分）} \; \to \; \text{部分依赖} \; \Rightarrow \; \text{仅} \; \text{1NF} \\
 &\text{【分解到} \; \text{2NF} \; \text{】按「导致部分依赖的决定因素」拆：} \\
-&SC(Sno, Cno, Grade) F1={(Sno,Cno) \to Grade} \; \text{码} \; (Sno,Cno) \; \text{；} \; SC \; \text{可达} \; 2NF, 3NF, BCNF \\
-&SL(Sno, Sdept, Sloc) F2={Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc} \; \text{码} \; \text{Sno} \\
+&SC(Sno, Cno, Grade) F_1=\{(Sno,Cno) \to Grade\} \; \text{码} \; (Sno,Cno) \; \text{；} \; SC \; \text{可达} \; 2NF, 3NF, BCNF \\
+&SL(Sno, Sdept, Sloc) F_2=\{Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc\} \; \text{码} \; \text{Sno} \\
 &\text{【判定} \; \text{SL} \; \text{】} \; Sno \to Sdept \to Sloc \; \text{且} \; Sdept \not\to Sno \Rightarrow Sloc \; \text{传递依赖于码} \; \Rightarrow 2NF \; \text{但不是} \; \text{3NF} \\
 &\text{【分解到} \; \text{3NF} \; \text{】} \\
-&SD(Sno, Sdept) F3={Sno \to Sdept} \\
-&DL(Sdept, Sloc) F4={Sdept \to Sloc} \\
+&SD(Sno, Sdept) F_3=\{Sno \to Sdept\} \\
+&DL(Sdept, Sloc) F_4=\{Sdept \to Sloc\} \\
 &\text{最终：} \; \text{SC} \; \text{、} \; \text{SD} \; \text{、} \; \text{DL} \; \text{均达} \; \text{BCNF} \; \text{，且四类异常全部消除}
 \end{aligned}
 $$
@@ -1363,7 +1363,7 @@ $$
 :::
 
 ::: tip BCNF、4NF 与「无损连接 / 保持依赖」
-**BCNF 反例**：`STJ(S, T, J)`（学生、教师、课程），$F={(S,J) \to T,(S,T) \to J, T \to J}$，候选码 `(S,J)` 与 `(S,T)`。所有属性都是主属性 ⇒ 满足 3NF；但 $T \to J$ 中 T 不含码 ⇒ **不满足 BCNF**。分解为 `ST(S,T)` + `TJ(T,J)` 达 BCNF，但丢失了 $(S,J) \to T$（说明 BCNF 分解不保证保持依赖）。
+**BCNF 反例**：`STJ(S, T, J)`（学生、教师、课程），$F=\{(S,J) \to T,(S,T) \to J, T \to J\}$，候选码 `(S,J)` 与 `(S,T)`。所有属性都是主属性 ⇒ 满足 3NF；但 $T \to J$ 中 T 不含码 ⇒ **不满足 BCNF**。分解为 `ST(S,T)` + `TJ(T,J)` 达 BCNF，但丢失了 $(S,J) \to T$（说明 BCNF 分解不保证保持依赖）。
 **4NF 反例**：`CTB(Course, Teacher, Book)`，一门课有多位教师、多套教材且二者相互独立 ⇒ 存在非平凡多值依赖 $Course \to \to Teacher$、$Course \to \to Book$，属 BCNF 但不是 4NF；分解为 `CT(Course,Teacher)`、`CB(Course,Book)`。
 
 **模式分解的两条质量判据**：
@@ -1390,10 +1390,10 @@ $$
 对 `SL(Sno,Sdept,Sloc)` 分解为 `SD(Sno,Sdept)` + `DL(Sdept,Sloc)`：
 $$
 \begin{aligned}
-&\text{(1)} \; \text{交集} \; R1 \cap R2={Sdept} \\
-&(2) R1- R2={Sno} \; \text{；} \; R2- R1={Sloc} \\
+&\text{(1)} \; \text{交集} \; R_1 \cap R_2=\{Sdept\} \\
+&(2) R_1- R_2=\{Sno\} \; \text{；} \; R_2- R_1=\{Sloc\} \\
 &\text{(3)} \; \text{检查} \; Sdept \to Sno \; \text{？不成立；} \; Sdept \to Sloc \; \text{？} \; \text{F} \; \text{中有} \; \checkmark \Rightarrow \; \text{无损连接} \\
-&\text{(4)} \; \text{保持依赖：} \; F1={Sno \to Sdept} \; \text{、} \; F2={Sdept \to Sloc} \; \text{，} \\
+&\text{(4)} \; \text{保持依赖：} \; F_1=\{Sno \to Sdept\} \; \text{、} \; F_2=\{Sdept \to Sloc\} \; \text{，} \\
 &\text{二者的并集可推出原} \; \text{F} \; \text{中} \; Sno \to Sloc \; \text{（传递）} \; \checkmark \Rightarrow \; \text{保持依赖}
 \end{aligned}
 $$
@@ -1468,6 +1468,7 @@ $$
 :::
 
 **概念结构设计的四种冲突**（合并各局部 E-R 图时须消除）：
+
 | 冲突 | 表现 | 处理 |
 | --- | --- | --- |
 | 属性冲突 | 同名异义 / 异名同义、类型或取值域不同 | 统一命名与域 |
@@ -1554,8 +1555,8 @@ $$
 | 局部变量 | `DECLARE v_name VARCHAR(20) DEFAULT '';`（须在 `BEGIN` 后最前面） |
 | 赋值 | `SET v = 10;` / `SELECT col INTO v FROM t WHERE …;` |
 | 用户变量 / 系统变量 | `@v`（会话级） / `@@global.var`、`@@session.var` |
-| 分支 | $IF \cdots THEN \cdots ELSEIF \cdots ELSE \cdots END IF;$ / $CASE \cdots WHEN \cdots THEN \cdots END CASE;$ |
-| 循环 | $WHILE \cdots DO \cdots END WHILE$ / $REPEAT \cdots UNTIL \cdots END REPEAT$ / $LOOP \cdots LEAVE label; \cdots END LOOP$ |
+| 分支 | `IF … THEN … ELSEIF … ELSE … END IF;` / `CASE … WHEN … THEN … END CASE;` |
+| 循环 | `WHILE … DO … END WHILE` / `REPEAT … UNTIL … END REPEAT` / `LOOP … LEAVE label; … END LOOP` |
 | 内置函数 | 字符串 `CONCAT/SUBSTRING/TRIM/UPPER`、数值 `ROUND/CEIL/FLOOR`、日期 `NOW/DATE_ADD/DATEDIFF`、聚合 `COUNT/SUM/AVG`、条件 `IFNULL/COALESCE/CASE` |
 
 ### 15.2 存储过程（★★★）
@@ -1624,7 +1625,7 @@ DELIMITER ;
 ```
 
 ::: danger 易错 · 存储过程与函数
-| | 存储过程 PROCEDURE | 函数 FUNCTION |
+| 比较项 | 存储过程 PROCEDURE | 函数 FUNCTION |
 | --- | --- | --- |
 | 调用 | `CALL sp()` | `SELECT fn()`，可嵌入 SQL 表达式 |
 | 返回值 | 通过 OUT 参数/结果集，可无返回值 | **必须** `RETURNS` 且 `RETURN` 单值 |
@@ -1868,7 +1869,7 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 
 ### 综 2 · 从 1NF 分解到 BCNF（第 2、12 章）
 
-**题**：`SLC(Sno,Sdept,Sloc,Cno,Grade)`，$F={(Sno,Cno) \to Grade, Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc}$。指出范式级别、异常，给出分解并验证无损与保持依赖。
+**题**：`SLC(Sno,Sdept,Sloc,Cno,Grade)`，$F=\{(Sno,Cno) \to Grade, Sno \to Sdept, Sno \to Sloc, Sdept \to Sloc\}$。指出范式级别、异常，给出分解并验证无损与保持依赖。
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
@@ -1925,9 +1926,8 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-$$
-\text{不加控制：} \; \text{T1} \; \text{、} \; \text{T2} \; \text{同时读到} \; \text{100} \; \text{，各算出} \; \text{90} \; \text{并写回} \; \to \; \text{最终} \; \text{90} \; \text{（应} \; \text{80} \; \text{）} \; \Rightarrow \; \text{丢失修改}
-$$
+不加控制时，T1、T2 同时读到 100，各算出 90 并写回。最终余额是 90（应为 80），发生了丢失修改。
+
 对策：
 - **一级封锁协议**：写前对 A 加 X 锁并保持到事务结束，第二个事务必须等待 → 最终 80。
 - **原子更新**：`UPDATE account SET bal=bal-10 WHERE id=1`（数据库对该行加行锁）→ 同样避免。

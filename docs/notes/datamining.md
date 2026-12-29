@@ -531,14 +531,15 @@ print(
 
 $$
 \begin{aligned}
-\operatorname{support}(A)&=\dfrac{3}{4}=0.75, & \operatorname{support}(B)&=\dfrac{2}{4}=0.50,\\
-\operatorname{support}(A\cup B)&=\dfrac{2}{4}=0.50.\\
-\operatorname{confidence}(A\Rightarrow B)&=\dfrac{\operatorname{support}(A\cup B)}{\operatorname{support}(A)}=\dfrac{2}{3}\approx0.6667,\\
-\operatorname{lift}(A\Rightarrow B)&=\dfrac{\operatorname{confidence}(A\Rightarrow B)}{\operatorname{support}(B)}=\dfrac{2/3}{1/2}=\dfrac{4}{3}\approx1.3333.
+&\operatorname{support}(A)=\dfrac{3}{4}=0.75 \\
+&\operatorname{support}(B)=\dfrac{2}{4}=0.50 \\
+&\operatorname{support}(A\cup B)=\dfrac{2}{4}=0.50 \\
+&\operatorname{confidence}(A\Rightarrow B)=\dfrac{\operatorname{support}(A\cup B)}{\operatorname{support}(A)}=\dfrac{2}{3}\approx0.6667 \\
+&\operatorname{lift}(A\Rightarrow B)=\dfrac{\operatorname{confidence}(A\Rightarrow B)}{\operatorname{support}(B)}=\dfrac{2/3}{1/2}=\dfrac{4}{3}\approx1.3333.
 \end{aligned}
 $$
 
-反向规则的 $confidence(B\Rightarrow A)=\dfrac{2}{2}=1$，其提升度同样是 $\dfrac{4}{3}$。提升度大于 1 只表示正相关，不代表因果关系。
+反向规则的 $\operatorname{confidence}(B\Rightarrow A)=\dfrac{2}{2}=1$，其提升度同样是 $\dfrac{4}{3}$。提升度大于 1 只表示正相关，不代表因果关系。
 
 </details>
 
@@ -688,6 +689,7 @@ $t=\dfrac{52-50}{\dfrac{4}{\sqrt{16}}}=2.00$，$df=15$，临界值 $t_{0.025}(15
 | 正态性 | Shapiro-Wilk（小样本）/ K-S | `shapiro` |
 | 不满足正态的秩替代 | Mann-Whitney U / Wilcoxon 符号秩 / Kruskal-Wallis | `mannwhitneyu` 等 |
 | 两个分类变量独立性 | $\chi^{2}$ 独立性检验（期望频数 < 5 的格子多时用 Fisher 精确检验） | `chi2_contingency` |
+
 记忆链条：先看变量类型（连续→t/ANOVA，分类→$\chi^{2}$），再看是否满足正态与方差齐性，不满足换非参数方法。
 :::
 
@@ -1201,7 +1203,7 @@ for lam in (0.1, 1.0, 10.0):
 
 **例题 · 两种客观赋权对照（3 对象 × 3 指标）**
 
-标准化矩阵 $Z=[[0.8,0.6,0.4],[0.5,0.9,0.7],[0.2,0.3,1.0]]$：
+标准化矩阵 $Z=\begin{bmatrix}0.8 & 0.6 & 0.4\\0.5 & 0.9 & 0.7\\0.2 & 0.3 & 1.0\end{bmatrix}$：
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
@@ -1221,7 +1223,7 @@ for lam in (0.1, 1.0, 10.0):
 
 **例题 · TOPSIS**
 
-$Z=[[1.0,0.2],[0.6,0.8],[0.2,1.0]]$、$w=(0.5,0.5) \to Z^{+}=(1,1)$、$Z^{-}=(0.2,0.2)$：
+$Z=\begin{bmatrix}1.0 & 0.2\\0.6 & 0.8\\0.2 & 1.0\end{bmatrix}$、$w=(0.5,0.5) \to Z^{+}=(1,1)$、$Z^{-}=(0.2,0.2)$：
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
