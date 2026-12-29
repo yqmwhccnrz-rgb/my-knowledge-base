@@ -411,6 +411,16 @@ test('写作草稿按题保存，切换和刷新可恢复', async ({page}) => {
   await expect(draft).toHaveValue('My first draft')
 })
 
+test('直达长笔记末段时，延迟排版后标题仍位于视口内', async ({page}) => {
+  const id = '_13-7-java-8-→-25-常用新特性速览-★★'
+  await page.goto('/notes/java.html#' + encodeURIComponent(id))
+  await page.locator('.kb-mark').first().waitFor({ state:'attached' })
+  await page.evaluate(() => document.fonts.ready.then(() => true))
+  const target = page.locator('h3:target')
+  await expect(target).toHaveAttribute('id', id)
+  await expect.poll(() => target.evaluate(el => Math.abs(el.getBoundingClientRect().top - (innerWidth >= 960 ? 90 : 68)))).toBeLessThan(4)
+})
+
 test('答题后打开笔记定位到标题，原页保留答案', async ({page}) => {
   await page.goto('/quiz.html')
   await page.locator('.quiz-bar select').nth(2).selectOption('choice')

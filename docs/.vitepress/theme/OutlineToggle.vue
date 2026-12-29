@@ -230,7 +230,9 @@ onMounted(() => {
       Number.isFinite(saved.offset) && headings.some(h => h.id === saved.id)) resume.value = saved
   frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(async () => {
+      const target = document.querySelector('.VPDoc .vp-doc :is(h2,h3):target')
       if (row && Number.isFinite(row.offset)) await restore(row)
+      else if (target && props.path !== 'notes/overview.md') await restore({ id:target.id, offset:0 })
       if (!mounted.value) return
       measure()
       window.addEventListener('scroll', schedule, {passive:true})
