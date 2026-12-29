@@ -568,6 +568,8 @@ with open('文件.json', encoding='utf-8') as f:
 
 ### 6.2 缺失值与重复值
 
+Python 删除空值前先确定哪些列必须有值。`df.dropna()` 默认会删除含任意缺失值的行；`df.dropna(subset=["分数"])` 只检查分数列。若缺失出现在[表连接](database.md#_6-2-多表连接-★★★)之后，先查键是否匹配，以免误删有效记录。
+
 ```python
 df.isna()                      # 布尔表：每个格子是否为缺失值
 df.isna().sum()                # 按列统计缺失个数

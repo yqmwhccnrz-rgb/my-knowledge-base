@@ -584,6 +584,10 @@ SELECT DISTINCT Sdept FROM Student ORDER BY Sdept ASC LIMIT 2;
 
 ### 6.2 多表连接（★★★）
 
+表连接后行数为什么变多？
+
+同一客户在左表有 2 条订单，在右表有 3 条记录，只按客户号做内连接就会得到 $2\times3=6$ 行。用 [pandas 合并表格](python.md#_6-3-数据变形与表合并)时也先检查连接键是否唯一。
+
 | 连接 | 结果 | 记忆 |
 | --- | --- | --- |
 | `INNER JOIN … ON` | 两表都匹配的行 | 交集 |

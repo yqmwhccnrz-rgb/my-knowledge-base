@@ -5,6 +5,10 @@ import decode from '../docs/.vitepress/decode.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 const anchors = new Map()
+const noteLinks = []
+const noteIds = new Map()
+const subjects = JSON.parse(read('public/data/subjects.json'))
+const cpa = new Set(subjects.filter(s => s.group === 'cpa').map(s => s.notePath))
 let linkCount = 0, solutions = 0, tableCount = 0
 for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filter(f => f.endsWith('.md'))) {
   const src = read('notes/' + name).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
@@ -48,6 +52,13 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
       assert.match(parts[1], /^[\s\S]+？<\/p>\s*<details class="kb-reveal">\s*<summary>查看解析<\/summary>/, label + ' 自测后紧跟解析')
     }
     const ids = new Set([...body.matchAll(/ id="([^"]+)"/g)].map(m => m[1]))
+    if (cpa.has(path)) {
+      assert.match(src, /^> \*\*版本说明\*\*.*\[中注协 2026 年专业阶段考试大纲\]\(https:\/\/www\.cicpa\.org\.cn\//m, name)
+    }
+    noteIds.set(path, ids)
+    for (const [, target, hash] of body.matchAll(/href="(?:\/notes\/|\.\/)([\w-]+\.html)#([^"]+)"/g)) {
+      noteLinks.push([name, '/notes/' + target, decodeURIComponent(hash)])
+    }
     for (const [, hash] of body.matchAll(/href="#([^"]+)"/g)) {
       assert.ok(ids.has(decodeURIComponent(hash)), name + ' 失效锚点 ' + hash)
     }
@@ -69,6 +80,10 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   }
   anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
 }
+for (const [name, target, hash] of noteLinks) {
+  assert.ok(noteIds.get(target)?.has(hash), name + ' 失效笔记链接 ' + target + '#' + hash)
+}
+console.log('笔记间定位检查通过', noteLinks.length, '处')
 const links = JSON.parse(read('public/data/question-links.json'))
 const questions = JSON.parse(read('public/data/questions.json'))
 const questionNotes = new Map(questions.map(q => [q.id, q.note]))

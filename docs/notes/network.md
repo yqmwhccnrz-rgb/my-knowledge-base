@@ -1229,7 +1229,9 @@ $$
 
 ### 5.9 TCP 的运输连接管理（★★★）
 
-三次握手要确认双方的初始序号。甲先报自己的序号，乙确认甲的序号并报出自己的序号，最后甲确认乙的序号。第三次消息让乙知道自己的初始序号已经被甲收到。
+三次握手为什么不能只用两次？
+
+第二次报文让客户端知道服务端收到了自己的初始序号。服务端还需要第三次报文，才能确认客户端收到了它的初始序号。连接状态与等待网络数据的[进程状态](os.md#_2-3-进程状态与转换-★★★)要分开看。
 
 <figure class="note-figure"><svg viewBox="0 0 360 150" role="img" aria-label="TCP 三次握手中双方的初始序号与确认号"><path d="M27 28V144 M333 28V144" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><text x="27" y="18" fill="currentColor" text-anchor="middle">甲</text><text x="333" y="18" fill="currentColor" text-anchor="middle">乙</text><path d="M27 52H333l-7 -5m7 5l-7 5 M333 94H27l7 -5m-7 5l7 5 M27 136H333l-7 -5m7 5l-7 5" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><text x="180" y="44" fill="currentColor" text-anchor="middle">SYN   seq = x</text><text x="180" y="86" fill="currentColor" text-anchor="middle">SYN + ACK   seq = y, ack = x + 1</text><text x="180" y="128" fill="currentColor" text-anchor="middle">ACK   seq = x + 1, ack = y + 1</text></svg></figure>
 

@@ -134,3 +134,24 @@ const traversal = read('notes/datastructure.md')
 assert.ok(traversal.includes('邻接表共记录 ' + 2 * (100 - 1) + ' 个邻接项'))
 assert.ok(read('notes/math.md').includes(String.raw`\tan x-\sin x=x^3/2+o(x^3)`))
 console.log('折现、年金、债券、缓存、图遍历与泰勒余项检查通过')
+
+// 计量经济学手算和数据挖掘代码使用同一组观测值。
+const x = [1, 2, 3, 4, 5], y = [2, 4, 5, 7, 9]
+const mean = a => a.reduce((s, v) => s + v) / a.length
+const dx = x.map(v => v - mean(x))
+const slope = mean(dx.map((v, i) => v * y[i])) / mean(dx.map(v => v ** 2))
+const intercept = mean(y) - slope * mean(x)
+const residuals = y.map((v, i) => v - intercept - slope * x[i])
+const r2 = 1 - mean(residuals.map(v => v ** 2)) / mean(y.map(v => (v - mean(y)) ** 2))
+const econometrics = read('notes/econometrics.md')
+const mining = read('notes/datamining.md')
+for (const [name, values] of [['x', x], ['y', y]]) {
+  assert.ok(econometrics.includes(name + '=(' + values.join(',') + ')'))
+  assert.ok(mining.includes(name + ' = np.array([' + values.join(', ') + '], dtype=float)'))
+}
+assert.ok(econometrics.includes('y=' + intercept.toFixed(1) + '+' + slope.toFixed(1) + 'x'))
+assert.ok(econometrics.includes('7-7.1=' + residuals[3].toFixed(1)))
+assert.ok(econometrics.includes('= ' + r2.toFixed(4)))
+assert.ok(mining.includes('R²=' + r2.toFixed(6)))
+assert.ok(mining.includes('贡献是 $' + (residuals[3] ** 2).toFixed(2) + '$'))
+console.log('两份笔记的一元回归样本、拟合结果和残差检查通过')

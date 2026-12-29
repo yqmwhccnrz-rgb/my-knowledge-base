@@ -411,6 +411,24 @@ test('写作草稿按题保存，切换和刷新可恢复', async ({page}) => {
   await expect(draft).toHaveValue('My first draft')
 })
 
+test('答题后打开笔记定位到标题，原页保留答案', async ({page}) => {
+  await page.goto('/quiz.html')
+  await page.locator('.quiz-bar select').nth(2).selectOption('choice')
+  const card = page.locator('.quiz-card').first()
+  const answer = card.locator('input[type=radio]').first()
+  await answer.check()
+  const link = card.locator('.question-note').first()
+  const target = new URL(await link.getAttribute('href'), page.url())
+  const opened = page.waitForEvent('popup')
+  await link.click()
+  const note = await opened
+  await expect(note).toHaveURL(target.href)
+  await expect(note.locator('[id="' + decodeURIComponent(target.hash.slice(1)) + '"]')).toBeInViewport()
+  await note.close()
+  await expect(answer).toBeChecked()
+  await expect(card.locator('.quiz-result')).toBeVisible()
+})
+
 test('同一标签页恢复两类练习的题目和答案', async ({page}) => {
   await page.goto('/quiz.html')
   const filters = page.locator('.quiz-bar select')
@@ -517,7 +535,10 @@ test('用初学者的提问搜索对应知识点', async ({page}) => {
     ['为什么要折旧','accounting.html#_3-2-'],
     ['Python 去重','python.html#_3-4-'],
     ['三次握手','network.html#_5-9-'],
-    ['导数不存在','math.html#_2-1-']
+    ['导数不存在','math.html#_2-1-'],
+    ['导数为零为什么不一定有极值','math.html#_3-2-'],
+    ['两个事务互相等待','os.html#_4-4-'],
+    ['Python 删除空值','python.html#_6-2-']
   ]) {
     await page.locator('.VPLocalSearchBox .search-input').fill(term)
     await expect(page.locator('.VPLocalSearchBox .result[href*="' + target + '"]').first()).toBeVisible()
