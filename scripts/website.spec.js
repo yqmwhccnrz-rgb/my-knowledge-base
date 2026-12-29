@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/favorites', route => route.fulfill({ json: [] }))
@@ -117,6 +118,23 @@ test('模拟交卷前隐藏答案，交卷后显示', async ({ page }) => {
   await page.locator('.quiz-footer button.primary').click()
   await page.locator('.quiz-footer button.primary').click()
   await expect(page.locator('.quiz-result')).toHaveCount(5)
+})
+
+test('模拟交卷纯主观题只展示参考答案，不显示错误的正确率', async ({ page }) => {
+  await page.goto('/quiz.html')
+  const filters = page.locator('.quiz-bar select')
+  await filters.nth(2).selectOption('essay')
+  await filters.nth(1).selectOption('exam')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  for (const box of await page.locator('.quiz-essay').all()) await box.fill('先分析题意，再列出解题步骤。')
+  await expect(page.locator('.quiz-result')).toHaveCount(0)
+  await page.locator('.quiz-footer button.primary').click()
+  await page.locator('.quiz-footer button.primary').click()
+  await expect(page.locator('.quiz-result.self')).toHaveCount(5)
+  await expect(page.locator('.quiz-score')).toContainText('已交卷')
+  await expect(page.locator('.quiz-score')).toContainText('对照参考答案自评')
+  await expect(page.locator('.quiz-score')).not.toContainText('正确率')
+  await expect(page.locator('.quiz-score')).not.toContainText('0 / 0')
 })
 
 test('收藏失败重试、章节检索和导览', async ({ page }) => {
@@ -343,6 +361,26 @@ test('深色笔记导出使用浅色纸面，关闭后恢复原折叠状态', as
   await expect(page.locator('.kb-reveal[open]')).toHaveCount(1)
   await expect(answers.first()).toHaveAttribute('open','')
   await expect(page.locator('.vp-doc [style*="--kb-print-size"]')).toHaveCount(0)
+})
+
+test('写作按题干显示真实时间与字数要求', async ({page}) => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/reading.json', import.meta.url), 'utf8')).writing
+  const cases = ['wr4-41', 'wr6-35', 'wr4-58'].map(id => bank.find(item => item.id === id))
+  await page.route('**/data/reading-writing.json', route => route.fulfill({ json: cases }))
+  await page.goto('/reading.html')
+  await page.getByText('写作练习', {exact:true}).click()
+  const tip = page.locator('.rd-tip')
+  const draft = page.locator('.rd-textarea')
+  await expect(tip).toContainText('题目用时 30 分钟')
+  await expect(draft).not.toHaveAttribute('placeholder', /\d/)
+  await page.locator('.rd-nav button').last().click()
+  await expect(tip).toContainText('字数要求 120–150 词')
+  await expect(tip).not.toContainText('分钟')
+  await expect(draft).toHaveAttribute('placeholder', /120–150 词/)
+  await page.locator('.rd-nav button').last().click()
+  await expect(tip).not.toContainText('分钟')
+  await expect(tip).not.toContainText('字数要求')
+  await expect(draft).not.toHaveAttribute('placeholder', /\d/)
 })
 
 test('写作草稿按题保存，切换和刷新可恢复', async ({page}) => {

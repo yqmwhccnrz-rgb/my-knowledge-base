@@ -1,6 +1,7 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
 import { readData, useDataLoad } from './useDataLoad.js'
+import { englishWordCount, writingRequirements, writingWordRange, writingPlaceholder } from './writing-requirements.js'
 import { ref, reactive, watch, computed, defineAsyncComponent } from 'vue'
 const Dictation = defineAsyncComponent(() => import('./Dictation.vue'))
 
@@ -50,6 +51,8 @@ const list = computed(() => {
   return level.value === 'all' ? src : src.filter((x) => x.level === level.value)
 })
 const current = computed(() => list.value[idx.value] || null)
+const writeRequirements = computed(() => writingRequirements(mode.value === 'writing' ? current.value?.prompt : ''))
+const writeWordRange = computed(() => writingWordRange(writeRequirements.value))
 
 const { read, save, unavailable } = useProgress('english-v1', true)
 const position = () => mode.value + ':' + level.value
@@ -114,7 +117,7 @@ function reset() {
 function draftWords() {
   const t = draft.value.trim()
   if (!t) return 0
-  const en = t.match(/[A-Za-z']+/g)?.length || 0
+  const en = englishWordCount(t)
   if (mode.value !== 'translation') return en
   const zh = t.match(/[\u4e00-\u9fff]/g)?.length || 0
   return zh + en
@@ -225,7 +228,10 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
         <span v-if="mode === 'phrase'"> · 本段 {{ blanks.length }} 空</span>
         <span v-else-if="mode === 'reading'"> · 本篇 {{ current.questions.length }} 题 · 约 {{ current.passage.split(' ').length }} 词</span>
         <span v-else-if="mode === 'phrasebook'"> · 本组 {{ current.items.length }} 个短语</span>
-        <span v-else-if="mode === 'writing'"> · 建议用时 10 分钟</span>
+        <template v-else-if="mode === 'writing'">
+          <span v-if="writeRequirements.minutes !== null"> · 题目用时 {{ writeRequirements.minutes }} 分钟</span>
+          <span v-if="writeWordRange"> · 字数要求 {{ writeWordRange }}</span>
+        </template>
         <span v-else> · 建议用时 5 分钟</span>
       </p>
 
@@ -430,7 +436,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
       <!-- ============ 写作练习 ============ -->
       <div v-else-if="mode === 'writing'" class="rd-card">
         <h2 class="rd-title">{{ current.title }}</h2>
-        <p class="rd-hint">先审题列提纲，再在下方写 2–3 段短文；写完可对照思路提纲与参考范文自查。</p>
+        <p class="rd-hint">先审题列提纲，再在下方按题目要求完成写作；写完可对照思路提纲与参考范文自查。</p>
 
         <div class="rd-prompt">{{ current.prompt }}</div>
         <p v-if="current.promptZh" class="rd-prompt-zh">题意：{{ current.promptZh }}</p>
@@ -451,7 +457,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
             v-model="draft"
             class="rd-textarea"
             rows="10"
-            placeholder="在这里写下你的短文（建议 80–120 词）…"
+            :placeholder="writingPlaceholder(writeRequirements)"
           ></textarea>
         </div>
 

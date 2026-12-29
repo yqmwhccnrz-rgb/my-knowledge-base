@@ -24,6 +24,13 @@ export function isFillCorrect(blank, a) {
     return text.replace(/−/g, '-').replace(/\s*[;；，、]\s*/g, ';')
       .replace(/\s*([+\-*/=])\s*/g, '$1')
   }
+  // 仅显式标记为顺序不限的列举题按集合顺序无关匹配。
+  // 不放宽多空公式填空、代码题的顺序、个数或大小写。
+  if (blank.answerOrder === 'any') {
+    const listKey = value => JSON.stringify(key(value).split(/[;；，、,\/\s]+/).filter(Boolean).sort())
+    const got = listKey(a)
+    return fillAnswers(blank).some(ans => listKey(ans) === got)
+  }
   const got = key(a)
   return got !== '' && fillAnswers(blank).some(ans => key(ans) === got)
 }

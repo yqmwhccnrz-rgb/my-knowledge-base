@@ -113,6 +113,31 @@ test('真实多空题必须按顺序完整作答，公式和代码名区分大�
   assert.equal(gradeQuestion(get('ml67'), 'MESHGRID'), 0)
 })
 
+test('等价答案按题匹配，开放式简答不作机械判分', () => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
+  const get = id => bank.find(q => q.id === id)
+  for (const [id, value] of [
+    ['ds21', '后进先出'], ['ds21', 'LIFO'], ['ds22', '先进先出'],
+    ['ds22', 'FIFO'], ['ds48', '先序和中序'], ['ds48', '中序和后序'],
+    ['ds73', 'LR、RL、RR、LL'], ['ds73', 'RL型；LL型；RR型；LR型'],
+    ['int092', '1-t'], ['int141', 'Dᴹ/(1+y/m)；Dᴹ/(1+y)'],
+    ['int141', 'D^M/(1+y/m);D^M/(1+i)'],
+    ['int033', '(1-v^n)/i; (1-v^n)/d']
+  ]) assert.equal(gradeQuestion(get(id), value), 1, id + ' ' + value)
+  for (const [id, value] of [
+    ['ds21', 'FIFO'], ['ds22', '后进先出'], ['ds48', '先序和后序'],
+    ['ds73', 'LL；RR；LR；LR'], ['ds73', 'LL；RR；LR'],
+    ['int092', '1+t'], ['int141', 'D^M/(1+y/m)'],
+    ['int141', 'D^M/(1+y);D^M/(1+y/m)'],
+    ['int033', '(1-v^n)/d; (1-v^n)/i']
+  ]) assert.equal(gradeQuestion(get(id), value), 0, id + ' ' + value)
+  for (const id of ['ds14','ds29','ds37','ds44','ds75','ds88']) {
+    assert.equal(get(id).type, 'essay')
+    assert.equal(gradeQuestion(get(id), '按自身理解作答'), null)
+  }
+  assert.equal(get('sec054').options[get('sec054').answer], '股票市场价格与每股收益之比')
+})
+
 test('难度筛选：all 或空不过滤', () => {
   assert.equal(matchesDifficulty({ difficulty: 3 }, 'all'), true)
   assert.equal(matchesDifficulty({ difficulty: 3 }, ''), true)

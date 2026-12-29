@@ -44,7 +44,7 @@ const chapterOptions = computed(() =>
     .filter(([key]) => /^\d+$/.test(key))
     .map(([key, [, label]]) => ({ key, label, available: chapterIndex.value.has(key) })))
 const scope = computed(() => chapter.value ? (chapterIndex.value.get(chapter.value) ?? []) : courseBank.value)
-const types = { choice:'单选', multi:'多选', judge:'判断', fill:'填空', program:'程序填空', essay:'计算分析' }
+const types = { choice:'单选', multi:'多选', judge:'判断', fill:'填空', program:'程序填空', essay:'主观题（计算/简答）' }
 const availableTypes = computed(() => Object.keys(types).filter(t => scope.value.some(q => q.type === t)))
 const bankForNote = computed(() => typeFilter.value === 'all' ? scope.value : scope.value.filter(q => q.type === typeFilter.value))
 const topicCount = computed(
@@ -216,7 +216,11 @@ function confirmQuestion(i) {
 }
 
 function correctText(q) {
-  if (q.type === 'fill') return fillAnswers(q).join(' / ')
+  if (q.type === 'fill') {
+    const forms = fillAnswers(q)
+    // 参考答案优先展示规范写法；大量已核验等价形式无需逐条堆满题卡。
+    return forms.length > 4 ? forms[0] + '（亦接受等价写法）' : forms.join(' / ')
+  }
   if (q.type === 'program') {
     return (q.blanks || [])
       .map((blk, b) => `空${b + 1}: ${fillAnswers(blk).join(' / ')}`)
@@ -448,7 +452,7 @@ function retry() {
         v-model="answers[i]"
         :disabled="isRevealed(i)"
         @input="confirmSubmit = false"
-        placeholder="请写出你的计算过程与结论"
+        placeholder="请写出你的解答过程或要点"
       ></textarea>
 
       <!-- 填空题：文本输入 -->
@@ -537,11 +541,14 @@ function retry() {
       </template>
       <template v-else>
         <div v-if="mode === 'exam'" class="quiz-score">
-          交卷成绩 <strong>{{ score }} / {{ gradableCount }}</strong>
-          <span class="quiz-acc">正确率 {{ accuracy }}%</span>
-          <span v-if="picked.length > gradableCount" class="quiz-acc">
-            计算分析题仅展示参考答案，不计分
-          </span>
+          <template v-if="gradableCount">
+            交卷成绩 <strong>{{ score }} / {{ gradableCount }}</strong>
+            <span class="quiz-acc">正确率 {{ accuracy }}%</span>
+            <span v-if="picked.length > gradableCount" class="quiz-acc">
+              主观题仅展示参考答案，不计分
+            </span>
+          </template>
+          <strong v-else>已交卷，本组均为主观题，请对照参考答案自评。</strong>
         </div>
         <button class="quiz-btn" type="button" @click="retry">
           重新作答
