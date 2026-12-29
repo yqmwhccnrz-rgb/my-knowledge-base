@@ -412,6 +412,20 @@ body.kb-resizing .VPDoc.has-aside .main {
     margin: 22px 0;
   }
   .vp-doc .kb-table table { margin: 0; }
+  /* 只折行显示程序，不给复制内容插入换行。等宽结构图保留原始列位。 */
+  .VPDoc.has-aside .vp-doc div[class*="language-"]:not(.language-text) pre code {
+    min-width: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 4;
+  }
+  .VPDoc.has-aside .vp-doc div[class*="language-"]:not(.language-text) pre .line {
+    display: inline-block;
+    width: 100%;
+    padding-inline-start: 2ch;
+    text-indent: -2ch;
+    vertical-align: top;
+  }
 }
 .vp-doc th,
 .vp-doc td {
@@ -743,11 +757,14 @@ body.kb-resizing .vp-doc h3 {
   }
   .vp-doc hr {display:none}
   .vp-doc ol:has(> li:nth-child(40)) > li {margin-block:.26em;break-inside:avoid}
-  .vp-doc p:has(+ .kb-reveal), .vp-doc .kb-q {break-after:avoid}
+  .vp-doc p:has(+ .kb-reveal), .vp-doc .kb-q {break-after:avoid;break-inside:avoid}
+  .vp-doc h2 + p + ol:has(> li:nth-child(4):last-child) {break-inside:avoid;break-before:avoid}
   .vp-doc :is(.study-case,.kb-reveal) p {margin:4pt 0; line-height:1.55}
   .vp-doc :is(.study-case,.kb-reveal) {break-inside:avoid}
-  .vp-doc :is(.study-case,.kb-reveal):has(table, p:nth-of-type(6), pre .line:nth-child(20)) {break-inside:auto}
-  .vp-doc .kb-reveal p:has(+ .kb-table) {break-after:avoid}
+  .vp-doc :is(.study-case,.kb-reveal):has(table, p:nth-of-type(5), pre .line:nth-child(12), li:nth-child(4), .kb-steps, .katex-block:nth-of-type(n+2)) {break-inside:auto}
+  .vp-doc p:has(+ .kb-table), .vp-doc .kb-steps > p:first-child {break-after:avoid}
+  .vp-doc .kb-steps > p:last-child {break-before:avoid}
+  .vp-doc .kb-reveal li {break-inside:avoid}
   .vp-doc .study-case > :first-child {margin-top:0}
   .vp-doc .study-case details > :last-child {margin-bottom:0}
   .vp-doc :is(p,li) {line-height:1.58; orphans:2; widows:2}

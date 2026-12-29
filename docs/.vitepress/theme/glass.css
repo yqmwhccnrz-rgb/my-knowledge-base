@@ -423,6 +423,16 @@
     padding:4px 0;text-align:left;
   }
   .VPDoc.has-aside table:has([data-column]) tbody tr>:first-child {font-weight:600}
+  .Layout .VPDoc.has-aside .vp-doc tr:has([data-column="概念 A"]) > :nth-child(-n+3) {
+    display:inline;width:auto;font-weight:600;
+  }
+  .Layout .VPDoc.has-aside .vp-doc tr:has([data-column="概念 A"]) > :first-child {color:var(--kb-ink);font-weight:400;margin-right:.5em}
+  .vp-doc tr:has([data-column="概念 A"]) [data-column]::before {display:none}
+  .vp-doc tr:has([data-column="概念 A"]) [data-column="概念 B"]::before {display:inline;content:" 与 ";color:inherit;font:inherit;font-weight:400}
+  .VPDoc.has-aside [data-column] .katex {
+    display:inline-block;max-width:calc(100% - .28em);overflow-x:auto;vertical-align:middle;
+    padding-block:3px;white-space:normal;
+  }
   table:has([data-column]) [data-column]::before {
     content:attr(data-column);display:block;color:var(--kb-ink);font-size:14px;font-weight:500;
   }

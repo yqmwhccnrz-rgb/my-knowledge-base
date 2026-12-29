@@ -105,7 +105,7 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-维数为 2，形状为 (20, 3)，共 60 个元素。第一个维度的长度只代表行数。
+用两个下标定位一项成绩，一个选学生，一个选课程。因此 `a.ndim` 为 2，`a.shape` 为 `(20, 3)`，`a.size` 为 60。`len(a)` 只取第一维长度 20。
 
 </details>
 
@@ -774,7 +774,7 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 数组切片是**视图**，改它会改原数组 | 要副本用 `a[1:4].copy()` |
 | `df[['列']]` 双括号返回 **DataFrame**，单括号返回 **Series** | 链式调用保持二维结构时用双括号 |
 | `NaN == NaN` 为 False | 用 `pd.isna()` 判断 |
-| `x == np.nan` 不适用于检测缺失；`pd.NA` 比较可返回未知 | 同上 |
+| `x == np.nan` 不适用于检测缺失；`pd.NA` 比较可返回未知 | 用 `pd.isna(x)` 判断 |
 | `dropna` / `fillna` 默认不改原表 | 赋回变量或 `inplace=True` |
 | `dropna` 是删除、`fillna` 是填充 | 别写反 |
 | `drop_duplicates()` 删除、`duplicated()` 只查看 | 别写反 |

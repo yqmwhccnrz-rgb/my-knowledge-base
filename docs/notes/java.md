@@ -43,7 +43,8 @@ Java 去除了 C++ 中易错、少用的特性：无指针运算、无头文件�
 :::
 
 ### 1.2 白皮书 11 个关键术语（★★）
-简单性、面向对象、分布式、健壮性、安全性、体系结构中立、可移植性、解释型、高性能、多线程、动态性。
+下面三点分别回答程序能否跨平台、并发执行和运行时加载类。完整定义见 [1.5 术语速查](#_1-5-白皮书-11-个术语逐条速查-★★)。
+
 - **体系结构中立 / 可移植**：字节码与平台无关，数据类型长度固定（`int` 永远 32 位，不随 OS 改变）。
 - **多线程**：Java 标准库直接支持（而非依赖 OS 线程 API）。
 - **动态性**：运行时可装载类，适合从网络动态加载。
@@ -1015,16 +1016,16 @@ Collection 下的 List 按位置组织，Set 保证元素不重复，Queue 按�
 | 接口 | 实现类 | 底层 | 特点 / 复杂度 |
 | --- | --- | --- | --- |
 | `List` | `ArrayList` | 动态数组 | 随机访问 $O(1)$，尾部追加摊还 $O(1)$、尾部删除 $O(1)$、中间 $O(n)$ |
-| | `LinkedList` | 双向链表 | 头尾插入删除 $O(1)$，随机访问 $O(n)$ |
+| `List` | `LinkedList` | 双向链表 | 头尾插入删除 $O(1)$，随机访问 $O(n)$ |
 | `Set` | `HashSet` | 哈希表 | 哈希分布良好时增删查期望 $O(1)$，遍历顺序不保证 |
-| | `TreeSet` | 红黑树 | 有序，增删查 $O(\log n)$ |
-| | `LinkedHashSet` | 哈希 + 链表 | 保持插入顺序 |
+| `Set` | `TreeSet` | 红黑树 | 有序，增删查 $O(\log n)$ |
+| `Set` | `LinkedHashSet` | 哈希 + 链表 | 保持插入顺序 |
 | `Queue` | `ArrayDeque` | 循环数组 | 双端队列，优于遗留 `Stack` |
-| | `PriorityQueue` | 堆 | 按优先级出队 |
+| `Queue` | `PriorityQueue` | 堆 | 按优先级出队 |
 | `Map` | `HashMap` | 哈希表 | 哈希分布良好时增删查期望 $O(1)$ |
-| | `TreeMap` | 红黑树 | 键有序 |
-| | `LinkedHashMap` | 哈希 + 链表 | 保持插入/访问顺序 |
-| | `Hashtable` | 哈希表 | 遗留、线程安全、`null` 键和值均不允许，不推荐 |
+| `Map` | `TreeMap` | 红黑树 | 键有序 |
+| `Map` | `LinkedHashMap` | 哈希 + 链表 | 保持插入/访问顺序 |
+| `Map` | `Hashtable` | 哈希表 | 遗留、线程安全、`null` 键和值均不允许，不推荐 |
 
 ::: info HashMap 底层要点（常考）
 - 底层是 `Node<K,V>[]` 数组 + 链表/红黑树。容量始终为 2 的幂。
@@ -1119,11 +1120,18 @@ static final int hash(Object key) {
 
 ```java
 List<String> l = new ArrayList<>(List.of("a", "b", "c"));
-// ✘ for (String s : l) if ("a".equals(s)) l.remove(s);  → ConcurrentModificationException（特例：恰好删的是倒数第二个元素时 hasNext() 已为 false，不会抛出）
 Iterator<String> it = l.iterator();
-while (it.hasNext()) { if ("b".equals(it.next())) it.remove(); }  // ✔ 用迭代器自身的 remove
+while (it.hasNext()) {
+    if ("b".equals(it.next())) {
+        it.remove();
+    }
+}
 // 或 Java 8+：l.removeIf(s -> "b".equals(s));
 ```
+
+反例：`for (String s : l) if ("a".equals(s)) l.remove(s);`。
+
+在增强 for 中直接调用 `l.remove(s)` 可能触发 `ConcurrentModificationException`。删除倒数第二个元素时，迭代器可能直接结束，没抛异常也不能说明这种写法安全。用迭代器自身的 `remove()`，或用 Java 8 起提供的 `removeIf`。
 
 - `ArrayList`/`HashMap` 的迭代器是 **fail-fast**：内部记录 `modCount`，遍历中检测到集合被结构性修改就立刻抛 `ConcurrentModificationException`（只是尽力而为的**错误检测**，不是并发保证）。
 - `ConcurrentHashMap` 等的迭代器是**弱一致性**；CopyOnWriteArrayList 的迭代器则是创建时快照，不抛该异常，但不保证看到所有并发更新。

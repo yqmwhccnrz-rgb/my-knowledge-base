@@ -1516,15 +1516,12 @@ $$
 
 ### 14.2 实施、试运行与运维（★★）
 
-```text
-① 用 DDL 建库建表、定义完整性约束与视图
-② 数据装载（批量导入：LOAD DATA INFILE / mysqlimport，仅在隔离导入且充分验证完整性时评估是否暂缓建立索引或约束；恢复外键检查不会自动重新校验此前数据）
-③ 编写调试应用程序，联调测试
-④ 试运行：小流量验证功能与性能，实测并调整索引/参数
-⑤ 正式运行：监控（QPS、慢查询、连接数、锁等待、磁盘、复制延迟）
-⑥ 维护：定期备份与恢复演练、转储与重组织、统计信息更新（ANALYZE TABLE）、
-        安全审计与权限回收、版本升级与补丁、结构变更（在线 DDL：pt-osc / gh-ost）
-```
+1. 用 DDL 建库建表、定义完整性约束与视图
+2. 数据装载（批量导入：LOAD DATA INFILE / mysqlimport，仅在隔离导入且充分验证完整性时评估是否暂缓建立索引或约束；恢复外键检查不会自动重新校验此前数据）
+3. 编写调试应用程序，联调测试
+4. 试运行：小流量验证功能与性能，实测并调整索引/参数
+5. 正式运行：监控（QPS、慢查询、连接数、锁等待、磁盘、复制延迟）
+6. 维护：定期备份与恢复演练、转储与重组织、统计信息更新（ANALYZE TABLE）、安全审计与权限回收、版本升级与补丁、结构变更（在线 DDL：pt-osc / gh-ost）
 
 | 常见性能问题 | 排查与对策 |
 | --- | --- |
@@ -1900,17 +1897,11 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-```text
+1. 单位（单位号 PK，名称）。
+2. 读者（借书证号 PK，姓名，单位号 FK）。单位和读者是 1:n，把 1 端的主码并入 n 端即可。
+3. 图书（书号 PK，书名，作者，库存）。
+4. 借阅（借书证号 FK，书号 FK，借期，还期）。m:n 联系独立建表，保留联系属性，主码为 `(借书证号, 书号, 借期)`。
 
-① 单位(单位号 PK, 名称)
-
-② 读者(借书证号 PK, 姓名, 单位号 FK)            ← 1:n 把 1 端码并入 n 端（不单独建表）
-
-③ 图书(书号 PK, 书名, 作者, 库存)
-
-④ 借阅(借书证号 FK, 书号 FK, 借期, 还期,
-        PRIMARY KEY(借书证号, 书号, 借期))      ← m:n 必须独立建表，联系属性不能丢
-```
 **为什么主码要加借期**：同一读者可能多次借同一本书，仅 `(证号,书号)` 会冲突；若业务规定「同一时刻不能重复借」，也可用代理主码 `借阅ID` + 唯一约束。四类常见失分：1:n 单独建了表、m:n 没独立建表、漏了联系属性、没标 PK/FK。
 
 </details>
@@ -1952,18 +1943,11 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-```text
+1. `WHERE Sno='2021001' AND Grade>80` 先按最左列等值定位，再在第二列做范围查找。
+2. `WHERE Grade>80` 跳过最左列，可能扫描整个索引或全表。可建以 Grade 开头的索引。只有业务本来就限定学号时，才能补上 Sno 条件。
+3. `WHERE SUBSTRING(Sno,1,4)='2021'` 对索引列使用了函数。可改为前缀匹配 `Sno LIKE '2021%'`，或给生成列建索引。
+4. `SELECT Grade FROM SC WHERE Sno='2021001'` 所需字段都在索引中。若执行计划 Extra 显示 `Using index`，说明使用了覆盖索引，无需回表。
 
-① WHERE Sno='2021001' AND Grade>80        ✔ 最左列等值 + 第二列范围（用到两列）
-
-② WHERE Grade>80                           ✘ 跳过最左列，退化为全索引/全表扫描
-   → 改写：新建以 Grade 打头的索引，或补上 Sno 条件
-
-③ WHERE SUBSTRING(Sno,1,4)='2021'         ✘ 对索引列用函数
-   → 改写：Sno LIKE '2021%'（前缀匹配可用索引）或使用生成列 + 索引
-
-④ SELECT Grade FROM SC WHERE Sno='2021001' ✔ 覆盖索引，Extra 显示 Using index，无需回表
-```
 **诊断顺序**：慢查询日志定位 → `EXPLAIN` 看 `type/key/rows/Extra` → 检查是否违反最左前缀或列被函数包裹 → 补/改索引或改写 SQL → 复测。小表全表扫描是优化器的合理选择，不必强行加索引。
 
 </details>
@@ -1975,21 +1959,23 @@ WHERE NOT EXISTS (SELECT 1 FROM SC sc WHERE sc.Cno=c.Cno);
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-```text
+1. 立即停止写入 / 切流量，防止二次破坏；确认 binlog 文件未过期
 
-① 立即停止写入 / 切流量，防止二次破坏；确认 binlog 文件未过期
+2. 在临时实例还原今日 02:00 的全量备份：`mysql -u root -p < full_0200.sql`
 
-② 在临时实例还原今日 02:00 的全量备份：mysql -u root -p < full_0200.sql
+3. 用 mysqlbinlog 重放 02:00 之后到 14:29:59 的 binlog（跳过 DROP 语句）：
 
-③ 用 mysqlbinlog 重放 02:00 之后到 14:29:59 的 binlog（跳过 DROP 语句）：
+   ```bash
    mysqlbinlog --start-datetime="2026-11-13 02:00:00" \
                --stop-datetime="2026-11-13 14:29:59" mysql-bin.000003 | mysql -u root -p
+   ```
+
    或按位点 --start-position / --stop-position 精确跳过误操作（更可靠）
 
-④ 校验数据一致性后，导出 orders 表并回灌生产库
+4. 校验数据一致性后，导出 orders 表并回灌生产库
 
-⑤ 复盘：加权限管控（应用账号不应有 DROP）、开启延迟从库、定期演练恢复
-```
+5. 复盘：加权限管控（应用账号不应有 DROP）、开启延迟从库、定期演练恢复
+
 **RPO / RTO**：相关 binlog 均已持久化（如 `sync_binlog=1`）时本方案 RPO $\approx 0$，可恢复到误操作前一刻；RTO 取决于全量备份体积与 binlog 回放时长。注意 TRUNCATE/DROP 是 DDL、隐式提交，无法用回滚或 undo 撤销。
 
 </details>
@@ -2061,6 +2047,8 @@ finally:
 
 ## 附录 A SQL 语法与公式速查
 
+**模式与对象定义**
+
 | # | 主题 | 语法 / 公式 |
 | --- | --- | --- |
 | 1 | 三级模式 | 外模式（多个）— 外模式/模式映像 → 逻辑独立性；模式（唯一）— 模式/内模式映像 → 物理独立性；内模式（唯一） |
@@ -2075,6 +2063,11 @@ finally:
 | 10 | 插入 | `INSERT INTO t[(cols)] VALUES(…),(…);` / `INSERT INTO t SELECT …` |
 | 11 | 更新删除 | `UPDATE t SET c=… WHERE …;` / `DELETE FROM t WHERE …;` / `TRUNCATE TABLE t;` |
 | 12 | SELECT 书写 | `SELECT [DISTINCT] … FROM … [JOIN … ON …] [WHERE …] [GROUP BY … [HAVING …]] [ORDER BY …] [LIMIT …]` |
+
+**查询与数据操作**
+
+| # | 主题 | 语法 / 公式 |
+| --- | --- | --- |
 | 13 | SELECT 执行序 | `FROM`/`JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT` |
 | 14 | 判空 | `IS NULL / IS NOT NULL`；`COALESCE(x, 默认值)` / `IFNULL` |
 | 15 | 模糊匹配 | `LIKE '%串%'`，`_` 单字符，`ESCAPE` 转义；前置 `%` 无法用索引 |
@@ -2087,6 +2080,11 @@ finally:
 | 22 | 视图 | `CREATE [OR REPLACE] VIEW v AS SELECT … [WITH CHECK OPTION];` |
 | 23 | 索引 | `CREATE [UNIQUE] INDEX idx ON t(c1,c2);` / `DROP INDEX` / `SHOW INDEX` / `EXPLAIN` |
 | 24 | 最左前缀 | 联合索引 `(a,b,c)` 可用 `a`、`a,b`、`a,b,c`；范围列之后不再用于定位 |
+
+**权限与事务**
+
+| # | 主题 | 语法 / 公式 |
+| --- | --- | --- |
 | 25 | 用户权限 | `CREATE USER 'u'@'h' IDENTIFIED BY '…';` / `GRANT privileges ON db.t TO …;` / `REVOKE` / `SHOW GRANTS` |
 | 26 | 角色 | `CREATE ROLE r; GRANT … TO r; GRANT r TO 'u'@'h'; SET DEFAULT ROLE r TO 'u'@'h';` |
 | 27 | 事务 | `START TRANSACTION; … SAVEPOINT sp; … COMMIT / ROLLBACK [TO sp];` |
@@ -2095,6 +2093,11 @@ finally:
 | 30 | 查看隔离级别 | `SELECT @@transaction_isolation;`（MySQL 8.0；旧版 `@@tx_isolation`） |
 | 31 | 显式加锁 | `SELECT … FOR UPDATE`（$X$）/ `LOCK IN SHARE MODE`（$S$，8.0 可用 `FOR SHARE`） |
 | 32 | 三级封锁 | 一级：写前 $X$ 锁至事务末（防丢失修改）；二级：+读 $S$ 锁读完放（防脏读）；三级：+读 $S$ 锁至末（防不可重复读） |
+
+**并发与恢复**
+
+| # | 主题 | 语法 / 公式 |
+| --- | --- | --- |
 | 33 | 2PL | 扩展阶段只加锁、收缩阶段只放锁 ⇒ 冲突可串行化（充分非必要），不保证无死锁 |
 | 34 | 备份 | `mysqldump -u root -p --single-transaction --routines --triggers --source-data=2 db > db.sql` |
 | 35 | 还原 | `mysql -u root -p db < db.sql`；`SOURCE /path/db.sql;` |
@@ -2103,6 +2106,11 @@ finally:
 | 38 | redo/binlog 内部两阶段提交 | redo prepare → 写 binlog → redo commit；崩溃时按 binlog 是否完整决定提交或回滚（非分布式 2PC） |
 | 39 | 函数依赖 | $X \to Y$；完全 $X \xrightarrow{f} Y$、部分 $X \xrightarrow{p} Y$、传递 $X \xrightarrow{t} Z$ |
 | 40 | Armstrong | A1 自反律、A2 增广律、A3 传递律；推论：合并/分解/伪传递 |
+
+**规范化与应用**
+
+| # | 主题 | 语法 / 公式 |
+| --- | --- | --- |
 | 41 | 闭包 | $X^{+}$ 反复并入满足 $A\subseteq X^{+}$ 的 $A \to B$ 中的 $B$；$X^{+}=U \Rightarrow X$ 为超码 |
 | 42 | 范式 | 1NF 原子值；2NF 非主属性完全依赖码；3NF 非平凡 $X\to A$ 中 $X$ 为超码或 $A$ 为主属性；BCNF 中 $X$ 为超码；4NF 非平凡 MVD 的 $X$ 为超码 |
 | 43 | 二元分解无损 | $R \to R1,R2$ 无损 ⟺ $(R1 \cap R2) \to(R1- R2)$ 或 $(R1 \cap R2) \to(R2- R1)$ 在 $F^{+}$ 中 |

@@ -1541,7 +1541,9 @@ int main(void) {
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-MID 为 3，MAX 为 8。没有显式赋值的后续枚举常量从前一个值加 1。
+从左往右读。显式赋值会重新确定起点，未赋值的常量取前一个值加 1。
+
+`LOW = 2`，所以 `MID = 3`。到 `HIGH = 7` 时重新起算，所以 `MAX = 8`。
 
 </details>
 

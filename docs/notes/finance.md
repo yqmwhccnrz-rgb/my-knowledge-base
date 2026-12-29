@@ -784,7 +784,7 @@ HPR = $\dfrac{100- 95+ 5}{95} \approx 10.53\%$；一年期单现金流下 HPR �
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-对商业银行是资产，对央行是负债。先确定从哪一方的资产负债表观察。
+从存款人的角度看，商业银行对央行有一笔债权，列为资产。从收款方看，央行对商业银行承担相应的偿付义务，列为负债。
 
 </details>
 
@@ -962,8 +962,8 @@ $$
 
 $$
 \begin{aligned}
-m&=\dfrac{1+c}{c+r_d+e+r_t\cdot t}=\dfrac{1.20}{0.32}=3.75,\\
-\Delta M_{1}&=\Delta B\cdot m=100\times3.75=375\,\text{亿元}.
+&m=\dfrac{1+c}{c+r_d+e+r_t\cdot t}=\dfrac{1.20}{0.32}=3.75,\\
+&\Delta M_{1}=\Delta B\cdot m=100\times3.75=375\,\text{亿元}.
 \end{aligned}
 $$
 

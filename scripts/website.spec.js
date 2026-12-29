@@ -310,6 +310,20 @@ test('宽表独立滚动，含绝对值的公式保留在正确列', async ({pag
   await expect(row.locator('td').last().locator('.katex')).toHaveCount(1)
 })
 
+test('易混概念在手机上合并标题，打印恢复各列', async ({page, isMobile}) => {
+  await page.goto('/notes/micro.html')
+  const pair = page.locator('.vp-doc tr:has([data-column="概念 A"])').first()
+  await pair.scrollIntoViewIfNeeded()
+  const left = pair.locator('[data-column="概念 A"]')
+  const right = pair.locator('[data-column="概念 B"]')
+  await expect(left).toHaveText('需求量的变动')
+  await expect(right).toHaveText('需求的变动')
+  await expect(left).toHaveCSS('display', isMobile ? 'inline' : 'table-cell')
+  await page.emulateMedia({ media:'print' })
+  await expect(left).toHaveCSS('display', 'table-cell')
+  await expect(right).toHaveCSS('display', 'table-cell')
+})
+
 test('笔记首屏、章节目录、续读与按章练习', async ({page}) => {
   await page.goto('/notes/math.html')
   await expect(page.locator('.kb-focus-btn')).toBeVisible()
@@ -457,6 +471,10 @@ test('笔记行内文字、引用和表头与正文保持一致', async ({page})
     return code.fontSize !== parent.fontSize || code.fontFamily !== parent.fontFamily || code.color !== parent.color
   }).map(node => node.textContent))
   expect(mismatch).toEqual([])
+  const block = article.locator('.language-python pre').first()
+  await block.scrollIntoViewIfNeeded()
+  await expect(block.locator('code')).toHaveCSS('white-space', 'pre-wrap')
+  await expect.poll(() => block.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(2)
   const mono = await article.locator('pre code').first().evaluate(el => getComputedStyle(el).fontFamily)
   expect(mono).toMatch(/mono/i)
 })

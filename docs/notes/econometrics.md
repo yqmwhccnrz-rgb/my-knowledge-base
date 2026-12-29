@@ -146,7 +146,7 @@ $$
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-不能。要有可追踪的同一家庭在不同时点的记录。每年重抽通常属于重复截面。
+不能。面板数据要求能追踪同一个体。每年重新抽取的 500 户即使数量相同，也通常只构成重复截面。先检查能否按家庭编号跨年匹配。
 
 </details>
 
@@ -860,8 +860,8 @@ $$
 | 模型 | 经济动机 | 变换后的共同形式 |
 | --- | --- | --- |
 | **Koyck 几何滞后** | $\beta_{i}= \beta_{0}\lambda^i, 0<\lambda<1$（远期影响几何衰减） | $Y_{t}= \alpha(1- \lambda)+ \beta_{0}X_{t}+ \lambda Y_{t- 1}+ v_{t}$，$v_{t}= u_{t}- \lambda u_{t- 1}$ |
-| **部分调整 PAM** | 实际调整只完成期望调整的一部分（有调整成本） | 同上形式，长期乘数 $= \beta_{0}/(1- \lambda)$ |
-| **适应预期 AE** | 预期按误差逐步修正 $X^e_{t}- X^e_{t- 1}= \gamma(X_{t}- X^e_{t- 1})$ | 同上形式，$\lambda= 1- \gamma$ |
+| **部分调整 PAM** | 实际调整只完成期望调整的一部分（有调整成本） | 同样可写为包含滞后因变量的形式，长期乘数 $= \beta_{0}/(1- \lambda)$ |
+| **适应预期 AE** | 预期按误差逐步修正 $X^e_{t}- X^e_{t- 1}= \gamma(X_{t}- X^e_{t- 1})$ | 同样可写为包含滞后因变量的形式，$\lambda= 1- \gamma$ |
 
 三者数学形式几乎一样，**经济含义与扰动项结构不同**，不能只凭回归式区分。
 
@@ -1638,6 +1638,8 @@ OR 描述的是**发生比**变化，不是概率变化 64.9%。
 
 ## 附录 A 公式与结论速查
 
+**估计与检验**
+
 | # | 主题 | 公式 / 结论 |
 | --- | --- | --- |
 | 1 | 总体 / 样本回归 | $Y=\beta_{0}+\beta_{1}X+u$；$\hat{Y}=\hat{\beta}_{0}+\hat{\beta}_{1}X$；$E(Y\vert X)=\beta_{0}+\beta_{1}X$ |
@@ -1652,6 +1654,11 @@ OR 描述的是**发生比**变化，不是概率变化 64.9%。
 | 10 | 整体 F | $F= \dfrac{\dfrac{R^{2}}{k}}{\dfrac{1- R^{2}}{n- k- 1}}$ |
 | 11 | 约束 F | $F= \dfrac{\dfrac{SSE_{r}- SSE_{u}}{q}}{\dfrac{SSE_{u}}{n- k- 1}}$ |
 | 12 | 三大检验 | Wald / LM / LR 渐近 $\sim \chi^{2}(q)$；$LM= n \cdot R^{2}_{aux}$ |
+
+**模型选择与诊断**
+
+| # | 主题 | 公式 / 结论 |
+| --- | --- | --- |
 | 13 | 信息准则 | $AIC= \ln\left(\dfrac{SSE}{n}\right)+\dfrac{2(k+1)}{n}$；$SC= \ln\left(\dfrac{SSE}{n}\right)+\dfrac{(k+1)\ln(n)}{n}$ |
 | 14 | 遗漏变量偏误 | $plim \tilde{\beta}_{1}= \beta_{1}+ \beta_{2} \cdot \delta_{1}$（$\delta_1$ 为 $X_2$ 对 $X_1$ 辅助回归斜率） |
 | 15 | 弹性 | 双对数模型 $\beta_{1}= \dfrac{dlnY}{dlnX}$；$\epsilon=\left(\dfrac{dY}{dX}\right)\left(\dfrac{X}{Y}\right)$ |
@@ -1664,6 +1671,11 @@ OR 描述的是**发生比**变化，不是概率变化 64.9%。
 | 22 | DW | $d= \dfrac{\sum(e_{t}- e_{t- 1})^{2}}{\sum e_{t}^{2}} \approx 2(1- \hat{\rho})$；$d\approx2$ 无自相关 |
 | 23 | BG-LM | $(n- p)R^{2}_{aux} \sim \chi^{2}(p)$，$p$ 为滞后残差阶数；可检高阶、允许滞后被解释变量 |
 | 24 | 广义差分 | $Y_{t}- \rho Y_{t- 1}= \beta_{0}(1- \rho)+\beta_{1}(X_{t}- \rho X_{t- 1})+v_{t}$ |
+
+**工具变量与动态模型**
+
+| # | 主题 | 公式 / 结论 |
+| --- | --- | --- |
 | 25 | 2SLS | 第一阶段 $X=\Pi Z+v$ 得 X̂；第二阶段 $Y$ 对 X̂ 回归 |
 | 26 | 弱工具判据 | 单内生变量时第一阶段 F < 10 提示弱工具；多内生变量用 Cragg-Donald 等；Hansen J 检验过度识别 |
 | 27 | 分布滞后 | $Y_{t}=\alpha+\sum \beta_{i}X_{t-i}+u_{t}$；长期乘数 $\sum \beta_{i}$ |
@@ -1672,6 +1684,11 @@ OR 描述的是**发生比**变化，不是概率变化 64.9%。
 | 30 | Granger F | $F=\dfrac{\dfrac{SSE_{r}- SSE_{u}}{q}}{\dfrac{SSE_{u}}{n- k}}$ |
 | 31 | AR(1) 平稳 | $\vert \phi\vert <1$；$\phi=1$ 为单位根 |
 | 32 | ADF | $\Delta Y_{t}=\alpha+\beta t+\gamma Y_{t- 1}+\sum \delta_{i}\Delta Y_{t- i}+\epsilon_{t}$；$H_{0}: \gamma=0$，用 MacKinnon 临界值 |
+
+**时间序列**
+
+| # | 主题 | 公式 / 结论 |
+| --- | --- | --- |
 | 33 | 单整 | $Y \sim I(d)$ 表示差分 d 次平稳 |
 | 34 | 协整 | $u_{t}=Y_{t}- \beta_{0}- \beta_{1}X_{t} \sim I(0)$；EG 两步 + AEG 检验 |
 | 35 | ECM | $\Delta Y_{t}=\alpha+\gamma \cdot ECM_{t- 1}+\sum \delta_{i}\Delta X_{t- i}+\epsilon_{t}$，$\gamma<0$ 为调整速度 |
@@ -1680,6 +1697,11 @@ OR 描述的是**发生比**变化，不是概率变化 64.9%。
 | 38 | 联立性偏误 | $\operatorname{Cov}(Y_{t},u_{t})\ne 0$ $\Rightarrow$ 有偏且不一致（乘数 $\dfrac{1}{1- \beta}$） |
 | 39 | 识别阶条件 | $K- k \ge g- 1$（排除的前定变量数 ≥ 方程内内生变量数 −1） |
 | 40 | 秩条件 | 被排除变量系数矩阵存在非零 $G- 1$ 阶行列式（充要） |
+
+**联立方程与面板等模型**
+
+| # | 主题 | 公式 / 结论 |
+| --- | --- | --- |
 | 41 | ILS / 2SLS | 恰好识别用 ILS；过度识别用 2SLS / LIML / GMM |
 | 42 | 面板设定 | $y_{it}=\alpha+\beta 'x_{it}+\mu_{i}+\lambda_{t}+\epsilon_{it}$ |
 | 43 | 组内变换 | $y_{it}- \bar{y}_{i}= \beta '(x_{it}- \bar{x}_{i})+(\epsilon_{it}- \bar{\epsilon}_{i})$，消去 $\mu_i$ |

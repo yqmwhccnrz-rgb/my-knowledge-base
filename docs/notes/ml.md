@@ -337,7 +337,7 @@ mlp = make_pipeline(StandardScaler(), MLPClassifier(
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-训练与验证差距大，先检查过拟合。可用交叉验证比较较简单的模型、更强正则化或更多训练样本。
+两者相差 27 个百分点，先检查过拟合。在同一套交叉验证划分下，比较简化模型或加强正则化前后的验证表现。若训练得分略降、验证得分提高，说明原模型可能拟合了训练集特有的细节。也可增加训练样本。
 
 </details>
 

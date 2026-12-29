@@ -356,7 +356,7 @@ B 的利息 = $X\left(e^{\int_{4}^{8}\delta}- 1\right)= X\left(e^{\dfrac{24}{120
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-月有效利率为 1%。一年累积因子为 1.01 的 12 次方，减 1 后约为 12.68%。
+月利率为 $12\%/12=1\%$。把本金设为 1，每月末乘 1.01，一年后为 $1.01^{12}$。扣除本金，实际年利率为 $1.01^{12}-1\approx12.68\%$。
 
 </details>
 
@@ -522,7 +522,7 @@ $$\ddot{a}_{n}= \frac{1- v^{n}}{d}=(1+i) \cdot a_{n}= 1+ a_{(n-1)}$$
 
 <div class="kb-sol">
 
-解：单利累积值 $=1000\left[20+i(1+2+\cdots+20)\right]=20000+210000i=28400\to i=4\%$。
+解：各笔存款的计息期数之和为 $1+2+\cdots+20=210$。单利累积值 $=1000[20+210i]=20000+210000i=28400\to i=4\%$。
 复利：$1000\cdot\ddot{s}_{20}=1000\times\dfrac{1.04^{20}-1}{0.04}\times 1.04=30\,970\,\text{元}$。
 
 </div>
@@ -832,8 +832,8 @@ $$(Ia)_{n}= \frac{\ddot{a}_{n}- nv^{n}}{i}$$
 
 $$
 \begin{aligned}
-(Ia)_{\infty}&=\frac{\ddot{a}_{\infty}}{i}=\frac{1+i}{i^{2}}=\frac{1}{id},\\[4pt]
-(I\ddot{a})_{\infty}&=(1+i)(Ia)_{\infty}=\frac{(1+i)^{2}}{i^{2}}=\frac{1}{d^{2}}.
+&(Ia)_{\infty}=\frac{\ddot{a}_{\infty}}{i}=\frac{1+i}{i^{2}}=\frac{1}{id},\\
+&(I\ddot{a})_{\infty}=(1+i)(Ia)_{\infty}=\frac{(1+i)^{2}}{i^{2}}=\frac{1}{d^{2}}.
 \end{aligned}
 $$
 
@@ -1015,8 +1015,8 @@ $$(Ia)_{n}+v^{n}(Da)_{n-1}=a_{n}\cdot\ddot{a}_{n}$$
 
 $$
 \begin{aligned}
-s_{12}(j)&=\frac{(1+j)^{12}-1}{j}=\frac{0.05}{j},\\
-PV&=\sum_{t=1}^{10}(1900+100t)\frac{0.05}{j}(1.05)^{-t}\\
+&s_{12}(j)=\frac{(1+j)^{12}-1}{j}=\frac{0.05}{j},\\
+&PV=\sum_{t=1}^{10}(1900+100t)\frac{0.05}{j}(1.05)^{-t}\\
 &=\frac{0.05}{12j}\,[22800a_{10}+1200(Ia)_{10}]\\
 &\approx228\,376.40\ \text{元}.
 \end{aligned}
@@ -1862,7 +1862,9 @@ $$D^{M}= \frac{\sum_{t}t\,R_{t}e^{-\delta t}}{P(\delta)}=-\frac{P'(\delta)}{P(\d
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
-$D^{M}= \dfrac{1 \times 90.91+ 2 \times 82.64+ 3 \times 826.45}{1000}=2.74\,\text{年}$。平价债券（r=i）可直接用 $\ddot{a}_{3}= \dfrac{1- 1.1^{-3}}{d}=2.74$。
+将各期现值分别乘以第 1、2、3 年的年数，再除以债券价格。
+
+$D^{M}= \dfrac{90.91+165.28+2479.35}{1000}=2.74\,\text{年}$。平价债券（r=i）可直接用 $\ddot{a}_{3}= \dfrac{1- 1.1^{-3}}{d}=2.74$。
 
 </details>
 
@@ -1955,7 +1957,7 @@ $D^{E}= \dfrac{104.76- 95.87}{2 \times 100 \times 0.01}=4.445$。收益率升 50
 
 $$
 \begin{aligned}
-C&=\frac{P''(y)}{P(y)}\\
+&C=\frac{P''(y)}{P(y)}\\
 &=\frac{1}{mP}\sum_{t}t(mt+1)R_{t}(1+y/m)^{-mt-2}\\
 &=\frac{mC^{M}+D^{M}}{m(1+y/m)^{2}}
 \end{aligned}

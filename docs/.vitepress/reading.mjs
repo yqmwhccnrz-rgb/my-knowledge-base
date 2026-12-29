@@ -1,7 +1,7 @@
 import { chapterOf } from './theme/cpa-practice.js'
 import { descriptions, cleanHeading } from './theme/courseGroups.js'
 
-// 保留原表格语义和打印结构，只给纯文字对照表标注窄屏用的列名。
+// 保留原表格语义和打印结构，给讲解型对照表标注窄屏用的列名。
 function comparison(tokens, start, end) {
   const labels = []
   const cells = []
@@ -9,17 +9,17 @@ function comparison(tokens, start, end) {
   for (let i = start + 1; i < end; i++) {
     const token = tokens[i]
     if (token.type === 'th_open' && !token.attrGet('scope')) labels.push(tokens[i + 1].content)
-    if (token.type === 'td_open') {
-      if (!tokens[i + 1].content.trim()) return
-      cells.push(token)
-    }
-    if (token.type === 'inline' && token.content.length >= 20) longText = true
-    if (token.type === 'inline' && (/[$<>|`%％￥]/.test(token.content) ||
-        /^[-+.,\d\s]+$/.test(token.content))) return
+    if (token.type !== 'td_open') continue
+    const value = tokens[i + 1].content.trim()
+    if (!value) return
+    const column = cells.length % labels.length
+    // 数字矩阵、财务报表保留横向比较。首列的行号不参与判断。
+    if (column && !/章节?$/.test(labels[column]) && /^[-+.,%％￥\d\s]+$/.test(value)) return
+    if (value.length >= 20 && /[一-龥`]/.test(value)) longText = true
+    cells.push(token)
   }
-  if (labels.length === 2 && cells.length > 16) return
-  if (labels.length < 2 || labels.length > 5 || labels.some(s => !s || s.length > 24)) return
-  if (!longText) return
+  if (labels.length < 2 || labels.length > 5 || labels.some(s => !s || s.length > 40 || /[$<>`]/.test(s))) return
+  if (!longText && labels[0] !== '#') return
   cells.forEach((cell, i) => {
     const column = i % labels.length
     if (column) cell.attrSet('data-column', labels[column].replaceAll('**', ''))
