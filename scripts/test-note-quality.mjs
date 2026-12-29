@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { inspectNote } from './notes/parse.mjs'
+import { resolvedTargets } from './notes/targets.mjs'
+
+const sample = String.raw`---
+summary: 测试
+---
+
+# 样稿
+
+::: info 笔记概要
+先读定义。
+:::
+
+## 全书目录
+
+内容
+
+## 第 0 章 准备
+
+### A.1 计算
+
+::: tip 公式 $x_1$
+价格为 \$5。数组 $x_{12}$。
+:::
+
+~~~matlab
+A\b % $X_1$ | ###
+~~~
+
+| A | B |
+| --- | --- |
+| 1 | $\left\|x\right\|$ |
+
+<div class="kb-example">
+
+<div class="kb-q">
+
+计算。
+
+</div>
+
+</div>
+`
+const inspect = text => inspectNote('sample.md', text)
+const original = inspect(sample)
+assert.equal(original.chapters, 1)
+assert.equal(original.math, 3)
+for (const [before, after, error] of [
+  ['计算。', '计算。 $x_1', /定界/],
+  ['公式 $x_1$', '公式 $\\badxyz$', /KaTeX/],
+  ['x_{12}', 'x_{12', /KaTeX/],
+  ['~~~\n', '', /围栏/],
+  ['### A.1', '#### A.1', /层级/],
+  ['### A.1 计算', '### ', /标题/],
+  ['| 1 |', '| 1 ', /列数/],
+  ['</div>', '', /闭合/],
+  ['<div class="kb-q">', '<div class="kb-example">', /重复包裹/],
+  ['计算。', '$$x+1', /定界/],
+  ['计算。', '计\uFFFD算。', /异常字符/],
+  ['\n:::\n', '\n', /闭合/],
+  ['计算。', '<script>alert(1)</script>', /脚本/]
+]) {
+  assert.throws(() => inspect(sample.replace(before, after)), error)
+}
+for (const text of [sample.replace('x_{12}', 'x_{21}'), sample.replace('A\\b', 'A*b'),
+  sample.replace('计算。', ''), sample.replace('| 1 |', '| 2 |')]) {
+  assert.notEqual(inspect(text).source, original.source)
+}
+assert.deepEqual(inspect(sample), original)
+const q = { id:'cd7', note:'Python', topic:'类型' }
+const note = { path:'/notes/python.html', chapters:{ A2:['container','容器'] }, sections:{}, byId:{ cd7:['A2'] } }
+assert.deepEqual(resolvedTargets([q], { Python:note }).Python, [['cd7', 'byId', 'container']])
+assert.throws(() => resolvedTargets([q], { Python:{ ...note, chapters:{} } }), /cd7/)
+const item = { ...q, id:'test', note:'Math', topic:'第1章 类型' }
+const chapter = { chapters:{ 1:['chapter','章'] }, sections:{ [item.topic]:['section','节'] } }
+assert.deepEqual(resolvedTargets([item], { Math:chapter }).Math[0], ['test','section','section'])
+assert.deepEqual(resolvedTargets([item], { Math:{ ...chapter, sections:{} } }).Math[0], ['test','chapter','chapter'])
+console.log('笔记格式、内容变更和附录回链故障测试通过')

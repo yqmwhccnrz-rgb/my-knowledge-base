@@ -11,7 +11,7 @@
 
 用法：
   python3 scripts/wrap_bare_equations.py --dry   # 只打印将要转换的清单
-  python3 scripts/wrap_bare_equations.py         # 写回 scripts/notes_source/
+  python3 scripts/wrap_bare_equations.py         # 默认也只预演
 """
 import argparse
 import re
@@ -129,11 +129,11 @@ def wrap(text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry", action="store_true")
-    args = ap.parse_args()
+    ap.parse_args()
     total = 0
     for f in sorted(SRC.glob("*.md")):
         s = f.read_text(encoding="utf-8")
-        out, hits = wrap(s)
+        _, hits = wrap(s)
         if not hits:
             continue
         total += len(hits)
@@ -142,9 +142,7 @@ def main():
             print("   %-46s -> $%s$" % (a[:46], b[:70]))
         if len(hits) > 8:
             print("   ... 另 %d 处" % (len(hits) - 8))
-        if not args.dry and out != s:
-            f.write_text(out, encoding="utf-8")
-    print("\n合计:", total, "处", "(仅预览)" if args.dry else "(已写回源笔记)")
+    print("\n合计:", total, "处 (仅预演)")
 
 
 if __name__ == "__main__":

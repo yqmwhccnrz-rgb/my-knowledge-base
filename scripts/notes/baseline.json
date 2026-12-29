@@ -1,0 +1,260 @@
+{
+  "overview.md": {
+    "chapters": 0,
+    "sections": 0,
+    "math": 0,
+    "code": 0,
+    "tables": 0,
+    "source": "20cf3a74aa086be79eafb65e41e7131df6fef0a67d7f604bdca86e0c8f525e32"
+  },
+  "math.md": {
+    "chapters": 12,
+    "sections": 91,
+    "math": 1974,
+    "code": 0,
+    "tables": 70,
+    "source": "0cdb3ea0f07f8eb6e2e2dab658e437bd12a4ec5e26a7a31b6e3faf31ca3dfc96",
+    "questions": 140,
+    "targets": "db517401a763b8207f269fa81bbfc6451fb0e282a7ade735a059ef161091cc24"
+  },
+  "micro.md": {
+    "chapters": 11,
+    "sections": 74,
+    "math": 1129,
+    "code": 0,
+    "tables": 65,
+    "source": "0e1ede19ef873609e633e7654286099a7c1a500197021c4a5719ee8b907edc5f",
+    "questions": 140,
+    "targets": "f1e4787096166eef205a130346ba595a0220967857b4403f66ac00747d77e2df"
+  },
+  "macro.md": {
+    "chapters": 11,
+    "sections": 59,
+    "math": 408,
+    "code": 0,
+    "tables": 52,
+    "source": "8b19fc5404cf83d9d31c2008bee8daa26ab829bd57c6d057642676f8065416a7",
+    "questions": 141,
+    "targets": "d950a86ff60e41f70df8d9f68a46f53f875cbbc7b01fa43d2f7869e1a1819fea"
+  },
+  "econometrics.md": {
+    "chapters": 10,
+    "sections": 66,
+    "math": 818,
+    "code": 0,
+    "tables": 49,
+    "source": "58c1838654b970c2907217d1030832b4fed9c47d0a92acee6cf5e474e2d3ae1b",
+    "questions": 130,
+    "targets": "d7b102c4527784b7b1ccd39fd58e2815a9ef230ebafa8764d0ffcd5a3b5377b0"
+  },
+  "interest.md": {
+    "chapters": 7,
+    "sections": 47,
+    "math": 1064,
+    "code": 0,
+    "tables": 25,
+    "source": "0d48bd6139cb0c81a290463ff3e33147e7d6915b614655a6b757db81efc833b3",
+    "questions": 175,
+    "targets": "2cff94b24868c8973da23134b4ec86bce07755c7674519ddf0340e2162bee666"
+  },
+  "accounting.md": {
+    "chapters": 30,
+    "sections": 81,
+    "math": 97,
+    "code": 0,
+    "tables": 128,
+    "source": "3d576a3a4499d8c6cec8701db0476ceede3690de5f246a40f53dce146681f1a4",
+    "questions": 453,
+    "targets": "4a2ce57abf2e9366c36b5a59b93af6e566e2f1dab7a65673d71e41843f7021f8"
+  },
+  "audit.md": {
+    "chapters": 24,
+    "sections": 94,
+    "math": 15,
+    "code": 0,
+    "tables": 76,
+    "source": "139ae42d68cb689f0fe0a8dd35181099d58fb44eb433adaf62df997864edacc1",
+    "questions": 262,
+    "targets": "4e9266ea90549960e2fe10f9b9dbf03636fd3c0d2fe0b9ba5d56a02a186fcf66"
+  },
+  "tax.md": {
+    "chapters": 14,
+    "sections": 51,
+    "math": 143,
+    "code": 0,
+    "tables": 74,
+    "source": "0f005cd82e1f0bb654b2728752ce4abc8ccc5e37dafa026cf414bc38d0a9cb78",
+    "questions": 589,
+    "targets": "331232e0718213ea30b1f105778d5d6301a3aa336faba85c688a5b436fd1fac7"
+  },
+  "econlaw.md": {
+    "chapters": 12,
+    "sections": 53,
+    "math": 0,
+    "code": 0,
+    "tables": 57,
+    "source": "d3659fc66afa6c56d1575e615e8394cdf13423d34e8a43c55c2261f7eb68806a",
+    "questions": 228,
+    "targets": "d4d107d96e58e4d5e5c63d8e7f7de8fb41f01e8af34caec1003f0a506cb954b6"
+  },
+  "finmgr.md": {
+    "chapters": 20,
+    "sections": 67,
+    "math": 381,
+    "code": 0,
+    "tables": 43,
+    "source": "040cd525308d04919d6a7192d9d8621bf41c6602aea1a6bbd87e31305c68962e",
+    "questions": 241,
+    "targets": "653c70bc9fc77648a978f08029433c926b4f4d4e4a0d51a32e8e0ca8ec393d49"
+  },
+  "strategy.md": {
+    "chapters": 8,
+    "sections": 48,
+    "math": 24,
+    "code": 0,
+    "tables": 71,
+    "source": "33ae6d76f7a7ae8c0ee1ae87770d52f34a6222dd569672e131527aa938d2218f",
+    "questions": 221,
+    "targets": "ef48ddf763d8fca97a18c107609be7ba8a8c31b253b0cbf1b4f70a8c82f2446a"
+  },
+  "finance.md": {
+    "chapters": 11,
+    "sections": 75,
+    "math": 135,
+    "code": 0,
+    "tables": 59,
+    "source": "d23732cd1b33a23c90b03968174bf8dc62a1f1086b759daee75ddb45d4f600c9",
+    "questions": 167,
+    "targets": "3c8b11c931e62203a480250b5cd013b66199f3830c2518e6057ef84e759f0e21"
+  },
+  "securities.md": {
+    "chapters": 9,
+    "sections": 50,
+    "math": 421,
+    "code": 0,
+    "tables": 40,
+    "source": "41d163eba7c78b49e384597d13a39eb8afe679682d591f6ffba849eb9719185f",
+    "questions": 232,
+    "targets": "1a7b60160e303804f6ba6204199c745ce6be60d7a9e6f76c8bff83e2052b73b2"
+  },
+  "datastructure.md": {
+    "chapters": 9,
+    "sections": 52,
+    "math": 329,
+    "code": 28,
+    "tables": 12,
+    "source": "8ec641c0b551da27c45ae972d258fcd2980cafee9324eddc18e7a249ff943e43",
+    "questions": 100,
+    "targets": "0f666ce90318f4426c662670b3d65c1d778af67364d151e5efcd5cd6fad3b718"
+  },
+  "coa.md": {
+    "chapters": 9,
+    "sections": 62,
+    "math": 314,
+    "code": 7,
+    "tables": 50,
+    "source": "4bb799972be7a587c3d3642f79fc8bc8d3a9d827c3c0dcbe880663ae0e921eba",
+    "questions": 137,
+    "targets": "73ca688a20f58b4b1fe96ea411a5c24db75d892d4486b595080032ad35ef2b45"
+  },
+  "os.md": {
+    "chapters": 12,
+    "sections": 59,
+    "math": 303,
+    "code": 8,
+    "tables": 72,
+    "source": "7fe1bbd9f76a55281effdafe69321f42660f42408c67214f4646e499ba85eb4f",
+    "questions": 140,
+    "targets": "7f216824a8d452d18d2d1562a0e5d29ad5e95a8d07958b00749db78902a9fc80"
+  },
+  "network.md": {
+    "chapters": 9,
+    "sections": 66,
+    "math": 437,
+    "code": 7,
+    "tables": 92,
+    "source": "de0ed565590735a7e74036359fe7aa8d838acdb0d536378b2b037e54ebbccc3d",
+    "questions": 128,
+    "targets": "bc12f92176a46ae34fb8757529ddb8fcae1a386ec11956614c798019deaddc19"
+  },
+  "welcome.md": {
+    "chapters": 11,
+    "sections": 86,
+    "math": 4,
+    "code": 103,
+    "tables": 18,
+    "source": "194e4e9d051337b4b9a2f25639969601ce254c5a1af8f3708cefde62d6315071",
+    "questions": 82,
+    "targets": "13524ceebec86420abcf1f28633f89f5b582fac383fa2ea8c0c7b4944c3ff16c"
+  },
+  "java.md": {
+    "chapters": 13,
+    "sections": 85,
+    "math": 36,
+    "code": 71,
+    "tables": 43,
+    "source": "7605092d5a95e8c93488e3af322de4b39624d308d8ac65b44bcea706cd4f8547",
+    "questions": 191,
+    "targets": "d47720691cba6dd6e5eec3d89a3708121a2c78df13b1ababb49121333cf7bd4b"
+  },
+  "matlab.md": {
+    "chapters": 14,
+    "sections": 66,
+    "math": 26,
+    "code": 126,
+    "tables": 23,
+    "source": "dd852bb669180a3b212861acffda699e3e5fe7025c726a21f7ac9e7d62fedf35",
+    "questions": 142,
+    "targets": "64de59246ca0cca2ff506b705438ed7b892f5612fb0c7f718e142e9ee4cfc5b5"
+  },
+  "database.md": {
+    "chapters": 17,
+    "sections": 55,
+    "math": 181,
+    "code": 39,
+    "tables": 61,
+    "source": "c73a0af54d27acf17d41c77d891f5fa86d9354e87fd4b32c2edb1328117c2b0f",
+    "questions": 140,
+    "targets": "69052a2406547939863b1e3d75dee8f6480ceab1c5cf15d2d6c25013dbe8de81"
+  },
+  "python.md": {
+    "chapters": 9,
+    "sections": 34,
+    "math": 4,
+    "code": 32,
+    "tables": 19,
+    "source": "d31cc983056c9e8491576cfa621f2c2e7974b24e854813d5f428423051e20272",
+    "questions": 58,
+    "targets": "ae67ba6cde9997db3d4f0768674ff6dbab8ddecf0aa9df98ae7918aa56a09db7"
+  },
+  "datamining.md": {
+    "chapters": 9,
+    "sections": 53,
+    "math": 624,
+    "code": 35,
+    "tables": 50,
+    "source": "5546c51add4dcfd91842730c216f4085d4c620d597b4503cd13f09fc64c997f2",
+    "questions": 141,
+    "targets": "d561687331ea42d2ab09f7a9182292bfa04264515177f6df3f9ad5aca19ad39f"
+  },
+  "ml.md": {
+    "chapters": 8,
+    "sections": 50,
+    "math": 43,
+    "code": 26,
+    "tables": 32,
+    "source": "7ba7e7d5830cafcf0aed8b3d3e31ea139b531669d47919b1901d00315a22c970",
+    "questions": 68,
+    "targets": "4d2c74ae5a16fd310022fd8b191a58c03d56840a250ef941600ab1038d6ad465"
+  },
+  "mltheory.md": {
+    "chapters": 12,
+    "sections": 105,
+    "math": 1453,
+    "code": 11,
+    "tables": 59,
+    "source": "34f378c6880644c29105f9b988cf9d8050cd76935579194459c6310a882e8cc9",
+    "questions": 195,
+    "targets": "553beafc509d199dc45754854099a91bb6e217ccbfba6f34dfc566b419725890"
+  }
+}

@@ -7,7 +7,6 @@
 替换仅包裹 token 本身，token 字符零改动；多字符下标补 {} 以正确渲染。
 """
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "docs" / "notes"
@@ -67,7 +66,6 @@ def restore(text, spans):
 
 
 def main():
-    dry = "--dry" in sys.argv
     total = 0
     for fname, tokens in PLAN.items():
         path = ROOT / fname
@@ -82,9 +80,9 @@ def main():
         n_file = sum(int(c.split("=")[1]) for c in counts)
         total += n_file
         print(f"{fname}: {n_file} ({', '.join(counts)})")
-        if not dry and n_file:
-            path.write_text(out, encoding="utf-8")
-    print("TOTAL", total)
+        if "\x00" in out:
+            raise ValueError(f"{fname}: 占位符未完整恢复")
+    print("TOTAL", total, "(仅预演)")
 
 
 if __name__ == "__main__":

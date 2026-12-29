@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""修正笔记源文件中已核实的概念/计算/表述错误（精确替换 + 计数断言）。
+"""只读核对历史归档中已核实的概念/计算/表述错误（精确替换 + 计数断言）。
 用法： python3 scripts/fix_content_errors.py [--dry]
 """
 import sys
@@ -8,7 +8,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "notes_source"
-DRY = "--dry" in sys.argv
 
 # (文件, old, new, 期望出现次数)
 E = []
@@ -229,13 +228,9 @@ def main():
             print("FAIL %-18s 期望 %d 处, 实际 %d 处 | %s" % (f, n, c, old[:55]))
             bad += 1
             continue
-        # 始终在内存副本上模拟替换，保证 --dry 与真实执行行为一致
         cache[f] = txt.replace(old, new)
         ok += 1
-    print("\n成功 %d 条, 失败 %d 条 %s" % (ok, bad, "(仅预演)" if DRY else "(已写回源文件)"))
-    if not DRY:
-        for f, txt in cache.items():
-            (SRC / f).write_text(txt, encoding="utf-8")
+    print("\n成功 %d 条, 失败 %d 条 (仅预演)" % (ok, bad))
     return 1 if bad else 0
 
 

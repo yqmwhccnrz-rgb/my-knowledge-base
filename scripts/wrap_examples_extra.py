@@ -14,12 +14,11 @@
 
 用法：
   python3 scripts/wrap_examples_extra.py --dry     # 只打印将包裹的块
-  python3 scripts/wrap_examples_extra.py           # 写回源笔记
+  python3 scripts/wrap_examples_extra.py           # 仅预演，不写回
 """
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,19 +38,17 @@ SOLUTION_WORDS = ('解', '解法', '故', '要点', '答案', '说明', '提示'
 
 def in_div_flags(lines):
     """标记哪些行已处在 kb-example / kb-exercise 容器内部。"""
-    flags = [False] * len(lines)
-    inside = False
-    for i, l in enumerate(lines):
-        if l.strip() in (OPEN, OPEN_EX):
-            inside = True
-            flags[i] = True
-            continue
-        if inside and l.strip() == CLOSE:
-            flags[i] = True
-            inside = False
-            continue
-        if inside:
-            flags[i] = True
+    flags = []
+    depth = 0
+    for line in lines:
+        tag = line.strip()
+        if tag in (OPEN, OPEN_EX) or (depth and tag.startswith("<div")):
+            depth += 1
+        flags.append(depth > 0)
+        if depth and tag == CLOSE:
+            depth -= 1
+    if depth:
+        raise ValueError("例题或习题容器未闭合")
     return flags
 
 
@@ -137,7 +134,6 @@ def wrap_exercise_items(text):
 
 
 def main():
-    dry = '--dry' in sys.argv
     total_e = total_x = 0
     for f in sorted(SRC.glob('*.md')):
         text = f.read_text(encoding='utf-8')
@@ -152,9 +148,7 @@ def main():
             print(f'    例题 行 {s+1}-{end}: {text.splitlines()[s][:66]}')
         for s, end in xb:
             print(f'    习题 行 {s+1}-{end}: {text.splitlines()[s][:66]}')
-        if not dry:
-            f.write_text(new, encoding='utf-8')
-    print(f'合计: 例题 {total_e}, 习题 {total_x}' + ('  (dry-run, 未写回)' if dry else '  (已写回源笔记)'))
+    print(f'合计: 例题 {total_e}, 习题 {total_x} (仅预演)')
 
 
 if __name__ == '__main__':

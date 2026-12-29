@@ -1,10 +1,37 @@
 // 先 npm run build，再 node scripts/test-notes-html.mjs。仅检查产物，不写入数据。
 import assert from 'node:assert/strict'
+import { createMarkdownRenderer } from 'vitepress'
+import config from '../docs/.vitepress/config.mjs'
 import { demos, picture } from '../docs/.vitepress/demos.mjs'
 import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
+// 按站点插件变换后的顺序比对，包含拆行推导和提示框标题。
+const md = await createMarkdownRenderer('docs', config.markdown)
+const normalize = s => s.trim().replace(/\s+/g, ' ')
+const decodeText = s => s.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);/gi, entity => md.utils.unescapeAll(entity))
+function checkContent(name, source, html) {
+  const env = { relativePath:'notes/' + name, path:'docs/notes/' + name }
+  const tokens = md.parse(source.replace(/^---\n[\s\S]*?\n---\n/, ''), env)
+  const math = [], code = []
+  for (const t of tokens) {
+    if (t.type === 'fence') code.push(t.content.trim())
+    const parts = t.type.startsWith('container_') && t.nesting === 1
+      ? md.parseInline(t.info, env)[0].children : t.children || [t]
+    for (const part of parts) {
+      if (part.type.startsWith('math_')) math.push(normalize(part.content))
+    }
+  }
+  const actual = [...html.matchAll(/<annotation encoding="application\/x-tex">([\s\S]*?)<\/annotation>/g)]
+    .map(m => normalize(decodeText(m[1])))
+  const blocks = [...html.matchAll(/<pre\b[^>]*>\s*<code[^>]*>([\s\S]*?)<\/code>\s*<\/pre>/g)]
+    .map(m => decodeText(m[1].replace(/<[^>]+>/g, '')).trim())
+  assert.equal(actual.length, math.length, name + ' 公式数量')
+  math.forEach((tex, i) => assert.equal(actual[i], tex, name + ' 公式 ' + (i+1)))
+  assert.equal(blocks.length, code.length, name + ' 代码块数量')
+  code.forEach((text, i) => assert.equal(blocks[i], text, name + ' 代码块 ' + (i+1)))
+}
 const anchors = new Map()
 const demoKeys = []
 const noteLinks = []
@@ -13,7 +40,8 @@ const subjects = JSON.parse(read('public/data/subjects.json'))
 const cpa = new Set(subjects.filter(s => s.group === 'cpa').map(s => s.notePath))
 let linkCount = 0, solutions = 0, tableCount = 0
 for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filter(f => f.endsWith('.md'))) {
-  const src = read('notes/' + name).replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
+  const source = read('notes/' + name).replaceAll('\r\n', '\n')
+  const src = source.replace(/^```[^\n]*\n[\s\S]*?^```\s*$/gm, '')
   const path = '/notes/' + name.replace(/\.md$/, '.html')
   const html = read('.vitepress/dist' + path)
   assert.doesNotMatch(html, /class="katex-error"/, name)
@@ -23,6 +51,7 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
     assert.equal((html.match(new RegExp('<h'+level+' id=', 'g')) || []).length, count, name+' H'+level)
   }
   if (name !== 'overview.md') {
+    checkContent(name, source, html)
     const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
     assert.doesNotMatch(body, /<p>\s*:::|<p>\s*\|[^<]+?\||<p class="katex-block katex-error"/, name + ' 正文残留标记')
     for (const [, key, paper] of body.matchAll(/<figure [^>]*data-demo="(\w+)"[^>]*>(.*?)<\/figure>/gs)) {

@@ -10,10 +10,11 @@
   - 小优化：若例题与终点之间出现「独立粗体小标题 + 紧随表格」，则在该小标题前截断
     （如利息理论例2 后面的「计息天数规则」表，属于独立知识点，不应算进例题）
   - HTML 块前后各留一个空行，保证 markdown-it 正确解析块内内容
-  - 只处理源笔记 scripts/notes_source/*.md；同步到 docs/notes 需手动复制
+  - 仅预演历史归档，禁止同步覆盖正式稿
 """
 import re
 import sys
+from wrap_examples_extra import in_div_flags
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,7 +48,8 @@ def is_standalone_table_title(lines, i, end):
 
 def wrap_file(text):
     lines = text.split('\n')
-    starts = [i for i, l in enumerate(lines) if START_RE.match(l)]
+    flags = in_div_flags(lines)
+    starts = [i for i, l in enumerate(lines) if not flags[i] and START_RE.match(l)]
     if not starts:
         return text, 0
 
@@ -80,7 +82,6 @@ def wrap_file(text):
 
 
 def main():
-    dry = '--dry' in sys.argv
     only = None
     if '--only' in sys.argv:
         only = sys.argv[sys.argv.index('--only') + 1]
@@ -88,13 +89,11 @@ def main():
     total = 0
     for f in files:
         text = f.read_text(encoding='utf-8')
-        new, n = wrap_file(text)
+        _, n = wrap_file(text)
         if n:
             total += n
-            print(f'{f.name}: 包裹 {n} 个例题 {("(预演)" if dry else "")}')
-            if not dry:
-                f.write_text(new, encoding='utf-8')
-    print(f'合计 {total} 个例题 {("(仅预演，未写回)" if dry else "(已写回源笔记)")}')
+            print(f'{f.name}: 包裹 {n} 个例题 (预演)')
+    print(f'合计 {total} 个例题 (仅预演)')
 
 
 if __name__ == '__main__':

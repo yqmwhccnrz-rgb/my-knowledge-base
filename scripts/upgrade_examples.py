@@ -11,7 +11,7 @@
   - kb-answer = 「答：/答案：」段起至块尾（没有则不建，答案留在 kb-sol 内）。
 用法：
   python3 scripts/upgrade_examples.py --dry            # 全部文件预览
-  python3 scripts/upgrade_examples.py --apply interest # 应用单文件
+  不接受 --apply，仅预演。
 """
 import re
 import sys
@@ -103,7 +103,7 @@ def upgrade(lines):
     return body, f"q={len(q)} sol={len(sol)} ans={len(ans)}"
 
 
-def process(fname, apply=False):
+def process(fname):
     path = ROOT / fname
     if not path.exists():
         return None
@@ -111,7 +111,6 @@ def process(fname, apply=False):
     lines = text.split("\n")
     blocks = split_blocks(text)
     changed, skipped_old, skipped_plain = 0, 0, 0
-    out = lines[:]
     for (s, e) in reversed(blocks):
         seg = lines[s:e + 1]
         if not is_old(seg):
@@ -121,32 +120,22 @@ def process(fname, apply=False):
         if res is None:
             skipped_plain += 1
             continue
-        new_body, desc = res
-        # 原 seg: <div class="kb-example">\n\n...\n\n</div> → 保持外层 div 与闭合
-        new_seg = [seg[0], ""] + new_body + [seg[-1]]
-        out[s:e + 1] = new_seg
+        _, desc = res
         changed += 1
         print(f"  {fname} L{s+1}: {desc}")
-    if apply and changed:
-        path.write_text("\n".join(out), encoding="utf-8")
     return changed, skipped_old, skipped_plain
 
 
 def main():
-    args = sys.argv[1:]
-    apply = "--apply" in args
-    target = [a for a in args if a.endswith(".md")]
-    if apply and target:
-        reports = [process(target[0], apply=True)]
-        print(f"APPLIED {target[0]}: {reports[0]}")
-        return
+    if "--apply" in sys.argv:
+        sys.exit("仅支持预演，已停用原地写入")
     total = 0
     for f in FILES:
-        r = process(f, apply=False)
+        r = process(f)
         if r:
             print(f"{f}: 升级 {r[0]} 块 / 已是新式 {r[1]} / 纯陈述跳过 {r[2]}")
             total += r[0]
-    print("TOTAL upgradeable:", total)
+    print("可升级 (仅预演):", total)
 
 
 if __name__ == "__main__":

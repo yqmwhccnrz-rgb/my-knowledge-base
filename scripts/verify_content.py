@@ -42,11 +42,12 @@ def main():
         rel = f"docs/notes/{f}"
         if base_dir:
             src = base_dir / f
-            old = src.read_text(encoding="utf-8") if src.exists() else subprocess.run(
-                ["git", "-C", str(ROOT), "show", f"HEAD:{rel}"], capture_output=True, text=True).stdout
+            if not src.is_file():
+                sys.exit(f"缺少指定基线文件：{src}")
+            old = src.read_text(encoding="utf-8")
         else:
             old = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{rel}"],
-                                 capture_output=True, text=True).stdout
+                                 check=True, stdout=subprocess.PIPE, text=True).stdout
         new = (ROOT / rel).read_text(encoding="utf-8")
         a, b = content_lines(old), content_lines(new)
         # 结构断言：kb-example opener 数守恒（防包裹重复/块吞并）

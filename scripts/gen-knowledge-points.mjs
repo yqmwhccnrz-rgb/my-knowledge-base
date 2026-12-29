@@ -1,6 +1,7 @@
-// 一次性生成知识点级图谱数据（P1-2）：从构建产物 dist 提取真实锚点，确保引用 100% 有效。
-// 用法：先 npm run build，再 node scripts/gen-knowledge-points.mjs
-// 输出：docs/public/data/knowledge-points.json（生成后人工复核并提交，不进日常构建）
+// 先构建再预演。--emit graph 或 --emit links 只向标准输出发送选中的候选 JSON。
+import assert from 'node:assert/strict'
+import { parseArgs } from 'node:util'
+import { resolvedTargets } from './notes/targets.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -9,11 +10,17 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distNotes = path.join(root, 'docs', '.vitepress', 'dist', 'notes')
 const subjects = JSON.parse(fs.readFileSync(path.join(root, 'docs/public/data/subjects.json'), 'utf8'))
 
+const { values:{ emit } } = parseArgs({ options:{ emit:{ type:'string' } } })
+assert(emit === undefined || ['graph','links'].includes(emit), '仅支持 --emit graph 或 --emit links')
+const read = name => JSON.parse(fs.readFileSync(path.join(root, 'docs/public/data', name + '.json'), 'utf8'))
+const graph = read('knowledge-points')
+const previous = read('question-links')
+const questions = read('questions')
+const pages = new Map()
 const REL_TYPES = ['prerequisite', 'derived_from', 'application', 'contrast', 'related_to']
 
 // 从构建产物提取 h2/h3 的 id 与文本（真实锚点，不做猜测）
 function headings(file) {
-  if (!fs.existsSync(file)) return []
   const html = fs.readFileSync(file, 'utf8')
   const re = /<h([23])[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g
   const out = []
@@ -25,18 +32,25 @@ function headings(file) {
     if (!label || label === '全书目录') continue
     out.push({ level: Number(m[1]), id: m[2], label })
   }
+  if (path.basename(file) === 'overview.html') {
+    for (const node of graph.chapters.filter(n => n.subjectId === 'overview')) {
+      const id = node.notePath.split('#')[1]
+      assert(html.includes(`<ul id="${id}"`), node.notePath + ' 导览目标失效')
+      out.push({ level:2, id, label:node.label })
+    }
+  }
+  assert(out.length, file + ' 无有效标题')
   return out
 }
 
 const chapters = []
 const knowledgePoints = []
-let anchorErrors = 0
 
 for (const s of subjects) {
   if (!s.notePath || !s.notePath.startsWith('/notes/')) continue
   const fileName = s.notePath.split('/').pop().replace('.html', '') + '.html'
   const hs = headings(path.join(distNotes, fileName))
-  const subjectAnchors = new Set(hs.map((h) => h.id))
+  pages.set(s.notePath, hs)
   // 章节层：H2
   for (const h of hs.filter((x) => x.level === 2)) {
     chapters.push({
@@ -49,7 +63,6 @@ for (const s of subjects) {
   }
   // 知识点层：每篇取前 6 个 H3（代表性知识点，控制规模），仅当锚点真实存在
   for (const h of hs.filter((x) => x.level === 3).slice(0, 6)) {
-    if (!subjectAnchors.has(h.id)) { anchorErrors++; continue }
     knowledgePoints.push({
       id: `kp:${s.id}:${h.id}`,
       label: h.label,
@@ -80,40 +93,48 @@ const out = {
   relations
 }
 
-fs.writeFileSync(path.join(root, 'docs/public/data/knowledge-points.json'), JSON.stringify(out, null, 2))
-console.log(`生成 knowledge-points.json：${chapters.length} 章节 / ${knowledgePoints.length} 知识点 / ${relations.length} 关系`)
-if (anchorErrors) console.warn(`警告：${anchorErrors} 个锚点未通过产物校验（已跳过）`)
+const ids = new Set([...chapters, ...knowledgePoints].map(node => node.id))
+for (const node of [...graph.chapters, ...graph.knowledgePoints]) {
+  assert(ids.has(node.id), '生成将丢失已有图谱节点 ' + node.id)
+}
 
 // 与知识图谱共用构建产物的真实标题。按科目、章节限定同名考点的搜索范围。
 const { chapterOf } = await import('../docs/.vitepress/theme/cpa-practice.js')
-const questions = JSON.parse(fs.readFileSync(path.join(root, 'docs/public/data/questions.json'), 'utf8'))
-const previous = JSON.parse(fs.readFileSync(path.join(root, 'docs/public/data/question-links.json'), 'utf8'))
-const links = {}
-let chapterCount = 0, sectionCount = 0
+const links = structuredClone(previous)
 for (const s of subjects.filter(s => s.enabled && s.questionKey)) {
-  const hs = headings(path.join(distNotes, path.basename(s.notePath)))
+  const hs = pages.get(s.notePath)
   const clean = title => title.replace(/^\d+(?:\.\d+)+\s*/, '').replace(/（★.*?）/g, '').trim()
-  const chapters = {}, sections = {}
+  const { chapters, sections, byId } = links[s.questionKey]
+  assert.equal(links[s.questionKey].path, s.notePath)
+  const anchors = new Set(hs.map(h => h.id))
+  for (const [id] of [...Object.values(chapters), ...Object.values(sections)]) {
+    assert(anchors.has(id), s.notePath + ' 失效锚点 ' + id)
+  }
   for (const h of hs) {
     if (h.level !== 2) continue
     const number = h.label.match(/^第\s*(\d+)\s*章/)?.[1]
-    if (number) chapters[number] = [h.id, h.label]
+    if (number && !Object.hasOwn(chapters, number)) chapters[number] = [h.id, h.label]
   }
   for (const q of questions.filter(q => q.note === s.questionKey)) {
+    if (byId?.[q.id] || sections['@' + q.id] || Object.hasOwn(sections, q.topic)) continue
     const n = chapterOf(q)
     const topic = q.topic?.split('·').at(-1).replace(/^第\s*\d+\s*章\s*/, '').trim()
     const hits = topic?.length >= 2 ? hs.filter(h => h.level === 3 &&
       (n === 'other' || h.label.startsWith(n+'.')) && clean(h.label) === topic) : []
     if (hits.length === 1) {
       sections[q.topic] = [hits[0].id, clean(hits[0].label)]
-      sectionCount++
-    } else if (chapters[n]) chapterCount++
+    }
   }
-  const existing = previous[s.questionKey]
-  for (const [key, target] of Object.entries(existing.sections)) {
-    if (key.startsWith('@')) sections[key] = target
-  }
-  links[s.questionKey] = { path:s.notePath, chapters, sections, byId:existing.byId }
 }
-fs.writeFileSync(path.join(root, 'docs/public/data/question-links.json'), JSON.stringify(links, null, 2))
-console.log('题目回链：小节', sectionCount, '章', chapterCount, '科目', questions.length - sectionCount - chapterCount)
+const before = resolvedTargets(questions, previous)
+const after = resolvedTargets(questions, links)
+for (const [key, rows] of Object.entries(before)) {
+  for (const [i, row] of rows.entries()) {
+    assert.deepEqual(after[key][i], row, row[0] + ' 回查目标发生变化')
+  }
+}
+if (emit) {
+  console.log(JSON.stringify(emit === 'graph' ? out : links, null, 2))
+} else {
+  console.log(`只读预演：${chapters.length} 章级节点，${knowledgePoints.length} 代表点，${questions.length} 道题回查目标不变`)
+}
