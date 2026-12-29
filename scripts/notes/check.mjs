@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import assert from 'node:assert/strict'
 import { digest, inspectNote } from './parse.mjs'
+import { checkChapters, courses } from './catalog.mjs'
 import { resolvedTargets } from './targets.mjs'
 
 const { values } = parseArgs({ options:{ manifest:{ type:'boolean' } } })
@@ -20,12 +21,14 @@ const files = readdirSync(new URL('notes/', docs), { withFileTypes:true })
     return f.name
   })
 assert.deepEqual(files.sort(), subjects.map(s => filename(s.notePath)).sort(), '笔记与注册表不一致')
-for (const { notePath, questionKey } of subjects) {
+for (const { id, notePath, questionKey } of subjects) {
   const file = filename(notePath)
   try {
     const text = readFileSync(new URL('notes/' + file, docs), 'utf8').replaceAll('\r\n','\n')
-    const stats = inspectNote(file, text)
+    const headings = []
+    const stats = inspectNote(file, text, headings)
     if (questionKey) {
+      checkChapters(courses.get(id), headings)
       assert.equal(links[questionKey].path, notePath, file + ' 回链路径错误')
       const rows = targets[questionKey]
       stats.questions = rows.length

@@ -1,0 +1,27 @@
+{
+  "数学与计量": {
+    "courses": ["math", "econometrics", "interest"],
+    "outline": ["直观问题", "条件与记号", "公式和推导", "算例与边界"],
+    "review": "核对定义域、上下标、矩阵维度和推导前提，复算关键数值。"
+  },
+  "金融与经济": {
+    "courses": ["finance", "securities", "finmgr", "micro", "macro"],
+    "outline": ["经济含义", "假设与适用范围", "计算或图解", "结果解释"],
+    "review": "核对时间点、单位、利率口径、现金流方向和舍入规则。"
+  },
+  "编程与数据库": {
+    "courses": ["c", "java", "matlab", "python", "database"],
+    "outline": ["任务", "输入与环境", "代码", "输出与原因", "易错点"],
+    "review": "区分可运行程序、依赖片段和反例。核对版本、索引、维度及预期输出，MATLAB 另查点运算和工具箱。"
+  },
+  "计算机与机器学习": {
+    "courses": ["datastructure", "coa", "os", "network", "datamining", "ml", "mltheory"],
+    "outline": ["模型与前提", "过程或状态表", "实例", "边界与代价"],
+    "review": "核对初始状态、执行顺序、复杂度或训练与评估数据范围。"
+  },
+  "CPA 规则与案例": {
+    "courses": ["accounting", "audit", "tax", "econlaw", "strategy"],
+    "outline": ["适用对象", "规则与例外", "案例", "判断依据"],
+    "review": "核对年度、生效日期、适用例外和原文依据。涉及计算时复核单位和结果。"
+  }
+}

@@ -9,7 +9,7 @@ const md = await createMarkdownRenderer('docs', {
 })
 export const digest = text => createHash('sha256').update(text).digest('hex')
 
-export function inspectNote(file, source) {
+export function inspectNote(file, source, headings = [], protectedParts) {
   const lines = source.split('\n')
   const fail = (line, reason) => { throw new Error(`docs/notes/${file}:${line + 1} ${reason}`) }
   const bad = lines.findIndex(line => /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd\ufeff]/.test(line))
@@ -33,10 +33,12 @@ export function inspectNote(file, source) {
     } catch (error) {
       fail(line, error.message)
     }
+    protectedParts?.math.push([token.type,token.content])
     stats.math++
   }
 
   function html(raw) {
+    protectedParts?.markup.push(raw)
     if (!overview && /<\/?(?:script|iframe|style)\b|\son\w+\s*=/i.test(raw)) fail(line, '课程正文禁止脚本或事件属性')
     for (const [tag, name] of raw.matchAll(/<\/?(div|details|summary|figure)\b[^>]*>/g)) {
       if (tag.startsWith('</')) {
@@ -53,6 +55,8 @@ export function inspectNote(file, source) {
     for (const part of token.children) {
       if (part.type.startsWith('math_')) math(part)
       if (part.type === 'html_inline') html(part.content)
+      if (part.type === 'code_inline') protectedParts?.code.push(part.content)
+      if (part.type === 'link_open' || part.type === 'image') protectedParts?.markup.push(part.attrs)
       if (part.type === 'text') dollars += part.content.split('$').length - 1
     }
     if (dollars > token.content.split('\\$').length - 1) fail(line, '数学定界符未配对，字面美元符请转义')
@@ -67,6 +71,7 @@ export function inspectNote(file, source) {
       if (depth > level + 1) fail(line, '标题层级跳跃')
       const next = tokens[i + 3]
       if (!next || (next.type === 'heading_open' && Number(next.tag[1]) <= depth)) fail(line, '标题下没有内容')
+      headings.push({ level:depth, title, line:line + 1 })
       level = depth
       if (depth === 1) titles++
       if (depth === 2 && title === '全书目录') toc = true
@@ -74,8 +79,10 @@ export function inspectNote(file, source) {
       if (depth === 3) stats.sections++
     }
     if (t.type === 'inline') inline(t)
+    if (protectedParts && t.type === 'paragraph_open') protectedParts.paragraphs.push(tokens[i + 1].content.trim())
     if (t.type === 'html_block') html(t.content)
     if (t.type.startsWith('container_') && t.nesting === 1) {
+      protectedParts?.markup.push(t.info)
       if (containerEnds.has(t.map[1]) || !/^:{3,}$/.test(lines[t.map[1]]?.trim())) fail(line, '提示框未闭合')
       containerEnds.add(t.map[1])
       if (t.info.trim() === 'info 笔记概要') intro = true
@@ -89,6 +96,7 @@ export function inspectNote(file, source) {
       const last = lines[t.map[1] - 1].trim()
       if (t.map[1] <= line + 1 || !last.startsWith(t.markup) || !/^(`+|~+)$/.test(last)) fail(line, '代码围栏未闭合')
       if (!t.content.trim()) fail(line, '空代码块')
+      protectedParts?.code.push([t.info,t.content])
       stats.code++
     }
     if (t.type === 'table_open') {
@@ -98,6 +106,7 @@ export function inspectNote(file, source) {
       for (let j = line + 1; j < t.map[1]; j++) {
         if (cells(lines[j]) !== width) fail(j, '表格列数与表头不符')
       }
+      protectedParts?.tables.push(lines.slice(line, t.map[1]))
       stats.tables++
     }
   }

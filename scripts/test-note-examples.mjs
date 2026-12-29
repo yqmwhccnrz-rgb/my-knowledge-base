@@ -155,3 +155,33 @@ assert.ok(econometrics.includes('= ' + r2.toFixed(4)))
 assert.ok(mining.includes('R²=' + r2.toFixed(6)))
 assert.ok(mining.includes('贡献是 $' + (residuals[3] ** 2).toFixed(2) + '$'))
 console.log('两份笔记的一元回归样本、拟合结果和残差检查通过')
+
+// 三类入门算例，检查题设和结果的对应关系。
+const math = read('notes/math.md')
+const secant = (2.1 ** 2 - 2 ** 2) / (2.1 - 2)
+assert.ok(math.includes('看 $y=x^2$ 在 $x=2$ 处'))
+assert.ok(math.includes('$(4.41-4)/0.1=' + secant.toFixed(1) + '$'))
+assert.ok(math.includes("$f'(2)=" + 2 * 2 + '$'))
+
+const finance = read('notes/finance.md')
+const realRate = (nominal, inflation) => (nominal - inflation) / (1 + inflation / 100)
+for (const inflation of [2, 6]) {
+  const expected = realRate(5, inflation).toFixed(2)
+  assert.ok(finance.includes('1.05/' + (1 + inflation / 100).toFixed(2) + '-1\\approx' + expected + '\\%'))
+}
+const exact = realRate(8, 3)
+assert.ok(finance.includes('名义利率 8%、通胀率 3%'))
+assert.ok(finance.includes(exact.toFixed(2) + '\\%$；简化式给出 5%，偏差约 ' + (5 - exact).toFixed(2) + ' 个百分点'))
+
+// 独立复算输出，不执行教材中的代码。
+const matlab = read('notes/matlab.md')
+const matrix = [[1,2],[3,4]]
+const showMatrix = rows => '[' + rows.map(row => row.join(' ')).join('; ') + ']'
+assert.ok(matlab.includes('令 `A = ' + showMatrix(matrix) + '`'))
+const square = matrix.map(row => row.map((_, j) => row.reduce((sum, v, i) => sum + v * matrix[i][j], 0)))
+const elementwise = matrix.map(row => row.map(v => v * v))
+for (const [op, result] of [['A*A',square],['A.*A',elementwise]]) {
+  const example = matlab.split('\n').find(line => line.startsWith('- `' + op + '`'))
+  assert.ok(example?.includes('结果是 `' + showMatrix(result) + '`'), op)
+}
+console.log('割线与切线、实际利率、矩阵和逐元素乘法复算通过')
