@@ -1128,7 +1128,7 @@ while (it.hasNext()) { if ("b".equals(it.next())) it.remove(); }  // ✔ 用迭�
 - `ArrayList`/`HashMap` 的迭代器是 **fail-fast**：内部记录 `modCount`，遍历中检测到集合被结构性修改就立刻抛 `ConcurrentModificationException`（只是尽力而为的**错误检测**，不是并发保证）。
 - `java.util.concurrent` 的集合（如 `ConcurrentHashMap`）迭代器是**弱一致性 / fail-safe**，不抛该异常，但不保证看到所有并发更新。
 - `keySet()` / `values()` / `entrySet()` 返回的是**视图**（不是副本）：`map.keySet().remove(k)` 会真的删掉映射；想脱离原集合请用 `new ArrayList<>(...)` 或 `Collections.unmodifiableXxx`。
-- `Arrays.asList(arr)` 返回固定大小 List（`set` 可以、`add/remove` 抛 `UnsupportedOperationException`），且改动会反映到原数组；`List.of(...)` 则是**完全不可变**、不允许 `null` 元素。
+- `Arrays.asList(arr)` 返回固定大小 List（`set` 可以、`add/remove` 抛 `UnsupportedOperationException`），且改动会反映到原数组；`List.of(...)` 返回**不可修改的列表**、不允许 `null` 元素，但列表中的可变对象仍能被修改，不是深度不可变。见 [List API](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/List.html)。
 
 ### 9.7 工作示例 · 词频统计（★★）
 
@@ -1947,7 +1947,7 @@ try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(Path.
 ```
 
 ::: danger 易错 · I/O
-- **字符编码必须显式指定**：`new FileReader("a.txt")` 使用平台默认编码，换机器就可能乱码；一律用 `Files.newBufferedReader(p, StandardCharsets.UTF_8)` 或 `InputStreamReader(is, UTF_8)`。
+- **字符编码应显式指定**：`new FileReader("a.txt")` 使用运行时默认字符集；JDK 18 起 Java SE API 默认 UTF-8（可通过实现选项改变），JDK 17 及以前依赖平台。为避免旧文件或跨版本出现乱码，应按文件约定选编码，例如 `Files.newBufferedReader(p, StandardCharsets.UTF_8)`。见 [JDK 18 变更说明](https://docs.oracle.com/en/java/javase/25/migrate/significant-changes-jdk-18.html)。
 - `read()` 返回的是**单个字节/字符的 int**，读到末尾返回 −1，别用 `while (in.read() != null)`；读数组要用三参数 `read(buf, off, len)` 并检查实际读取长度。
 - 关闭缓冲流时会自动关闭其包裹的底层流；只关底层流则可能丢失缓冲区里尚未 flush 的数据。
 - `Files.lines` / `Files.walk` 返回的 `Stream` 必须放在 try-with-resources 中，否则文件/目录句柄泄漏。
@@ -2167,8 +2167,8 @@ class CalculatorTest {
 22. `Stream` 只能消费一次；并行流注意线程安全。
 23. 旧 `Date`/`Calendar` 线程不安全，改用 `java.time`。
 24. `Files.readAllLines` 等 NIO.2 API 更现代；I/O 资源务必关闭。
-25. 一个 `.java` 最多一个 public 类，文件名须匹配；`main` 必须 `public static void main(String[] args)`。
-26. `List.of/Set.of/Map.of` 返回**完全不可变**集合，`sort/add/remove` 抛 `UnsupportedOperationException`；`Arrays.asList` 只是固定大小（`set` 可、`add` 不可）。
+25. 传统命名源文件中，公开顶级类通常与 `.java` 文件名同名；传统入口是 `public static void main(String[] args)`，可用 `String... args`。Java 25 的紧凑源文件及实例 `main` 已正式支持（如 `void main()`），见 [Java 25 文档](https://docs.oracle.com/en/java/javase/25/language/compact-source-files-instance-main-methods.html)；教材若指定 Java 8/17，仍按传统写法。
+26. `List.of/Set.of/Map.of` 返回**不可修改的集合**，不能改变集合成员或映射，成员对象仍可能可变；`Arrays.asList` 只是固定大小（`set` 可、`add` 不可）。
 27. 构造器里调用可覆盖方法，会在子类字段初始化之前执行，可能读到 0/null。
 28. Java 只有值传递：`swap(a,b)` 永远无效；能改对象内容，不能改外部变量的指向。
 29. 字段不参与多态，`static` 方法是"隐藏"；只有可覆盖实例方法才动态绑定。

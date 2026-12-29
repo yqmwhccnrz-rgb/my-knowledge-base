@@ -783,7 +783,7 @@ end
 ```
 
 ::: danger 易错点 · elseif 连写、条件必须标量可判
-`elseif` 是**一个词**（不是 `else if`，后者会多出一个 `end`）。`if` 条件若为数组，MATLAB 要求**所有元素都为真**才成立（等价于 `all(条件(:))`），所以 `if A > 0` 对矩阵往往不是你想要的；用 `any(A(:)>0)` / `all(A(:)>0)` 明确意图。
+`elseif` 是**一个词**（不是 `else if`，后者会多出一个 `end`）。`if` 条件若为数组，MATLAB 要求条件**非空且所有元素都为真**才成立（等价于 `~isempty(条件) && all(条件(:))`），所以 `if A > 0` 对矩阵往往不是你想要的；用 `any(A(:)>0)` / `all(A(:)>0)` 明确意图。
 :::
 
 **switch 语句**：
@@ -1298,7 +1298,7 @@ movie(F, 2, 30)              % 播放 2 遍，每秒 30 帧
 ### 6.1 数据统计分析
 
 ::: danger 最重要的规则 · 默认按列
-MATLAB 的统计函数默认对矩阵的**每一列**分别计算（`dim=1`），返回一个行向量；要对**每一行**计算，须显式给 `dim=2`。NumPy `axis=0` 同样按列、`axis=1` 同样按行；真正要区分的是 MATLAB 的 1 基下标与 NumPy/C 的 0 基下标。
+MATLAB 的统计函数默认沿**第一个非单例维度**计算；普通多行矩阵即按每一列（`dim=1`），单行向量则沿第 2 维。想固定按列或按行，显式指定 `dim=1` 或 `dim=2`。NumPy `axis=0` 同样按列、`axis=1` 同样按行；真正要区分的是 MATLAB 的 1 基下标与 NumPy/C 的 0 基下标。
 :::
 
 ```matlab
@@ -1423,7 +1423,7 @@ V1 = interpn(...)                  % N 维插值
 | `'linear'` | 线性（**默认**） |
 | `'spline'` | 三次样条，光滑但可能过冲 |
 | `'pchip'` | 保形三次 Hermite，单调性保持好，不易过冲 |
-| `'cubic'` | 与 `'pchip'` 等价（一维） |
+| `'cubic'` | R2020b 起均匀间距时做三次卷积，非均匀间距退回样条；早期版本曾等同 `'pchip'`；要保形直接指定 `'pchip'` |
 
 也可用专用函数：`spline(X,Y,X1)` 等价于 `interp1(...,'spline')`，`pchip(X,Y,X1)` 同理。
 
@@ -1435,7 +1435,7 @@ plot(x,y,'o', xi,yi,'-')
 ```
 
 ::: danger 易错点 · 别外插、X 要单调
-`interp1` 默认对超出 `[min(X),max(X)]` 的查询点返回 `NaN`（可给 `'extrap'` 显式外插，但**外插结果不可靠**）。另外 X 必须**严格单调且无重复**，否则报错。二维插值要求 X、Y 构成规则网格（散点用 `scatteredInterpolant`）。
+`interp1` 的默认线性方法在样本范围外返回 `NaN`；`'pchip'`、`'spline'`、`'makima'` 默认会外插。想统一限制在样本内，可传入最后一个参数 `NaN`；显式 `'extrap'` 则按选定方法外插。样本点 X 必须互异，推荐排序（并同步重排 Y）；二维规则网格用 `interp2`，散点可用 `scatteredInterpolant`。详见 [interp1 官方文档](https://www.mathworks.com/help/matlab/ref/double.interp1.html)。
 :::
 
 ### 6.4 曲线拟合

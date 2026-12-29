@@ -580,14 +580,14 @@ df.duplicated()                # 返回布尔 Series：该行是否与前面某�
 
 | 需求 | 写法 |
 | --- | --- |
-| 判断是否缺失 | `pd.isna(x)` / `df.isna()`（`NaN` 不等于任何值，含它自身，所以 `x == np.nan` 永远为 False） |
+| 判断是否缺失 | `pd.isna(x)` / `df.isna()`（浮点 `NaN` 与任何数值包括自身的相等比较为 False；可空类型中的 `pd.NA` 则可传播为未知值） |
 | 删缺失 | `df.dropna()` |
 | 填缺失 | `df.fillna(value)` |
 | 删重复 | `df.drop_duplicates()` |
 | 查重复 | `df.duplicated()` |
 
 ::: danger 易错点 · NaN 不能用 == 判断
-`NaN != NaN`，所以 `x == np.nan` 恒为 `False`，检测缺失必须用 `pd.isna()` / `isnull()`。另外 `dropna()` 用于**删除**缺失、`fillna()` 用于**填充**缺失，两者不要写反。
+浮点 `NaN != NaN`；而 pandas 可空类型的 `pd.NA == pd.NA` 返回 `pd.NA`，不是布尔值。检测缺失应统一用 `pd.isna()` / `isnull()`（也处理 `None`、`NaT`）；如 `s[s.isna()]` 选择缺失记录。`bool(pd.NA)` 本身会报错，不能当真值判断。见 [pandas 缺失数据文档](https://pandas.pydata.org/pandas-docs/stable/user_guide/missing_data.html)。另外 `dropna()` 用于**删除**缺失、`fillna()` 用于**填充**缺失，两者不要写反。
 :::
 
 ### 6.3 数据变形与表合并
@@ -772,14 +772,14 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 数组切片是**视图**，改它会改原数组 | 要副本用 `a[1:4].copy()` |
 | `df[['列']]` 双括号返回 **DataFrame**，单括号返回 **Series** | 链式调用保持二维结构时用双括号 |
 | `NaN == NaN` 为 False | 用 `pd.isna()` 判断 |
-| `x == np.nan` 永远为 False | 同上 |
+| `x == np.nan` 不适用于检测缺失；`pd.NA` 比较可返回未知 | 同上 |
 | `dropna` / `fillna` 默认不改原表 | 赋回变量或 `inplace=True` |
 | `dropna` 是删除、`fillna` 是填充 | 别写反 |
 | `drop_duplicates()` 删除、`duplicated()` 只查看 | 别写反 |
 | `np.std` 是标准差、`np.var` 是方差、`np.mean` 是均值 | 都可用 `axis` 指定行列；`var/std` 默认 `ddof=0` |
 | `pd.concat` 拼接、`pd.merge` 按键合并、`groupby` 分组 | 三者用途不同 |
 | `df.append` 已移除（pandas 2.0 起） | 用 `pd.concat` |
-| 布尔转换中 `0` 为 False、非 0 为 True | `bool(2)` 为 True |
+| 普通数值的布尔转换：0 为 False、非 0 为 True（含浮点 NaN，但不是缺失检测） | `bool(2)` 为 True；`pd.NA` 不能直接转 bool |
 | 广播要求对应维度相等或其一为 1 | 否则报 `ValueError` |
 
 **试一试**　想更新所有负分，为什么不应先筛行、再对筛出的分数列赋值？

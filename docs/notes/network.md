@@ -1301,13 +1301,13 @@ $$
 
 #### 5.10.2 超时重传时间 RTO 的计算
 
-RFC 6298 的加权平均（实现通常还设 RTO 下限，RFC 建议 1 s；下面手算按公式原值）：
+RFC 6298 的加权平均（先更新偏差、再更新平滑 RTT；实现另设 RTO 下限，RFC 建议 1 s；下面手算忽略时钟粒度和下限）：
 
 $$
 \begin{aligned}
-&RTT_{S}=(1- \alpha) \cdot RTT_{S}+ \alpha \cdot RTT_{\text{样本}} \; \alpha= \frac{1}{8} \\
-&RTT_{D}=(1- \beta) \cdot RTT_{D}+ \beta \cdot\lvert RTT_{S}-RTT_{\text{样本}}\rvert \; \beta= \frac{1}{4} \\
-&RTO= RTT_{S}+ 4 \cdot RTT_{D} \\
+&RTT_{D}^{new}=(1-\beta)RTT_{D}^{old}+\beta\lvert RTT_{S}^{old}-RTT_{\text{样本}}\rvert,\quad\beta=\tfrac14 \\
+&RTT_{S}^{new}=(1-\alpha)RTT_{S}^{old}+\alpha RTT_{\text{样本}},\quad\alpha=\tfrac18 \\
+&RTO= RTT_{S}^{new}+\max(G,4RTT_{D}^{new})\quad(G\text{ 为时钟粒度}) \\
 &\text{首次：} \; RTT_{S} = \text{样本值，} \; RTT_{D} = \text{样本值的一半}
 \end{aligned}
 $$
@@ -1331,7 +1331,7 @@ $$
 | 平滑值 | 0.875 × 30＋0.125 × 40 | 31.25 |
 | RTO | 31.25＋4 × 13.75 | **86.25** |
 
-**Karn 算法**：报文段一旦重传，就**不采用**该次的 RTT 样本（无法判断确认对应原始还是重传报文段），并把 `RTO` 适度**加倍退避**；直到收到一个未经重传的报文段的确认，才恢复正常估计。
+**Karn 算法**：重传报文的 ACK 存在歧义时不采样其 RTT，超时后将 `RTO` 加倍退避。若 TCP 时间戳能消除歧义，则允许对重传报文采样（RFC 6298 §3）。
 
 </details>
 
@@ -1372,6 +1372,8 @@ $$
 - 区分：$rwnd$ 由**接收方**决定（端到端），$cwnd$ 由**发送方**根据网络拥塞推断（全局）；$\text{实际发送窗口}=\min(rwnd,cwnd)$。
 
 #### 5.10.5 拥塞控制版本差异与 AIMD
+
+以下按经典教材的满窗发送模型（在途未确认数据量约等于 cwnd，且门限不低于 2 MSS）。实际 [RFC 5681](https://www.rfc-editor.org/rfc/rfc5681.html#section-3) 规定丢包后门限上界为 $\max(FlightSize/2,2\mathrm{SMSS})$，应按在途未确认字节量 `FlightSize`，不能一律取 cwnd 的一半。已发出的未确认数据也占窗口，简化下还能新发的数据量为 $\max(0,\min(rwnd,cwnd)-FlightSize)$。
 
 | 版本 | 3 个重复 ACK 的处理 | 超时处理 |
 | --- | --- | --- |
@@ -1855,7 +1857,7 @@ BitTorrent 要点：文件切成固定大小 **piece**（常见 256 KB~1 MB）�
 讲解原理时常以 DES、MD5、SHA-1、SSL 3.0 / TLS 1.0 为例，但这些在工程中**已被淘汰或禁用**：
 - **DES**：56 bit 有效密钥，1999 年即被暴力破解；3DES 也已退役 → 用 AES（-128/192/256，推荐 AES-GCM） 或 ChaCha20-Poly1305。
 - **MD5 / SHA-1**：已构造出实际碰撞 → 用 **SHA-256 / SHA-3**（国密 SM3）。
-- SSL 2.0/3.0、TLS 1.0/1.1：存在 POODLE、BEAST、CRIME 等漏洞，已被 RFC 禁用 → 用 **TLS 1.3**（1-RTT 握手、0-RTT 可选、只保留 AEAD 套件、前向保密强制、加密更多握手信息）。
+- SSL 2.0/3.0、TLS 1.0/1.1：存在 POODLE、BEAST、CRIME 等漏洞，已被 RFC 禁用 → 用 **TLS 1.3**（1-RTT 握手、0-RTT 可选、只保留 AEAD 套件、移除静态 RSA 密钥传输；使用 (EC)DHE 时提供前向保密，加密更多握手信息）。
 - **WEP**：RC4 弱点，数分钟即可破解 → **WPA2/WPA3**。
 - 另需补充：前向保密（PFS/ECDHE）、**证书透明度 CT**、**HSTS**、**零信任 / 最小权限**、后量子密码（PQC） 迁移，以及国密体系 SM2（签名/密钥交换）/ SM3（哈希）/ SM4（分组加密）/ SM9（标识密码）。
 :::
@@ -1932,7 +1934,7 @@ $$
 | 维度 | TLS 1.2 | **TLS 1.3（现行）** |
 | --- | --- | --- |
 | 握手时延 | 完整握手 **2-RTT** | **1-RTT**；会话恢复可 **0-RTT**（有重放风险，只用于幂等请求） |
-| 密钥交换 | 支持 RSA 密钥传输（**无前向保密**）、静态 DH | 强制 (EC)DHE 临时密钥 → 前向保密；PSK 会话票据恢复 |
+| 密钥交换 | 支持 RSA 密钥传输（**无前向保密**）、静态 DH | 完整证书握手采用临时 (EC)DHE；恢复支持 PSK + (EC)DHE 或纯 PSK（后者无完整前向保密） |
 | 加密套件 | CBC、RC4、3DES、SHA-1、压缩等可选 | **只保留 AEAD**（AES-GCM / ChaCha20-Poly1305 / AES-CCM），移除所有老旧算法与压缩 |
 | 握手消息 | 证书等多数明文 | ServerHello 之后全部加密（含证书，隐藏站点身份元数据） |
 | 密钥派生 | PRF | **HKDF**，各方向密钥分离 |
@@ -1950,7 +1952,7 @@ $$
   |<-- Finished + 应用数据可开始 ----------------------------------------|
 ```
 
-关键点：① 密钥交换用 **ECDHE 临时密钥**，双方各自贡献随机数，会话密钥不依赖长期私钥 → 前向保密；② ServerHello 之后全部加密，证书不再明文暴露；③ `CertificateVerify` 是服务端用私钥对握手 transcript 签名，客户端用证书公钥验签，完成**身份认证**；④ `Finished` 用派生密钥对握手消息做 MAC，防篡改；⑤ 0-RTT 恢复用上次会话票据 PSK，省一个 RTT 但**可被重放**，只适合幂等请求（GET）。
+关键点：① 密钥交换用 **ECDHE 临时密钥**，双方各自贡献随机数，会话密钥不依赖长期私钥 → 前向保密；② ServerHello 之后全部加密，证书不再明文暴露；③ `CertificateVerify` 是服务端用私钥对握手 transcript 签名，客户端用证书公钥验签，完成**身份认证**；④ `Finished` 用派生密钥对握手消息做 MAC，防篡改；⑤ 0-RTT 恢复用上次会话票据 PSK，可省一个 RTT，但早期数据不具完整前向保密且有重放风险；仅用于应用明确可安全重放的操作（不能仅凭 GET 方法名判断）。见 [RFC 8446 §2.3、§4.2.9](https://www.rfc-editor.org/rfc/rfc8446.html)。
 
 #### 7.8.6 IPsec 的模式、SA 与 IKE
 
@@ -2374,7 +2376,7 @@ $$
 | 奈氏准则 | 无噪声：最高码元速率 $2W$ Baud；最高数据率 $2W\cdot\log_{2}V$ |
 | 香农公式 | $C=W\cdot\log_{2}\left(1+\dfrac{S}{N}\right)$；$\dfrac{S}{N}=10^{\dfrac{dB}{10}}$ |
 | CDMA | 自身、其他站、反码的规格化内积分别为 $1,0,-1$ |
-| CRC | $M+R$，$R$ 为模 2 除法余数，位数为生成多项式次数；接收端余数为 $0$ 判无错 |
+| CRC | $M+R$，$R$ 为模 2 除法余数，位数为生成多项式次数；接收端余数为 $0$ 表示未检测到差错 |
 | 以太网最短帧 | **64 B**（争用期 512 bit time）；帧长 64~1518 B；VLAN 帧 1522 B |
 | 交换机 | 自学习「源 $MAC \leftrightarrow$ 端口」；未知目的泛洪；STP 破环 |
 | IP 前缀 | $\text{IP}\mathbin{\&}\text{掩码}=\text{网络地址}$；普通子网可用主机数 $2^{32-n}-2$（`/31`、`/32` 例外）；**最长前缀匹配** |
@@ -2385,7 +2387,7 @@ $$
 | 连接管理 | 三次握手（SYN 消耗序号）；四次挥手；`TIME-WAIT` $=2MSL$ |
 | DNS | UDP/TCP 53；主机→本地递归，本地→根/TLD/权限迭代 |
 | 熟知端口 | FTP 21/20、SSH 22、TELNET 23、SMTP 25、DNS 53、DHCP 67/68、TFTP 69、HTTP 80、POP3 110、IMAP 143、SNMP 161/162、HTTPS 443、SIP 5060、RTSP 554 |
-| TLS | 证书认证 → ECDHE 协商会话密钥 → AEAD 对称加密；TLS 1.3 = 1-RTT + 强制前向保密 |
+| TLS | 证书认证 → ECDHE 协商会话密钥 → AEAD 对称加密；TLS 1.3 完整证书握手通常 1-RTT；临时 (EC)DHE 提供前向保密 |
 | 802.11 | $\mathrm{SIFS}<\mathrm{PIFS}<\mathrm{DIFS}<\mathrm{EIFS}$；空闲 DIFS 后竞争、SIFS 后回 ACK；CW $31\to63\to127\to255\to511\to1023$；RTS/CTS + NAV 解决隐藏站；单播数据帧需 ACK，广播/组播不回 ACK |
 | IntServ / DiffServ | 前者 RSVP 每流预留（扩展性差）；后者 DSCP 按类 PHB（主流） |
 | 分组交换流水线 | $\text{总时延}=(\text{段数}+\text{分组数}-1)\times\text{每分组发送时延}$ |
@@ -2394,13 +2396,13 @@ $$
 | 差错控制 | 检 $e$ 位错需最小码距 $\ge e+1$；纠 $t$ 位错需 $\ge2t+1$；CRC 漏检概率约 $2^{-r}$ |
 | CSMA/CD | 争用期 512 bit time → 最短帧 64 B；$S_{\max}=\dfrac{1}{1+a}$，$a=\dfrac{\tau}{T_{0}}$；退避 $k=\min(i,10)$，16 次丢弃 |
 | 802.1Q VLAN | 插入 4 B（TPID `0x8100` + TCI：PCP 3 / DEI 1 / VID 12 bit），帧最长 **1522 B** |
-| IP 分片 | 片偏移以 **8 B** 为单位；重组只在目的主机；`DF=1` 触发 PMTUD |
+| IP 分片 | 片偏移以 **8 B** 为单位；重组只在目的主机；`DF=1` 的数据报超过下一跳 MTU 时应丢弃并返回相关差错，供 PMTUD 使用 |
 | IP 首部检验和 | 16 bit 反码求和再取反；**只校验首部**且每跳因 TTL 变化而重算 |
 | ARP | 跨网解析的是**下一跳网关** MAC；免费 ARP 检冲突、代理 ARP 代答 |
 | 路由协议 | RIP：UDP 520 / $\le15$ 跳 / 30 s；OSPF：IP 协议号 89 / Dijkstra / 区域 0；BGP：TCP 179 / AS_PATH |
 | IPv6 | 128 bit，首部固定 40 B，无首部检验和、无广播，NDP 取代 ARP，只源主机分片 |
 | 可靠传输利用率 | 停止等待 $U=\dfrac{T_{D}}{T_{D}+RTT}$；窗口 $W$ 时 $U=\min\left(1,\dfrac{W\cdot T_{D}}{T_{D}+RTT}\right)$ |
-| RTO | RFC 6298：$RTT_{S}=(1-\alpha)RTT_{S}+\alpha\cdot M$（$\alpha=\dfrac{1}{8}$）；$RTT_D=(1-\beta)RTT_D+\beta\cdot\text{偏差绝对值}$（$\beta=\dfrac{1}{4}$）；$RTO=RTT_S+4RTT_D$，实现通常另设下限 |
+| RTO | RFC 6298：先按旧 $RTT_S$ 更新 $RTT_D$（$\beta=1/4$），再更新 $RTT_S$（$\alpha=1/8$）；$RTO=RTT_S+\max(G,4RTT_D)$，其中 $G$ 为时钟粒度，另设超时下限 |
 | 播放时延 | 接收缓冲吸收抖动，需 $Q\ge\text{最大抖动}$；$Q$ 越大越平滑但交互时延越大 |
 | 令牌桶 / 漏桶 | 令牌桶允许最大 $b$ 突发、长期平均 $r$；漏桶恒定速率输出 |
 | 蜂窝频率复用 | 每小区可用信道为 $M/N$；系统总容量为 $M\times\text{簇数}$ |
@@ -2458,7 +2460,7 @@ $$
 46. 数字签名用**发送方私钥**签、公钥验，提供鉴别/完整性/不可否认，**不提供保密性**；HMAC 用共享密钥，**不能防抵赖**，只有数字签名能。
 47. 对称密码快但密钥分发难；公钥密码慢但适合签名与密钥协商；实际系统用**混合**方式。RSA 只用于签名/密钥封装（慢）；DH 本身**不提供身份认证**，需与证书配合；前向保密必须用临时密钥（ECDHE）。
 48. DES/MD5/SHA-1/SSL3.0/TLS1.0/WEP 已不安全，应用 AES、SHA-256/3、TLS1.3、WPA3；MD5/SHA-1 因碰撞与生日攻击已弃用。
-49. TLS 1.3 只保留 AEAD 套件、1-RTT（0-RTT 有重放风险）、强制前向保密，并把 ServerHello 之后的消息加密。
+49. TLS 1.3 只保留 AEAD 套件；完整证书握手 1-RTT，并加密 ServerHello 之后的主要握手消息；纯 PSK 与 0-RTT 不提供完整前向保密，后者还有重放风险。
 50. IPsec 的 **AH 只鉴别不加密**且与 NAT 冲突，ESP 可加密；SA 是**单向**的，双向通信需两个 SA；TLS 保护运输层之上。
 51. IntServ 是**每流**预留（RSVP，扩展性差），DiffServ 是**每类**（按 DSCP 分类，EF 即 DSCP=46 常用于 VoIP），后者只给相对优先级；RTP 用时间戳消抖动、静音时也要递增，RTCP 有 SR/RR/SDES/BYE/APP 五类反馈，RTP 本身**不保证 QoS**。
 52. 802.11 用 CSMA/CA（单播数据帧需 ACK，广播/组播不回 ACK），因无线无法边发边听且有隐藏站；$\text{SIFS}<\text{PIFS}<\text{DIFS}<\text{EIFS}$；退避计数器在信道忙时**冻结**，CW 序列上限 1023，与以太网退避规则不同。

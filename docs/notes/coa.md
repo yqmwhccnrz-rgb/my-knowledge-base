@@ -1879,19 +1879,19 @@ $$
 
 **例题 · 中断方式 vs DMA 的 CPU 开销**
 
-某设备以 `100 KB/s` 输入，每次中断传送 `1 B`、中断服务开销 $10 \mu s$：
+某设备以 `100 kB/s = 100000 B/s` 输入（本题十进制单位），DMA 每块 `1 kB = 1000 B`，每次中断传送 `1 B`、中断服务开销 $10 \mu s$：
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
 $$
 \begin{aligned}
-&\text{中断频率} \; = 100 \times 10^{3} \; \text{次} \; s \to CPU \; \text{开销} \; = 100 \times 10^{3} \times 10 \mu s= \frac{1 s}{s} \to CPU \; \text{完全被占满！} \\
-&\text{改用} \; \text{DMA} \; \text{：每} \; \text{`1 KB`} \; \text{块中断一次} \; \to \; \text{中断次数} \; \text{= 100} \; \text{次} \; s \to \; \text{开销仅} \; \text{1 ms/s} \; \text{（} \; \text{0.1\%} \; \text{）}
+&\text{中断频率} \; = 100 \times 10^{3} \; \text{次/s} \; \to CPU \; \text{开销} \; = 100 \times 10^{3} \times 10 \mu s= \frac{1 s}{s} \to CPU \; \text{完全被占满！} \\
+&\text{改用} \; \text{DMA} \; \text{：每} \; \text{1 kB} \; \text{块中断一次} \; \to \; \text{中断次数} \; \text{= 100 次/s} \to \; \text{开销仅} \; \text{1 ms/s} \; \text{（} \; \text{0.1\%} \; \text{）}
 \end{aligned}
 $$
 
-这正是高速设备必须用 DMA、且还可在设备侧加缓冲的原因；现代网卡更进一步用**中断合并**与轮询（NAPI/io_uring）减少中断风暴。
+这正是高速设备通常采用 DMA、且还可在设备侧加缓冲的原因；现代网卡更进一步用**中断合并**与轮询（NAPI/io_uring）减少中断风暴。
 
 </details>
 
@@ -2052,14 +2052,15 @@ $$
 
 ### 综合题 4 · 存储系统联合计算
 
-**题目**：主存按字节编址、32 位地址；用 `1M×8 位` 芯片构成 `4M×32 位` 主存；Cache 容量 `64 KB`、块 `128 B`、**4 路组相联**；L1 命中 `1 ns`、缺失率 `5%`、L2 命中 `10 ns`、L2 局部缺失率 `20%`、主存 `100 ns`。求：① 芯片数与地址分配；② Cache 组数、Tag 位数；③ AMAT；④ 若理想 CPI=2、缺失代价折算 100 周期、访存指令占 30%，估算实际 CPI。
+**题目**：主存按字节编址、32 位地址；用 `1M×8 位` 芯片构成从地址 0 开始、按 32 位字组组织的 `4M×32 位` 主存（M 取 $2^{20}$）；Cache 容量 `64 KB`、块 `128 B`、**4 路组相联**；L1 命中 `1 ns`、缺失率 `5%`、L2 命中 `10 ns`、L2 局部缺失率 `20%`、主存 `100 ns`。求：① 芯片数与地址分配；② Cache 组数、Tag 位数；③ AMAT；④ 若取指与数据访问的 L1 缺失率均为 5%，理想 CPI=2、缺失额外代价折算 100 周期、30% 指令另访存一次且停顿不重叠，估算实际 CPI。
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
 
 $$
 \begin{aligned}
-&\text{(1)} \; \text{片数} \; =\left(\frac{4M}{1M}\right) \times\left(\frac{32}{8}\right)= 4 \times 4= 16 \; \text{片；地址} \; \text{22} \; \text{位，低} \; \text{20} \; \text{位片内寻址，高} \; \text{2} \; \text{位片选} \\
+&\text{(1)} \; \text{片数} \; =\left(\frac{4M}{1M}\right) \times\left(\frac{32}{8}\right)= 4 \times 4= 16 \; \text{片；容量} \; =4M\times4\,\text{B}=16\,\text{MiB} \\
+&\text{字地址 22 位；字节地址低 24 位：} A_{23:22}\; \text{选片组，}A_{21:2}\; \text{片内字址，}A_{1:0}\; \text{选字节；高 8 位用于地址范围译码} \\
 &\text{(2)} \; \text{块内偏移} \; = \log_{2}128= 7 bit \; \text{；行数} \; = \frac{64 KB}{128 B}= 512 \; \text{；} \; \text{4} \; \text{路} \; \to \; \text{组数} \; = \frac{512}{4}= 128 \to \; \text{组号} \; \text{7 bit} \\
 &Tag= 32- 7- 7= 18 bit \; \text{（另需有效位、脏位）} \\
 &\text{(3) L1} \; \text{缺失代价} \; = 10+ 0.20 \times 100= 30 ns \to AMAT= 1+ 0.05 \times 30= 2.5 ns \\
@@ -2094,7 +2095,7 @@ $$
 
 ### 综合题 6 · 流水线、总线与 I/O 综合
 
-**题目**：5 级流水线执行 `200` 条指令，每段 `2 ns`、锁存器开销 `0.5 ns`；分支占 `20%`、预测失败率 `10%`、惩罚 `3` 拍；另有 64 bit / 100 MHz 总线以 DMA 方式传 `2 MB`（每周期 1 次）。求：① 时钟周期与理想流水时间；② 含分支停顿的实际 CPI 与总时间；③ 总线带宽与 DMA 传送时间。
+**题目**：5 级流水线执行 `200` 条指令，每段 `2 ns`、锁存器开销 `0.5 ns`；分支占 `20%`、预测失败率 `10%`、惩罚 `3` 拍；另有 64 bit / 100 MHz 总线以 DMA 方式传 `2 MB`（十进制 $2\times10^6$ B，每周期 1 次）。求：① 时钟周期与理想流水时间；② 含分支停顿的实际 CPI 与总时间；③ 总线带宽与 DMA 传送时间。
 
 <details class="kb-reveal">
 <summary>查看解析</summary>

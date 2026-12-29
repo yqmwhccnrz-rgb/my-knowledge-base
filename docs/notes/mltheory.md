@@ -164,13 +164,15 @@ $E\hat{f}=2$ → $Bias=0$、$\operatorname{Var}=\dfrac{(- 0.5)^{2}+(0.5)^{2}}{2}
 
 ### 1.5 VC 维与模型容量
 
+以下泛化界针对 i.i.d. 样本、0–1 损失，且 $1\le d_{VC}\le N$；以至少 $1-\delta$ 的概率统一控制假设类。
+
 **VC 维** $d_{VC}$：假设空间能「打散」（shatter，即对任意标签指派都存在完美分类器）的最大样本点数。$d$ 维线性分类器的 $d_{VC}=d+1$。
 
 $$
 \begin{aligned}
 &\text{无限} \; \text{|H|} \; \text{的泛化界（粗型）：} \\
-&R(h)- \hat{R}(h) \lesssim O\left( \sqrt{\frac{d_{VC} \cdot \log\left(\frac{N}{d_{VC}}\right)+ \log\left(\frac{1}{\delta}\right)}{N}}\right) \\
-&\text{经验法则：训练样本量宜} \; \ge 10 \times d_{VC} \; \text{，否则极易过拟合}
+&R(h)- \hat{R}(h) \le O\left( \sqrt{\frac{d_{VC} \cdot \log\left(\frac{eN}{d_{VC}}\right)+ \log\left(\frac{1}{\delta}\right)}{N}}\right) \\
+&\text{仅作粗略经验：训练样本量宜} \; \ge 10 \times d_{VC} \; \text{，并非充分或必要条件}
 \end{aligned}
 $$
 
@@ -179,7 +181,7 @@ $$
 :::
 
 ::: danger 易错 · 容量与泛化
-深度网络参数量远大于经典 VC 上界却泛化良好，说明参数个数 ≠ 有效容量：SGD 隐式偏好平坦极小、架构（卷积/注意力）注入强先验、以及归一化/数据增强都在起作用。因此「参数越多越容易过拟合」只是粗略直觉，不是定理。
+经典 VC 界对高容量深度网络往往十分宽松，但实践中深度网络仍可泛化良好，说明参数个数 ≠ 有效容量：SGD 隐式偏好平坦极小、架构（卷积/注意力）注入强先验、以及归一化/数据增强都在起作用。因此「参数越多越容易过拟合」只是粗略直觉，不是定理。
 :::
 
 ### 1.6 联邦学习与数据隐私
@@ -300,11 +302,12 @@ def sgd(X, y, lr=0.01, epochs=100, batch=32, seed=42):
 $$
 \begin{aligned}
 &- \log p(y|x)=-[ y \log \hat{y}+(1- y) \log(1- \hat{y})] \leftarrow \; \text{正是二元交叉熵} \\
-&\nabla_{w} L=(\hat{y}- y)x \; \text{；} \; H= E[ \partial^{2}\frac{L}{\partial w^{2}}]= X^{T}RX \; \text{，} \; R= diag(\hat{y}_{i}(1- \hat{y}_{i}))
+&\nabla_w L_i=(\hat y_i-y_i)x_i,\qquad \nabla_w L=X^T(\hat y-y)\\
+&H=\nabla_w^2 L=X^TRX,\qquad R=\operatorname{diag}(\hat y_i(1-\hat y_i))
 \end{aligned}
 $$
 
-同理，softmax + 多元交叉熵来自多类 Bernoulli（Categorical）的 MLE；线性回归的均方误差来自「$y=x^{T}w+\epsilon, \epsilon \sim N(0,\sigma^{2})$」的高斯似然。**损失函数由标签的噪声模型决定**，这是统一第 3、4 章的钥匙。
+上式全样本损失定义为 $L=\sum_i L_i$；若采用平均损失，梯度与 Hessian 同除以 $N$。同理，softmax + 多元交叉熵来自 Categorical（单次类别分布）的 MLE；线性回归的均方误差来自「$y=x^{T}w+\epsilon, \epsilon \sim N(0,\sigma^{2})$」的高斯似然。**损失函数由标签的噪声模型决定**，这是统一第 3、4 章的钥匙。
 
 **牛顿法 / IRLS**（用二阶信息，比一阶梯度下降迭代次数少但每步更贵）：
 
@@ -321,22 +324,22 @@ $\nabla L=(0.5- 1) \times 1=- 0.5$；$H=\hat{y}(1- \hat{y})x^{2}= 0.25$；
 
 $$w_{1}= 0- \frac{- 0.5}{0.25}= 2.0$$
 
-对比梯度下降（$\eta=0.1$）一步只走 $0.05$——牛顿法自动按曲率缩放步长，但每次要算 $O(d^{3})$ 的 Hessian 逆，高维下仍以一阶方法为主。
+对比梯度下降（$\eta=0.1$）一步只走 $0.05$——牛顿法自动按曲率缩放步长，但每次通常需构造 Hessian 并求解线性方程组（稠密直接求解约 $O(d^3)$），无需显式求逆，高维下仍以一阶方法为主。
 :::
 
 ::: danger 易错 · 二阶方法
-$H=X^{T}RX$ 半正定；当特征完全共线或数据线性可分（$\hat y\to 0$ 或 $\hat y\to 1$ 使 $R\to 0$）时 $H$ 奇异，牛顿步会发散，须加阻尼/正则。逻辑回归**线性可分时 MLE 不存在有限解**（$\| w \| \to \infty$），必须加正则化。
+$H=X^{T}RX$ 半正定；特征完全共线时 $H$ 奇异；数据线性可分时迭代中 $R$ 可趋近零，使 Hessian 病态，须考虑阻尼或正则。逻辑回归**线性可分时 MLE 不存在有限解**（$\| w \| \to \infty$），必须加正则化。
 :::
 
 ---
 
 ::: tip 补充 · VC 维、泛化误差界与结构风险最小化
-**VC 维（Vapnik–Chervonenkis 维）**：假设空间 $\mathcal H$ 能“打散”（shatter，任意标号都能被实现）的最大样本点数，衡量假设类的表达能力。例：$\mathbb R^d$ 中线性（超平面）分类器的 VC 维为 $d+1$；一维区间集合的 VC 维为 2；参数规模 $W$ 的神经网络的 VC 维约为 $O(W\log W)$。
+**VC 维（Vapnik–Chervonenkis 维）**：假设空间 $\mathcal H$ 能“打散”（shatter，任意标号都能被实现）的最大样本点数，衡量假设类的表达能力。例：$\mathbb R^d$ 中线性（超平面）分类器的 VC 维为 $d+1$；一维区间集合的 VC 维为 2；神经网络的 VC 维还与深度及激活函数有关，不能仅用参数量给出统一精确公式。
 **泛化误差界**：以至少 $1-\delta$ 的概率，对任意 $h\in\mathcal H$，
-$$R(h)\ \le\ \hat R(h)+\sqrt{\frac{d_{\mathrm{VC}}}{N}}+\sqrt{\frac{\ln(1/\delta)}{2N}}$$
-其中 $\hat R(h)$ 为经验风险、$N$ 为样本量。第一项随 $d_{\mathrm{VC}}$ 增大（欠拟合小、表达能力过强则方差变大），第二项随 $N$ 增大而减小，正好刻画偏差—方差权衡。
+$$R(h)\le\hat R(h)+O\left(\sqrt{\frac{d_{\mathrm{VC}}\ln(eN/d_{\mathrm{VC}})+\ln(1/\delta)}{N}}\right)$$
+其中 $\hat R(h)$ 为经验风险、$N$ 为样本量；假定独立同分布、0–1 损失且 $1\le d_{\mathrm{VC}}\le N$。复杂度惩罚随容量增大而变大，随样本量增长而缩小；这说明控制容量有助于泛化，而非直接的偏差—方差等式。
 **结构风险最小化（SRM）**：$\min_h\ \hat R(h)+\lambda\,\Omega(h)$。L2 正则、L1 正则、权重衰减、Dropout、早停、最大间隔（SVM）都可视为压缩有效容量、加先验约束的 SRM 实现。
-**PAC 可学习**：有限假设空间若 $N\ge \dfrac{1}{2\varepsilon^2}\big(\ln|\mathcal H|+\ln(2/\delta)\big)$，ERM 以 $1-\delta$ 概率得到误差 $\le\varepsilon$ 的假设；无限假设类把 $\ln|\mathcal H|$ 换成 VC 维的函数（见上界）。
+**PAC 可学习**：可实现情形（存在真实风险为零的假设，ERM 取得零训练误差）下，有限假设类在 $N\ge(\ln|\mathcal H|+\ln(1/\delta))/\varepsilon$ 时，以至少 $1-\delta$ 的概率使 $R(\hat h)\le\varepsilon$。不可实现情形需控制超额风险：若统一偏差界 $|R(h)-\hat R(h)|\le\varepsilon/2$ 对所有 $h$ 成立，则 $R(\hat h)\le\inf_{h\in\mathcal H} R(h)+\varepsilon$；由 Hoeffding 与并集界，有限类的充分样本量为 $N\ge 2\ln(2|\mathcal H|/\delta)/\varepsilon^2$。
 :::
 
 **试一试**　目标函数为 (w − 3)²，初值 w = 1，学习率为 0.1。做一次梯度下降得到多少？
@@ -686,7 +689,7 @@ print(scores.mean().round(4), scores.std().round(4))
 ```
 
 ::: tip 补充 · 泛化上界（课件第 5 讲定理）
-在假设空间有限、样本独立同分布且损失有界（如 0–1 损失）的条件下，以概率不小于 $1- \delta$ 有
+在假设空间有限、样本独立同分布且损失取值在 $[0,1]$（如 0–1 损失）的条件下，以概率不小于 $1- \delta$ 对所有 $h\in H$ 同时有
 $R(h)-\hat{R}(h)\le\sqrt{\dfrac{\ln|H|+\ln\left(\dfrac{2}{\delta}\right)}{2N}}$（Hoeffding 型界，$\ln$ 为自然对数）。
 结论：假设空间越大、样本越少，经验风险与期望风险的差距上界越大；这为「控制模型复杂度 / 正则化」提供了理论依据。对无限假设空间需用 VC 维或 Rademacher 复杂度替代 $\ln|H|$。
 :::
@@ -707,7 +710,7 @@ $R(h)-\hat{R}(h)\le\sqrt{\dfrac{\ln|H|+\ln\left(\dfrac{2}{\delta}\right)}{2N}}$�
 
 ### 5.4 泛化界与容量度量
 
-5.3 节给出了有限假设空间的 Hoeffding 型泛化界：对 $|H|$ 有限、样本 i.i.d. 且损失有界，以概率不小于 $1- \delta$：
+5.3 节给出了有限假设空间的 Hoeffding 型泛化界：对 $|H|$ 有限、样本 i.i.d. 且损失取值在 $[0,1]$，以概率不小于 $1- \delta$：
 
 $$
 R(h)- \hat{R}(h) \le \sqrt{\frac{\ln|H|+ \ln\left(\frac{2}{\delta}\right)}{2N}}
@@ -719,13 +722,13 @@ $|H|=1000$、$N=100$、$\delta=0.05$ → 上界 $= \sqrt{\dfrac{6.9078+3.6889}{2
 :::
 
 ::: tip 补充 · 无限假设空间
-$|H|$ 无限时上式失效，需用 **VC 维** $d_{VC}$（能否打散的最大点数）或 Rademacher 复杂度，上界变为 $O\left(\sqrt{\dfrac{d_{VC} \log\left(\dfrac{N}{d_{VC}}\right)+\log\left(\dfrac{1}{\delta}\right)}{N}}\right)$。深度网络参数量远大于 VC 上界却仍泛化良好，说明传统容量度量不足，需要「隐式正则化」（SGD 偏好平坦极小、架构先验）来解释——这是当代研究课题。
+$|H|$ 无限时上式失效，需用 **VC 维** $d_{VC}$（能否打散的最大点数）或 Rademacher 复杂度，上界变为 $O\left(\sqrt{\dfrac{d_{VC} \log\left(\dfrac{eN}{d_{VC}}\right)+\log\left(\dfrac{1}{\delta}\right)}{N}}\right)$。经典 VC 界对高容量网络可能已无信息，但深度网络仍可泛化良好，说明传统容量度量不足，需要「隐式正则化」（SGD 偏好平坦极小、架构先验）来解释——这是当代研究课题。
 :::
 
 ::: tip 补充 · PAC 学习框架与 Rademacher 复杂度
-- PAC（Probably Approximately Correct，概率近似正确）：若算法能用 $\operatorname{poly}\left(1/\epsilon, \, 1/\delta, \, d, \, \log|H|\right)$ 规模的样本与计算量，以概率至少 $1- \delta$ 输出误差 $\le \epsilon$ 的假设，则称该概念类 PAC 可学习；上节的泛化界正是有限假设空间的 PAC 保证。
-- **弱可学习 = 强可学习**：只要存在比随机猜测略好的弱学习器，就能把它提升（boost）到任意高精度——这是 AdaBoost/GBDT 有效性的理论依据。
-- **Rademacher 复杂度**：$\hat{\mathfrak{R}}_{N}(H)= E_{\sigma}\left[\sup_{h \in H} \dfrac{1}{N} \sum_{i=1}^{N} \sigma_{i} h(x_{i})\right]$，其中 $\sigma_{i}$ 为独立的 ±1 随机符号；它度量假设集拟合随机噪声的能力，是**依赖数据分布**的容量度量，给出的泛化界通常比 VC 维更紧。
+- PAC（Probably Approximately Correct，概率近似正确）：若对任意数据分布和目标概念，存在学习算法使用足够有限样本，以至少 $1-\delta$ 的概率得到误差不超过 $\epsilon$ 的假设，则称概念类 PAC 可学习；若样本量和运行时间均满足相应参数的多项式界，则为有效 PAC 学习。可实现条件下保证绝对误差；不可实现时保证相对于类内最优风险的超额误差（见 2.4 节）。
+- **弱学习与强学习**：若弱学习器能对所需的加权分布稳定取得优于随机猜测的优势，则可通过 Boosting 在相应理论条件下得到强学习器；并非任意一个表现略好的固定模型即可保证任意精度。
+- **Rademacher 复杂度**：$\hat{\mathfrak{R}}_{N}(H)= E_{\sigma}\left[\sup_{h \in H} \dfrac{1}{N} \sum_{i=1}^{N} \sigma_{i} h(x_{i})\right]$，其中 $\sigma_{i}$ 为独立的 ±1 随机符号；它度量假设集拟合随机噪声的能力，是**依赖样本**的容量度量，在某些情形给出的界比 VC 维更紧。
 :::
 
 ### 5.5 分布漂移、公平性与上线监控
@@ -829,7 +832,7 @@ $$\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt
 
 ::: danger 易错 · 核函数
 - 核函数必须半正定；sigmoid 型核 $\tanh(\gamma x^{T}z+c)$ 在部分参数下**不满足** Mercer 条件，不是合法核。
-- 高斯 RBF 对应**无穷维**特征空间，不可能显式写出 $\phi(x)$。
+- 高斯 RBF 对应**无穷维**特征空间，不能用有限维精确特征映射表示，通常避免显式计算所有分量。
 - 核方法计算/存储开销随样本数平方增长（Gram 矩阵 $O(N^{2})$），超大样本需近似（随机特征、Nyström）。
 :::
 
@@ -838,7 +841,7 @@ $$\phi(x)=\left(1, \sqrt{2}\,x_{1}, \sqrt{2}\,x_{2}, x_{1}^{2}, x_{2}^{2}, \sqrt
 $$
 \begin{aligned}
 &\text{原问题（硬间隔）：} \; \min_{w,b} \frac{1}{2} \| w \|^{2} s.t. y_{i}(w^{T}x_{i}+b) \ge 1 \\
-&\text{几何间隔} \; \gamma= \frac{2}{\|w\|} \; \text{，最大化间隔} \; \Leftrightarrow \; \text{最小化} \; \| w \|^{2} \\
+&\text{间隔带宽度} \; \frac{2}{\|w\|}\;(\text{单侧几何间隔}=1/\|w\|) \; \text{，最大化间隔} \; \Leftrightarrow \; \text{最小化} \; \| w \|^{2} \\
 &\text{拉格朗日：} \; L= \frac{1}{2} \| w \|^{2}- \sum \alpha_{i}[y_{i}(w^{T}x_{i}+b)- 1] \; \text{，} \; \alpha_{i} \ge 0 \\
 &\text{对偶问题：} \; \max_\alpha \sum_{i}\alpha_{i}- \frac{1}{2} \sum_{ij} \alpha_{i}\alpha_{j}y_{i}y_{j} x_{i}^{T}x_{j} \\
 &s.t. \sum_{i}\alpha_{i}y_{i}= 0, \alpha_{i} \ge 0 \\
@@ -850,7 +853,7 @@ $$
 
 ::: tip 工作例题 · 间隔计算
 $w=(1,1)$、$b=-3$ 给出决策面 $x_{1}+x_{2}=3$，两条间隔边界为 $x_{1}+x_{2}=2$ 与 $x_{1}+x_{2}=4$。
-$\| w \|=\sqrt{2}$ → 几何间隔 $\gamma= \dfrac{2}{\sqrt{2}}= \sqrt{2} \approx 1.4142$；$\| w \|$ 越小间隔越宽、泛化通常越好。
+$\| w \|=\sqrt{2}$ → 间隔带总宽度 $2/\sqrt{2}=\sqrt{2}\approx1.4142$，单侧几何间隔 $1/\sqrt{2}\approx0.7071$；$\| w \|$ 越小间隔越宽、泛化通常越好。
 :::
 
 ### 6.3 软间隔与常用核
@@ -1516,23 +1519,33 @@ $$
 import numpy as np
 def kmeans(X, K, iters=20, seed=42):
     rng = np.random.default_rng(seed)
+    X = np.asarray(X, dtype=float)
+    if not 1 <= K <= len(X) or iters < 1:
+        raise ValueError("K 必须在 1 到样本数之间，且迭代次数为正")
     mu = X[rng.choice(len(X), K, replace=False)]      # 随机初始化
     for _ in range(iters):
         dist = ((X[:, None, :] - mu[None, :, :]) ** 2).sum(-1)
         lab = dist.argmin(1)                          # E 步
-        new = np.array([X[lab == k].mean(0) for k in range(K)])
-        for k in np.flatnonzero(np.bincount(lab, minlength=K) == 0):
-            new[k] = X[np.argmax(dist.min(axis=1))]    # 空簇重新选离现有中心最远的点
-        if np.allclose(new, mu): break                # J 单调下降至收敛
+        new = mu.copy()
+        for k in range(K):
+            members = X[lab == k]
+            if len(members):
+                new[k] = members.mean(0)
+            else:
+                new[k] = X[np.argmax(dist.min(axis=1))]  # 空簇重新初始化
+        converged = np.allclose(new, mu)
         mu = new
-    return mu, lab
+        if converged:
+            break
+    lab = ((X[:, None, :] - mu[None, :, :]) ** 2).sum(-1).argmin(1)
+    return mu, lab  # 标签与最终中心一致
 ```
 
 ::: danger 易错 · K-means
 - 须**预设 K**；对初始质心与异常值敏感（用 K-means++ 与多次重启）。
 - 假设簇近似**球形且大小相近**，量纲不同时须先标准化；非凸形状用 DBSCAN / 谱聚类 / 核 K-means。
-- 交替最小化保证 $J$ 单调下降，但只收敛到**局部极小**，不是全局最优。
-- 聚类无标签，不能用准确率评价；用轮廓系数、肘部法或业务可解释性。
+- 标准交替最小化使 $J$ 单调不增，可能停在局部最优或退化固定点，不保证全局最优。提前停止时须按最终中心重算标签；空簇重初始化是额外处理。
+- 无外部真标签时不能用分类准确率；可用轮廓系数、肘部法或业务解释。若有外部标签，可使用 ARI、NMI 等不依赖簇标签编号的指标。
 :::
 
 ### 10.2 EM 算法与高斯混合模型 GMM
@@ -1548,11 +1561,11 @@ $$
 $$
 
 ::: tip 补充 · K-means 是 GMM 的特例
-当各成分协方差取 $\sigma^{2}I$ 且令 $\sigma^{2} \to 0$ 时，GMM 的软责任度退化为 0/1 硬分配，EM 的 M 步退化为重算质心——K-means 是 GMM 的硬分配极限。理解这一点就打通了第 10 章两个算法的联系。
+当各成分共享固定各向同性协方差 $\sigma^{2}I$、混合权重同为 $1/K$，且令 $\sigma^{2} \to 0$（最近中心唯一）时，GMM 的软责任度退化为 0/1 硬分配，EM 的 M 步退化为重算质心——K-means 是 GMM 的硬分配极限。理解这一点就打通了第 10 章两个算法的联系。
 :::
 
 ::: danger 易错 · EM
-EM 只能保证收敛到**局部极大**，初值敏感；协方差矩阵奇异（成分坍缩到单点）时须加正则。EM 还广泛用于隐马尔可夫模型（Baum-Welch）、缺失数据与混合回归，不限于聚类。
+EM 保证似然单调不降；在适当正则条件下极限点为驻点，可能是局部极值或其他驻点，不保证全局极大，也不保证似然有界。初值敏感；协方差矩阵奇异（成分坍缩到单点）时须加正则。EM 还广泛用于隐马尔可夫模型（Baum-Welch）、缺失数据与混合回归，不限于聚类。
 :::
 
 ### 10.3 降维：PCA 与 ICA
@@ -1642,9 +1655,9 @@ $$
 $$
 \begin{aligned}
 &\log p(x|\theta)= \log \sum_{z} q(z) \cdot[\frac{p(x,z|\theta)}{q(z)}] \ge \sum_{z} q(z) \log[\frac{p(x,z|\theta)}{q(z)}] ≜ ELBO(q,\theta) \\
-&\text{E} \; \text{步：固定} \; \theta^old \; \text{，取} \; q= p(z|x,\theta^old) \; \text{使不等式取等（下界紧贴当前似然）} \\
-&\text{M} \; \text{步：固定} \; \text{q} \; \text{，最大化} \; \text{ELBO} \; \text{得} \; \theta^new \\
-&\text{于是} \; \log p(x|\theta^new) \ge ELBO(q,\theta^new) \ge ELBO(q,\theta^old)= \log p(x|\theta^old) \to \; \text{似然单调不降}
+&\text{E} \; \text{步：固定} \; \theta^{\mathrm{old}} \; \text{，取} \; q= p(z|x,\theta^{\mathrm{old}}) \; \text{使不等式取等（下界紧贴当前似然）} \\
+&\text{M} \; \text{步：固定} \; \text{q} \; \text{，最大化} \; \text{ELBO} \; \text{得} \; \theta^{\mathrm{new}} \\
+&\text{于是} \; \log p(x|\theta^{\mathrm{new}}) \ge ELBO(q,\theta^{\mathrm{new}}) \ge ELBO(q,\theta^{\mathrm{old}})= \log p(x|\theta^{\mathrm{old}}) \to \; \text{似然单调不降}
 \end{aligned}
 $$
 
@@ -1737,7 +1750,7 @@ Q-learning（off-policy）：
 
 $$Q(s,a) \leftarrow Q(s,a)+ \alpha\left[\, \underbrace{r+ \gamma \cdot \max_{a'} Q(s',a')}_{\text{TD 目标}}- Q(s,a)\,\right]$$
 
-其中方括号内整体为 **TD 误差** $\delta$（TD 目标减去当前估计）。
+其中方括号内整体为 **TD 误差** $\delta$（TD 目标减去当前估计）。若 $s'$ 为真正的终止状态，目标就只有 $r$；时间限制截断不一定等于终止。
 
 ::: tip 工作例题 · 一次 Q-learning 更新
 $Q(s,a)=0.5$、$r=1$、$\gamma=0.9$、$\max_{a'}Q(s',\cdot)=0.8$、$\alpha=0.1$：
@@ -1759,7 +1772,7 @@ $$Q \leftarrow 0.5+ 0.1 \times 1.22= 0.622$$
 :::
 
 ::: danger 易错 · on/off policy
-Q-learning 用下一状态**最大** $Q$ 作目标，故是 off-policy（可按任意行为策略采样）；SARSA 用**实际采取的下一个动作** $Q(s',a')$，是 on-policy。二者在带陷阱的网格世界中会给出不同策略，不要混淆。
+Q-learning 用下一状态**最大** $Q$ 作目标，故是 off-policy（行为策略可不同于目标策略，但收敛需充分访问状态动作并满足步长等条件）；SARSA 用**实际采取的下一个动作** $Q(s',a')$，是 on-policy。二者在带陷阱的网格世界中会给出不同策略，不要混淆。
 :::
 
 ::: tip 补充 · SARSA 更新式与期望 SARSA
@@ -1776,7 +1789,7 @@ SARSA 的更新为 $Q(s,a) \leftarrow Q(s,a)+ \alpha[ r+ \gamma Q(s',a')- Q(s,a)
 | 探索-利用 | $\epsilon$-贪心、UCB、Boltzmann 探索、熵正则 |
 
 ::: tip 补充 · 策略梯度定理
-$\nabla_\theta J(\theta)= E_\pi[ G_{t} \cdot \nabla_\theta \log \pi_\theta(A_{t}|S_{t})]$（REINFORCE）：用回报加权「对数策略梯度」，高回报动作被强化。Actor-Critic 用 Critic 估计的值函数替代 $G_{t}$ 以降低方差；PPO 通过裁剪重要性采样比限制策略更新幅度，是课件未覆盖的现代主流算法。
+$\nabla_\theta J(\theta)=E_\pi[\sum_t\gamma^t G_t\nabla_\theta\log\pi_\theta(A_t\mid S_t)]$（REINFORCE，折扣起点目标，见 11.7）：用回报加权「对数策略梯度」，高回报动作被强化。Actor-Critic 用 Critic 估计动作价值或优势（如以 TD 误差近似优势），用于降低方差；PPO 通过裁剪重要性采样比限制策略更新幅度，是课件未覆盖的现代主流算法。
 :::
 
 ### 11.4 动态规划：策略评估、策略迭代与值迭代
@@ -1893,16 +1906,18 @@ $$
 
 ### 11.7 策略梯度定理推导与 Actor-Critic
 
-目标 $J(\theta)=V^{\pi_\theta}(s_{0})=E_{\pi_\theta}[\sum_{t} \gamma^{t} R_{t}]$。用**似然比技巧**（log-derivative trick $\nabla \pi= \pi \nabla \log \pi$）：
+目标 $J(\theta)=V^{\pi_\theta}(s_{0})=E_{\pi_\theta}[\sum_{t=0}^{\infty}\gamma^t R_{t+1}]$（初始状态固定）。用**似然比技巧**（log-derivative trick $\nabla \pi= \pi \nabla \log \pi$）：
 
 $$
 \begin{aligned}
-&\nabla_\theta J(\theta)= E_{\pi_\theta}[ \sum_{t} \nabla_\theta \log \pi_\theta(A_{t}|S_{t}) \cdot Q^{\pi_\theta}(S_{t},A_{t})] \\
-&= E_{\pi_\theta}[ \sum_{t} \nabla_\theta \log \pi_\theta(A_{t}|S_{t}) \cdot A^{\pi}(S_{t},A_{t})] \\
+&\nabla_\theta J(\theta)= E_{\pi_\theta}[ \sum_{t\ge0}\gamma^t \nabla_\theta \log \pi_\theta(A_{t}|S_{t}) \cdot Q^{\pi_\theta}(S_{t},A_{t})] \\
+&= E_{\pi_\theta}[ \sum_{t\ge0}\gamma^t \nabla_\theta \log \pi_\theta(A_{t}|S_{t}) \cdot A^{\pi}(S_{t},A_{t})] \\
 &\text{其中} \; A(s,a)=Q(s,a)- V(s) \; \text{称优势函数；减去任意只依赖} \; \text{s} \; \text{的基线} \; \text{b(s)} \; \text{不改变期望、} \\
-&\text{却能显著降低方差（因} \; E[ \nabla \log \pi \cdot b(s)]= b(s) \nabla \sum \pi= 0 \; \text{）}
+&\text{适当选择可降低方差（因} \; E[ \nabla \log \pi \cdot b(s)]= b(s) \nabla \sum \pi= 0 \; \text{）}
 \end{aligned}
 $$
+
+上式是从初始状态定义的折扣回报梯度，因此每个时刻包含 $\gamma^t$；有限回合若使用不折扣的总回报，该因子为 1。也可借助折扣状态访问分布表达，而不显式写时间权重。
 
 ```python
 import math
@@ -1927,7 +1942,7 @@ print('更新量 ∝', G * dlog)         # 0.8，正回报强化该动作
 
 ::: danger 易错 · 策略梯度
 - 基线 $b(s)$ 必须**只依赖状态**，若依赖动作会引入偏差。
-- PPO 的裁剪目标不是「限制梯度范数」，而是限制新旧策略概率比；同一次采样可多轮小批量更新（这是它比普通策略梯度样本效率高的原因）。
+- PPO 的裁剪目标不是「限制梯度范数」，而是裁剪目标中的新旧策略概率比贡献（并非保证实际概率比永远落在区间内）；同一次采样可多轮小批量更新（这是它比普通策略梯度样本效率高的原因）。
 - DQN 输出离散动作的 $Q$ 值，无法直接处理连续动作（无法对连续 $a$ 取 max），这正是 DDPG/SAC 存在的原因。
 :::
 
@@ -2045,7 +2060,7 @@ $$
 \end{aligned}
 $$
 
-两式说明：最大化 ELBO 等价于同时（a）提升重构似然、（b）让近似后验贴近真实后验；当 $q_\phi=p_\theta(z|x)$ 时 KL 项为 0、界取等——这正是 EM 中 E 步取 $q=p(z|x,\theta^old)$ 的同一思想（第 10 章）。
+两式说明：最大化 ELBO 等价于同时（a）提升重构似然、（b）让近似后验贴近真实后验；当 $q_\phi=p_\theta(z|x)$ 时 KL 项为 0、界取等——这正是 EM 中 E 步取 $q=p(z|x,\theta^{\mathrm{old}})$ 的同一思想（第 10 章）。
 
 **重参数技巧**：直接对 $z \sim q_\phi$ 采样无法把梯度传给 $\phi$，改写 $z= \mu_\phi(x)+ \sigma_\phi(x)\odot \epsilon$、$\epsilon \sim N(0,I)$，则
 
@@ -2094,7 +2109,7 @@ JS 散度非负、在两分布完全相同时取 $0$，故全局最优为 $p_g=p
 
 ### 12.6 扩散模型的完整推导
 
-**前向（固定、无参数）**：$q(x_{t}|x_{t-1})=N\left(\sqrt{\alpha_{t}} \cdot x_{t-1},(1-\alpha_{t})I\right)$，即 $x_{t}=\sqrt{\alpha_{t}} x_{t-1}+\sqrt{1-\alpha_{t}}\epsilon$。反复代入并利用高斯可加性得**一步闭式**：
+**前向（固定、无参数）**：$q(x_{t}|x_{t-1})=N\left(\sqrt{\alpha_{t}} \cdot x_{t-1},(1-\alpha_{t})I\right)$，即 $x_{t}=\sqrt{\alpha_{t}} x_{t-1}+\sqrt{1-\alpha_{t}}\epsilon$。每步噪声独立采样（可记为 $\epsilon_t$），反复代入并利用独立高斯可加性得**一步闭式**：
 
 $$
 \begin{aligned}
@@ -2115,6 +2130,8 @@ $$
 \end{aligned}
 $$
 
+上述后验方差在 $t=1$ 时为 0（取 $\bar\alpha_0=1$）；最后一步可直接使用预测均值，不再随机加噪，而似然的最后重构项需单独处理。
+
 课件中「扩散模型 = 隐变量与样本同维度的 Markov 链」即指 $x_{1}, \cdots,x_{T}$ 序列；它与 VAE 的瓶颈 z 不是一回事。
 
 ::: tip 工作例题 · 前向加噪的数值演算
@@ -2123,7 +2140,7 @@ $$
 
 $$x_{3}= \sqrt{0.729} \times 2+ \sqrt{1- 0.729} \times 0.5 \approx 1.7076+ 0.2603 \approx 1.9679$$
 
-$\bar{\alpha}_{t}$ 单调下降 → 信号系数趋于 0、噪声系数趋于 1，最终分布收敛到 $N(0,I)$，这正是「加噪到纯噪声」的定量说明。
+$\bar{\alpha}_{t}$ 单调下降 → 信号系数趋于 0、噪声系数趋于 1，若调度使 $\bar\alpha_t\to0$，最终条件分布趋于 $N(0,I)$，这正是「加噪到纯噪声」的定量说明。
 :::
 
 ::: tip 补充 · 采样加速与条件生成
@@ -2733,7 +2750,7 @@ $\bar{\alpha}_{t}$ 递减说明信号逐渐被噪声淹没，$t\to\infty$ 时分
 | 贝尔曼 | $V^\pi(s)=E[R+\gamma V^\pi(s')]$；$V^{*}(s)=\max_{a}E[R+\gamma V*(s')]$ |
 | Q-learning | $Q \leftarrow Q+\alpha[r+\gamma \max_{a'}Q(s',a')- Q]$ |
 | 值函数逼近 | $\Delta w=\alpha(\text{目标}-\text{预测})x(s)$ |
-| 策略梯度 | $\nabla J=E[\sum \nabla \log \pi(a\vert s) \cdot G_{t}]$ |
+| 策略梯度 | $\nabla J=E[\sum_t\gamma^t\nabla\log\pi(A_t\mid S_t)G_t]$（折扣起点目标） |
 | ELBO | $\log p(x) \ge E_{q}[\log p(x\vert z)]- D_{KL}(q(z\vert x) \| p(z))$ |
 | 重参数 | $z=\mu+\sigma \odot \epsilon, \epsilon \sim N(0,I)$ |
 | GAN | $\min_{G} \max_{D} E[\log D(x)]+E[\log(1- D(G(z)))]$ |
@@ -2840,7 +2857,7 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 | PCA 等价性 | $\max w^{T}Sw$ ↔  $\min \| X- Xww^{T} \|^{2}$ | 拉格朗日 $Sw=\lambda w$ | 前 m 个特征向量 |
 | EM / ELBO | Jensen 不等式 | $q=p(z\mid x)$ 时界取等 | 似然单调不降 |
 | 值迭代 | 贝尔曼最优算子 | $\gamma$-压缩映射 | 唯一不动点 $V^{*}$ |
-| 策略梯度 | log-derivative trick | 减只依赖 s 的基线 | $\nabla J=E[ \nabla \log \pi \cdot A]$ |
+| 策略梯度 | log-derivative trick | 减只依赖 s 的基线 | $\nabla J=E[\sum_t\gamma^t\nabla\log\pi(A_t\mid S_t)A^\pi(S_t,A_t)]$ |
 | VAE ELBO | $\log E_{q}[\dfrac{p(x\|z)p(z)}{q}]$ | Jensen | 重构项 − KL |
 | GAN 最优 D | 对 $D(x)$ 逐点求导 | $\dfrac{p_{\text{data}}}{D}=\dfrac{p_g}{1-D}$ | $D^{*}=\dfrac{p_{\text{data}}}{p_{\text{data}}+p_g}$，$2\,\mathrm{JS}-2\log 2$ |
 | 扩散前向 | 高斯可加性 | $\bar{\alpha}_{t}=\prod_{s=1}^{t}\alpha_{s}$ | $x_{t}=\sqrt{\bar{\alpha}_{t}}x_{0}+\sqrt{1-\bar{\alpha}_{t}}\epsilon$ |
@@ -2926,7 +2943,7 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 36. 时序数据必须按时间前向切分，随机 K 折会用未来信息预测过去。
 37. 归一化（改特征尺度）与正则化（目标函数加惩罚）是完全不同的两件事。
 38. 参数由训练得到（w、b），超参数由人设或交叉验证选（λ、K、η）。
-39. SVM 最大化间隔等价于最小化 $\dfrac{1}{2} \| w \|^{2}$，几何间隔 $\gamma=\dfrac{2}{\|w\|}$。
+39. SVM 最大化间隔等价于最小化 $\dfrac{1}{2} \| w \|^{2}$，单侧几何间隔 $1/\|w\|$，两侧间隔带宽度 $2/\|w\|$。
 40. 只有 $\alpha_{i}>0$ 的支持向量决定解；软间隔中 $\alpha_{i}=C$ 的错分点也算支持向量。
 41. 对偶问题才能把 $x_{i}^{T}x_{j}$ 换成核函数；核必须使 Gram 矩阵半正定。
 42. Sigmoid 型核在部分参数下不满足 Mercer 条件，不是合法核。
@@ -2962,7 +2979,7 @@ sklearn 的 $C$ 表示**逆正则强度**，$C$ 越大正则越弱；它与理�
 72. K-means 假设球形且大小相近的簇；非凸形状应用 DBSCAN / 谱聚类。
 73. 聚类无标签，不能用准确率评价；用轮廓系数或业务可解释性。
 74. K-means 是 GMM 在协方差 $\sigma^{2}I \to 0$ 时的硬分配极限，EM 是软分配。
-75. EM 只保证似然单调不降并收敛到局部极大，初值敏感、协方差需正则。
+75. EM 使似然单调不降，正则条件下极限点为驻点，不保证局部或全局极大；初值敏感，协方差退化时需处理。
 76. PCA 无监督最大化方差，LDA 有监督最大化类间/类内比，二者目标完全不同。
 77. PCA 需标准化、成分互不相关但不保证独立；ICA 利用高阶统计量求独立分量。
 78. 折扣因子 $\gamma$ 小则短视、大则远视；持续性任务必须 $\gamma<1$ 保证回报有界。

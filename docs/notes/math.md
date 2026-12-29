@@ -110,7 +110,7 @@ $$\lim f^g=e^{\lim g(f-1)}.$$
 
 $\sin x \sim \tan x \sim \arcsin x \sim \arctan x \sim \ln(1+x) \sim e^{x}- 1 \sim x$
 
-$a^{x}- 1 \sim x \ln a$；$x-\arctan x \sim \dfrac{x^{3}}{3}$；$\tan x- \sin x \sim \dfrac{x^{3}}{2}$
+$a^{x}- 1 \sim x \ln a$（$a>0,\ a\ne1$）；$x-\arctan x \sim \dfrac{x^{3}}{3}$；$\tan x- \sin x \sim \dfrac{x^{3}}{2}$
 
 </div>
 
@@ -122,7 +122,7 @@ $1-\cos x \sim \dfrac{x^{2}}{2}$
 
 <div class="kb-tile-item">
 
-$(1+x)^\alpha- 1 \sim \alpha x$
+$(1+x)^\alpha- 1 \sim \alpha x$（$\alpha\ne0$）
 
 </div>
 
@@ -187,7 +187,7 @@ $f(x)= \sum_{k=0}^{n}\dfrac{f^{(k)}(x_{0})(x- x_{0})^{k}}{k!}+ R_{n}(x)$：
 
 </div>
 
-**补充 · 严格性说明**：$f$ 有任意阶导数并不保证其泰勒级数收敛到 $f$（经典反例 $f(x)=e^{- \dfrac{1}{x^{2}}}$（$x\ne0$）、$f(0)=0$，在 0 处各阶导数全为 0）。收敛到原函数需拉格朗日余项趋于 0，即函数**解析**。教材多只给展开式，此处补足条件。
+**补充 · 严格性说明**：$f$ 有任意阶导数并不保证其泰勒级数收敛到 $f$（经典反例 $f(x)=e^{- \dfrac{1}{x^{2}}}$（$x\ne0$）、$f(0)=0$，在 0 处各阶导数全为 0）。在某邻域内泰勒级数表示原函数，当且仅当相应泰勒多项式的截断余项逐点趋于 0；这称为函数在该点解析。用拉格朗日余项估计只是证明余项趋零的一种方法。教材多只给展开式，此处补足条件。
 
 ### 1.4 连续与间断点
 
@@ -333,7 +333,7 @@ $f(x)=x^{2}\sin\left(\dfrac{1}{x}\right)$（$x\ne0$）、$f(0)=0$ 的定义求�
 
 | 定理 | 条件 | 结论 |
 | --- | --- | --- |
-| 费马引理 | $f$ 在 $x_{0}$ 可导且取极值 | $f'(x_{0})=0$ |
+| 费马引理 | $x_0$ 为定义域内部点，$f$ 在 $x_{0}$ 可导且取极值 | $f'(x_{0})=0$ |
 | 罗尔 | $[a,b]$ 连续、$(a,b)$ 可导、$f(a)=f(b)$ | $\exists \xi \in(a,b)$, $f'(\xi)=0$ |
 | 拉格朗日 | $[a,b]$ 连续、$(a,b)$ 可导 | $f(b)- f(a)= f'(\xi)(b- a)$ |
 | 柯西 | $f,g$ 满足上述条件且 $g'\ne 0$ | $\dfrac{f(b)- f(a)}{g(b)- g(a)}= \dfrac{f'(\xi)}{g'(\xi)}$ |
@@ -543,10 +543,10 @@ $\int_{a}^{b} f(x)dx= \lim_{\lambda \to 0} \sum f(\xi_{i})\Delta x_{i}$（$\lamb
 | 积分上限函数 | $\Phi(x)=\int_{a}^{x}f(t)dt$ | $f$ 连续 ⇒ $\Phi'(x)=f(x)$；$f$ 可积 ⇒ $\Phi$ 连续（未必可导） |
 | 变限求导通式 | $f$ 连续，$\alpha,\beta$ 可导 | $\dfrac{d}{dx}\int_{\alpha(x)}^{\beta(x)}f(t)dt=f(\beta)\beta'-f(\alpha)\alpha'$ |
 | **牛顿–莱布尼茨** | $f$ 在 $[a,b]$ 连续，$F'=f$ | $\int_{a}^{b} f dx= F(b)- F(a)$ |
-| 含参变量 | $x$ 是积分号外的参数 | 若被积函数也含 $x$，先换元或拆分，把 $x$ 提到积分号外再求导 |
+| 含参变限积分 | $f$ 与 $\partial f/\partial x$ 连续，$a,b$ 可导 | $\dfrac{d}{dx}\int_{a(x)}^{b(x)} f(x,t)\,dt=f(x,b(x))b\prime(x)-f(x,a(x))a\prime(x)+\int_{a(x)}^{b(x)}\dfrac{\partial f}{\partial x}(x,t)\,dt$ |
 | 跨科提示 | $E[g(X)]=\int g(x)f(x)dx$；$PV=\int p(t)e^{-\delta t}dt$ | 概率期望与贴现现金流都用积分，见 [计量经济学](/notes/econometrics.html)、[利息理论](/notes/interest.html) |
 
-交叉提示：$f$ 可积只保证积分上限函数 $\Phi$ 连续；要断言 $\Phi$ 可导，应检查 $f$ 连续。
+交叉提示：$f$ 可积保证积分上限函数 $\Phi$ 连续（甚至 Lipschitz 连续）；若 $f$ 在 $x_0$ 连续，则 $\Phi\prime(x_0)=f(x_0)$。判断含参积分时记住 Leibniz 公式的三项：上限、下限、被积函数本身。例如 $F(x)=\int_x^{2x}(x+t)\,dt$，则 $F\prime(x)=3x\cdot2-2x\cdot1+\int_x^{2x}1\,dt=5x$；直接积分得到 $F(x)=5x^2/2$，核对一致。
 
 ::: tip 补充 · 用定积分定义求 n 项和极限
 形如 $\lim_{n \to \infty}\dfrac{1}{n}\sum_{k=1}^{n} f\left(\dfrac{k}{n}\right)$ 的极限，正是取 $x_{k}=\dfrac{k}{n}$、$\Delta x=\dfrac{1}{n}$、$\xi_{i}=x_{i}$ 的黎曼和，故等于 $\int_{0}^{1} f(x)dx$。
@@ -620,7 +620,7 @@ $$I(x)=e^{x}\int_{0}^{x}u e^{-u}du=e^{x}\left[1-(x+1)e^{-x}\right]=e^{x}-x-1.$$
 | --- | --- |
 | 比较判别 | $0 \le f \le g$，$\int g$ 收敛 ⇒ $\int f$ 收敛；$\int f$ 发散 ⇒ $\int g$ 发散 |
 | 极限比较 | $\lim \dfrac{f}{g}= c \in(0, \infty)$ ⇒ 同敛散；$c=0$ 且 $\int g$ 收敛 ⇒ $\int f$ 收敛；$c= \infty$ 且 $\int g$ 发散 ⇒ $\int f$ 发散 |
-| 柯西判别（p 判别） | 非负函数 $f$：若 $\lim x^{p}f(x)=c<+\infty$ 且 $p>1$ ⇒ 收敛；$p\le1$ 且 $c>0$ 或 $c=+\infty$ ⇒ 发散；其余未列组合失效。瑕积分换用 $\lim(x-a)^{p}f(x)$，$p<1$ 且极限有限时收敛 |
+| 柯西判别（p 判别） | 非负函数 $f$：若 $\lim x^{p}f(x)=c<+\infty$ 且 $p>1$ ⇒ 收敛；$p\le1$ 且 $c\in(0,+\infty]$ ⇒ 发散；其余未列组合失效。瑕积分换用 $\lim(x-a)^{p}f(x)$，$p<1$ 且极限有限时收敛；$p\ge1$ 且极限为正或 $+\infty$ 时发散 |
 | 绝对/条件收敛 | $\int\vert f\vert$ 收敛 ⇒ $\int f$ 收敛（绝对收敛）；若 $\int f$ 收敛而 $\int\vert f\vert$ 发散，则称条件收敛（如 $\int_{1}^{\infty} \dfrac{\sin x}{x}\,dx$） |
 | Γ / B 函数 | $\Gamma(s)$、$B(p,q)=\dfrac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}$，把许多反常积分化为特殊函数值 |
 
@@ -1257,7 +1257,7 @@ $\sum u_{n}$ 收敛 $\Leftrightarrow$ 部分和序列 $S_{n}= \sum_{k=1}^{n} u_{
 ::: tip 补充 · 拉比法补上比值法的临界盲区
 $\sum\dfrac{1}{n^{2}}$ 的比值极限为 $1$，比值法失效；但取 $u_{n}=n^{-2}$，
 $$n\left(\dfrac{u_{n}}{u_{n+1}}-1\right)=n\left[\left(1+\dfrac{1}{n}\right)^{2}-1\right]=2+\dfrac{1}{n}\to2>1,$$
-故收敛。这类「比值为 $1$、但 $u_{n}\sim n^{-p}$」的临界级数，拉比法常能由 $L=p$ 直接判敛。
+故收敛。若比值进一步满足 $u_n/u_{n+1}=1+p/n+o(1/n)$，则 $L=p$。仅知 $u_n\sim n^{-p}$ 不保证相邻比值的该阶展开；此时直接用极限比较判别更稳妥。
 :::
 
 **收敛级数的性质**：可逐项加减、乘常数、任意加括号；**绝对收敛可任意重排且和不变**，条件收敛重排可改变和甚至发散（黎曼重排定理）。
@@ -1329,13 +1329,13 @@ $\ln(1+x)$ 为 $(-1,1]$
 
 <div class="kb-tile-item">
 
-$(1+x)^\alpha$ 依赖 $\alpha$，一般 $(- 1,1)$
+$(1+x)^\alpha$：非负整数 $\alpha$ 时为有限多项式；否则 $R=1$，$x=1$ 在 $\alpha>-1$ 时收敛，$x=-1$ 在 $\alpha>0$ 时收敛。
 
 </div>
 
 </div>
 
-**补充 · 一致收敛**：函数项级数 $\sum u_{n}(x)$ 的一致收敛性（魏尔斯特拉斯 M 判别法：$|u_{n}(x)| \le M_{n}$ 且 $\sum M_{n}$ 收敛）保证和函数连续、可逐项积分与逐项求导（还需导函数一致收敛）。这解释「为何幂级数能在收敛区间内任意逐项运算」，教材把它列为选学但逻辑上不可缺。
+**补充 · 一致收敛**：魏尔斯特拉斯 M 判别法是函数项级数 $\sum u_{n}(x)$ 一致收敛的充分条件：若 $|u_{n}(x)| \le M_{n}$ 且 $\sum M_{n}$ 收敛，则一致收敛。若各项连续，一致收敛保证和函数连续、在闭有界区间上可逐项积分；逐项求导另需各项可导、导数级数一致收敛且原级数至少在一点收敛。这解释「为何幂级数能在收敛区间内任意逐项运算」，教材把它列为选学但逻辑上不可缺。
 
 ### 12.3 傅里叶级数
 
@@ -2140,7 +2140,7 @@ $$
 | 46 | 比值判别 | 根值判别 | 根值更强；$\rho=1$ 二者都失效 |
 | 47 | 收敛半径 | 收敛域 | 半径给出开区间，端点须单独判定才得收敛域 |
 | 48 | 泰勒级数 | 傅里叶级数 | 局部导数信息 / 解析要求 vs 整体积分信息 / 允许间断 |
-| 49 | 一致收敛 | 逐点收敛 | 一致收敛足以保证和函数连续、可逐项积分；逐项求导还需导函数项一致收敛 |
+| 49 | 一致收敛 | 逐点收敛 | 连续项在闭有界区间一致收敛 ⇒ 和函数连续且可逐项积分；逐项求导需另查导数级数一致收敛等条件 |
 | 50 | 狄利克雷收敛定理 | 莱布尼茨判别法 | 前者判傅里叶级数收敛值，后者判交错级数收敛 |
 
 ---
@@ -2211,7 +2211,7 @@ $$
 | 两个重要极限 | $\lim_{x \to 0} \dfrac{\sin x}{x}= 1$；$\lim_{x \to \infty}\left(1+\dfrac{1}{x}\right)^{x}= e$ |
 | $1^\infty$ 速算 | $\lim f^g= e^{\lim g(f- 1)}$（$f>0,\ f \to 1, g \to \infty$） |
 | 常用数列极限 | $\lim_{n \to \infty}\sqrt[n]{n}= 1$、$\lim_{n \to \infty}\sqrt[n]{a}= 1(a>0)$；$\lim_{n \to \infty}\dfrac{n^{k}}{a^{n}}= 0(a>1)$、$\lim_{n \to \infty}\dfrac{a^{n}}{n!}= 0$、$\lim_{n \to \infty}\dfrac{n!}{n^{n}}= 0$（增长率：$\ln n \ll n^{k} \ll a^{n} \ll n! \ll n^{n}$） |
-| 等价无穷小 | $\sin x \sim \tan x \sim \arcsin x \sim \ln(1+x) \sim e^{x}- 1 \sim x$；$1-\cos x \sim \dfrac{x^{2}}{2}$；$(1+x)^\alpha- 1 \sim \alpha x$；$x-\sin x \sim \dfrac{x^{3}}{6}$ |
+| 等价无穷小 | $\sin x \sim \tan x \sim \arcsin x \sim \ln(1+x) \sim e^{x}- 1 \sim x$；$1-\cos x \sim \dfrac{x^{2}}{2}$；$(1+x)^\alpha- 1 \sim \alpha x$（$\alpha\ne0$）；$x-\sin x \sim \dfrac{x^{3}}{6}$ |
 | 五个麦克劳林 | $e^{x}=\sum\dfrac{x^{n}}{n!}$；$\sin x=\sum\dfrac{(-1)^{n}x^{2n+1}}{(2n+1)!}$；$\cos x=\sum\dfrac{(-1)^{n}x^{2n}}{(2n)!}$；$\ln(1+x)=\sum\dfrac{(-1)^{n-1}x^{n}}{n}$；$(1+x)^\alpha=1+\alpha x+\dfrac{\alpha(\alpha- 1)x^{2}}{2}+ \cdots$ |
 | 泰勒余项 | 佩亚诺 $o((x- x_{0})^{n})$；拉格朗日 $\dfrac{f^{(n+1)}(\xi)(x- x_{0})^{n+1}}{(n+1)!}$ |
 | 间断点 | 第一类（可去/跳跃，左右极限存在）；第二类（无穷/振荡） |
@@ -2446,7 +2446,7 @@ $$
 95. 傅里叶级数在间断点收敛到左右极限的**平均值**，不是 $f(x)$。
 96. 奇函数展开为正弦级数、偶函数为余弦级数；$[0,\pi]$ 上需先作奇/偶延拓。
 97. 周期 $2l$ 时把 $nx$ 换成 $\dfrac{n\pi x}{l}$，系数中 $\dfrac{1}{\pi}$ 换成 $1/l$。
-98. 一致收敛才保证和函数连续、可逐项积分与求导；逐点收敛不保证。
+98. 连续项一致收敛是和函数连续及闭有界区间逐项积分的充分条件；逐点收敛不保证这些性质，逐项求导需额外条件。
 99. 所有计算题都应做一次交叉验算：积分结果求导、微分方程解代入原方程、级数和代入特值。
 100. 中值定理证明题的 $\xi$ 必须落在**开区间**；用零点定理时先验证端点异号。
 101. 遇到「不存在 / 不成立」类命题，先想反例库（$|x|$、$x^{2} \sin\left(\dfrac{1}{x}\right)$、$\sin\left(\dfrac{1}{x}\right)$、调和级数、鞍点）。
