@@ -19,6 +19,15 @@ for (const [name, rows] of [['questions-general', general], ['questions-cpa', cp
   console.log(name, rows.length)
 }
 
+// 按课程入口只加载对应题库；保留全集文件供“全部”练习使用。
+const buckets = new Map(generalQuizOptions(subjects).map(({ key }) => [key, []]))
+for (const q of general) buckets.get(q.note).push(q)
+for (const [key, rows] of buckets) {
+  assert.match(key, /^[A-Za-z0-9_-]+$/)
+  assert.notEqual(key, 'all')
+  writeFileSync(file('questions-general-' + key), JSON.stringify(rows))
+}
+
 for (const [mode, rows] of Object.entries(read('reading'))) {
   writeFileSync(file('reading-' + mode), JSON.stringify(rows))
 }

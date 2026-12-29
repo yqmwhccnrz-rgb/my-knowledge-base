@@ -2,16 +2,16 @@
 import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
-import { readData, useDataLoad } from './useDataLoad.js'
+import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, shallowRef, computed, watch } from 'vue'
+import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
 import { fillAnswers, isFillCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
 const chapter = ref(null)
 const size = ref(5)
-const picked = ref([])
+const picked = shallowRef([])
 const answers = ref({})
 const submitted = ref(false)
 const confirmed = ref(new Set()) // 练习模式中已判分、锁定的单题下标
@@ -28,13 +28,22 @@ function noteName(note) {
 
 // 按所选笔记 + 题型过滤题库；全部模式也只使用非 CPA 题目
 const { frontmatter } = useData()
-const courseBank = computed(() => selectedNote.value === 'all' ? bank.value :
-  bank.value.filter(q => q.note === selectedNote.value))
+// bank 只包含当前课程（或者“全部”）。一次分组代替每个章节反复扫描。
+const courseBank = computed(() => bank.value)
+const chapterIndex = computed(() => {
+  const index = new Map()
+  for (const q of courseBank.value) {
+    const key = chapterOf(q)
+    if (!index.has(key)) index.set(key, [])
+    index.get(key).push(q)
+  }
+  return index
+})
 const chapterOptions = computed(() =>
   Object.entries(frontmatter.value.questionLinks[selectedNote.value]?.chapters ?? {})
     .filter(([key]) => /^\d+$/.test(key))
-    .map(([key, [, label]]) => ({ key, label, available: courseBank.value.some(q => chapterOf(q) === key) })))
-const scope = computed(() => chapter.value ? courseBank.value.filter(q => chapterOf(q) === chapter.value) : courseBank.value)
+    .map(([key, [, label]]) => ({ key, label, available: chapterIndex.value.has(key) })))
+const scope = computed(() => chapter.value ? (chapterIndex.value.get(chapter.value) ?? []) : courseBank.value)
 const types = { choice:'单选', multi:'多选', judge:'判断', fill:'填空', program:'程序填空', essay:'计算分析' }
 const availableTypes = computed(() => Object.keys(types).filter(t => scope.value.some(q => q.type === t)))
 const bankForNote = computed(() => typeFilter.value === 'all' ? scope.value : scope.value.filter(q => q.type === typeFilter.value))
@@ -87,8 +96,20 @@ function resume() {
   submitted.value = saved.submitted
   confirmSubmit.value = false
 }
-watch(filters, resume)
-watch([picked, answers, confirmed, submitted], () => {
+const ready = ref(false)
+const failed = ref(false)
+let initialized = false
+let loadedSubject = null
+let loading = false
+const cache = new Map()
+watch(filters, () => {
+  if (!ready.value) return
+  if (loadedSubject !== selectedNote.value) reloadData()
+  else resume()
+})
+// 题目数据不可变，只监听 ID 和作答状态，避免深度遍历题干与解析。
+watch([() => picked.value.map(q => q.id), answers, confirmed, submitted], () => {
+  if (!ready.value) return
   if (Object.keys(answers.value).length) save('recent', {name:'课程刷题', title:noteName(selectedNote.value) + (chapter.value ? ' · 第 ' + chapter.value + ' 章' : ''), time:Date.now(), search:location.search})
   save(groupKey.value, {
     ids: picked.value.map(q => q.id), answers: answers.value,
@@ -96,25 +117,56 @@ watch([picked, answers, confirmed, submitted], () => {
   })
 }, { deep: true })
 
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  const [questions, subjects] = await Promise.all([readData('questions-general'), readData('subjects')])
-  noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
-  bank.value = questions
-  const last = read('filters' + location.search)
-  const params = new URLSearchParams(location.search)
-  const requested = params.get('subject')
-  const target = params.get('chapter')
-  if (last && (!requested || last[0] === requested) && (!target || last[1] === target) &&
-      noteOptions.value.some(s => s.key === last[0])) {
-    if (filters.every((item, i) => item.value === last[i])) resume()
-    else filters.forEach((item, i) => { item.value = last[i] })
-    return
+async function loadCourse(key) {
+  if (cache.has(key)) return cache.get(key)
+  // 全集已加载时复用内存数据；从章节入口进入则不下载全集。
+  const rows = key !== 'all' && cache.has('all')
+    ? cache.get('all').filter(q => q.note === key)
+    : await readData(key === 'all' ? 'questions-general' : 'questions-general-' + key)
+  cache.set(key, rows)
+  return rows
+}
+
+async function reloadData() {
+  if (loading) return
+  loading = true
+  ready.value = false
+  failed.value = false
+  try {
+    if (!initialized) {
+      const subjects = await readData('subjects')
+      noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
+      const last = read('filters' + location.search)
+      const params = new URLSearchParams(location.search)
+      const requested = params.get('subject')
+      const target = params.get('chapter')
+      if (last && (!requested || last[0] === requested) && (!target || last[1] === target) &&
+          noteOptions.value.some(s => s.key === last[0])) {
+        filters.forEach((item, i) => { item.value = last[i] })
+      } else if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
+        selectedNote.value = requested
+        chapter.value = target
+      }
+      initialized = true
+    }
+    const key = selectedNote.value
+    bank.value = await loadCourse(key)
+    loadedSubject = key
+    if (chapter.value && !chapterIndex.value.has(chapter.value)) chapter.value = null
+    if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) typeFilter.value = 'all'
+    await nextTick() // 初始化/修正筛选器时不触发第二次抽题
+    // 筛选器变更和首次加载共用恢复流程，一次生成题组。
+    ready.value = true
+    resume()
+  } catch (error) {
+    console.error(error)
+    failed.value = true
+    ready.value = false
+  } finally {
+    loading = false
   }
-  if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
-    if (target && questions.some(q => q.note === requested && chapterOf(q) === target)) chapter.value = target
-    selectedNote.value = requested // watch 触发抽题
-  } else resume()
-})
+}
+onMounted(reloadData)
 
 function isSelected(q, i, k) {
   const a = answers.value[i]
@@ -309,7 +361,7 @@ function retry() {
       {{ topicCount }} 个知识点 · 本组随机 {{ picked.length }} 题
     </p>
 
-    <div v-for="(q, i) in picked" :key="q.id" class="quiz-card">
+    <div v-for="(q, i) in ready ? picked : []" :key="q.id" class="quiz-card">
       <div class="quiz-q">
         <span class="quiz-no">{{ i + 1 }}</span>
         <span class="quiz-note">{{ noteName(q.note) }}</span>
@@ -466,7 +518,7 @@ function retry() {
       <QuestionNote v-if="isRevealed(i)" :question="q" />
     </div>
 
-    <div v-if="submitted || mode === 'exam'" class="quiz-footer">
+    <div v-if="ready && (submitted || mode === 'exam')" class="quiz-footer">
       <template v-if="!submitted">
         <button
           class="quiz-btn primary"

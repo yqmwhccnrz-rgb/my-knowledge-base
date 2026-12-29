@@ -55,6 +55,32 @@ test('题库失败重试、判分与 CPA 收藏', async ({ page }) => {
   await expect(page.locator('.stem')).toHaveCount(1)
 })
 
+test('按章练习只加载当前课程，切换与重试正常', async ({ page }) => {
+  const requested = []
+  page.on('request', r => {
+    const name = new URL(r.url()).pathname
+    if (name.startsWith('/data/questions-general')) requested.push(name)
+  })
+  await page.goto('/quiz.html?subject=Math&chapter=1')
+  await expect(page.locator('.quiz-tip')).toContainText('第 1 章')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(requested).toEqual(['/data/questions-general-Math.json'])
+  await page.getByText('查看全科').click()
+  await expect(page.locator('.quiz-tip')).not.toContainText('第 1 章')
+  expect(requested).toHaveLength(1)
+  await page.route('**/questions-general-Micro.json', route => route.abort(), { times: 1 })
+  await page.locator('.quiz-bar select').first().selectOption('Micro')
+  await page.getByRole('button', { name: '重试' }).click()
+  await expect(page.locator('.quiz-bar select').first()).toHaveValue('Micro')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  await page.locator('.quiz-bar select').first().selectOption('all')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  await expect(page.locator('.quiz-bar select').first()).toHaveValue('all')
+  expect(requested).toEqual(['/data/questions-general-Math.json',
+    '/data/questions-general-Micro.json', '/data/questions-general-Micro.json',
+    '/data/questions-general.json'])
+})
+
 test('听写、音频失败和恢复', async ({ page }) => {
   await page.goto('/reading.html')
   await expect(page.locator('.rd-badge')).toBeVisible()
