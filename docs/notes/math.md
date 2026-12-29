@@ -1134,6 +1134,8 @@ $$\iiint_{\Omega}(x^{2}+y^{2})\,dV=\int_{0}^{2\pi}d\theta\int_{0}^{1}r^{3}\,dr\i
 
 ### 11.2 三大公式
 
+**符号说明：** $D$ 为平面区域，$\Omega$ 为三维立体区域，$\Sigma$ 为曲面，$L,\Gamma$ 为相应有向边界曲线；$A=(P,Q,R)$ 为向量场，$n$ 为按指定方向选取的单位法向量，$dV,dS$ 为体积、面积微元；$\operatorname{div}$ 是散度，$\operatorname{rot}$ 是旋度，$\partial M$ 表示区域 $M$ 的边界。
+
 | 公式 | 表达式 | 条件 |
 | --- | --- | --- |
 | **格林** | $\oint _{L} Pdx+Qdy= \iint _{D}\left( \dfrac{\partial Q}{\partial x}- \dfrac{\partial P}{\partial y}\right)dxdy$ | $L$ 是有界区域 $D$ 的正向（逆时针）分段光滑边界，$P,Q$ 在 $D$ 上有一阶连续偏导 |
@@ -1244,6 +1246,8 @@ $\nabla^{2}f= \nabla \cdot( \nabla f)$（拉普拉斯算子）
 
 $\sum u_{n}$ 收敛 $\Leftrightarrow$ 部分和序列 $S_{n}= \sum_{k=1}^{n} u_{k}$ 收敛。**必要条件**：$\lim u_{n}= 0$（不满足立即发散；满足未必收敛，如调和级数）。
 
+**符号说明：** $u_n$ 为第 $n$ 项，$S_n$ 为前 $n$ 项部分和，$r_n$ 为收敛级数总和减去 $S_n$ 的余项；$\rho$ 是比值或根值法的极限，$L$ 是拉比法的极限。
+
 | 类型 | 审敛法 | 判据 |
 | --- | --- | --- |
 | 正项 | 比较 / 极限比较 | 与 $\sum\dfrac{1}{n^{p}}$（$p>1$ 收敛）、几何级数 $\sum q^{n}$（$\lvert q\rvert<1$ 收敛）比 |
@@ -1344,6 +1348,8 @@ $(1+x)^\alpha$：非负整数 $\alpha$ 时为有限多项式；否则 $R=1$，$x
 $$f(x) \sim \frac{a_{0}}{2}+ \sum_{n=1}^\infty(a_{n} \cos nx+ b_{n} \sin nx)$$
 
 $a_{n}=\left(\dfrac{1}{\pi}\right) \int_{- \pi}^{\pi} f(x)\cos nx dx\ (n\ge0)$，$b_{n}=\left(\dfrac{1}{\pi}\right) \int_{- \pi}^{\pi} f(x)\sin nx dx\ (n\ge1)$。
+
+**符号说明：** $a_0/2$ 为原函数一个周期的平均值，$a_n,b_n$ 分别为余弦、正弦项的傅里叶系数，$n$ 为谐波编号；$f(x^-),f(x^+)$ 为 $x$ 处左、右极限，周期 $2l$ 中 $l$ 为半周期。
 
 **狄利克雷收敛定理**（教材核心）：若 $f$ 在一个周期上连续或只有有限个第一类间断点，且只有有限个极值点，则级数收敛，且
 - 在连续点收敛于 $f(x)$；

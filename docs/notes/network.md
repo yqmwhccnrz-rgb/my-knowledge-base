@@ -1304,6 +1304,8 @@ $$
 
 RFC 6298 的加权平均（先更新偏差、再更新平滑 RTT；实现另设 RTO 下限，RFC 建议 1 s；下面手算忽略时钟粒度和下限）：
 
+**符号说明：** $RTT_{\text{样本}}$ 为本次测得的往返时延，$RTT_S$ 为平滑往返时延，$RTT_D$ 为平滑绝对偏差；上标 $old,new$ 表示更新前后，$\alpha,\beta$ 为平滑系数；$G$ 为时钟粒度，$RTO$ 为超时重传等待时间。
+
 $$
 \begin{aligned}
 &RTT_{D}^{new}=(1-\beta)RTT_{D}^{old}+\beta\lvert RTT_{S}^{old}-RTT_{\text{样本}}\rvert,\quad\beta=\tfrac14 \\

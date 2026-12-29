@@ -1002,6 +1002,8 @@ vect = CountVectorizer(min_df=5, stop_words='english')
 
 $\operatorname{tf\text{-}idf}(t,d)=\operatorname{tf}(t,d)\times\operatorname{idf}(t)$，其中 $\operatorname{idf}(t)=\log\left(\dfrac{1+N}{1+N_{w}}\right)+1$，$N$ 为文档总数，$N_{w}$ 为包含词 $t$ 的文档数；之后通常再做 L2 归一化。
 
+**符号说明：** $t$ 为词项、$d$ 为单篇文档，$\operatorname{tf}(t,d)$ 是该词在该文档中的词频，$\operatorname{idf}(t)$ 是整个语料库中该词的逆文档频率；$N$ 为总文档数、$N_w$ 为包含词项 $t$ 的文档数（同一文档重复出现只计一篇）。
+
 ```python
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.pipeline import make_pipeline
