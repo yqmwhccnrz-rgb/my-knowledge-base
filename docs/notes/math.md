@@ -258,7 +258,7 @@ $$\ln(n+1)-\ln n=\frac{1}{\xi_{n}},\qquad \xi_{n}\in(n,n+1)$$
 
 看 $y=x^2$ 在 $x=2$ 处的斜率。先把另一个点取在 $2.1$，割线斜率是 $(4.41-4)/0.1=4.1$。
 
-<figure class="note-figure"><svg viewBox="0 0 360 166" role="img" aria-label="抛物线在横坐标 2 处的切线，横向增加 1，切线上升 4"><path d="M25 10V150H335 M25 150Q157 150 289 13.875" fill="none" stroke="currentColor" stroke-width="2"/><path d="M113 150L309 15.25" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><path d="M201 89.5H289V29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><circle cx="201" cy="89.5" r="4" fill="currentColor"/><text x="176" y="79" fill="currentColor" text-anchor="middle">(2, 4)</text><text x="246" y="108" fill="currentColor" text-anchor="middle">Δx = 1</text><text x="321" y="65" fill="currentColor" text-anchor="middle">Δy = 4</text><text x="93" y="131" fill="currentColor" text-anchor="middle">y = x²</text></svg></figure>
+<figure class="note-figure" data-demo="tangent"><svg viewBox="0 0 360 166" role="img" aria-label="抛物线在横坐标 2 处的切线，横向增加 1，切线上升 4"><path d="M25 10V150H335 M25 150Q157 150 289 13.875" fill="none" stroke="currentColor" stroke-width="2"/><path d="M113 150L309 15.25" fill="none" stroke="var(--kb-ink)" stroke-width="2"/><path d="M201 89.5H289V29" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/><circle cx="201" cy="89.5" r="4" fill="currentColor"/><text x="176" y="79" fill="currentColor" text-anchor="middle">(2, 4)</text><text x="246" y="108" fill="currentColor" text-anchor="middle">Δx = 1</text><text x="321" y="65" fill="currentColor" text-anchor="middle">Δy = 4</text><text x="93" y="131" fill="currentColor" text-anchor="middle">y = x²</text></svg></figure>
 
 把间距换成任意非零的 $h$，就能看见斜率怎样变化。
 

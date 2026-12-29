@@ -200,6 +200,12 @@ async function restore(row) {
     for (const answer of expanded) answer.classList.remove('kb-restoring')
   } else if (!row.id) window.scrollTo(0,row.offset)
 }
+async function onDemo(event) {
+  const button = event.target.closest('.demo-toggle')
+  if (!button) return
+  const { toggleDemo } = await import('./demo.js')
+  toggleDemo(button)
+}
 function openIndex() {
   const index = document.querySelector('.vp-doc .kb-index')
   if (index && location.hash === '#' + encodeURIComponent('全书目录')) index.open = true
@@ -207,6 +213,7 @@ function openIndex() {
 onMounted(() => {
   mounted.value = true
   document.addEventListener('keydown', escape)
+  document.addEventListener('click', onDemo)
   const roots = []
   headings = Array.from(document.querySelectorAll('.VPDoc .vp-doc :is(h2,h3)[id]'), heading)
   for (const h of headings) {
@@ -252,6 +259,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('resize',schedule)
   window.removeEventListener('pagehide',flush)
   document.removeEventListener('keydown', escape)
+  document.removeEventListener('click', onDemo)
   document.documentElement.classList.remove('kb-outline-collapsed','kb-focus')
 })
 </script>

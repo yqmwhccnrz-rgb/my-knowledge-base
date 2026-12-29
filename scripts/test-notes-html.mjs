@@ -1,10 +1,12 @@
 // 先 npm run build，再 node scripts/test-notes-html.mjs。仅检查产物，不写入数据。
 import assert from 'node:assert/strict'
+import { demos, picture } from '../docs/.vitepress/demos.mjs'
 import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 const anchors = new Map()
+const demoKeys = []
 const noteLinks = []
 const noteIds = new Map()
 const subjects = JSON.parse(read('public/data/subjects.json'))
@@ -23,6 +25,11 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   if (name !== 'overview.md') {
     const body = html.split('class="kb-lead">')[1]?.split('</main>')[0]
     assert.doesNotMatch(body, /<p>\s*:::|<p>\s*\|[^<]+?\||<p class="katex-block katex-error"/, name + ' 正文残留标记')
+    for (const [, key, paper] of body.matchAll(/<figure [^>]*data-demo="(\w+)"[^>]*>(.*?)<\/figure>/gs)) {
+      assert.match(paper, /class="demo-paper"><svg /, name + ' 缺少静态图')
+      assert.match(paper, /class="demo-toggle"/, name + ' 缺少演示入口')
+      demoKeys.push(key)
+    }
     const tables = [...body.matchAll(/<div class="kb-table">\s*<table[^>]*>([\s\S]*?)<\/table>/g)]
     const originals = src.match(/^\|.*(?:\n\|.*)*/gm) || []
     assert.equal(tables.length, originals.length, name + ' 表格数量')
@@ -80,6 +87,17 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
   }
   anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
 }
+assert.deepEqual(demoKeys.sort(), Object.keys(demos).sort(), '演示缺失或重复')
+for (const demo of Object.values(demos)) {
+  const samples = demo.steps ? Array.from({length:demo.steps}, (_,i) => [i])
+    : ['min','value','max'].map(key => demo.inputs.map(input => input[key]))
+  for (const values of samples) assert.doesNotMatch(picture(demo, values), /NaN|undefined|Infinity/, demo.title)
+}
+assert.match(picture(demos.residual, [4]), /7 − 7.1 = -0.1/)
+assert.match(picture(demos.market, [50]), /均衡价格 12，均衡数量 26/)
+assert.match(picture(demos.compound, [10, 2]), /121 元/)
+assert.match(picture(demos.gradient, [0.1, 1]), /损失 ≈ 2.56/)
+console.log('静态图和交互演示检查通过', demoKeys.length, '处')
 for (const [name, target, hash] of noteLinks) {
   assert.ok(noteIds.get(target)?.has(hash), name + ' 失效笔记链接 ' + target + '#' + hash)
 }

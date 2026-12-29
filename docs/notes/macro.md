@@ -277,6 +277,8 @@ $\text{通胀率}=\dfrac{\text{当期价格指数}-\text{上期价格指数}}{\t
 
 $\Delta Y= \Delta A \times(1+ b+ b^{2}+ \cdots)= \dfrac{\Delta A}{1- b}$，故 乘数 $\kappa=\Delta Y/\Delta A=1/(1-\mathrm{MPC})=1/\mathrm{MPS}$；具体乘数用下标区分，货币需求系数仍记为 $k$。
 
+<!-- demo:multiplier -->
+
 | 乘数 | 公式 | 说明 |
 | --- | --- | --- |
 | 投资乘数 $k_I$ | $\dfrac{1}{1-b}$ | 与政府购买乘数相同 |

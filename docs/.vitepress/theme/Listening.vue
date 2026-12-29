@@ -139,6 +139,7 @@ function toggleQ(id) {
 }
 
 function toggleEn(id) {
+  peek.value = 0
   enOpen[id] = !enOpen[id]
   saveView(id)
   if (enOpen[id]) nextTick(() => resumeFollow(id))
@@ -178,6 +179,22 @@ const active = computed(() => {
   const sentence = sentences.findLast(s => s.t0 <= states[id].time) ?? sentences[0]
   return { id, sentence }
 })
+const peek = ref(0) // 0 隐藏，1 英文，2 英文和译文
+const currentTranslation = computed(() => {
+  const s = active.value?.sentence
+  // 多句合译只在最后一句可查看，避免泄露后文。
+  if (!s || playingSentences.value[s.gi + 1]?.group === s.group) return
+  if (s.translation) return s.translation
+  const group = zhLinesOf(active.value.id).find(row => row.group === s.group)
+  if (group) return '本组译文 · ' + group.text
+})
+watch(() => active.value?.sentence, () => { peek.value = 0 })
+function togglePeek() {
+  if (!peek.value) peek.value = 1
+  else if (peek.value === 1 && currentTranslation.value) peek.value = 2
+  else peek.value = 0
+}
+
 function adjacent(step) {
   const s = playingSentences.value[active.value.sentence.gi + step]
   if (s) readSentence(opened.value, s)
@@ -284,6 +301,7 @@ function followActive(id) {
 }
 
 function toggleZh(id) {
+  peek.value = 0
   zhOpen[id] = !zhOpen[id]
   saveView(id)
   if (zhOpen[id]) nextTick(() => resumeFollow(id))
@@ -381,6 +399,10 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
                 </select>
               </div>
               <div class="listen-actions">
+                <button v-if="active && !enOpen[it.id] && !zhOpen[it.id]" class="zh-btn" type="button"
+                  :aria-expanded="peek > 0" @click="togglePeek">
+                  {{ !peek ? '查看当前句' : peek === 1 && currentTranslation ? '查看译文' : '收起当前句' }}
+                </button>
                 <button v-if="it.q" class="zh-btn" type="button" @click="toggleQ(it.id)">
                   {{ isQOpen(it.id) ? '隐藏题目' : '显示题目' }}
                 </button>
@@ -392,6 +414,11 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
                 </button>
               </div>
 
+              <div v-if="peek && active" class="en listen-peek" aria-live="polite">
+                <div lang="en">{{ active.sentence.text }}</div>
+                <div v-if="peek === 2">{{ currentTranslation }}</div>
+                <small v-else-if="!currentTranslation">本组共用译文，最后一句可查看</small>
+              </div>
               <div v-if="it.q" v-show="isQOpen(it.id)" class="listen-q">
                 <div class="q-label">Questions</div>
                 <p class="q-body listen-scroll" :ref="el => setTextBox('q:' + it.id, el)" @scroll="updateScrollHint($event.target)" @wheel="markManual('q:' + it.id)" @touchmove="markManual('q:' + it.id)">{{ it.q }}<template v-if="zhOpen[it.id] && it.qZh">{{ '\n\n' + it.qZh }}</template></p>
@@ -596,6 +623,8 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
   border-left: 3px solid var(--vp-c-divider);
   border-radius: 6px;
 }
+.listen-peek {overflow-wrap:anywhere}
+.listen-peek > div + div {margin-top:6px;color:var(--vp-c-text-2)}
 .en .sentence {
   display:inline;text-align:left;font:inherit;color:inherit;
   transition: color 0.18s ease, background-color 0.18s ease;

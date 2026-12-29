@@ -1,4 +1,5 @@
 import { chapterOf } from './theme/cpa-practice.js'
+import { staticDemo } from './demos.mjs'
 import { descriptions, cleanHeading } from './theme/courseGroups.js'
 
 // 保留原表格语义和打印结构，给讲解型对照表标注窄屏用的列名。
@@ -50,6 +51,13 @@ export function reading(md, subjects, questions) {
     const path = '/' + state.env.relativePath?.replace(/\.md$/, '.html')
     const course = subjects.find(s => s.enabled && s.notePath === path)
     if (!course) return
+    for (const token of state.tokens) {
+      if (token.type !== 'html_block') continue
+      const marker = token.content.match(/^<!-- demo:(\w+) -->/)
+      const figure = token.content.match(/^<figure class="note-figure" data-demo="(\w+)">(.+)<\/figure>/)
+      if (marker) token.content = staticDemo(marker[1])
+      if (figure) token.content = staticDemo(figure[1], figure[2])
+    }
     layout(state, course, pools)
     state.tokens = state.tokens.flatMap(token => readingBlocks(token, state.Token))
   })
