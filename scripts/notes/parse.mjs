@@ -28,6 +28,7 @@ export function inspectNote(file, source, headings = [], protectedParts) {
 
   function math(token) {
     if (!token.content.trim()) fail(line, '空公式')
+    if (/(?<!\\)[_^]\s*\{\s*\}/.test(token.content)) fail(line, '上下标为空')
     // KaTeX 可以编译 2^20，但只把 2 放到上标，末尾的 0 仍在基线上。
     if (/(?<!\\)[_^]\s*\d(?:\d|\.\d)/.test(token.content)) fail(line, '多位数或小数上下标请用花括号包住')
     try {

@@ -457,14 +457,30 @@ n 个元素按 $1,2, \cdots,n$ 依次入栈，可能的**合法出栈序列数**
 ## 第 4 章 串、数组和广义表
 
 ### 4.1 串的定义与存储（★★）
-串是字符的有限序列。存储：定长顺序、堆分配、块链。基本运算：赋值、比较、连接、求子串、定位（index）等。
+
+串是字符的有限序列，长度按字符个数计算。空串 `""` 长度为 0，只有一个空格的串 `" "` 长度为 1。
+
+**子串必须连续。** 在 `"abcde"` 中，`"bcd"` 是从第 2 位开始的子串，`"bde"` 跳过了字符，只是子序列。模式匹配要找的是子串。
+
+定长顺序存储要预留容量，堆分配可以按需申请空间，块链存储用指针连接各块。常见操作有赋值、比较、连接、求子串和定位。
 
 ### 4.2 串的模式匹配（★★★）
 - **BF（朴素）算法**：逐字符回溯，最坏 $O(n \times m)$（n 主串长、m 模式串长）。
 - **KMP 算法**：利用**失配函数 next**（或优化 `nextval`）避免主串指针回退，时间 **$O(n+m)$**。
 
-关键算法（BF、KMP、get_next）：下标统一从 1 开始，`SString` 有 `length` 字段并支持 `[]` 访问字符，`pos` 从 1 开始且不超过 `S.length+1`，`next` 数组至少能容纳 `T.length+1` 项。先调用 `get_next(T, next)` 再调用 KMP。
+下面用单字节字符演示。主串 S 和模式串 T 的位置从 1 开始，`pos` 允许取 1 到 `S.length+1`。匹配成功返回首次匹配的起点，失败返回 0，空模式串返回 `pos`。
+
 ```cpp
+#include <string>
+
+struct SString {
+    const std::string text;
+    const int length;
+    explicit SString(const std::string &s)
+        : text(s), length(static_cast<int>(s.size())) {}
+    char operator[](int i) const { return text[i - 1]; }
+};
+
 // BF 朴素匹配：最坏 O(n*m)
 int Index_BF(const SString &S, const SString &T, int pos) {
     int i = pos, j = 1;
@@ -497,6 +513,21 @@ void get_next(const SString &T, int next[]) {
     }
 }
 ```
+
+调用时先为模式串计算 `next`。下标 0 不存字符，所以长度为 3 的模式串需要 4 个数组位置。
+
+```cpp
+int main() {
+    SString S("ababc"), T("abc");
+    int next[4];
+    get_next(T, next);
+    int a = Index_BF(S, T, 1);
+    int b = Index_KMP(S, T, 1, next);
+    return (a == 3 && b == 3) ? 0 : 1;
+}
+```
+
+前两个字符匹配后，主串第 3 位的 `a` 与模式串第 3 位的 `c` 失配。此时 `next[3]=1`，KMP 用主串当前的 `a` 重新匹配模式串首字符，最终从第 3 位找到 `abc`。
 
 - `next[j]`（下标从 1 开始，j > 1）＝ 模式串中第 j 个字符前（不含 j）的真前缀与真后缀最长的相同长度 ＋ 1（即"最长相等前后缀长度 ＋ 1"）。
 - `nextval`：若 `T[j] == T[next[j]]`，则 `nextval[j] = nextval[next[j]]`，否则 `nextval[j] = next[j]`；约定 `nextval[1] = 0`。
