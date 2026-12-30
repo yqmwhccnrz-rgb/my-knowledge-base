@@ -935,6 +935,8 @@ cur.execute("SELECT password_hash FROM users WHERE name=%s", (name,))
 - 「前端做校验」不能替代参数化查询；转义函数（`mysql_real_escape_string`）也容易因字符集设置不当被绕过。
 :::
 
+用视图限制可见范围时，先让视图只返回课程号和人数，再只授予使用者查询该视图的权限。MySQL 使用 `SQL SECURITY DEFINER` 时，访问底表依据定义者的权限。还要检查使用者是否已通过其他角色取得底表权限。
+
 **试一试**　教务人员只需查看课程人数，不应查看学生明细，怎样实现最小权限？
 
 <details class="kb-reveal">

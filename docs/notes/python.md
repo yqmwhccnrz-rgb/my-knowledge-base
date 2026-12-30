@@ -834,7 +834,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 缺失 | `isna()` / `dropna()` / `fillna()` |
 | 重复 | `duplicated()` / `drop_duplicates()` |
 | 排序 | `sort_values()` / `sort_index()` |
-| 分组 | `groupby('列')['值'].mean()` |
+| 分组 | `df.groupby('列')['值'].mean()` 求各组均值 |
+| 分组计数 | `df.groupby('班级')['分数'].agg(['size', 'count'])` 同时给出组内行数和非缺失分数个数 |
 | 合并 | `pd.concat` / `pd.merge` / `join` |
 | 透视 | `pivot_table` |
 | 读写 | `read_csv` / `to_csv` / `read_json` / `read_excel` |
@@ -844,7 +845,7 @@ sns.pairplot(df)                   # 两两散点图矩阵
 
 > numpy 管「同类型的多维数组 + 向量化计算」，pandas 管「带标签的表格 + 清洗与聚合」；切片多是视图、索引分 `loc`/`iloc`、缺失用 `isna`、合并分 `concat`/`merge`——把这几个分界记牢，绝大多数易错点都能避开。
 
-**试一试**　每个班既要统计记录行数，又要统计有效分数个数，怎样区分缺考导致的缺失？
+**试一试**　每个班既要统计记录行数，又要统计有效分数个数，怎样得到缺失数？能据此断定缺考吗？
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
