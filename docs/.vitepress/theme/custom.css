@@ -1224,22 +1224,11 @@ html.dark .vp-doc div.kb-exercise > h3:first-child {
     font-weight:700;
     line-height:1.5;
     border-radius:6px;
-  }
-  .vp-doc div.kb-q > p:first-child > strong:first-child {
-    margin-right:8px;
-    color:var(--vp-c-bg);
-    background:var(--vp-c-brand-1);
-  }
-  html.dark .vp-doc div.kb-q > p:first-child > strong:first-child {
-    color:#262728;
-    background:var(--vp-c-brand-2);
-  }
-  .vp-doc div.kb-example > p:first-child > strong:first-child,
-  .vp-doc div.kb-exercise > p:first-child > strong:first-child {
     color: #111 !important;
     background: transparent !important;
     border: 1px solid #b9c0c9 !important;
   }
+  .vp-doc div.kb-q > p:first-child > strong:first-child { margin-right:8px; }
 }
 
 /* ==========================================================================

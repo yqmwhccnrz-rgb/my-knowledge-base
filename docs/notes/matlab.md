@@ -114,7 +114,7 @@ x =
 ```matlab
 help plot          % 显示函数帮助文本（M 文件开头的连续注释）
 doc plot           % 打开完整文档（含示例）
-lookfor fourier    % 在所有函数第一行注释中搜索关键词
+lookfor fourier    % 在函数名、摘要等位置检索关键词
 which plot -all    % 定位函数文件位置
 demo               % 演示
 ```
@@ -203,12 +203,14 @@ n≥2 时数学上步长为 (b-a)/(n-1)，但浮点冒号可能因舍入略有�
 
 #### 2.2.3 矩阵元素的引用
 
-**下标（Subscript）方式**：`A(3,2)` 表示第 3 行第 2 列，数值下标必须是正整数；逻辑下标另用 logical 数组。
+**下标（Subscript）方式**：`A(3,2)` 表示第 3 行第 2 列，数值下标必须是正整数；逻辑下标则用 `logical` 数组选择条件为真的位置。
 
 ```matlab
 A = [1,2,3; 4,5,6];
 A(3,2) = 200        % 赋值时可自动扩展数值矩阵，未赋值新位置补 0；单纯读取越界会报错
 ```
+
+**逻辑下标**可以一次处理多个元素。给定 `A = [1 5 3; 8 2 4]`，`A > 4` 先标出 5 和 8 的位置。`A(A > 4) = 0` 只改这两处，得到 `[1 0 3; 0 2 4]`。等于 4 的元素保留，矩阵形状不变。
 
 序号（Index / 线性索引）方式：MATLAB **按列存储**元素，序号即内存中的排列顺序。
 
@@ -263,17 +265,17 @@ z = reshape(y, 2, 6)       % 再排成 2×6（元素总数必须不变）
 变量名**以字母开头**，后接字母、数字或下划线，R2025a 前最多 63 个字符，R2025a 起 2048 个字符；以 `namelengthmax` 查询当前版本为准，**区分大小写**。
 
 ```matlab
-myexamp12        % 合法
-12myexamp        % 非法：数字开头
-_myexamp12       % 非法：下划线开头
+isvarname('myexamp12')      % 1，合法
+isvarname('12myexamp')      % 0，不能以数字开头
+isvarname('_myexamp12')     % 0，不能以下划线开头
 ```
 
 
 赋值语句两种格式：
 
 ```matlab
-变量 = 表达式      % 结果赋给该变量
-表达式             % 结果赋给预定义变量 ans
+total = 2 + 3     % 赋值，结果 5 存入 total
+total * 2         % 未指定接收变量，结果 10 存入 ans
 ```
 
 末尾加分号 `;` 则只执行不显示。**大矩阵一律加分号**，否则刷屏且极慢。
@@ -544,7 +546,7 @@ y = 0.6 + sqrt(0.1)*randn(5);   % 均值 0.6、方差 0.1 的正态随机矩阵
 
 | 函数 | 生成 |
 | --- | --- |
-| `magic(n)` | 通常 n≥3 时为 n 阶正常幻方，每行/列/两主对角线和为 n*(n^2+1)/2；2阶不存在通常意义的正常幻方 |
+| `magic(n)` | $n\ge3$ 时生成 $n$ 阶正常幻方。每行、每列和两条主对角线的和均为 $n(n^2+1)/2$。不存在二阶正常幻方 |
 | `vander(V)` | 以向量 `V` 为基础向量的范德蒙矩阵（最后一列全 1） |
 | `hilb(n)` / `invhilb(n)` | `n` 阶希尔伯特矩阵及其逆矩阵（小阶数下可精确表示） |
 | `toeplitz(x,y)` / `toeplitz(x)` | 托普利兹矩阵（单实向量构造对称阵；复数单向量构造共轭对称形式，具体见文档） |
@@ -749,25 +751,25 @@ pause(2)                         % 暂停 2 秒
 **if 语句**（单分支 / 双分支 / 多分支）：
 
 ```matlab
-if 条件
-    语句组
+x = -3;
+if x < 0                     % 单分支
+    disp('负数')
 end
 
-if 条件
-    语句组1
+if mod(x,2) == 0             % 双分支
+    disp('偶数')
 else
-    语句组2
+    disp('奇数')
 end
 
-if 条件1
-    语句组1
-elseif 条件2
-    语句组2
-elseif 条件m
-    语句组m
+if x > 0                     % 多分支，可继续添加 elseif
+    s = 1;
+elseif x < 0
+    s = -1;
 else
-    语句组n
+    s = 0;
 end
+disp(s)                      % -1
 ```
 
 ```matlab
@@ -793,13 +795,14 @@ end
 **switch 语句**：
 
 ```matlab
-switch 表达式        % 应为标量或字符串
-    case 结果表1
-        语句组1
-    case {结果表2}    % 多个结果用大括号（cell）括起来
-        语句组2
+day = 6;                    % switch 表达式可以是数值标量或字符串
+switch day
+    case 1
+        disp('周一')
+    case {6, 7}              % 用元胞数组列出多个候选值
+        disp('周末')
     otherwise
-        语句组n
+        disp('其他日期')
 end
 ```
 
@@ -826,10 +829,17 @@ end
 **try 语句**（异常处理）：
 
 ```matlab
+x = 0;
 try
-    语句组1            % 尝试执行
-catch ME
-    语句组2            % 出错后执行，ME 是 MException 对象
+    if x == 0
+        error('demo:ZeroInput','输入不能为零')
+    end
+    disp(1/x)
+catch ME                       % ME 是 MException 对象
+    if ~strcmp(ME.identifier,'demo:ZeroInput')
+        rethrow(ME)            % 其他异常交给调用者
+    end
+    disp(ME.message)           % 本例显示「输入不能为零」
 end
 ```
 
@@ -839,8 +849,8 @@ end
 **for 语句**：循环次数事先确定时用。
 
 ```matlab
-for 循环变量 = 表达式1:表达式2:表达式3
-    循环体
+for k = 1:2:5          % 起点:步长:终点
+    disp(k)            % 依次输出 1、3、5
 end
 
 for k = [1,3,2,5]      % 也可以直接遍历一个行向量的每个元素
@@ -884,9 +894,11 @@ end
 **while 语句**：循环次数不确定时用。
 
 ```matlab
-while 条件
-    循环体
+balance = 13;
+while balance >= 5      % 每次花 5，余额不足时停止
+    balance = balance - 5;
 end
+disp(balance)           % 3
 ```
 
 <div class="study-case">
@@ -950,13 +962,17 @@ end
 
 #### 4.3.1 基本结构
 
+函数首行依次写 `function`、输出列表、等号、函数名和输入列表。下面两个例子分别保存成 `vectorEnds.m` 与 `fcircle.m`，放在当前文件夹或 MATLAB 路径中。
+
 ```matlab
-function 输出形参表 = 函数名(输入形参表)
-% 第一行注释：大写函数名 + 功能简述（供 lookfor / help 搜索）
-% 后续连续注释：参数含义、调用格式（构成完整帮助文本）
-%
-% （空一行后的注释：作者、日期、版本等档案信息）
-函数体语句
+function [lo,hi] = vectorEnds(x)
+%VECTORENDS 返回非空实向量的最小值和最大值
+%   输入 x 为向量，输出 lo 和 hi 为标量。
+%   调用示例：[a,b] = vectorEnds([5 2 8])
+
+% 空行后可写版本记录，不并入上面的帮助文本
+lo = min(x);
+hi = max(x);
 end
 ```
 
@@ -973,14 +989,15 @@ end
 要点：
 - 多个输出形参用方括号：`[s,p]`；多个输入用逗号分隔。
 - **函数文件名一般与函数名一致**。不一致时 MATLAB 以**文件名为准**调用（忽略内部函数名），强烈建议统一。
-- 紧随 `function` 行的**连续 `%` 注释**构成 `help 函数名` 的输出；`lookfor 关键词` 只搜第一行。
+- 紧随 `function` 行的**连续 `%` 注释**构成 `help 函数名` 的输出；`lookfor 关键词` 会搜索文档中的函数名和摘要行等内容，`lookfor 关键词 -all` 可扩展检索范围。
 - `return` 可提前结束函数，通常省略（执行完自动返回）。
 - `end` 作为函数结尾在现代 MATLAB 中可选；存在嵌套函数时，文件中的所有函数都必须以 end 结束；其他情形推荐统一写 end。
 
 #### 4.3.2 函数调用与递归
 
 ```matlab
-[输出实参表] = 函数名(输入实参表)
+[a,b] = vectorEnds([5 2 8])   % a = 2，b = 8
+[areaValue,perimeter] = fcircle(3)   % 面积 9π，周长 6π
 ```
 
 实参顺序应符合定义；参数个数可通过 nargin/nargout 或 varargin/varargout 支持可选参数。函数可以调用自身（递归）：
@@ -1029,6 +1046,21 @@ end
 调用前也要在命令行声明：`global ALPHA BETA; ALPHA=1; BETA=2; wadd(1,2)` → 5。
 
 
+局部变量通常在函数返回后释放。若只想让**同一函数**记住上次调用的值，可在函数内用 `persistent`。它首次出现时为空，通常先用 `isempty` 判断是否需要初始化。
+
+```matlab
+function n = nextCount()
+    persistent count
+    if isempty(count)
+        count = 0;
+    end
+    count = count + 1;
+    n = count;
+end
+```
+
+保存为 `nextCount.m`，连续调用两次得到 1、2。运行 `clear nextCount` 再调用，从 1 开始。多个函数共享数据时优先用输入、输出参数传递。
+
 ### 4.4 特殊形式的函数
 
 | 形式 | 说明 |
@@ -1058,16 +1090,35 @@ g(pi/2)           % → 1
 **性能分析**：
 
 ```matlab
-tic;  ...代码...;  toc       % 简单计时
-profile on;  myfun();  profile viewer   % 逐函数耗时剖析
+x = linspace(0, 2*pi, 10001);
+tic
+y = sin(x);
+elapsed = toc;               % 秒，随运行环境而变
 ```
 
-**向量化优化两大手段**：① 循环前用 `zeros` / `ones` 预分配数组；② 用向量化代替循环：
+想看耗时集中在哪个函数，可先执行 `profile on`，运行要分析的程序，再用 `profile off` 停止记录、`profile viewer` 查看报告。MATLAB 中 `...` 是续行符，不能拿它代替一段待测代码。
+
+**预分配与向量化**。预分配减少扩容，向量化让一次运算处理一组元素。下面两种写法都求 $\sin(x)/x$，在零点用极限 1 补值。
 
 ```matlab
-A = zeros(1, n);      % 预分配，避免循环中反复扩容复制内存
-y = sin(x) ./ x;      % 对整条向量一次算完，可能比逐元素循环快（现代 JIT 和临时数组开销使具体性能依场景而定）
+x = [-1 0 1];
+n = numel(x);
+y = zeros(1, n);          % 循环前预分配
+for k = 1:n
+    if x(k) == 0
+        y(k) = 1;
+    else
+        y(k) = sin(x(k)) / x(k);
+    end
+end
+
+z = ones(size(x));
+nz = (x ~= 0);
+z(nz) = sin(x(nz)) ./ x(nz);
+disp(z)                   % 约为 [0.8415 1 0.8415]
 ```
+
+逻辑下标还能直接修改元素，例如 `A(A > 4) = 0` 会把所有大于 4 的元素置零（见 2.2.3 节）。向量化未必总是更快，临时数组和即时编译都会影响耗时。
 
 **试一试**　循环开始前已知要存 1000 个标量结果，为什么先创建长度为 1000 的向量？
 
@@ -1090,13 +1141,18 @@ MATLAB 绘图分两个层次：**高层绘图函数**（`plot` 等，给参数�
 
 #### 5.1.1 plot 基本用法
 
+先生成数据，再任选一条 `plot` 命令。默认情况下下一次绘图会替换前一张。若 `y` 是复向量，单独调用 `plot(y)` 时横轴为实部，纵轴为虚部。
+
 ```matlab
-plot(x, y)              % x、y 为等长向量，绘制线性坐标曲线
-plot(y)                 % y 为实数向量时，横坐标默认 1:length(y)；复数向量绘制虚部对实部
-plot(x, y, 'r--o')      % 线型/颜色/标记一次指定
-plot(x1,y1,s1, x2,y2,s2, ...)   % 一张图叠加多条曲线
-plot(x, Y)              % Y 为矩阵时，按列画多条曲线，横坐标共用 x
-plot(Y)                 % 按列绘制，横坐标为行号
+x = linspace(0, 2*pi, 100);
+y = sin(x);
+Y = [y(:), cos(x(:))];  % 100 行、2 列
+plot(x, y)               % 用同样长的 x、y 绘图
+plot(y)                  % 实向量默认以序号为横坐标
+plot(x, y, 'r--o')       % 颜色、线型和标记
+plot(x, y, 'r-', x, cos(x), 'b--')  % 同一张图，两条曲线
+plot(x, Y)               % 两列共用横坐标 x
+plot(Y)                  % 每列一条曲线，横坐标为行号
 ```
 
 ```matlab
@@ -1134,19 +1190,25 @@ plot(x, y, 'Color', [0.2 0.4 0.8], 'LineWidth', 2, 'LineStyle', '--');
 #### 5.1.2 图形辅助操作
 
 ```matlab
-title('正弦曲线')                 % 标题（支持 LaTeX/TeX 解释器）
-xlabel('x'), ylabel('y')         % 轴标签
-legend('sin','cos')              % 图例（按绘制顺序对应）
-grid on / grid minor             % 网格线
-hold on / hold off               % 保持当前图形，允许叠加绘制
-axis([xmin xmax ymin ymax])      % 设定坐标范围
-axis equal                       % 两轴等比例（画圆必用）
-axis tight / axis off / axis square
-text(x, y, '标注')               % 在指定位置加文字
-gtext('标注')                    % 用鼠标点选位置加文字
-subplot(m, n, p)                 % 把窗口分成 m×n 个子图，激活第 p 个
-figure / clf / close all         % 新建图形窗口 / 清空 / 关闭全部
+x = linspace(0, 2*pi, 200);
+figure
+plot(x, sin(x))
+hold on                           % 后续曲线画到同一坐标轴
+plot(x, cos(x))
+hold off
+title('正弦与余弦曲线')
+xlabel('x'), ylabel('y')
+legend('sin','cos')               % 与绘制顺序一致
+grid on
+axis([0 2*pi -1.2 1.2])          % [xmin xmax ymin ymax]
+text(pi, 0, '零点')              % 在指定坐标加文字
 ```
+
+常用辅助命令按需选用：
+
+- `grid minor` 切换次网格。`axis equal` 让各轴单位长度一致，画圆时可防止变形。`axis square` 把绘图区设为正方形，`axis tight` 贴合数据范围，`axis off` 隐藏坐标轴。
+- `title` 支持 TeX 或 LaTeX 解释器。`gtext('标注')` 用鼠标选择文字的位置。
+- `figure` 新建图窗，`clf` 清空当前图窗，`close all` 关闭所有常规图窗。`subplot(m,n,p)` 把窗口分成 `m` 行 `n` 列，选中第 `p` 个子图。
 
 ```matlab
 x = linspace(0, 2*pi, 200);
@@ -1418,11 +1480,22 @@ poly(r)              % 由根反求多项式系数（首项系数为 1）
 
 ### 6.3 数据插值
 
+`interp1` 用一组已知横纵坐标估计新点的函数值。`interp2` 处理二维网格，`interpn` 处理 N 维网格。下面第三例省略网格坐标，默认每一维从 1 开始，间距为 1。
+
 ```matlab
-Y1 = interp1(X, Y, X1, method)     % 一维插值
-Z1 = interp2(X, Y, Z, X1, Y1, method)  % 二维插值
-V1 = interpn(...)                  % N 维插值
+method = 'linear';
+x = [0 1];
+y = [0 2];
+y1 = interp1(x, y, 0.5, method)    % 1
+
+Z = [0 1; 2 3];                   % x 对应列，y 对应行
+z1 = interp2(x, y, Z, 0.5, 1, method)  % 1.5
+
+V = reshape(1:8, [2 2 2]);
+v1 = interpn(V, 1.5, 1.5, 1.5, method) % 八个顶点的平均值 4.5
 ```
+
+下面以一维 `interp1` 为例。二维和多维函数支持的方法与网格条件需分别确认。
 
 | `method` | 说明 |
 | --- | --- |
@@ -1597,7 +1670,7 @@ plot(f, P1); xlabel('f (Hz)'); ylabel('|P1|')   % 在 50、120 Hz 处出现峰
 
 ### 8.1 线性方程组求解
 
-对 `A*X = b`：
+给定系数矩阵 `A` 和列向量 `b`，先判断 `A*x = b` 是否有解，再选求解方法。
 
 #### 8.1.1 直接解法
 
@@ -1615,14 +1688,31 @@ R = chol(A);          % A = R'*R，本例为实对称正定矩阵
 
 #### 8.1.2 迭代解法
 
-大型稀疏方程组常用迭代法（Jacobi、Gauss-Seidel、SOR、共轭梯度）。MATLAB 提供 `pcg`（预条件共轭梯度）、`gmres`、`bicg` 等：
+大型稀疏方程组常用 Jacobi、Gauss–Seidel、SOR 等迭代法。下面沿用上例的实对称正定矩阵，适合用预条件共轭梯度法 `pcg`。一般非对称问题可考虑 `gmres` 或 `bicg`。
 
 ```matlab
-x = pcg(A, b, 1e-8, 1000);
+[x,flag,relres] = pcg(A, b, 1e-8, 1000);  % flag 为 0 表示达到给定容差
 ```
 
 
 #### 8.1.3 求通解
+
+设未知数有 $n$ 个，$r=\operatorname{rank}(A)$。先比较系数矩阵和增广矩阵的秩。
+
+| 条件 | 结论 |
+| --- | --- |
+| $r<\operatorname{rank}([A\ b])$ | 无精确解，可改求使残差范数最小的最小二乘解 |
+| 两秩相同，且 $r=n$ | 唯一解 |
+| 两秩相同，且 $r<n$ | 无穷多解，有 $n-r$ 个自由参数 |
+
+有解时，通解等于任一特解加上齐次方程的通解。令 `N = null(A)`，全部解可写成 `x = x0 + N*t`，其中 `t` 是任意的 $n-r$ 维列向量。
+
+```matlab
+A = [1 1]; b = 2;
+x0 = lsqminnorm(A,b);    % [1; 1]，最小范数解
+```
+
+这里 $x_1+x_2=2$，所以所有解可写成 $(1+t,1-t)^T$。例如 $t=1$ 得 $(2,0)^T$，同样满足方程。矩形或秩亏情形下，`A\b` 得到的解未必范数最小。
 
 ```matlab
 null(A)          % 齐次方程组 A*x=0 的基础解系（正交规范基）
@@ -1938,6 +2028,8 @@ camlight headlight
 原书使用 `uicontrol`、`uimenu` 或 GUIDE 设计界面。[R2025a 起已移除 GUIDE 编辑器](https://www.mathworks.com/help/matlab/ref/guide.html)，现有应用仍可运行并修改程序文件。新练习用 App Designer 或 `uifigure` 和 UI 组件。
 
 ### 11.1 对话框设计（控件）
+
+简单交互可用 `inputdlg` 收集输入、`questdlg` 提出选择、`uigetfile` 选择文件。用 `[file,folder] = uigetfile('*.mat')` 选文件时，取消会返回两个数值 0。先用 `isequal(file,0)` 判断，再用 `fullfile(folder,file)` 拼路径。
 
 ```matlab
 h = uicontrol('Style','pushbutton', 'String','确定', ...

@@ -50,10 +50,16 @@ for (const [before, after, error] of [
   ['计算。', '计算。 $x_1', /定界/],
   ['公式 $x_1$', '公式 $\\badxyz$', /KaTeX/],
   ['x_{12}', 'x_{12', /KaTeX/],
+  ['x_{12}', 'x_12', /上下标/],
+  ['x_{12}', '2^20', /上下标/],
+  ['x_{12}', 'e^0.09', /上下标/],
   ['~~~\n', '', /围栏/],
   ['### A.1', '#### A.1', /层级/],
   ['### A.1 计算', '### ', /标题/],
   ['| 1 |', '| 1 ', /列数/],
+  ['| A | B |', '| A |   |', /表头为空/],
+  ['| 1 |', '|   |', /行标题为空/],
+  ['计算。', '计算。。', /标点重复/],
   ['</div>', '', /闭合/],
   ['<div class="kb-q">', '<div class="kb-example">', /重复包裹/],
   ['计算。', '$$x+1', /定界/],
@@ -68,6 +74,8 @@ for (const text of [sample.replace('x_{12}', 'x_{21}'), sample.replace('A\\b', '
   assert.notEqual(inspect(text).source, original.source)
 }
 assert.deepEqual(inspect(sample), original)
+inspect(sample.replace('x_{12}', '2^{20}+e^{0.09}+x^2').replace('计算。', '`2^20` 和 `。。`'))
+inspect(sample.replace('$\\left\\|x\\right\\|$', ''))
 const q = { id:'cd7', note:'Python', topic:'类型' }
 const note = { path:'/notes/python.html', chapters:{ A2:['container','容器'] }, sections:{}, byId:{ cd7:['A2'] } }
 assert.deepEqual(resolvedTargets([q], { Python:note }).Python, [['cd7', 'byId', 'container']])

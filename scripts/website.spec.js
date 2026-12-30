@@ -351,6 +351,16 @@ test('笔记首屏、章节目录、续读与按章练习', async ({page}) => {
   await expect(page.locator('#cpa-chapter')).toHaveValue('2')
 })
 
+test('深色模式打印例题编号仍为深字透明底', async ({page}) => {
+  await page.emulateMedia({colorScheme:'dark'})
+  await page.goto('/notes/interest.html')
+  await page.waitForSelector('.kb-export-btn')
+  await page.emulateMedia({media:'print'})
+  const number = page.locator('.vp-doc .kb-q > p:first-child > strong:first-child').first()
+  await expect(number).toHaveCSS('color', 'rgb(17, 17, 17)')
+  await expect(number).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+})
+
 test('深色笔记导出使用浅色纸面，关闭后恢复原折叠状态', async ({page}) => {
   await page.emulateMedia({colorScheme:'dark'})
   await page.goto('/notes/python.html')

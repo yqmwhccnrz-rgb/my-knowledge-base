@@ -1,5 +1,5 @@
 ---
-summary: "数据结构与算法 精要笔记，共 9 章：覆盖数据结构（线性表、栈与队列、串、数组与广义表、树与二叉树、图、查找、排序）与算法设计（分治、贪心、回溯、分支限界、动态规划）两大部分，并补充红黑树等自平衡结构。含关键算法 C 代码、15 处工作示例、对比表、公式速查与 27 条易错点。"
+summary: "数据结构与算法 精要笔记，共 9 章：覆盖数据结构（线性表、栈与队列、串、数组与广义表、树与二叉树、图、查找、排序）与算法设计（分治、贪心、回溯、分支限界、动态规划）两大部分，并补充红黑树等自平衡结构。含关键算法 C、C++ 代码及伪代码、15 处工作示例、对比表、公式速查与 27 条易错点。"
 ---
 
 # 数据结构笔记（C语言版）
@@ -8,6 +8,8 @@ summary: "数据结构与算法 精要笔记，共 9 章：覆盖数据结构（
 - **所属课程**：数据结构与算法（计算机类 / 软件类专业核心基础课）。
 - **核心内容**：数据结构＝逻辑结构 × 存储结构 × 运算。三大逻辑结构（线性／树形／图状）覆盖第 2–6 章，再叠加查找（第 7 章）与排序（第 8 章）两大主题；第 1 章给出数据、抽象数据类型（ADT）与算法复杂度的方法论；第 9 章系统梳理五大算法设计范式（分治／贪心／回溯／分支限界／动态规划），红黑树见第 7 章。
 :::
+
+> **代码约定**　带引用参数（如 `SqList &L`）、`new` 或 `delete` 的例子用 C++。第 2、3 章用 `using Status = bool;` 和 `constexpr bool OK = true, ERROR = false;`，元素类型用整数。图算法沿用教材的图、栈和队列操作，是伪代码。各章同名结构按本章定义使用。
 
 > 范围参考[高教社 2027 年计算机学科专业基础考试大纲](https://xuanshu.hep.com.cn/front/h5Mobile/bookDetails?bookId=6aa97a0be119ac9729dd09ea)及[公开整理的考点目录](https://csgraduates.com/study_methods/outline/2027/)。章号沿用本笔记。
 
@@ -108,6 +110,10 @@ for (i = 1; i <= n; i++)
 
 关键算法（顺序表取值、插入、删除）：
 ```cpp
+using ElemType = int;
+struct SqList { ElemType *elem; int length, capacity; };
+// 例如 int buf[10]; SqList L{buf, 0, 10};
+
 // 取值：O(1)
 Status GetElem(SqList L, int i, ElemType &e) {
     if (i < 1 || i > L.length) return ERROR;  // 位置合法性
@@ -125,7 +131,7 @@ int LocateElem(SqList L, ElemType e) {
 // 插入：平均移动 n/2，O(n)
 Status ListInsert(SqList &L, int i, ElemType e) {
     if (i < 1 || i > L.length + 1) return ERROR; // 合法范围 1..L.length+1
-    if (L.length == MAXSIZE) return ERROR;        // 已满
+    if (L.length == L.capacity) return ERROR;        // 已满
     for (int j = L.length - 1; j >= i - 1; j--)
         L.elem[j + 1] = L.elem[j];               // 后移
     L.elem[i - 1] = e;
@@ -169,29 +175,44 @@ Status ListDelete(SqList &L, int i) {
 
 关键算法（单链表取/查/插/删/建表）：
 ```cpp
+#include <iostream>
+struct LNode { ElemType data; LNode *next; };
+using LinkList = LNode*;
+// L 带头结点，位置从 1 开始。两种建表方法均假设输入有 n 个有效整数。
+LNode *GetElem(LinkList L, int i) {
+    if (i < 1) return nullptr;
+    LNode *p = L->next;
+    while (p && --i > 0) p = p->next;
+    return p;
+}
+
 // 按值查找：O(n)
 LNode *LocateElem(LinkList L, ElemType e) {
-    p = L->next;
+    LNode *p = L->next;
     while (p && p->data != e) p = p->next;
     return p;   // 成功返回结点地址，失败返回 NULL
 }
 
 // 在第 i 个位置插入 e：O(n)（找前驱占主导）
 Status ListInsert(LinkList &L, int i, ElemType e) {
-    p = L; j = 0;
+    if (i < 1) return ERROR;
+    LNode *p = L;
+    int j = 0;
     while (p && j < i - 1) { p = p->next; ++j; }  // 找第 i-1 个结点
     if (!p || j > i - 1) return ERROR;             // i>n+1 或 i<1
-    s = new LNode; s->data = e;
+    LNode *s = new LNode; s->data = e;
     s->next = p->next; p->next = s;                // 先接后继，再改前驱
     return OK;
 }
 
 // 删除第 i 个结点：O(n)
 Status ListDelete(LinkList &L, int i) {
-    p = L; j = 0;
+    if (i < 1) return ERROR;
+    LNode *p = L;
+    int j = 0;
     while (p->next && j < i - 1) { p = p->next; ++j; }
     if (!(p->next) || j > i - 1) return ERROR;
-    q = p->next; p->next = q->next;                // 跳过并释放
+    LNode *q = p->next; p->next = q->next;                // 跳过并释放
     delete q;
     return OK;
 }
@@ -200,16 +221,16 @@ Status ListDelete(LinkList &L, int i) {
 void CreateList_H(LinkList &L, int n) {
     L = new LNode; L->next = NULL;
     for (int i = 0; i < n; i++) {
-        p = new LNode; cin >> p->data;
+        LNode *p = new LNode; std::cin >> p->data;
         p->next = L->next; L->next = p;            // 头插
     }
 }
 
 // 后插法建表（正位序输入）：O(n)
 void CreateList_R(LinkList &L, int n) {
-    L = new LNode; L->next = NULL; r = L;
+    L = new LNode; L->next = NULL; LNode *r = L;
     for (int i = 0; i < n; i++) {
-        p = new LNode; cin >> p->data; p->next = NULL;
+        LNode *p = new LNode; std::cin >> p->data; p->next = NULL;
         r->next = p; r = p;                        // 尾插
     }
 }
@@ -272,11 +293,13 @@ void remove_all(struct Node *head, int x) {
 将两个**有序**顺序表合并为一个有序表（归并，$O(n+m)$）；以及一元多项式相加（链表按指数有序）。
 
 ```cpp
+// LC 是独立的空输出表。用完后由调用者执行 delete[] LC.elem。
 // 有序顺序表归并：O(n+m)，新表空间 O(n+m)
 void MergeList_Sq(SqList LA, SqList LB, SqList &LC) {
     LC.length = LA.length + LB.length;
-    LC.elem = new ElemType[LC.length];
-    i = 0; j = 0; k = 0;
+    LC.capacity = LC.length;
+    LC.elem = new ElemType[LC.capacity];
+    int i = 0, j = 0, k = 0;
     while (i < LA.length && j < LB.length) {
         if (LA.elem[i] <= LB.elem[j]) LC.elem[k++] = LA.elem[i++];
         else LC.elem[k++] = LB.elem[j++];
@@ -316,6 +339,11 @@ void MergeList_Sq(SqList LA, SqList LB, SqList &LC) {
 
 **关键算法（顺序栈、链栈）**：
 ```cpp
+using SElemType = int;
+struct SqStack { SElemType *base, *top; int stacksize; };
+struct StackNode { SElemType data; StackNode *next; };
+using LinkStack = StackNode*;
+// 空顺序栈的 top 和 base 同指已分配的数组首元素，空链栈为 nullptr。
 // 顺序栈入栈/出栈
 Status Push(SqStack &S, SElemType e) {
     if (S.top - S.base == S.stacksize) return ERROR;  // 栈满
@@ -330,7 +358,7 @@ Status Pop(SqStack &S, SElemType &e) {
 
 // 链栈入栈（链表头为栈顶，无需判满）
 Status Push(LinkStack &S, SElemType e) {
-    p = new StackNode; p->data = e;
+    StackNode *p = new StackNode; p->data = e;
     p->next = S; S = p;                               // 头插即入栈
     return OK;
 }
@@ -346,6 +374,11 @@ Status Push(LinkStack &S, SElemType e) {
 
 **关键算法（循环队列、链队）**：
 ```cpp
+using QElemType = int;
+constexpr int MAXQSIZE = 10;
+struct SqQueue { QElemType base[MAXQSIZE]; int front = 0, rear = 0; };
+struct QNode { QElemType data; QNode *next; };
+struct LinkQueue { QNode *front, *rear; };  // 初始同指一个头结点
 // 循环队列入队/出队：O(1)
 Status EnQueue(SqQueue &Q, QElemType e) {
     if ((Q.rear + 1) % MAXQSIZE == Q.front) return ERROR; // 队满（牺牲一单元）
@@ -363,7 +396,7 @@ Status DeQueue(SqQueue &Q, QElemType &e) {
 // 链队出队：注意删最后一个元素时要重置 rear 指向头结点
 Status DeQueue(LinkQueue &Q, QElemType &e) {
     if (Q.front == Q.rear) return ERROR;
-    p = Q.front->next; e = p->data;
+    auto p = Q.front->next; e = p->data;
     Q.front->next = p->next;
     if (Q.rear == p) Q.rear = Q.front;     // 最后一个元素被删，rear 回指头结点
     delete p;
@@ -542,6 +575,7 @@ KMP 的精髓是"模式串自己跟自己比"，预先算出每个位置失配�
 
 **关键算法（递归遍历、非递归中序）**：
 ```c
+// 遍历伪代码，栈保存结点指针，cout 输出当前结点的值。
 // 递归中序遍历（改 cout 位置即得先序/后序）
 void InorderTraverse(BiTree T) {
     if (T) {
@@ -552,7 +586,7 @@ void InorderTraverse(BiTree T) {
 }
 
 // 非递归中序（用栈模拟递归工作栈）
-void InorderTraverse(BiTree T) {
+void InorderIterative(BiTree T) {
     InitStack(S); p = T;
     while (p || !StackEmpty(S)) {
         if (p) { Push(S, p); p = p->lchild; }     // 一路向左
@@ -598,13 +632,31 @@ void InorderTraverse(BiTree T) {
 
 **关键算法（构造哈夫曼树）**：
 ```cpp
+#include <iostream>
+struct HTNode { int weight, parent, lchild, rchild; };
+using HuffmanTree = HTNode*;
+
+// 候选至少两个。保留最小、次小两个结点下标，同权先选下标小的。
+void Select(HuffmanTree h, int end, int &a, int &b) {
+    a = b = 0;
+    for (int i = 1; i <= end; ++i) {
+        if (h[i].parent) continue;
+        if (!a || h[i].weight < h[a].weight) {
+            b = a;
+            a = i;
+        } else if (!b || h[i].weight < h[b].weight) {
+            b = i;
+        }
+    }
+}
+// 假设 n ≥ 2，输入 n 个有效权值，权值总和能用 int 表示。用完后 delete[] HT。
 void CreateHuffmanTree(HuffmanTree &HT, int n) {
     if (n <= 1) return;
-    m = 2 * n - 1;
+    int m = 2 * n - 1, i, s1, s2;
     HT = new HTNode[m + 1];                         // 0 号单元不用
     for (i = 1; i <= m; ++i)
         HT[i].parent = HT[i].lchild = HT[i].rchild = 0;
-    for (i = 1; i <= n; ++i) cin >> HT[i].weight;   // 读 n 个叶子权值
+    for (i = 1; i <= n; ++i) std::cin >> HT[i].weight;   // 读 n 个叶子权值
     for (i = n + 1; i <= m; ++i) {                  // n-1 次"选-删-并"
         Select(HT, i - 1, s1, s2);                  // 选双亲为 0 且权最小两结点
         HT[s1].parent = HT[s2].parent = i;
@@ -899,10 +951,13 @@ AOE 网（边表活动、边权＝非负工期；此处假设唯一源点与汇�
 
 **关键算法（折半查找）**：
 ```c
+typedef int KeyType;
+typedef struct { KeyType key; } Record;
+typedef struct { Record *R; int length; } SSTable;  // 升序，R[0] 留空
 int Search_Bin(SSTable ST, KeyType key) {
-    low = 1; high = ST.length;
+    int low = 1, high = ST.length;
     while (low <= high) {                 // 注意是 <=，low==high 时还要比一次
-        mid = (low + high) / 2;
+        int mid = low + (high - low) / 2;
         if (key == ST.R[mid].key) return mid;
         else if (key < ST.R[mid].key) high = mid - 1;
         else low = mid + 1;
@@ -939,6 +994,11 @@ int Search_Bin(SSTable ST, KeyType key) {
 
 关键算法（BST 查找、插入、删除-双子情况）：
 ```cpp
+using KeyType = int;
+struct ElemType { KeyType key; };
+struct BSTNode { ElemType data; BSTNode *lchild, *rchild; };
+using BSTree = BSTNode*;  // 空树为 nullptr，重复键不再插入
+
 // 查找：O(h)
 BSTree SearchBST(BSTree T, KeyType key) {
     if (!T || key == T->data.key) return T;
@@ -949,21 +1009,28 @@ BSTree SearchBST(BSTree T, KeyType key) {
 // 插入（新结点必为叶子）：O(h)
 void InsertBST(BSTree &T, ElemType e) {
     if (!T) {
-        S = new BSTNode; S->data = e;
-        S->lchild = S->rchild = NULL; T = S;
+        T = new BSTNode{e, nullptr, nullptr};
     }
     else if (e.key < T->data.key) InsertBST(T->lchild, e);
     else if (e.key > T->data.key) InsertBST(T->rchild, e);
 }
 
-// 删除（双子情形：用左子树最右下结点=前驱替代）
-// 找到后：
-q = p; s = p->lchild;
-while (s->rchild) { q = s; s = s->rchild; }   // 找前驱（左子树最右）
-p->data = s->data;
-if (q != p) q->rchild = s->lchild;             // 重接 q 的右子树
-else q->lchild = s->lchild;                     // 前驱恰为左孩子
-delete s;
+// 引用参数使删除根结点后，调用方也能得到新的根
+bool DeleteBST(BSTree &T, KeyType key) {
+    if (!T) return false;
+    if (key < T->data.key) return DeleteBST(T->lchild, key);
+    if (key > T->data.key) return DeleteBST(T->rchild, key);
+    if (T->lchild && T->rchild) {
+        BSTree pred = T->lchild;
+        while (pred->rchild) pred = pred->rchild;
+        T->data = pred->data;     // 用左子树最大记录替换，再删掉原前驱
+        return DeleteBST(T->lchild, T->data.key);
+    }
+    BSTree old = T;
+    T = T->lchild ? T->lchild : T->rchild;  // 叶子变空，单孩子直接接上
+    delete old;
+    return true;
+}
 ```
 
 ::: tip AVL 四种失衡与旋转
@@ -1084,20 +1151,27 @@ void DeleteAVL(AVLTree &p, int key) {
   - 二次探测增量序列 $d_{i}= 1^{2},- 1^{2},2^{2},- 2^{2}, \cdots$（表长为素数且 $m \equiv 3 \pmod 4$ 时，交替正负平方可遍历所有位置（含初始位置）；只用正平方则至多覆盖约一半位置）；冲突处理另有**再哈希法**与**建立公共溢出区**。
 - **装填因子** $\alpha=\dfrac{\text{记录数}}{\text{表长}}$，决定 ASL；α 越大冲突越多。链地址法等概率**查找成功** $ASL \approx 1+\dfrac{\alpha}{2}$。 对均匀散列、头插法、等概率成功查找，更精确的期望为 $1+(n-1)/(2m)$，其中 m 为桶数；失败查找平均检查约 $\alpha$ 个结点（不计桶访问）。开放定址法要求装填因子小于 1 才能保证空槽存在。
 
-**关键算法（线性探测查找）**：
+**线性探测查找**　设表长 `m > 0`、关键字为非负整数，初始地址为 `key % m`。查到目标返回下标，找不到返回 `-1`。
+
 ```c
-int SearchHash(HashTable HT, KeyType key) {
-    H0 = H(key);                                  // 散列地址
-    if (HT[H0].key == NULLKEY) return -1;         // 空 → 不存在
-    if (HT[H0].key == key) return H0;             // 一次命中
-    for (i = 1; i < m; ++i) {
-        Hi = (H0 + i) % m;                         // 线性探测下一个地址
-        if (HT[Hi].key == NULLKEY) return -1;
-        if (HT[Hi].key == key) return Hi;
+typedef enum { EMPTY, OCCUPIED, DELETED } SlotState;
+typedef struct { int key; SlotState state; } Slot;
+
+int SearchHash(const Slot table[], int m, int key) {
+    int pos = key % m;
+    for (int i = 0; i < m; ++i) {
+        if (table[pos].state == EMPTY) return -1;
+        if (table[pos].state == OCCUPIED && table[pos].key == key)
+            return pos;
+        pos = (pos + 1) % m;
     }
     return -1;
 }
 ```
+
+**删除后为什么还要继续查？** 例如表长 7，依次插入 6、13、20，三个键都从下标 6 开始，分别落在 6、0、1。删除 13 后，查 20 必须跳过下标 0 的 `DELETED`。若直接改成从未使用的 `EMPTY`，查找就会提前结束。
+
+插入时可记住第一个已删除的位置。若不允许重复键，仍要沿探测序列检查后面是否已有该键。最多查 `m` 个位置，避免满表时一直绕圈。
 
 > 口径：随机散列、等概率查找、按关键字比较计次；开放定址法 $\alpha<1$，链地址法的 $\alpha$ 可大于 1。
 
@@ -1146,12 +1220,20 @@ int SearchHash(HashTable HT, KeyType key) {
 
 **关键算法（直接插入、折半插入）**：
 ```cpp
+// 第 8 章共用声明。独立练习后面的排序时，把这三行放在文件开头。
+#include <utility>
+struct RedType { int key; int next = 0; };
+struct SqList { RedType *r; int length; };
+
+// 例如 RedType a[] = {{}, {3}, {1}, {2}}; SqList L{a, 3};
+// r[0] 留作临时位置，有效记录从 r[1] 到 r[length]。
 // 直接插入排序：监视哨 r[0]，最好 O(n)，最坏/平均 O(n^2)，稳定
 void InsertSort(SqList &L) {
-    for (i = 2; i <= L.length; ++i)
+    for (int i = 2; i <= L.length; ++i)
         if (L.r[i].key < L.r[i-1].key) {
             L.r[0] = L.r[i];                       // 暂存到监视哨
             L.r[i] = L.r[i-1];
+            int j;
             for (j = i - 2; L.r[0].key < L.r[j].key; --j)
                 L.r[j+1] = L.r[j];                 // 记录后移
             L.r[j+1] = L.r[0];                      // 插入
@@ -1160,14 +1242,14 @@ void InsertSort(SqList &L) {
 
 // 折半插入排序：比较降至 O(n log n)，移动仍 O(n^2)
 void BInsertSort(SqList &L) {
-    for (i = 2; i <= L.length; ++i) {
-        L.r[0] = L.r[i]; low = 1; high = i - 1;
+    for (int i = 2; i <= L.length; ++i) {
+        L.r[0] = L.r[i]; int low = 1, high = i - 1;
         while (low <= high) {                        // 折半找插入位置
-            mid = (low + high) / 2;
+            int mid = low + (high - low) / 2;
             if (L.r[0].key < L.r[mid].key) high = mid - 1;
             else low = mid + 1;
         }
-        for (j = i - 1; j >= high + 1; --j) L.r[j+1] = L.r[j];
+        for (int j = i - 1; j >= high + 1; --j) L.r[j+1] = L.r[j];
         L.r[high + 1] = L.r[0];
     }
 }
@@ -1177,16 +1259,17 @@ void BInsertSort(SqList &L) {
 ```cpp
 // 希尔排序按增量 dk 分组插入。最后一个增量为 1，耗时取决于增量序列。
 void ShellInsert(SqList &L, int dk) {
-    for (i = dk + 1; i <= L.length; ++i)
+    for (int i = dk + 1; i <= L.length; ++i)
         if (L.r[i].key < L.r[i - dk].key) {
             L.r[0] = L.r[i];
+            int j;
             for (j = i - dk; j > 0 && L.r[0].key < L.r[j].key; j -= dk)
                 L.r[j + dk] = L.r[j];        // 组内后移
             L.r[j + dk] = L.r[0];
         }
 }
 void ShellSort(SqList &L, int dlta[], int t) {
-    for (k = 0; k < t; ++k) ShellInsert(L, dlta[k]);  // 增量序列，如 5,3,1
+    for (int k = 0; k < t; ++k) ShellInsert(L, dlta[k]);  // 增量序列，如 5,3,1
 }
 ```
 
@@ -1215,12 +1298,12 @@ void ShellSort(SqList &L, int dlta[], int t) {
 ```cpp
 // 冒泡排序：flag 提前结束，最好 O(n)，最坏 O(n^2)，稳定
 void BubbleSort(SqList &L) {
-    m = L.length - 1; flag = 1;
+    int m = L.length - 1, flag = 1;
     while (m > 0 && flag == 1) {
         flag = 0;
-        for (j = 1; j <= m; j++)
+        for (int j = 1; j <= m; j++)
             if (L.r[j].key > L.r[j+1].key) {
-                t = L.r[j]; L.r[j] = L.r[j+1]; L.r[j+1] = t;
+                std::swap(L.r[j], L.r[j+1]);
                 flag = 1;                           // 本趟发生交换
             }
         --m;
@@ -1257,8 +1340,8 @@ void QuickSort(SqList &L) { QSort(L, 1, L.length); }
 ```cpp
 // 筛选法调整堆（大根堆）：O(log n)
 void HeapAdjust(SqList &L, int s, int m) {
-    rc = L.r[s];
-    for (j = 2 * s; j <= m; j *= 2) {
+    RedType rc = L.r[s];
+    for (int j = 2 * s; j <= m; j *= 2) {
         if (j < m && L.r[j].key < L.r[j+1].key) ++j;  // 取较大孩子
         if (rc.key >= L.r[j].key) break;
         L.r[s] = L.r[j]; s = j;
@@ -1267,10 +1350,10 @@ void HeapAdjust(SqList &L, int s, int m) {
 }
 // 堆排序：建堆 O(n) + n-1 次调整，最坏仍 O(n log n)，不稳定，空间 O(1)
 void HeapSort(SqList &L) {
-    n = L.length;
-    for (i = n / 2; i > 0; --i) HeapAdjust(L, i, n);  // 自底向上建大根堆
-    for (i = n; i > 1; --i) {
-        swap(L.r[1], L.r[i]);                          // 堆顶与末尾交换
+    int n = L.length;
+    for (int i = n / 2; i > 0; --i) HeapAdjust(L, i, n);  // 自底向上建大根堆
+    for (int i = n; i > 1; --i) {
+        std::swap(L.r[1], L.r[i]);                          // 堆顶与末尾交换
         HeapAdjust(L, 1, i - 1);
     }
 }
@@ -1305,11 +1388,11 @@ void HeapSort(SqList &L) {
 ```cpp
 // 简单选择排序：每趟选最小与未排序首元素交换，O(n^2)，不稳定
 void SelectSort(SqList &L) {
-    for (i = 1; i < L.length; ++i) {
-        k = i;                                   // 记录最小者位置
-        for (j = i + 1; j <= L.length; ++j)
+    for (int i = 1; i < L.length; ++i) {
+        int k = i;                                   // 记录最小者位置
+        for (int j = i + 1; j <= L.length; ++j)
             if (L.r[j].key < L.r[k].key) k = j;
-        if (k != i) { t = L.r[i]; L.r[i] = L.r[k]; L.r[k] = t; }
+        if (k != i) std::swap(L.r[i], L.r[k]);
     }
 }
 ```
@@ -1347,27 +1430,32 @@ void MergeSort(SqList &L) {
 ### 8.6 基数排序（★★）
 - 按"位"分配-收集（LSD/MSD），不需比较关键字；时间 $O(d(n+r))$（d 位数、r 基数）；**稳定**；适合整数／字符串等长码。
 
-**基数排序（代码＋例题）**：
+**基数排序（代码＋例题）**。本例只修改每条记录的 `next`，数组的物理顺序不变。排序后从 `L.r[0].next` 开始，沿 `next` 读到 0 为止。
 ```cpp
 // 基数排序（LSD，按位从低到高分配-收集，r=10 个桶）：O(d(n+r))，稳定
-// 仅对非负整数关键字；KeyNum 为固定十进制位数（不足位按 0）。
+// 仅对非负整数。place 从个位开始，不足位按 0。
 void RadixSort(SqList &L) {
     L.r[0].next = L.length ? 1 : 0;
     if (L.length == 0) return;                                      // 头结点指向首元结点
-    for (i = 1; i <= L.length; ++i) L.r[i].next = i + 1;  // 建静态链表
+    int largest = 0;
+    for (int i = 1; i <= L.length; ++i) {
+        L.r[i].next = i + 1;
+        if (L.r[i].key > largest) largest = L.r[i].key;
+    }  // 建静态链表
     L.r[L.length].next = 0;
-    for (key = 1; key <= KeyNum; ++key) {                  // 每位一次分配+收集
+    for (int place = 1; ; place *= 10) {                  // 每位一次分配+收集
         int front[10] = {0}, rear[10] = {0};                // 10 个桶首尾游标
-        for (p = L.r[0].next; p; p = L.r[p].next) {
-            d = Digit(L.r[p].key, key);                    // Digit 返回从最低位起第 key 位数字
+        for (int p = L.r[0].next; p; p = L.r[p].next) {
+            int d = L.r[p].key / place % 10;
             if (!front[d]) front[d] = p; else L.r[rear[d]].next = p;
             rear[d] = p;
         }
-        j = 0;                                             // 收集：10 桶首尾相接
-        for (d = 0; d < 10; ++d) if (front[d]) {
+        int j = 0;                                             // 收集：10 桶首尾相接
+        for (int d = 0; d < 10; ++d) if (front[d]) {
             L.r[j].next = front[d]; j = rear[d];
         }
         L.r[j].next = 0;
+        if (largest / place < 10) break;  // 已处理最高位，避免再乘 10 溢出
     }
 }
 ```

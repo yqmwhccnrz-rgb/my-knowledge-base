@@ -402,7 +402,7 @@ X_test_pca = pca.transform(X_test_scaled)       # 测试集沿用训练集的投
 
 - PCA 必须中心化；量纲不同时**先缩放**，否则尺度大的特征会主导方差；
 - 人脸识别中先取前 100 个主成分，再用 `pca.inverse_transform` 回到原空间可视化；
-- PCA 是「旋转 + 丢弃方向」的线性方法，对非线性结构（如 two_moons）无能为力，这时用 t-SNE 或核方法。
+- PCA 通过线性投影保留方差最大的方向。双月牙形数据的弯曲结构可能在投影中重叠，做可视化时可对比 t-SNE，做非线性降维时可考虑核 PCA。
 
 ### 3.4 聚类算法（★）
 
@@ -449,7 +449,7 @@ centers = km.cluster_centers_
 
 - **不能用准确率（accuracy）**：簇标签本身**没有语义**，重要的是「哪些点被分到同一簇」。
 - 有真实标签时：**ARI**（调整兰德指数）取值范围约 [-1, 1]，1 为完全一致、0 为随机水平附近、负值表示差于随机；**NMI**（归一化互信息）为 [0, 1]。它们比直接 accuracy 合理。
-- 无真实标签时：轮廓系数（silhouette_score），但书中指出它会偏爱 k 均值那种凸形簇（k 均值分数最高，人眼却更喜欢 DBSCAN 的结果）。
+- 无真实标签时：轮廓系数（`silhouette_score`），但书中指出它会偏爱 k 均值那种凸形簇（k 均值分数最高，人眼却更喜欢 DBSCAN 的结果）。
 - 更稳健的思路是**基于鲁棒性**：加噪声或换参数反复聚类，结果一致才可信；这属于评估流程，不是某个聚类器的内置 `score`。
 - 聚类的应用与评估本质上是定性的、探索性的——人工检查每个簇的典型样本往往比单一指标更有价值。
 
@@ -505,7 +505,7 @@ y = data_dummies['income_>50K'].values
 | 类别是数字时 | 数字不代表连续！若语义无顺序关系（如 workclass 的 0~8）**必须**当作离散变量做 one-hot；五星评分则视任务而定 |
 | 指定分类列 | 用 `ColumnTransformer` 明确标记分类列；`OneHotEncoder(categorical_features=...)` 已移除。拟合训练折时设 `handle_unknown='ignore'`，测试集出现新类别时编码为全 0 |
 
-**get_dummies 的经典陷阱**：训练集与测试集**分开**调用时，列数与列名可能不同，模型无法应用，列位置也可能错位。解决：生产流程把 `OneHotEncoder(handle_unknown='ignore')` 放进 Pipeline；若已分开 `get_dummies`，须用训练列名 `reindex` 测试集并填 0。不要先合并再编码，否则测试集类别会泄漏进词表。
+**分开调用 `get_dummies` 的风险**：训练集与测试集**分开**调用时，列数与列名可能不同，模型无法应用，列位置也可能错位。解决：生产流程把 `OneHotEncoder(handle_unknown='ignore')` 放进 Pipeline；若已分开 `get_dummies`，须用训练列名 `reindex` 测试集并填 0。不要先合并再编码，否则测试集类别会泄漏进词表。
 
 ### 4.2 分箱、离散化、线性模型与树
 
@@ -1035,6 +1035,19 @@ grid = GridSearchCV(pipe, param_grid, cv=5)
 - 书中实验：加二元分词提升明显，三元分词贡献很小；更长的 n-gram 会让特征数暴涨并带来过拟合，原则上二元数量是一元的平方级。
 - `min_df` 常从 1 开始试（保留单词本身的信息量），再按验证集在稀疏度与性能间权衡；它不是固定规则。
 
+以 `not good` 为例，`(1, 1)` 只保留两个单词（unigram）。`(1, 2)` 还会保留相邻词组 `not good`（bigram），`(2, 2)` 则只保留词组。
+
+```python
+from sklearn.feature_extraction.text import CountVectorizer
+
+vect = CountVectorizer(ngram_range=(1, 2))
+vect.fit(["not good", "good"])
+print(vect.get_feature_names_out().tolist())  # ['good', 'not', 'not good']
+print(vect.transform(["very good"]).toarray())  # [[1 0 0]]
+```
+
+新句子里只有 `good` 在训练词汇表中。若预测前重新拟合，列数或列顺序可能改变，还会把测试数据的信息带入训练流程。
+
 ### 7.6 高级分词、词干提取与词形还原
 
 | 方法 | 做法 | 效果 |
@@ -1111,20 +1124,24 @@ doc_topics = lda.fit_transform(X_counts)  # LDA 使用非负词频计数
 当预处理依赖数据、又想用 `Pipeline` / `GridSearchCV` 时，可以自己写一个兼容 scikit-learn 接口的估计器：
 
 ```python
+import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
 
-class MyTransformer(BaseEstimator, TransformerMixin):
+class MyTransformer(TransformerMixin, BaseEstimator):
     def __init__(self, power=1):
         self.power = power
     def fit(self, X, y=None):        # 即使无监督也要接受 y 参数
         return self
     def transform(self, X):
-        return X ** self.power
+        return np.asarray(X) ** self.power
+
+square = MyTransformer(power=2)
+print(square.fit_transform([[2], [3]]).ravel())  # [4 9]
 ```
 
-- 继承 `BaseEstimator` 获得 `get_params` / `set_params`（网格搜索必需），继承 `TransformerMixin` 获得 `fit_transform`；
+- 混入类放左侧，`BaseEstimator` 放右侧。`TransformerMixin` 提供 `fit_transform`，`BaseEstimator` 提供 `get_params` 和 `set_params`。分类器则可用 `ClassifierMixin` 并实现 `predict`。
 - `fit` 至少要接受 `X`、`y=None`，还可声明 `sample_weight` 等元数据参数；无监督步骤保留 `y=None` 才能兼容管线；
-- 这样自定义步骤就能无缝放进管道，参与交叉验证，避免数据泄漏。
+- 这个例子只做幂变换，无须学习参数。若要用均值等训练统计量，应在 `fit` 中计算并保存，`transform` 只使用已保存的值。交叉验证时把整个管道交给搜索器。
 
 ### 8.4 下一步方向
 
@@ -1160,7 +1177,7 @@ class MyTransformer(BaseEstimator, TransformerMixin):
 
 | 主题 | 一句话记忆 |
 | --- | --- |
-| 三接口 | `fit` 学参数、`predict` 出标签、`transform` 换表示；`fit` 通常重新拟合（warm_start 等除外） |
+| 三接口 | `fit` 学参数、`predict` 出标签、`transform` 换表示；`fit` 通常重新拟合（支持并启用 `warm_start` 等情况除外） |
 | 数据划分 | 训练 / 验证 / 测试三分；选模型和调参只能碰验证集，测试集最后用一次 |
 | 缩放铁律 | 只在训练集 `fit`，训练与测试用**同一个** `transform`；测试集可超出 [0,1] |
 | 何时缩放 | k-NN、SVM、神经网络、正则化线性模型通常需要；PCA 量纲不同时需要；普通 OLS、树与随机森林通常不需要 |

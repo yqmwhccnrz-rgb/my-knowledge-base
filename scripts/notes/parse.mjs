@@ -28,6 +28,8 @@ export function inspectNote(file, source, headings = [], protectedParts) {
 
   function math(token) {
     if (!token.content.trim()) fail(line, '空公式')
+    // KaTeX 可以编译 2^20，但只把 2 放到上标，末尾的 0 仍在基线上。
+    if (/(?<!\\)[_^]\s*\d(?:\d|\.\d)/.test(token.content)) fail(line, '多位数或小数上下标请用花括号包住')
     try {
       katex.renderToString(token.content, { displayMode:token.type === 'math_block', strict:false, throwOnError:true })
     } catch (error) {
@@ -57,7 +59,10 @@ export function inspectNote(file, source, headings = [], protectedParts) {
       if (part.type === 'html_inline') html(part.content)
       if (part.type === 'code_inline') protectedParts?.code.push(part.content)
       if (part.type === 'link_open' || part.type === 'image') protectedParts?.markup.push(part.attrs)
-      if (part.type === 'text') dollars += part.content.split('$').length - 1
+      if (part.type === 'text') {
+        if (/([。，、；])\1/.test(part.content)) fail(line, '中文标点重复')
+        dollars += part.content.split('$').length - 1
+      }
     }
     if (dollars > token.content.split('\\$').length - 1) fail(line, '数学定界符未配对，字面美元符请转义')
   }
@@ -79,6 +84,10 @@ export function inspectNote(file, source, headings = [], protectedParts) {
       if (depth === 3) stats.sections++
     }
     if (t.type === 'inline') inline(t)
+    if (t.type === 'th_open' && !tokens[i + 1].content.trim()) fail(line, '表头为空')
+    if (t.type === 'td_open' && tokens[i - 1].type === 'tr_open' && !tokens[i + 1].content.trim()) {
+      fail(line, '表格行标题为空，请补齐分类或名称')
+    }
     if (protectedParts && t.type === 'paragraph_open') protectedParts.paragraphs.push(tokens[i + 1].content.trim())
     if (t.type === 'html_block') html(t.content)
     if (t.type.startsWith('container_') && t.nesting === 1) {

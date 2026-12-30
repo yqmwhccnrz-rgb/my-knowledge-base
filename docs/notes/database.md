@@ -186,13 +186,13 @@ DBMS 的主要功能：① 数据定义（DDL）；② 数据操纵（DML）；�
 $$
 \begin{aligned}
 &\text{(1)} \; \text{查询} \; \text{CS} \; \text{系学生姓名：} \\
-&\pi_{Sname}(\sigma_{Sdept}='CS'(Student)) \\
+&\pi_{\text{Sname}}\big(\sigma_{\text{Sdept}=\text{'CS'}}(\text{Student})\big) \\
 &\text{(2)} \; \text{查询选修了「数据库」且成绩} \; \text{> 80} \; \text{的学生姓名（三关系连接）：} \\
-&\pi_{\text{Sname}}\big(\sigma_{\text{Cname='数据库' ∧ Grade>80}}(\text{Student} \bowtie \text{SC} \bowtie \text{Course})\big) \\
+&\pi_{\text{Sname}}\big(\sigma_{\text{Cname}=\text{'数据库'}\,\land\,\text{Grade}>80}(\text{Student} \bowtie \text{SC} \bowtie \text{Course})\big) \\
 &\text{(3)} \; \text{查询选修了「全部课程」的学生学号（除运算的经典用法）：} \\
-&\pi_{Sno,Cno}(SC) \div  \pi_{Cno}(Course) \\
+&\pi_{\text{Sno,Cno}}(\text{SC}) \div \pi_{\text{Cno}}(\text{Course}) \\
 &\text{(4)} \; \text{查询未选修任何课程的学生姓名：} \\
-&\pi_{Sname}\big(Student \bowtie (\pi_{Sno}(Student)-\pi_{Sno}(SC))\big)
+&\pi_{\text{Sname}}\big(\text{Student}\bowtie(\pi_{\text{Sno}}(\text{Student})-\pi_{\text{Sno}}(\text{SC}))\big)
 \end{aligned}
 $$
 **要点**：自然连接会**自动按同名属性**拼接并去掉重复列；若两表没有同名属性却直接写 `⋈`，结果退化为笛卡尔积，是常见错误。除运算几乎总对应 SQL 中的 `NOT EXISTS … NOT EXISTS` 双重否定或 `GROUP BY + HAVING COUNT` 写法。
@@ -372,7 +372,7 @@ InnoDB 的四大特性：事务（ACID）、行级锁、外键、崩溃恢复（
 - 二级索引（普通索引）：叶子节点只存**索引列 + 主键值**，不存整行。
 - **回表**：用二级索引查到主键后，还要再查一次聚簇索引才能拿到完整行 → 两次 B+树查找。**覆盖索引**（查询列都包含在索引里，用 `EXPLAIN` 看到 `Using index`）能避免回表，是重要优化手段。
 
-**可能使普通 B+ 树范围查找无法利用索引的情形**：对列做函数/运算、隐式类型转换、以通配符开头的 `LIKE '%x'`、不满足最左前缀、`OR` 连接非索引列。可用 `EXPLAIN` 看 `type` 列（system>const>eq_ref>ref>range>index>ALL）判断，但不代表一定不能使用任何索引；函数索引、覆盖扫描、Index Merge、Skip Scan 等与版本和成本有关。
+**可能使普通 B+ 树范围查找无法利用索引的情形**：对列做函数/运算、隐式类型转换、以通配符开头的 `LIKE '%x'`、不满足最左前缀、`OR` 连接非索引列。可用 `EXPLAIN` 看 `type` 列（如 `system`、`const`、`eq_ref`、`ref`、`range`、`index`、`ALL`）判断，但不代表一定不能使用任何索引；函数索引、覆盖扫描、Index Merge、Skip Scan 等与版本和成本有关。
 
 **页与缓冲池**：InnoDB 默认页 16KB，数据按页读写；Buffer Pool 缓存热点页，命中则免磁盘 I/O。索引设计的核心就是**减少访问的页数**。
 :::
@@ -522,9 +522,33 @@ TRUNCATE TABLE tmp_log;                                     -- DDL：清全表�
 
 ## 第 6 章 数据表中的数据查询
 
-> 本章例题统一使用教学数据库（结果与 SQLite/MySQL 一致，已实际执行验证）：
-> `Student(Sno,Sname,Ssex,Sage,Sdept)`、`Course(Cno,Cname,Ccredit)`、`SC(Sno,Cno,Grade)`；
-> 4 名学生（李勇 CS/20、刘晨 CS/19、王敏 MA/18、张立 IS/19），4 门课，7 条选课记录（含 1 条 Grade 为 NULL）。
+本章和综合查询题共用第 5 章的三张表。下列练习数据可复现查询结果，含 4 名学生、4 门课和 7 条选课记录。其中王敏已选课，成绩暂缺。
+
+<details class="kb-reveal">
+<summary>展开教学库练习数据</summary>
+
+在独立练习库中执行第 5 章的三条建表语句，再向空表插入以下数据。若已做过增删改示例，请另用空表，避免主键重复或记录不一致。
+
+```sql
+INSERT INTO Student(Sno,Sname,Ssex,Sage,Sdept) VALUES
+  ('2021001','李勇','男',20,'CS'),
+  ('2021002','刘晨','女',19,'CS'),
+  ('2021003','王敏','女',18,'MA'),
+  ('2021004','张立','男',19,'IS');
+
+INSERT INTO Course(Cno,Cname,Ccredit) VALUES
+  ('1','数据库',4), ('2','数学',2),
+  ('3','数据结构',3), ('4','操作系统',3);
+
+INSERT INTO SC(Sno,Cno,Grade) VALUES
+  ('2021001','1',92), ('2021001','2',85), ('2021001','3',88),
+  ('2021002','1',78), ('2021002','2',90),
+  ('2021003','3',NULL), ('2021004','2',65);
+```
+
+执行 `SELECT COUNT(*), COUNT(Grade) FROM SC;` 应得到 7 和 6。前者数记录，后者只数成绩非空的记录。
+
+</details>
 
 ### 6.1 SELECT 语法与真正的执行顺序（★★★）
 
@@ -799,11 +823,15 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 表 SC(Sno, Cno, Grade)，现有联合索引 idx_sc(Sno, Grade)
 ① WHERE Sno='2021001'                       ✔ 用最左列
 ② WHERE Sno='2021001' AND Grade>80           ✔ 两列都用（范围列之后停止）
-③ WHERE Grade>80                            ✘ 跳过最左列（全表/全索引扫描）
+③ WHERE Grade>80                            跳过最左列，不能直接按普通最左前缀定位
 ④ WHERE Sno LIKE '%001'                     ✘ 前置通配
 ⑤ WHERE Sno+''='2021001'                    ✘ 对索引列做运算
 ⑥ SELECT Grade FROM SC WHERE Sno='2021001'  ✔ 覆盖索引，无需回表
 ```
+
+**跳跃扫描（Skip Scan）** 是一种例外。MySQL 8.4 对符合条件的单表覆盖查询，可枚举索引首列的不同值，再分别对后续列做范围查找。例如 `SELECT Sno,Grade FROM SC WHERE Grade>80` 只用到索引内的列。
+
+是否采用取决于代价。`EXPLAIN` 的 `Extra` 出现 `Using index for skip scan` 才表示选择了跳跃扫描。只有 `Using index` 表示覆盖索引，不能据此断定跳跃扫描。
 
 `EXPLAIN` 中 `type=ALL` 或 `rows` 极大、`Extra` 出现 `Using filesort / Using temporary` 是优化信号；但数据量很小时优化器选择全表扫描是**正确**的（随机 I/O 比顺序扫更贵），不要机械地"强制索引"。
 
@@ -830,7 +858,7 @@ EXPLAIN SELECT * FROM Student WHERE Sdept='CS';
 `EXPLAIN` 的 `rows` 是**预估值**，受统计信息影响，不等于真实扫描行数；`Using filesort` 不一定真的写磁盘（可能在内存排序），但都意味着额外排序开销。优化要看整体 I/O，不是消除所有 `Extra` 提示。
 :::
 
-**试一试**　EXPLAIN 显示 possible_keys 有索引名，key 为 NULL，能说本次已经用它加速查找吗？
+**试一试**　`EXPLAIN` 显示 `possible_keys` 有索引名，`key` 为 `NULL`，能说本次已经用它加速查找吗？
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
@@ -937,10 +965,10 @@ COMMIT;              -- 或 ROLLBACK（全部回滚）
 
 | 特性 | 含义 | InnoDB 实现 |
 | --- | --- | --- |
-| **A 原子性** | 事务内操作全做或全不做 | **undo log**（记录反向操作，回滚时重放） |
-| **C 一致性** | 事务使库从一个一致状态到另一个一致状态 | 由 A/I/D 共同保障 + 业务约束与完整性约束 |
-| **I 隔离性** | 并发事务之间互不干扰 | **锁 + MVCC + 隔离级别** |
-| **D 持久性** | 提交后修改永久保存，即使崩溃 | redo log + WAL + 两阶段提交 |
+| **A 原子性（Atomicity）** | 事务内操作全做或全不做 | **undo log**（记录反向操作，回滚时重放） |
+| **C 一致性（Consistency）** | 事务使库从一个一致状态到另一个一致状态 | 由 A/I/D 共同保障 + 业务约束与完整性约束 |
+| **I 隔离性（Isolation）** | 并发事务之间互不干扰 | **锁 + MVCC + 隔离级别** |
+| **D 持久性（Durability）** | 提交后修改永久保存，即使崩溃 | redo log + WAL + 两阶段提交 |
 
 事务执行后提交或回滚。以 InnoDB 为例，undo 支持回滚与历史版本读取，redo 用于崩溃恢复，锁与多版本机制共同实现隔离。业务约束仍需应用和数据库共同维护。
 
@@ -1459,7 +1487,7 @@ $$
 | **m:n** | 学生 ↔  课程 | **必须新建**一个关系，若每对实体只发生一次联系，主码可为两端主码的组合；可能重复发生时另用批次键或代理键配合业务唯一约束，保留联系属性（如成绩） |
 | 多元 / 自联系 | 供应商-项目-零件 / 员工-经理 | 新建关系；自联系用角色名区分两个外码 |
 
-一对多联系通常在多端加入一端的键，多对多另建联系表并保存联系属性。一对一可在合适一端设置唯一外键，并按参与约束决定是否允许空值。
+**换成图书借阅系统**。一个单位有多名读者，单位号放在读者表作外键。读者与图书是多对多，借期和还期属于借阅记录。同一人能反复借同一本书，主键还要能区分每次借阅。完整关系模式见文末综合例题 3。
 
 ::: tip 工作示例 · 把 E-R 图转成关系模式（完整答案）
 某教学系统：
@@ -1640,9 +1668,9 @@ DELIMITER ;
 | 返回值 | 通过 OUT 参数/结果集，可无返回值 | **必须** `RETURNS` 且 `RETURN` 单值 |
 | 参数 | IN / OUT / INOUT | 只有 IN |
 | 事务 | 过程内可 `COMMIT/ROLLBACK`（须自行管理） | 一般不允许显式事务 |
-| 声明特征 | 可选 | 开启 binlog 且默认 log_bin_trust_function_creators=0 时，须显式声明 DETERMINISTIC、NO SQL 或 READS SQL DATA 至少一项；应如实声明。 |
+| 声明特征 | 可选 | 开启二进制日志且 `log_bin_trust_function_creators=0` 时，要如实声明 `DETERMINISTIC`、`NO SQL` 或 `READS SQL DATA` 中至少一项。 |
 
-游标 `NOT FOUND` 处理器必须在**游标 DECLARE 之后**；DECLARE 顺序不正确会导致定义语法错误。如果不定义相应处理器，FETCH 到末尾的 NOT FOUND 无法按循环逻辑置 done。。
+同一 `BEGIN … END` 块中，先声明局部变量和条件，再声明游标，最后声明处理器。`FETCH` 取不到下一行时会触发 `NOT FOUND`。让处理器设置 `done`，并在每次取数后先检查它，再处理当前行，避免重复处理末行。
 :::
 
 **试一试**　在 MySQL 中，需要在 SELECT 表达式里调用并取得一个标量结果，应优先考虑存储过程还是存储函数？
@@ -1836,7 +1864,7 @@ except Exception:
 
 ## 综合例题精讲（跨章）
 
-> 按「读题 → 写 SQL / 画模式 → 完整结果 → 结论」展开。所有 SQL 例题结果均已在教学库实际执行验证。
+> 查询题使用第 6 章开头的教学库练习数据。若结果顺序影响判分，在 `ORDER BY` 中明确指定排序列和方向。
 
 ### 综 1 · SQL 综合查询（第 5、6 章）
 

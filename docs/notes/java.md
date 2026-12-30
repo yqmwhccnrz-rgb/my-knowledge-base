@@ -117,6 +117,8 @@ public class HelloWorld {
 ### 2.3 JShell（★）
 JDK 9+ 提供 `jshell` 交互式 REPL，可逐行执行 Java 表达式，省去写 `main` 与类声明的样板，适合快速验证语法与 API。
 
+**怎样运行后面的片段**。只有几条调用语句时，可以在 JShell 中逐条输入。若示例先定义类再演示调用，保存为普通源文件时把调用语句放进 `main`，类型声明留在方法外。各例独立，所用的类、导入和第三方依赖需按例准备。
+
 ### 2.4 集成开发环境与 jar（★★）
 - 常用 IDE：IntelliJ IDEA、Eclipse、VS Code（配合插件）。
 - **jar**：Java 归档文件（`jar cvf app.jar *.class`），本质是基于 ZIP 的包格式；`MANIFEST.MF` 可指定主类 `Main-Class:`。
@@ -172,11 +174,11 @@ Java 是**强类型**语言，8 种基本类型：
 | 类别 | 类型 | 位数 / 范围 |
 | --- | --- | --- |
 | 整型 | `byte` | 8 位，-128 ~ 127 |
-| | `short` | 16 位 |
-| | `int` | 32 位（最常用） |
-| | `long` | 64 位，字面量加 `L`（如 `1L`） |
+| 整型 | `short` | 16 位 |
+| 整型 | `int` | 32 位（最常用） |
+| 整型 | `long` | 64 位，长整数字面量加 `L`（如 `1L`） |
 | 浮点 | `float` | 32 位，字面量加 `F` |
-| | `double` | 64 位（默认） |
+| 浮点 | `double` | 64 位（浮点字面量的默认类型） |
 | 字符 | `char` | 16 位 UTF-16 码元 |
 | 布尔 | `boolean` | `true` / `false`（**不是** 0/1，不能与整数互转） |
 
@@ -233,11 +235,14 @@ System.out.printf("%.2f%n", 3.14159);   // 格式化输出
 `if / switch / for / while / do-while`，以及 `break / continue`。
 - `switch` 支持 `String`、`enum`、整数；Java 12/13 预览、Java 14 起正式提供 **switch 表达式**（`->` 与 `yield`），避免贯穿（fall-through）错误：
 ```java
+int year = 2024, month = 2;
 int days = switch (month) {
-    case 1,3,5,7,8,10,12 -> 31;
-    case 2 -> 28;
-    default -> 30;
+    case 1, 3, 5, 7, 8, 10, 12 -> 31;
+    case 4, 6, 9, 11 -> 30;
+    case 2 -> java.time.Year.isLeap(year) ? 29 : 28;
+    default -> throw new IllegalArgumentException("月份必须在 1 到 12 之间");
 };
+System.out.println(days);  // 29
 ```
 - `for each`：`for (String s : list)` 遍历任何实现 `Iterable` 的集合/数组。
 - **块作用域**：内层块不能重复声明外层块已有的同名变量（与 C++ 不同）。
@@ -245,7 +250,7 @@ int days = switch (month) {
 ### 3.7 大数与数组（★★）
 
 令 `int[] a = {1, 2}; int[] b = a;`，再执行 `b[0] = 9;`，此时 `a[0]` 也是 9。两个变量指向同一个数组。对于这个一维整数数组，可用 `a.clone()` 得到独立副本。
-- `BigInteger` / `BigDecimal`：任意精度，加减用 `.add/.multiply` 而非 `+/*`。
+- `BigInteger` / `BigDecimal` 支持任意精度运算。加、减、乘分别用 `add`、`subtract`、`multiply`，用返回值接收结果。
 - 数组：声明 `int[] a = new int[10];`，长度 `a.length`；`Arrays.toString(a)` 打印；多维数组本质是"数组的数组"。
 ```java
 int[] a = {1, 2, 3};
@@ -523,6 +528,9 @@ System.out.println(p.x());        // 1 —— 访问器名就是字段名，没�
 ## 第 5 章 继承
 
 ### 5.1 类、超类与子类（★★★）
+
+沿用第 4.2 节的 `Employee.java`。将下面的子类保存为同一目录下的 `Manager.java`，用 `javac Employee.java Manager.java` 一起编译。
+
 ```java
 public class Manager extends Employee {      // is-a 关系（Employee 见 4.2）
     private double bonus;
@@ -803,17 +811,22 @@ try (InputStream is = new FileInputStream("a.txt");
      BufferedReader br = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))) {
     System.out.println(br.readLine());
 } catch (IOException e) {
-    e.printStackTrace();   // close 抛出的异常会作为 suppressed 附加：e.getSuppressed()
+    e.printStackTrace();   // 若读取和关闭都抛异常，可用 e.getSuppressed() 查看被抑制的关闭异常
 }
 ```
 - **捕获顺序**：子类必须写在父类之前。
 - multi-catch（Java 7+）：`catch (IOException | SQLException e)` 用一个块捕获多种互不为子类的异常，避免重复代码；此时 `e` 是多类型的"最终有效类型"，不能再赋值。
 - try-with-resources（推荐）：资源实现 `AutoCloseable`，自动关闭，无需 `finally`：
 ```java
-try (BufferedReader br = Files.newBufferedReader(Path.of("a.txt"))) {
-    return br.readLine();
-} catch (IOException e) { throw new UncheckedIOException(e); }   // 自动关闭后才把异常交给 catch
+static String firstLine(Path file) {
+    try (BufferedReader br = Files.newBufferedReader(file)) {
+        return br.readLine();
+    } catch (IOException e) {
+        throw new UncheckedIOException(e);
+    }
+}
 ```
+  调用 `firstLine(Path.of("a.txt"))`。空文件返回 `null`，第一行是空行则返回空字符串。打开、读取或关闭失败会抛出包装了原始异常的 `UncheckedIOException`。
 - **异常链**：`throw new RuntimeException("包装", cause);` 用 `getCause()` 追溯根因。
 
 ### 7.3 断言与日志（★★）
@@ -936,11 +949,15 @@ List<Number> ns = Pair.singleton(Integer.valueOf(1)); // 目标类型推断为 N
 
 类型擦除后编译器可能生成桥方法以维持多态。按 PECS 原则，读取 T 的生产者用上界通配符，接收 T 的消费者用下界通配符。既读又写同一类型时通常直接使用 T。
 
-`Collections.copy` 的真实签名正好是 PECS 的教科书范例：
+`Collections.copy` 的签名体现了 PECS。它**覆盖已有元素**，目标列表的长度至少要等于源列表的长度。仅用 `new ArrayList<>(10)` 预留容量，列表长度仍是 0。
+
+方法签名为 `public static <T> void copy(List<? super T> dest, List<? extends T> src)`。例如，下面把整数复制到能容纳各类数字的列表中。
 
 ```java
-public static <T> void copy(List<? super T> dest, List<? extends T> src)
-// dest 只被写入（消费者 → super），src 只被读出（生产者 → extends）
+List<Integer> src = List.of(2, 3);
+List<Number> dest = new ArrayList<>(List.of(0, 0, 0));
+Collections.copy(dest, src);
+System.out.println(dest);    // [2, 3, 0]
 ```
 
 ### 8.5 擦除与桥方法（★★★）
@@ -1189,16 +1206,19 @@ for (String w : text.split(" ")) m.merge(w, 1, Integer::sum);
 ### 10.1 Swing 简史与窗体（★）
 Java GUI 经历 AWT → Swing（轻量、纯 Java 绘制）→ JavaFX。Swing 组件名多以 `J` 开头（`JFrame`、`JButton`）。
 ```java
-JFrame frame = new JFrame("Demo");
-frame.setSize(400, 300);
-frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-frame.setVisible(true);     // 最后设为可见
+SwingUtilities.invokeLater(() -> {
+    JFrame frame = new JFrame("Demo");
+    frame.setSize(400, 300);
+    frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+    frame.setVisible(true);
+});
 ```
 
 ### 10.2 绘图与事件（★★）
 - 2D 图形：`Graphics2D` 绘制形状、设置 `Color`、`Stroke`。
 - **事件处理**采用"委托事件模型"：组件触发事件，注册 `Listener`（`ActionListener` 等）响应：
 ```java
+JButton button = new JButton("点击");
 button.addActionListener(e -> System.out.println("clicked"));
 ```
 - `JPanel` 的 `paintComponent` 方法用于自定义绘制（须调用 `super.paintComponent`）。
@@ -1214,13 +1234,13 @@ button.addActionListener(e -> System.out.println("clicked"));
 | 事件监听器 | 注册到源上、事件发生时被回调 | `ActionListener`（函数式接口，可用 lambda） |
 
 ```java
-JButton btn = new JButton("点击");
-btn.addActionListener(e -> System.out.println("clicked: " + e.getActionCommand()));
-btn.addActionListener(e -> System.out.println("第二个监听器"));  // 可注册多个，回调顺序不应做业务假设
-
-// Swing 组件一般在 EDT（Event Dispatch Thread）上创建与访问（文档明确标为线程安全的方法除外）
+// 在事件分派线程（EDT）上创建组件，再把按钮加入窗口
 SwingUtilities.invokeLater(() -> {
     JFrame f = new JFrame("Demo");
+    JButton btn = new JButton("点击");
+    btn.addActionListener(e -> System.out.println("clicked: " + e.getActionCommand()));
+    btn.addActionListener(e -> System.out.println("第二个监听器"));
+    f.add(btn);    // 两个回调都会收到事件，不应依赖调用顺序
     f.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
     f.setSize(400, 300);
     f.setVisible(true);
@@ -1277,7 +1297,7 @@ GUI 章节以"会用即可"为目标，考试/面试多集中在**语言基础�
 | 对话框 | `JOptionPane`、`JFileChooser`、`JDialog` | `showMessageDialog` / `showConfirmDialog` |
 
 ```java
-// 常用对话框与模型-视图分离示例
+// 放在 10.1 节的 invokeLater 内、frame.setVisible(true) 之前
 int ans = JOptionPane.showConfirmDialog(null, "确定删除？", "确认", JOptionPane.YES_NO_OPTION);
 
 String[] data = {"Java", "Python", "Go"};
@@ -1359,6 +1379,8 @@ public class CountDemo {
 }
 ```
 
+若初值为 0，`getAndIncrement()` 返回旧值 0，再读计数器得到 1。`incrementAndGet()` 则返回递增后的值。两者的自增都是原子操作。
+
 正常完成时输出 2000。`incrementAndGet()` 防止两个线程的更新相互覆盖，`join()` 则让主线程等到结果完整。只做其中一件，仍可能读到小于 2000 的数。
 
 ### 12.3 线程安全集合（★★★）
@@ -1369,14 +1391,15 @@ public class CountDemo {
 - **并行数组算法**：`Arrays.parallelSort`。
 
 ### 12.4 任务与线程池（★★★）
-直接 `new Thread` 开销大且难管理，应使用**执行器**（Executor）线程池：
+重复提交任务时，可通过**执行器**（Executor）管理工作线程。下例在 `main` 中运行，导入 `java.util.concurrent.*`，并让 `main` 声明 `throws InterruptedException, ExecutionException`。
 ```java
 ExecutorService pool = Executors.newFixedThreadPool(4);
-Future<Integer> f = pool.submit(() -> {   // Callable 有返回值
-    return 1 + 1;
-});
-Integer r = f.get();                      // 阻塞获取结果
-pool.shutdown();
+try {
+    Future<Integer> f = pool.submit(() -> 1 + 1);
+    System.out.println(f.get());     // 等待完成，输出 2
+} finally {
+    pool.shutdown();                 // 正常返回或抛出异常都停止接收新任务
+}
 ```
 - `Callable<V>` 有返回值且可抛异常；`Runnable` 无返回值。
 - `Future` 代表异步计算结果；`CompletableFuture` 支持链式/组合异步（Java 8+）。
@@ -1386,13 +1409,20 @@ pool.shutdown();
 
 ```java
 // 方式 1：继承 Thread（不推荐，占用唯一的继承名额）
-class MyThread extends Thread { @Override public void run() { /* ... */ } }
+class MyThread extends Thread {
+    @Override public void run() { System.out.println("thread"); }
+}
+new MyThread().start();
 // 方式 2：实现 Runnable（推荐，任务与线程解耦）
 new Thread(() -> System.out.println("runnable")).start();
 // 方式 3：实现 Callable + FutureTask / 线程池（可拿返回值、可抛受检异常）
 ExecutorService es = Executors.newSingleThreadExecutor();
-Future<Integer> f = es.submit(() -> 42);
-es.shutdown();
+try {
+    Future<Integer> f = es.submit(() -> 42);
+    System.out.println(f.get());     // 42，前两条消息的先后顺序不固定
+} finally {
+    es.shutdown();
+}
 ```
 
 | `Thread.State` | 进入条件 | 回到 `RUNNABLE` 的条件 |
@@ -1414,6 +1444,10 @@ es.shutdown();
 ### 12.6 synchronized、volatile 与 JMM（★★★）
 
 ```java
+private static int total;
+private final Object lock = new Object();
+private int otherCounter;
+
 // synchronized 的三种写法；若保护同一状态，要选同一把锁
 public synchronized void a() { counter++; }              // 锁 this（当前实例）
 public static synchronized void b() { total++; }          // 锁 类名.class（Class 对象）
@@ -1421,7 +1455,7 @@ public void c() { synchronized (lock) { otherCounter++; } } // 锁指定对象�
 
 // volatile：可见性 + 禁止重排序，但不保证复合操作原子性
 private volatile boolean running = true;            // 典型的停止标志
-private volatile int counter;                       // counter++ 仍非原子！要用 AtomicInteger
+private volatile int counter;                       // volatile 本身不能保证自增原子性，a() 另用锁保护
 ```
 
 | 机制 | 原子性 | 可见性 | 有序性 | 开销 / 适用 |
@@ -1523,7 +1557,8 @@ new Thread(producer).start();  new Thread(consumer).start();
 ```
 
 ```java
-// 底层写法：wait / notifyAll（理解用，工程中优先用 BlockingQueue）
+// 消费者片段。queue 是与生产者共享的 Queue<Object>。
+// 生产者也要持有同一把锁，入队后调用 notifyAll()。
 synchronized (queue) {
     while (queue.isEmpty()) queue.wait();            // 必须 while，防虚假唤醒
     Object item = queue.remove();
@@ -1533,18 +1568,20 @@ synchronized (queue) {
 
 ### 12.8 线程池参数与异步组合（★★★）
 
-线程池接收任务时，未达核心线程数先创建线程，否则尝试入队。队列满后尝试扩至最大线程数，仍不能接收则执行拒绝策略。无界队列通常使最大线程数难以发挥作用。
+`ThreadPoolExecutor` 的完整构造方法有 7 个参数。下表把存活时长和时间单位合在一行，它们是两个独立参数。
 
 | 参数 | 说明 |
 | --- | --- |
 | `corePoolSize` | 核心线程数，默认即使空闲也不回收 |
 | `maximumPoolSize` | 最大线程数上限 |
 | `keepAliveTime` + `unit` | 非核心线程的空闲存活时间 |
-| `workQueue` | 任务队列，务必**有界**（`ArrayBlockingQueue`） |
+| `workQueue` | 等待执行的任务队列。使用有界队列可限制排队任务数 |
 | `threadFactory` | 自定义线程名、优先级、是否守护（排查问题很有用） |
-| `handler` | 拒绝策略，默认 `AbortPolicy` 抛异常 |
+| `handler` | 实现 `RejectedExecutionHandler` 的拒绝策略，默认 `AbortPolicy` |
 
-执行顺序：核心线程未满 → 建核心线程；否则入队；队列满且线程数 < maximum → 建临时线程；再满 → 触发拒绝策略。
+运行中的线程池收到任务时，先补足核心线程，再尝试入队。队列放不下时才尝试扩至最大线程数，仍无法接收就触发拒绝策略。线程池关闭后再提交也会触发拒绝。
+
+例如核心线程数 2、最大线程数 4、队列容量 1。从空池连续提交任务且期间没有任务结束时，第 1、2 个创建核心线程，第 3 个排队，第 4、5 个创建额外线程，第 6 个被拒绝。若换成无界队列，通常不会走到扩容这一步。
 
 四种拒绝策略：`AbortPolicy`（**默认**，抛 `RejectedExecutionException`）、`CallerRunsPolicy`（线程池未关闭时由提交任务的调用线程执行，形成反压；已关闭则丢弃任务）、`DiscardPolicy`（静默丢弃新任务）、`DiscardOldestPolicy`（丢弃队首等待最久的任务后重试提交）。
 
@@ -1619,17 +1656,31 @@ public class PoolSaturationDemo {
 | `Semaphore` | `acquire()` 取许可、`release()` 还许可 | 控制**并发访问数量**（限流、连接池）；许可为 1 时才退化为互斥 |
 
 ```java
+ExecutorService pool = Executors.newFixedThreadPool(3);
 CountDownLatch latch = new CountDownLatch(3);
-for (int i = 0; i < 3; i++) {
-    pool.execute(() -> {
-        try { /* 子任务 */ } finally { latch.countDown(); }
-    });
+Semaphore sem = new Semaphore(2);   // 最多两个任务同时使用资源
+try {
+    for (int i = 0; i < 3; i++) {
+        int id = i;
+        pool.execute(() -> {
+            try {
+                sem.acquire();
+                try {
+                    System.out.println("任务 " + id);
+                } finally {
+                    sem.release();  // 只归还已拿到的许可
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                latch.countDown();
+            }
+        });
+    }
+    latch.await();                 // 等待三个任务结束，不保证全都成功
+} finally {
+    pool.shutdown();
 }
-latch.await();                            // 主线程等全部完成
-
-Semaphore sem = new Semaphore(2);         // 最多允许 2 个线程同时进入
-sem.acquire();
-try { /* 访问受限资源 */ } finally { sem.release(); }
 ```
 
 > 区分口诀：CountDownLatch 是"**计数减到 0 才放行，别人等我**"；CyclicBarrier 是"**人齐了一起走，我等别人**"；Semaphore 是"**限流许可证**"。
@@ -1639,19 +1690,26 @@ try { /* 访问受限资源 */ } finally { sem.release(); }
 传统 Future 主要通过 get() 等方法取结果，也可检查完成状态或尝试取消；`CompletableFuture` 把"回调编排"变成可能：一个阶段完成后自动触发下一阶段，避免阻塞与回调地狱。
 
 ```java
-CompletableFuture.supplyAsync(() -> queryUser(id), pool)   // 有返回值的异步任务，pool 自定义线程池
-    .thenApply(user -> user.getName())        // 同步转换（上一阶段结果 → 新结果）
-    .thenCompose(name -> loadOrdersAsync(name)) // 异步转换：返回另一个 CF，自动展平（避免嵌套 CF）
-    .thenAccept(orders -> render(orders))      // 消费结果，无返回
-    .exceptionally(ex -> { log.error("处理失败", ex); return null; }) // thenAccept 后的结果类型为 Void
-    .thenRun(() -> metrics.record());          // 纯副作用，不依赖结果
+ExecutorService pool = Executors.newFixedThreadPool(2);
+try {
+    CompletableFuture<Void> task = CompletableFuture
+        .supplyAsync(() -> "  Ann  ", pool)
+        .thenApply(String::trim)          // 直接返回处理后的名字
+        .thenCompose(name -> CompletableFuture.supplyAsync(
+            () -> name + " 有 2 个订单", pool))  // 返回另一个异步阶段
+        .thenAccept(System.out::println)   // 消费结果
+        .thenRun(() -> System.out.println("完成"));
+    task.join();                           // 在主线程等待，失败时向上抛出
+} finally {
+    pool.shutdown();
+}
 ```
 
 **四类方法命名规律**（记住前缀就能组合）：
 - `thenApply` / `thenAccept` / `thenRun`：结果转换（有返回 / 消费 / 纯运行）；带 `Async` 后缀的（如 `thenApplyAsync`）表示回调交给线程池异步执行，否则回调可由完成前一阶段的线程或调用完成方法的其他线程执行，不保证固定线程。
 - `thenCompose`：串联**有依赖**的异步任务（`A → B`，B 依赖 A 的结果）。`thenCombine`：合并**两个独立**的 CF 结果。
 - `allOf(...)` 等待全部完成，返回 `CompletableFuture<Void>`，各结果需分别取得；`anyOf(...)` 随任一完成，返回 `CompletableFuture<Object>`。
-- `exceptionally` / `handle`：异常处理；`complete` / `completeExceptionally`：手动完成，可把回调式 API 包装成 CF。
+- `exceptionally` 可在失败时提供恢复结果，`handle` 同时接收结果和异常。恢复后，后面的 `thenRun` 仍会执行。只需记录错误并保留失败状态时可用 `whenComplete`。`complete` / `completeExceptionally` 用于手动完成任务，可把回调式 API 包装成 CF。
 
 ::: danger 易错
 - CompletableFuture 的异步方法未指定执行器时通常用 `ForkJoinPool.commonPool()`，CPU 密集型任务会拖慢全局公共池，**生产环境应显式传入业务线程池**。
@@ -1694,13 +1752,14 @@ JVM 栈与程序计数器随线程存在，堆和方法区由线程共享。垃�
 | JVM 内部引用 | 系统类加载器、由 JVM 保留的内部引用等 |
 
 ```text
-新对象 → Eden
-└─ Eden 满 → Minor GC ：存活对象复制到 Survivor （ S0/S1 来回倒），年龄 +1
-└─ 年龄达到实际晋升阈值（由收集器和参数决定）或 Survivor 放不下 → 晋升老年代
-└─ 某些传统分代收集器老年代空间不足时可能触发 Full GC （标记 - 整理 / 清除， STW 时间更长）
+新对象通常先进入 Eden
+Eden 空间不足，触发新生代回收（Minor GC）
+├─ 不再存活 → 回收
+├─ 仍存活且能留在新生代 → 复制到另一块 Survivor，年龄加 1
+└─ 达到晋升阈值或 Survivor 空间不足 → 可能晋升到老年代
 ```
 
-> 大对象可能**直接进老年代**（避免新生代反复复制）；`Minor GC` 频繁但快，`Full GC` 少但停顿长，调优目标就是减少 Full GC 次数与时长。
+> 上图以有两块 Survivor（S0、S1）的传统分代收集器为例。实际晋升阈值受收集器和参数影响，大对象有时可直接进入老年代。老年代空间不足时可能触发 Full GC，采用标记整理或标记清除等方式，通常停顿更长。调优时结合停顿时间、频率和吞吐量判断。
 
 #### 13.1.2 常见收集器与 JVM 参数
 
@@ -1848,6 +1907,7 @@ Instant back = old.toInstant();                          // 旧 → 新
 ### 13.4 函数式数据处理 Stream API（★★★）
 `Stream` 把集合变成"可链式计算的数据流"，延迟求值、可并行：
 ```java
+List<String> words = List.of("apple", "ant", "book");
 List<String> result = words.stream()
     .filter(w -> w.length() > 3)     // 过滤
     .map(String::toUpperCase)        // 映射
@@ -2062,20 +2122,33 @@ System.out.println(set.size());               // 可能为 2 —— 两个「相
 | **25（LTS）** | `ScopedValue`、KDF API、紧凑源文件与实例 `main`、灵活构造体正式；结构化并发仍为预览 |
 
 ```java
-// 几处最常用新语法速写
-var list = new ArrayList<String>();                       // Java 10+
-String json = """
-    {"name": "ann", "age": 18}
-    """;                                                 // Java 15+ 文本块
-int days = switch (month) {                              // Java 14+ switch 表达式
-    case 1, 3, 5, 7, 8, 10, 12 -> 31;
-    case 2 -> 28;
-    default -> 30;
-};
-if (obj instanceof String s && s.length() > 3) {          // Java 16+ 模式匹配，直接绑定变量
-    System.out.println(s.toUpperCase());
+// 保存为 SyntaxDemo.java，用 JDK 17 或更高版本编译
+import java.util.ArrayList;
+
+public class SyntaxDemo {
+    sealed interface Shape permits Circle, Square {}  // Java 17+
+    record Circle(double radius) implements Shape {}
+    record Square(double side) implements Shape {}
+
+    public static void main(String[] args) {
+        var shapes = new ArrayList<Shape>();         // Java 10+ 局部变量类型推断
+        shapes.add(new Circle(2));
+        Object obj = shapes.get(0);
+        if (obj instanceof Circle c) {              // Java 16+ 模式匹配
+            System.out.println(c.radius());         // 2.0
+        }
+
+        String label = switch (shapes.size()) {     // Java 14+ switch 表达式
+            case 0 -> "empty";
+            case 1 -> "one";
+            default -> "many";
+        };
+        String json = """
+                {"count": "%s"}
+                """.formatted(label);               // Java 15+ 文本块
+        System.out.print(json);                     // {"count": "one"}
+    }
 }
-sealed interface Shape permits Circle, Square {}         // Java 17+ 限制可实现的子类
 ```
 
 > 版本选择：生产环境优先 LTS（8 / 11 / 17 / 21 / 25），升级前注意 `--release` 编译目标、第三方库兼容性与 GC 变化。虚拟线程适合**I/O 密集**高并发（不是 CPU 密集），由 JVM 调度到载体线程，阻塞操作通常会自动卸载；早期 JDK 的 `synchronized` 可能钉住载体线程，应避免长临界区并核对目标 JDK 的行为。
@@ -2094,7 +2167,7 @@ sealed interface Shape permits Circle, Square {}         // Java 17+ 限制可�
 | JDK 诊断工具 | `javap`（字节码）、`jps`/`jstack`（线程栈/死锁）、`jmap`/`jconsole`/`jcmd`（堆与 GC）、`jshell`（快速验证） |
 
 ```java
-// JUnit 5 最小示例
+// JUnit 5 示例，测试依赖为 org.junit.jupiter:junit-jupiter
 import static org.junit.jupiter.api.Assertions.*;
 class CalculatorTest {
     @org.junit.jupiter.api.Test void divides() {

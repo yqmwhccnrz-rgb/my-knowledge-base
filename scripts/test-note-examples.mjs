@@ -50,8 +50,20 @@ for (const [order, mean, weighted] of [['ABCDE','8.60','2.56'],['ABECD','7.60','
   assert.equal((scaled / order.length).toFixed(2), weighted)
   assert.ok(read('notes/os.md').includes(mean) && read('notes/os.md').includes(weighted))
 }
-const npv = -147.5 + sum(5, t => (29.5 + (t === 5 ? 20 : 0)) / 1.1 ** t)
-assert.ok(read('notes/finmgr.md').includes(npv.toFixed(2) + '$ 万元'))
+const replacement = read('notes/finmgr.md').split('固定资产更新的增量现金流**')[1].split('</details>')[0]
+const initial = -200 + 50 - (50 - 40) * .25
+const extraDepreciation = (200 - 20) / 5 - 40 / 5
+const operating = 30 - (30 - extraDepreciation) * .25
+const npv = initial + sum(5, t => (operating + (t === 5 ? 20 : 0)) / 1.1 ** t)
+assert.ok(replacement.includes('=' + initial + '$ 万元'))
+assert.ok(replacement.includes(operating + ' 万元'))
+assert.ok(replacement.includes('\\approx ' + npv.toFixed(2) + '$ 万元'))
+// 同样把 d 取到两位，概率表的精度仍能影响答案的最后一分。
+const option = read('notes/securities.md').split('**Black-Scholes 模型**')[1].split('</details>')[0]
+for (const [n1, n2] of [[.6368, .4721], [.63683, .47210]]) {
+  const price = 25 * (n1 - Math.exp(-.06) * n2)
+  assert.ok(option.includes(price.toFixed(4) + ' 元，约 ' + price.toFixed(2) + ' 元'))
+}
 for (const [id, result, digits] of [
   ['os123', .9*120 + .1*220, 0], ['os125', 30000/7200, 2],
   ['os127', 1/(.2+.8/8), 2], ['econ120', .5/(1-.6), 2],
@@ -80,8 +92,20 @@ function checkExample(id, example, value) {
   assert.ok(body?.replaceAll('\\,', '').includes(value.toFixed(2)), id + ' 笔记与计算结果不符')
 }
 checkExample('int068', 20, sum(16, t => (280 + 20 * t) * 1.05 ** (16 - t)))
+checkExample('int074', 22, sum(10, t => 1000 * 1.05 ** (t - 1) / 1.113 ** t))
 checkExample('int078', 24, sum(120, t => (1900 + 100 * Math.ceil(t / 12)) / 1.05 ** (t / 12)))
+// 用小时间段的中点折现，独立核对连续变化的付款率。
+checkExample('int084', 26, sum(10000, k => {
+  const t = (k - .5) / 1000
+  return (9 * t + 6) * Math.exp(-.09 * t) / 1000
+}))
 checkExample('int117', 37, sum(5, t => (22000 - 2000 * t) / 1.06 ** t))
+const payments = [8000, 7000, 6000, 5000]
+const fund = interest.split('**例 39**')[1].split('</details>')[0].replaceAll('\\,', '')
+const present = payments.reduceRight((pv, amount) => (pv + amount) / 1.06, 0)
+const accumulated = payments.reduce((fv, amount) => fv * 1.06 + amount, 0)
+const principal = accumulated / (1 + .08 * sum(4, t => 1.06 ** (4 - t)))
+for (const amount of [present, principal]) assert.ok(fund.includes(amount.toFixed(2)))
 const discount = (n, rate) => sum(n, t => (1 + rate) ** (-t / 12))
 const paid = Number((100000 / discount(300, .08)).toFixed(2))
 let balance = 100000
@@ -151,7 +175,9 @@ for (const [name, values] of [['x', x], ['y', y]]) {
 }
 assert.ok(econometrics.includes('y=' + intercept.toFixed(1) + '+' + slope.toFixed(1) + 'x'))
 assert.ok(econometrics.includes('7-7.1=' + residuals[3].toFixed(1)))
-assert.ok(econometrics.includes('= ' + r2.toFixed(4)))
+const ols = econometrics.split('### 综 1 · 一元 OLS')[1].split('</details>')[0]
+const adjusted = 1 - (1 - r2) * (x.length - 1) / (x.length - 2)
+for (const result of [r2, adjusted]) assert.ok(ols.includes('\\approx ' + result.toFixed(4)))
 assert.ok(mining.includes('R²=' + r2.toFixed(6)))
 assert.ok(mining.includes('贡献是 $' + (residuals[3] ** 2).toFixed(2) + '$'))
 console.log('两份笔记的一元回归样本、拟合结果和残差检查通过')

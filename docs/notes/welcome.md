@@ -230,7 +230,9 @@ printf("%zu", sizeof(int));   /* 通常输出 4 */
 
 ### 2.6 二进制负数与 unsigned
 
-原笔记的思路：仿照十进制，用一个特殊的标志表示负数；取中间的数为 0，它左边是负数，右边是正数。
+`sizeof(char)` 恒为 1，单位是 C 语言的字节。一个字节有多少位由 `<limits.h>` 中的 `CHAR_BIT` 给出，至少 8 位。
+
+按 8 位补码理解，最高位的权重是 $-2^7$，其余各位按正权相加。例如 `11111111` 作为有符号补码是 $-128+127=-1$，作为无符号数则是 255。
 
 - **补码**：以下按常见的 8 位字节、补码机器举例。C99 至 C17 也允许原码和反码，C23 起标准有符号整数采用补码
 - 直观理解：一个字节（8 位）能表示 $- 128 \sim 127$；在 0 的左边依次是 −1、−2、……
@@ -495,6 +497,8 @@ return 0;
 - 取十位数：先去掉个位数（`/ 10`），再对得到的结果做 `% 10` 的操作
 - 由此类推，可以得到任意位
 
+例如，判断三位数 `n` 是否为水仙花数，先用 `n / 100`、`n / 10 % 10`、`n % 10` 分别取百位、十位和个位。再把每位的立方相加，与原数比较。以 153 为例，$1^3+5^3+3^3=153$。完整循环见文末第 9 题。
+
 #### 取逆序
 
 ```c
@@ -593,6 +597,8 @@ printf("%d到%d的和是%d\n", 35, 45, sum);
 提取成函数后：
 
 ```c
+#include <stdio.h>
+
 void sum(int begin, int end) {
     int i;
     int sum = 0;
@@ -671,31 +677,31 @@ int max(int a, int b) {
 
 ### 4.5 函数原型声明
 
-C 的编译器从上到下顺序分析你的代码。在调用 `sum(1, 10)` 的时候，编译器需要知道 `sum()` 长什么样：要几个参数、每个参数的类型如何、返回什么类型。
-
-函数头以分号 `;` 结尾，就构成了函数的原型，原型的目的就是提前告诉编译器这个函数长什么样：
+在调用 `max` 前，用函数原型告诉编译器返回类型和参数类型。原型末尾写分号，函数定义可以放在 `main` 之后。
 
 ```c
-double max(double a, double b);   /* 函数原型（提前声明） */
+#include <stdio.h>
+
+double max(double a, double b);   /* 声明 */
 
 int main(void) {
-    int a, b, c;
-    a = 5; b = 6;
-    c = max(10, 12);
-    printf("%d\n", (int)c);
+    double c = max(10.5, 12.0);
+    printf("%.1f\n", c);         /* 12.0 */
     return 0;
 }
 
-double max(double a, double b) {  /* 实际的函数定义可以写在后面 */
-    ...
+double max(double a, double b) {  /* 定义 */
+    return a > b ? a : b;
 }
 ```
 
-旧标准习惯把函数原型写在调用它的函数**里**；现在一般写在调用它的函数**前**（更常见的做法是放进 `.h` 头文件）。
+声明也可写在调用函数的块内，作用域只到该块结束。多个源文件要共用时，通常把原型放在头文件中，再由各源文件包含它。
 
 ### 4.6 值传递（传值）
 
 ```c
+#include <stdio.h>
+
 void swap(int a, int b);
 
 int main(void) {
@@ -1336,8 +1342,16 @@ scanf("%s", string);     /* 严重错误 */
 ### 7.4 程序参数
 
 ```c
-int main(int argc, char *argv[])
+#include <stdio.h>
+
+int main(int argc, char *argv[]) {
+    for (int i = 1; i < argc; ++i)
+        printf("argv[%d] = %s\n", i, argv[i]);
+    return 0;
+}
 ```
+
+例如在终端执行 `./demo apple "red tea"`，通常 `argc` 为 3。程序从下标 1 开始，依次打印 `apple` 和 `red tea`。双引号让含空格的内容作为一个参数传入。
 
 - 当 `argc > 0`，`argv[0]` 表示程序名（无法取得时可以为空字符串）
 - 在 Unix 常见调用方式中，`argv[0]` 由调用者提供，可能是符号链接名；不能视为真实路径或安全凭据
@@ -1382,6 +1396,8 @@ char *strcpy(char *restrict dst, const char *restrict src);
 - `restrict` 约束通过相关指针访问对象的别名关系（C99）；`strcpy` 本身要求源、目标不重叠且目标容量足够
 - 返回 `dst`，为了能链起代码来
 - 类似地还有 `strcat`（字符串拼接），同样是目的在前、源在后
+
+**长度要把结尾的 `'\0'` 算进去。** 例如 `"abc"` 的长度为 3，完整存放需要 4 个字节。若 `char dst[3];` 后执行 `strncpy(dst, "abc", 3);`，目标数组只有三个字符，不含结束符。此时不能把它传给 `strlen` 或用 `%s` 打印。
 
 复制一个字符串（先申请空间，再拷贝）：
 
@@ -2209,21 +2225,15 @@ int main(void) {
 ```c
 #include <stdio.h>
 
-char board[3][3];       /* ' ' 空，'X'，'O' */
-
-void init(void) {
-    int i, j;
-    for (i = 0; i < 3; i++)
-        for (j = 0; j < 3; j++)
-            board[i][j] = ' ';
-}
+char board[3][3] = {
+    {' ', ' ', ' '}, {' ', ' ', ' '}, {' ', ' ', ' '}
+};  /* 空格表示空位 */
 
 void draw(void) {
-    printf(" %c | %c | %c \n", board[0][0], board[0][1], board[0][2]);
-    printf("---+---+---\n");
-    printf(" %c | %c | %c \n", board[1][0], board[1][1], board[1][2]);
-    printf("---+---+---\n");
-    printf(" %c | %c | %c \n", board[2][0], board[2][1], board[2][2]);
+    for (int i = 0; i < 3; ++i) {
+        if (i > 0) printf("---+---+---\n");
+        printf(" %c | %c | %c \n", board[i][0], board[i][1], board[i][2]);
+    }
 }
 
 int win(char c) {
@@ -2241,7 +2251,6 @@ int main(void) {
     int x, y, turn = 0;
     char c;
 
-    init();
     draw();
 
     while (turn < 9) {

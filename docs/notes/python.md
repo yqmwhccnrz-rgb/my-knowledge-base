@@ -87,6 +87,8 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 | `complex64` | 由两个 32 位浮点组成的复数 |
 | `complex128` | 由两个 64 位浮点组成的复数 |
 
+`astype` 把数组转换为指定类型，默认返回新数组。例如 `np.array([0, 1, -2]).astype(bool)` 得到 `[False, True, True]`。对数值来说，零转为假，非零转为真。日期与时间点可用 `datetime64` 存储。
+
 ### 1.4 ndarray 的常用属性
 
 | 属性 | 含义 | 示例 |
@@ -213,7 +215,10 @@ print(y.mean(axis=1))
 [-0.33333333  0.33333333]
 ```
 
-- **矩阵乘法**：用 `@` 符号（不是 `*`，`*` 是逐元素乘）：`a @ b`。
+- **逐元素乘法**用 `a * b`，不同形状时先按广播规则对齐。
+- **矩阵乘法**用 `a @ b` 或 `np.matmul(a, b)`。两个二维数组的内维必须相同。两个一维向量相乘时得到内积。
+
+例如 `a = np.array([1, 2])`，`b = np.array([3, 4])`。`a * b` 得到 `[3, 8]`，`a @ b` 得到标量 `11`。
 
 ### 2.4 视图与拷贝（极易踩坑）
 
@@ -481,7 +486,9 @@ print(df[df.score > 80])   # 筛选：A、B 两行
 df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
 ```
 
-**要点**　①`DataFrame` 由列字典构建，每列是一个 `Series`；②布尔索引 `df[条件]` 筛选行；③`apply` 对列逐元素变换；④新增列直接赋值即可。
+`df.shape` 给出行列数。`df['score']` 取出一个 `Series`，用布尔条件筛选出 A、B 两行。
+
+这里用 `Series.apply` 逐个处理分数，把返回的等级写入新列。若改用 `DataFrame.apply`，默认把每一列交给函数，指定 `axis=1` 才按行处理。
 
 **易错**　
 
@@ -611,6 +618,8 @@ df.sort_values(by='列', ascending=False)  # 按值排序
 | `df.pivot_table` | 生成透视表，可指定 `aggfunc` |
 | `df.apply` | 对行或列应用函数 |
 | `df.append` | 旧版追加行，pandas 2.0 起已移除，应改用 `pd.concat` |
+
+同一组行键、列键对应多条记录时，`pivot` 无法直接重排，要先聚合。`df.pivot_table(index='行', columns='列', values='值', aggfunc='sum')` 也可写成 `df.groupby(['行','列'])['值'].sum().unstack('列')`，最后一步把“列”这一层索引移到表头。
 
 > `pd.merge` 的 `how` 参数决定连接方式：`'inner'`（默认，只留两边都有的键）/ `'left'` / `'right'` / `'outer'`；两边键名不同时用 `left_on='列1', right_on='列2'`。
 
