@@ -7,7 +7,7 @@ import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
-import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
+import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor, CPA_RECORD_REVISION, compatibleRecords } from './cpa-practice.js'
 
 const { read, save, unavailable } = useProgress('cpa-v1')
 const { frontmatter } = useData()
@@ -117,7 +117,7 @@ function showFiltered() {
   if (mode.value === 'random') {
     const saved = read(sessionKey())
     if (saved && pool.value.some(q => q.id === saved.id)) {
-      setSession({ kind: 'random', ids: [saved.id], index: 0, records: saved.records })
+      setSession({ kind: 'random', ids: [saved.id], index: 0, records: compatibleRecords(saved) })
     } else drawRandom()
   } else startOrder()
 }
@@ -131,7 +131,7 @@ watch(() => [session.value?.index, session.value?.records], () => {
   if (!current || current.kind === 'favorites') return
   save('filters' + location.search, { subject: subject.value, chapter: chapter.value, mode: mode.value })
   if (current.index || Object.keys(current.records).length) save('recent', {name:'CPA 刷题', title:(subject.value === 'all' ? '综合' : subjectName(subject.value)) + ' · 第 ' + (current.index + 1) + ' 题', time:Date.now(), search:location.search})
-  save(sessionKey(), { id: current.ids[current.index], records: current.records })
+  save(sessionKey(), { id: current.ids[current.index], records: current.records, revision: CPA_RECORD_REVISION })
 }, { deep: true })
 let focusAfterMove = null
 function setSession(next) {
@@ -146,7 +146,7 @@ function startOrder(restart = false) {
   const index = saved ? ids.indexOf(saved.id) : -1
   setSession(ids.length ? {
     kind: 'order', subject: subject.value, chapter: chapter.value, ids,
-    index: Math.max(0, index), records: index < 0 ? {} : saved.records
+    index: Math.max(0, index), records: index < 0 ? {} : compatibleRecords(saved)
   } : null)
 }
 function drawRandom() {

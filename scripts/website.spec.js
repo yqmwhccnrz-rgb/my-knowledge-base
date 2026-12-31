@@ -1046,3 +1046,26 @@ test('CPA 登录失效和账号变化后退出旧账号收藏序列', async ({ p
   await page.locator('.saved-filter').click()
   await expect(page.locator('.question .meta')).toContainText('第 1 / 1 题')
 })
+
+test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({page}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('cpa-r2-seeded')) return
+    sessionStorage.setItem('cpa-r2-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:all:all', JSON.stringify({
+      id:'elq004',records:{elq004:{answer:1,submitted:true,correct:true},auq003:{answer:1,submitted:true,correct:true},tax001:{answer:0,submitted:true,correct:true}}
+    }))
+  })
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.stem')).toContainText('完全民事行为能力人')
+  await expect(page.getByRole('button',{name:'提交答案'})).toBeDisabled()
+  expect(await page.locator('.options input:checked').count()).toBe(0)
+  const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:all:all')))
+  expect(saved.id).toBe('elq004')
+  expect(saved.revision).toBe('20261231-r2')
+  expect(Object.keys(saved.records)).toEqual(['tax001'])
+  await page.locator('.options label').filter({hasText:'以自己劳动收入为主要生活来源的人'}).click()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
+})

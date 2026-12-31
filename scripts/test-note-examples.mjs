@@ -216,3 +216,14 @@ for (const [op, result] of [['A*A',square],['A.*A',elementwise]]) {
   assert.ok(example?.includes('结果是 `' + showMatrix(result) + '`'), op)
 }
 console.log('割线与切线、实际利率、矩阵和逐元素乘法复算通过')
+
+// 第二轮：此前剩余明显偏斜的六门课程，不按固定 ABCD 周期，也不改变正确选项含义。
+for (const note of ['C','ML','Python','Finance','Securities','EconLaw']) {
+  const items = [...bank.values()].filter(q => q.note === note && q.type === 'choice' && q.options.length === 4)
+  const counts = [0,1,2,3].map(i=>items.filter(q=>q.answer===i).length)
+  assert.ok(counts.every(n=>n >= .15*items.length && n <= .35*items.length), note + ' 单选分布偏斜')
+  assert.ok(items.slice(1).filter((q,i)=>q.answer === (items[i].answer+1)%4).length < .6*(items.length-1), note + ' 答案呈固定循环')
+}
+const auditJudges = [...bank.values()].filter(q=>q.note==='Audit' && q.type==='judge')
+assert.ok(auditJudges.filter(q=>q.options[q.answer]==='正确').length >= 12)
+assert.ok(auditJudges.filter(q=>q.options[q.answer]==='错误').length >= 12)

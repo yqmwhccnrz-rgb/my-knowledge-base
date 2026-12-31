@@ -161,7 +161,6 @@ test('难度筛选：精确匹配', () => {
   assert.equal(matchesDifficulty({}, 3), false)
 })
 
-console.log(`\n通过 ${pass} 项测试`)
 
 test('仅明确数值填空接受十进制等值，不放宽精度、单位、代码语法', () => {
   const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
@@ -176,3 +175,5 @@ test('仅明确数值填空接受十进制等值，不放宽精度、单位、�
   assert.equal(gradeQuestion(get('mlp5'), ['3','max']), 0)
   assert.equal(gradeQuestion(get('mlp5'), ['1','sum']), 0)
 })
+
+console.log(`\n通过 ${pass} 项测试`)

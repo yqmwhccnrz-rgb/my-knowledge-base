@@ -1,5 +1,16 @@
 import { gradeQuestion } from './quiz-grade.js'
 
+// 2026-12-31 第二轮：部分经济法选项索引和审计判断题语义变更。
+// 旧进度保留当前位置及其余题的作答；仅清除受影响的旧记录，防止旧索引误判。
+export const CPA_RECORD_REVISION = '20261231-r2'
+const updatedQuestions = new Set(["elq004","elq030","elq112","elq105","elq115","elq053","elq055","elq114","elq-mock-20261225-01","elq032","elq085","elq041","elq026","elq-mock-20261226-28","elq063","elq043","elq120","elq052","elq061","elq151","elq140","elq036","elq-mock-20261226-29","elq082","elq137","elq130","elq088","elq135","elq047","elq108","elq-mock-20261226-08","elq144","auq003","auq036","auq043","auq051","auq056","auq060","auq112","auq163","auq192"])
+export function compatibleRecords(saved) {
+  const records = saved?.records || {}
+  if (saved?.revision === CPA_RECORD_REVISION) return records
+  return Object.fromEntries(Object.entries(records).filter(([id]) => !updatedQuestions.has(id)))
+}
+
+
 // 财管原题仅标注考点，按现有财管笔记的 20 章归类；有章节编号的考点沿用原编号。
 const fcmGroups = [
   ['财务管理概述'], ['财务比率分析', '财务预测'], ['货币时间价值', '风险与报酬', '债券股票估值'],

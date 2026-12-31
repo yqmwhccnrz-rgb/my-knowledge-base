@@ -196,3 +196,10 @@ console.log('新增292题的题型配比、选项唯一性与KaTeX公式校验�
 
 console.log('补充题来源、分章与题干去重校验通过：' + supplements.length + ' 题')
 console.log('CPA 题库、章节、判分、随机去重与进度恢复测试通过：' + bank.length + ' 题')
+
+// 本轮改动前保存的旧选项索引不可用于新题；其余作答及游标单独保存。
+const { CPA_RECORD_REVISION, compatibleRecords } = await import('../docs/.vitepress/theme/cpa-practice.js')
+const oldRecords = { elq004: {answer:1,submitted:true}, auq003: {answer:1,submitted:true}, tax001: {answer:0,submitted:true} }
+assert.deepEqual(compatibleRecords({records:oldRecords}), {tax001:oldRecords.tax001})
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:oldRecords}),oldRecords)
+assert.deepEqual(compatibleRecords({}),{})
