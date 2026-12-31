@@ -78,7 +78,8 @@ function start() {
 
 const { read, save, unavailable } = useProgress('quiz-v1')
 const filters = [selectedNote, chapter, size, typeFilter, mode]
-const groupKey = computed(() => JSON.stringify(filters.map(item => item.value)))
+// 题库选项重排及判断题修订后，旧组中保存的选项下标不可继续复用。
+const groupKey = computed(() => 'v2:' + JSON.stringify(filters.map(item => item.value)))
 function resume() {
   if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) {
     typeFilter.value = 'all'

@@ -141,11 +141,16 @@ for (const [id, answer, reason] of [
   assert.equal(item.options[item.answer], answer, id)
   assert.ok(item.explanation.includes(reason), id + ' 解析与题意不符')
 }
-for (const note of ['Matlab', 'Interest']) {
+for (const note of ['Matlab', 'Interest', 'COA', 'DataMining', 'Econometrics', 'Java', 'MLTheory', 'Math', 'Network', 'OS', 'Micro', 'Database']) {
   const items = [...bank.values()].filter(t => t.note === note && t.type === 'choice')
   const counts = [0,1,2,3].map(i => items.filter(t => t.answer === i).length)
   assert.ok(counts.every(n => n > 0 && n < items.length / 2), note + ' 单选答案分布异常')
+  const consecutive = items.slice(1).filter((q, i) => q.answer === (items[i].answer + 1) % 4).length
+  assert.ok(consecutive < (items.length - 1) * .6, note + ' 单选答案不可呈 ABCD 循环')
 }
+const dsJudges = [...bank.values()].filter(q => q.note === 'DataStructure' && q.type === 'judge')
+assert.ok(dsJudges.filter(q => q.options[q.answer] === '正确').length >= 6)
+assert.ok(dsJudges.filter(q => q.options[q.answer] === '错误').length >= 6)
 console.log('笔记例题复算、单题条件、数据结构章节及答案分布检查通过')
 
 // 独立复算笔记中的例子，保留精度至最后一步。
