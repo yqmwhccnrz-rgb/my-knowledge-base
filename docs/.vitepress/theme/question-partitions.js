@@ -15,6 +15,37 @@ export function cpaBatches(index) {
   }
   return {byId, batches}
 }
+// 单科直达时可能根本没有加载全库索引，先验证正文自身的最小数据契约。
+const generalTypes = new Set(['choice','judge','multi','fill','program','essay'])
+const nonEmptyText = value => typeof value === 'string' && !!value.trim()
+const textAnswers = value => Array.isArray(value)
+  ? value.length > 0 && value.every(nonEmptyText) : nonEmptyText(value)
+export function validateGeneralRows(rows, subjects) {
+  if (!Array.isArray(rows) || !rows.length) throw new Error('empty general subject bank')
+  const keys = new Set(subjects), ids = new Set()
+  for (const q of rows) {
+    if (!q || !nonEmptyText(q.id) || ids.has(q.id) || !keys.has(q.note) ||
+        !generalTypes.has(q.type) || !nonEmptyText(q.topic) || !nonEmptyText(q.question) ||
+        !nonEmptyText(q.explanation)) throw new Error('invalid general question')
+    ids.add(q.id)
+    if (['choice','judge','multi'].includes(q.type)) {
+      const options = q.options
+      const optionIndex = a => Number.isInteger(a) && a >= 0 && a < options.length
+      if (!Array.isArray(options) || options.length < 2 || !options.every(nonEmptyText) ||
+          new Set(options.map(o => o.trim())).size !== options.length ||
+          (q.type === 'multi' ? !Array.isArray(q.answer) || !q.answer.length ||
+            new Set(q.answer).size !== q.answer.length || !q.answer.every(optionIndex) : !optionIndex(q.answer)))
+        throw new Error('invalid general question options')
+    } else if (q.type === 'program') {
+      if (typeof q.answer !== 'string' || !Array.isArray(q.blanks) || !q.blanks.length ||
+          !q.blanks.every(blank => blank && textAnswers(blank.answer))) throw new Error('invalid general program question')
+    } else if (q.type === 'fill' ? !textAnswers(q.answer) : !nonEmptyText(q.answer)) {
+      throw new Error('invalid general question answer')
+    }
+  }
+  return rows
+}
+
 export function generalIndex(rows) {
   const stems = new Map()
   return rows.map(q => {
@@ -29,7 +60,7 @@ export function parseGeneralIndex(rows, subjects) {
   return rows.map(row => {
     if (!Array.isArray(row) || row.length !== 5 ||
         typeof row[0] !== 'string' || !row[0] || ids.has(row[0]) ||
-        !keys.has(row[1]) || typeof row[2] !== 'string' ||
+        !keys.has(row[1]) || !generalTypes.has(row[2]) ||
         typeof row[3] !== 'string' || !Number.isSafeInteger(row[4]) || row[4] < 0) {
       throw new Error('invalid general index')
     }

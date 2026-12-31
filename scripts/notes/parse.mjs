@@ -23,6 +23,7 @@ export function inspectNote(file, source, headings = [], protectedParts) {
   const stats = { chapters:0, sections:0, math:0, code:0, tables:0, source:digest(source) }
   const stack = []
   const containerEnds = new Set()
+  const structuredLines = new Set()
   const overview = file === 'overview.md'
   let level = 0, titles = 0, toc = false, intro = false, line = 0
 
@@ -54,7 +55,7 @@ export function inspectNote(file, source, headings = [], protectedParts) {
   }
 
   function inline(token) {
-    let dollars = 0
+    let dollars = 0, strongMarkers = 0
     for (const part of token.children) {
       if (part.type.startsWith('math_')) math(part)
       if (part.type === 'html_inline') html(part.content)
@@ -63,13 +64,31 @@ export function inspectNote(file, source, headings = [], protectedParts) {
       if (part.type === 'text') {
         if (/([。，、；])\1/.test(part.content)) fail(line, '中文标点重复')
         dollars += part.content.split('$').length - 1
+        strongMarkers += (part.content.match(/\*\*|__/g) || []).length
+        // 数学和代码 token 已单独处理；裸命令或上下标只会作为普通文字显示。
+        if (/\\(?:frac|dfrac|tfrac|sum|prod|int|sqrt|left|right|alpha|beta|theta|sigma|rho|lambda|mathbb|mathrm|text|begin|end|cdot|times|leq|geq|neq|infty|overline|hat|mathbf|partial)\b|[_^]\{[^}]+\}/.test(part.content)) {
+          fail(line, '裸 LaTeX：请补数学定界符，字面命令用行内代码')
+        }
       }
     }
     if (dollars > token.content.split('\\$').length - 1) fail(line, '数学定界符未配对，字面美元符请转义')
+    // 转义后的字面双星号/下划线不是坏的粗体；其余落入 text token 的成对标记要检查。
+    const escapedStrong = (token.content.match(/(?<!\\)(?:\\\*\\?\*|\*\\\*|\\_\\?_|_\\_)/g) || []).length
+    if (strongMarkers > escapedStrong) fail(line, '粗体定界符未闭合，字面符号请转义或使用行内代码')
+    // VitePress 的 attrs 插件会把段末 x_{12} 中的 {12} 吃作 HTML 属性；
+    // 对这一种已丢失的原稿尾缀也要报错，不能只检查解析后的 text。
+    const last = token.children.at(-1)
+    if (last?.type === 'text' && /[_^]\s*$/.test(last.content) && /[_^]\{[^}]+\}\s*$/.test(token.content))
+      fail(line, '裸 LaTeX：上下标可能被解析成 HTML 属性')
   }
 
   for (const [i,t] of tokens.entries()) {
-    if (t.map) line = t.map[0]
+    if (t.map) {
+      line = t.map[0]
+      if (['table_open','fence','code_block','math_block','html_block'].includes(t.type)) {
+        for (let n = t.map[0]; n < t.map[1]; n++) structuredLines.add(n)
+      }
+    }
     if (t.type === 'heading_open') {
       const depth = Number(t.tag[1])
       const title = tokens[i + 1].content.trim()
@@ -106,6 +125,7 @@ export function inspectNote(file, source, headings = [], protectedParts) {
       const last = lines[t.map[1] - 1].trim()
       if (t.map[1] <= line + 1 || !last.startsWith(t.markup) || !/^(`+|~+)$/.test(last)) fail(line, '代码围栏未闭合')
       if (!t.content.trim()) fail(line, '空代码块')
+      if (!t.info.trim()) fail(line, '代码块缺少语言标记，普通文字或伪代码请注明 text')
       protectedParts?.code.push([t.info,t.content])
       stats.code++
     }
@@ -119,6 +139,11 @@ export function inspectNote(file, source, headings = [], protectedParts) {
       protectedParts?.tables.push(lines.slice(line, t.map[1]))
       stats.tables++
     }
+  }
+  // Markdown-it 对错误分隔行可能把整张表当作自然段，table_open 不会出现。
+  // 只检查实际正文中以 | 起始的表格形态，排除公式/代码/HTML 与已识别的表格。
+  for (let n = end + 1; n < lines.length; n++) {
+    if (!structuredLines.has(n) && /^\s*\|[^|]*\|/.test(lines[n])) fail(n, '表格未被解析，请检查表头、分隔行及列数')
   }
   if (stack.length) fail(stack.at(-1).line, stack.at(-1).name + ' 未闭合')
   if (titles !== 1) fail(0, '需要唯一的一级标题')

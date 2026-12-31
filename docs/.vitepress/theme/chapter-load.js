@@ -7,7 +7,7 @@ const recent = new Map()
 const nextFrame = () => new Promise(requestAnimationFrame)
 const LIMIT = 48
 
-async function chapterParts(url) {
+async function chapterParts(url, slots) {
   if (!/^\/assets\/note-chapters\/[a-f0-9]{24}\.bin$/.test(url)) throw new Error('章节地址异常')
   let request = cache.get(url)
   if (!request) {
@@ -35,7 +35,14 @@ async function chapterParts(url) {
     cache.delete(url)
     cache.set(url, request)
   }
-  return request
+  const parts = await request
+  // 类型正确但少了/多了片段同样是坏数据。不能让已解析的坏正文永久留在缓存，
+  // 否则「重试」只会取回同一 Promise。只淘汰本次读取的对象，不干扰较新的请求。
+  if (parts.length !== slots.length || slots.some(slot => typeof parts[slot] !== 'string')) {
+    if (cache.get(url) === request) cache.delete(url)
+    throw new Error('章节不完整')
+  }
+  return parts
 }
 
 export function chapterLoader(root = document.querySelector('.vp-doc')) {
@@ -73,10 +80,8 @@ export function setupChapters(root, pathname, onChange = () => {}) {
     setStatus(group,'loading')
     group.pending = (async () => {
       try {
-        const parts = await chapterParts(url)
+        const parts = await chapterParts(url, group.gaps.map(g => Number(g.dataset.kbSlot)))
         if (disposed || !root.isConnected) return false
-        if (parts.length !== group.gaps.length ||
-            group.gaps.some(g => typeof parts[Number(g.dataset.kbSlot)] !== 'string')) throw new Error('章节不完整')
         // 如果正在阅读占位区域，替换后保持在同一小节起点，避免尺寸估算误差跳到别章。
         const line = innerWidth >= 960 ? 90 : 68
         const visible = group.gaps.find(g => {

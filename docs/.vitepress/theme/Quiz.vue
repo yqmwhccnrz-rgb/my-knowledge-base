@@ -7,7 +7,7 @@ import { discardStudyData, MissingStudyAsset, useDataLoad } from './useDataLoad.
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
-import { generalIndex, parseGeneralIndex, verifyGeneralSubject } from './question-partitions.js'
+import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject } from './question-partitions.js'
 import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
@@ -180,14 +180,12 @@ async function loadCourse(key, requestData, signal) {
       if (!signal.aborted) compatibilityBank = null
     } catch (error) {
       if (!(error instanceof MissingStudyAsset) || signal.aborted) throw error
-      const full = await requestData('questions-general')
-      // 仅新索引文件确实缺失才回退到旧版全集；不得接受不合法题目或改变题干去重语义。
-      if (!full.length || full.some(q => typeof q?.question !== 'string' || !q.question.trim()))
-        throw new Error('invalid general fallback bank')
+      // 仅新索引文件确实缺失才回退到旧版全集；校验后再发布缓存。
+      const full = validateGeneralRows(await requestData('questions-general'), subjects)
       rows = parseGeneralIndex(generalIndex(full), subjects)
       if (!signal.aborted) compatibilityBank = new Map(full.map(q => [q.id, q]))
     }
-  } else rows = await requestData('questions-general-' + key)
+  } else rows = validateGeneralRows(await requestData('questions-general-' + key), [key])
   if (!signal.aborted && key !== 'all' && cache.has('all')) checkSubject(rows, key)
   if (!signal.aborted) cache.set(key, rows)
   return rows

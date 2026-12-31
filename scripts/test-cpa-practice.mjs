@@ -231,8 +231,9 @@ assert.deepEqual(compatibleRecords({}),{})
 
 // 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
 {
-  const { generalIndex, parseGeneralIndex, verifyGeneralSubject, cpaBatches, CPA_BATCH_SIZE } =
+  const { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, cpaBatches, CPA_BATCH_SIZE } =
     await import('../docs/.vitepress/theme/question-partitions.js')
+  validateGeneralRows(ordinary, ordinaryOptions.map(s=>s.key))
   const raw = generalIndex(ordinary)
   const rows = parseGeneralIndex(raw, ordinaryOptions.map(s=>s.key))
   assert.deepEqual(rows.map(q=>q.id),ordinary.map(q=>q.id))
@@ -246,11 +247,19 @@ assert.deepEqual(compatibleRecords({}),{})
   }
   for(const {key} of ordinaryOptions) {
     const subject=ordinary.filter(q=>q.note===key)
+    validateGeneralRows(subject,[key])
     verifyGeneralSubject(rows,subject,key)
     if(subject.length) assert.throws(()=>verifyGeneralSubject(rows,subject.slice(1),key))
   }
   assert.throws(()=>parseGeneralIndex([raw[0],raw[0]],ordinaryOptions.map(s=>s.key)))
   assert.throws(()=>parseGeneralIndex([],ordinaryOptions.map(s=>s.key)))
+  assert.throws(()=>parseGeneralIndex([[...raw[0].slice(0,2),'invalid',...raw[0].slice(3)]],ordinaryOptions.map(s=>s.key)))
+  const example=ordinary.find(q=>q.type==='choice')
+  assert.throws(()=>validateGeneralRows([], [example.note]))
+  assert.throws(()=>validateGeneralRows([example,example], [example.note]))
+  assert.throws(()=>validateGeneralRows([{...example,note:'CPA'}], [example.note]))
+  assert.throws(()=>validateGeneralRows([{...example,answer:example.options.length}], [example.note]))
+  assert.throws(()=>validateGeneralRows([{...example,question:''}], [example.note]))
   const index=bank.map(q=>({id:q.id,note:q.note,chapter:chapterOf(q)}))
   const {byId,batches}=cpaBatches(index)
   for(const q of index) assert.ok(batches.get(byId.get(q.id)).includes(q))

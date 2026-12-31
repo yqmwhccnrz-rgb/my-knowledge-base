@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { deflateRawSync } from 'node:zlib'
+import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import { CPA_BATCH_SIZE, cpaBatches, generalIndex } from '../docs/.vitepress/theme/question-partitions.js'
 import { readBuiltNote } from './read-built-note.mjs'
 
@@ -1666,4 +1668,52 @@ test('CPA 分批文件尚未部署时按原科目题库兼容加载并保留题�
   await page.getByRole('button',{name:'下一题',exact:true}).click()
   await expect(page.locator('.question .meta')).toContainText('第 '+(CPA_BATCH_SIZE+1)+' / '+tax.length+' 题')
   await expect(page.locator('.stem')).toBeVisible()
+})
+
+test('按章练习空数组和错误科目正文拒绝缓存，连续重试恢复旧作答', async ({page}) => {
+  const bank=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general-Math.json',import.meta.url),'utf8'))
+  const picked=bank.filter(q=>q.type==='choice' && chapterOf(q)==='1').slice(0,5)
+  expect(picked).toHaveLength(5)
+  const key='quiz-v1:v3:'+JSON.stringify(['Math','1',5,'all','practice'])
+  const saved={ids:picked.map(q=>q.id),answers:{0:0},confirmed:[0],submitted:false}
+  await page.addInitScript(({key,saved})=>sessionStorage.setItem(key,JSON.stringify(saved)),{key,saved})
+  let requests=0
+  await page.route('**/questions-general-Math.json',async route=>{
+    requests++
+    if(requests===1) return route.fulfill({json:[]})
+    if(requests===2) return route.fulfill({json:[{...bank[0],note:'Finance'}]})
+    await route.continue()
+  })
+  await page.goto('/quiz.html?subject=Math&chapter=1')
+  const alert=page.locator('.quiz [role=alert]')
+  for(const count of [1,2]){
+    await expect(alert).toContainText('加载失败')
+    expect(requests).toBe(count)
+    expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),key)).toEqual(saved)
+    await expect(page.locator('.quiz-card')).toHaveCount(0)
+    await alert.getByRole('button',{name:'重试',exact:true}).click()
+  }
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(requests).toBe(3)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  await expect(page.locator('.quiz-tip')).toContainText('第 1 章')
+})
+
+test('笔记章片段类型正确但缺少正文时淘汰坏缓存并原页重试', async ({page}) => {
+  await page.goto('/notes/math.html')
+  const id='_10-3-重积分换序的通用算法'
+  const target=page.locator('h3[id="'+id+'"]')
+  const url=await target.evaluate(el=>el.nextElementSibling.dataset.kbFragment)
+  let requests=0
+  page.on('request',r=>{if(new URL(r.url()).pathname===url)requests++})
+  await page.route('**'+url,r=>r.fulfill({status:200,contentType:'application/octet-stream',body:deflateRawSync(JSON.stringify([]))}),{times:1})
+  await page.goto('/notes/math.html#'+encodeURIComponent(id))
+  const button=page.locator('h3:target + .kb-chapter-gap button')
+  await expect(button).toHaveText('本章加载失败，点击重试')
+  expect(requests).toBe(1)
+  await button.click()
+  await expect(page.locator('h3:target + .kb-section-body .katex').first()).toBeAttached()
+  expect(requests).toBe(2)
+  await expect(page.locator('h3:target + .kb-chapter-gap')).toHaveCount(0)
 })
