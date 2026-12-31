@@ -11,7 +11,8 @@ const minimum = new Map([
   ...['finmgr','securities','datastructure','os','macro'].map(name=>[name,700_000]),
   ['database',600_000],
   ['tax',400_000], ['audit',200_000], ['java',400_000],
-  ['welcome',350_000], ['finance',250_000]
+  ['welcome',350_000], ['finance',250_000],
+  ['ml',200_000], ['strategy',180_000], ['econlaw',180_000]
 ])
 export const isChapterSplitCandidate = name => minimum.has(name)
 export function splitNote(name, html) {

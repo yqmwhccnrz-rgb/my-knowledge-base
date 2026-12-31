@@ -1403,16 +1403,25 @@ for (const [name,id,body] of [
   ['audit','_24-2-项目质量复核','h3:target + .kb-table td[data-column="结论"]'],
   ['java','_4-2-类的定义与对象-★★★','h3:target + .language-java'],
   ['welcome','_5-6-二维数组','h3:target + .language-c'],
-  ['finance','_4-6-票据市场-贴现、转贴现与再贴现','h3:target + .kb-table td[data-column="交易双方"]']
+  ['finance','_4-6-票据市场-贴现、转贴现与再贴现','h3:target + .kb-table td[data-column="交易双方"]'],
+  ['ml','_3-2-预处理与缩放-★','h3:target + .language-python'],
+  ['strategy','_3-2-发展战略之二-密集型战略-安索夫矩阵','h3:target + .kb-table td[data-column="产品 × 市场"]'],
+  ['econlaw','_3-5-担保物权-★★★','h3:target + .kb-table th:has-text("抵押权")']
 ]) {
   test('重笔记推广 '+name+'：轻首屏、深链接与完整阅读', async ({page}) => {
     const complete = readBuiltNote(name+'.html')
     const formulas = (complete.match(/class="katex(?: [^"]*)?"/g)||[]).length
     const headings = (complete.match(/<h[23] id="/g)||[]).length
+    const tables = (complete.match(/<table(?:\s|>)/g)||[]).length
     await page.goto('/notes/'+name+'.html')
     await expect(page.locator('.kb-mark').first()).toBeAttached()
     await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
-    expect(await page.locator('.vp-doc .katex').count()).toBeLessThan(formulas*.4)
+    if (formulas) expect(await page.locator('.vp-doc .katex').count()).toBeLessThan(formulas*.4)
+    else {
+      // 经济法没有公式；用真实正文表格检查首屏轻量化，不跳过完整性校验。
+      expect(tables).toBeGreaterThan(0)
+      expect(await page.locator('.vp-doc table').count()).toBeLessThan(tables*.4)
+    }
     await expect(page.locator('.vp-doc :is(h2,h3)[id]')).toHaveCount(headings)
     await page.goto('/notes/'+name+'.html#'+encodeURIComponent(id))
     await expect(page.locator(':is(h2,h3):target')).toBeInViewport()
@@ -1422,6 +1431,7 @@ for (const [name,id,body] of [
     await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
     await expect(page.locator('.vp-doc :is(h2,h3)[id]')).toHaveCount(headings)
     expect(await page.locator('.vp-doc .katex').count()).toBe(formulas)
+    expect(await page.locator('.vp-doc table').count()).toBe(tables)
     await expect(page.locator(body).first()).toBeAttached()
   })
 }
