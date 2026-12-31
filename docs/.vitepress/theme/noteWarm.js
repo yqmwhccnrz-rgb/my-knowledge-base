@@ -38,8 +38,12 @@ export function createNoteWarmer({ document, location, navigator, hashMap, withB
   }
   function intent(event) {
     // 触屏 tap 马上进入真实路由；不在 touch pointerdown/over 另发一次请求。
-    if (event.type === 'pointerover' && event.pointerType === 'touch') return cancel()
+    const hovering = event.type === 'pointerover'
+    if (hovering && !['mouse', 'pen'].includes(event.pointerType)) return cancel()
     const link = event.target?.closest?.('a[href]')
+    const selector = hovering ? ':hover' : ':focus-visible'
+    // iOS/Android 点击链接后可能留下模拟 :hover；focusin 仅代表实际键盘焦点才预取。
+    if (!link?.matches(selector)) return cancel()
     if (link === pendingLink) return
     cancel()
     const url = resource(link)
@@ -47,7 +51,7 @@ export function createNoteWarmer({ document, location, navigator, hashMap, withB
     pendingLink = link
     timer = setTimeout(() => {
       pendingLink = null
-      if (link.isConnected && link.matches(':hover,:focus-visible')) warm(url)
+      if (link.isConnected && link.matches(selector)) warm(url)
     }, DELAY)
   }
   function dispose() {

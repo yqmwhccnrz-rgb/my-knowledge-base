@@ -22,7 +22,7 @@ onMounted(() => {
   oldAfter = router.onAfterRouteChange
   oldLegacy = router.onAfterRouteChanged
   before = async href => {
-    if (oldBefore && await oldBefore(href) === false) return false
+    if (oldBefore && await oldBefore.call(router, href) === false) return false
     const key = keyOf(href)
     if (pending === key) return // VitePress 的版本刷新/重试不重启提示
     clearTimeout(timer)
@@ -32,7 +32,7 @@ onMounted(() => {
     }, 120)
   }
   after = async href => {
-    try { await (oldAfter ?? oldLegacy)?.(href) }
+    try { await (oldAfter ?? oldLegacy)?.call(router, href) }
     finally {
       // 较早请求迟到时不能清掉最新导航的提示；快速返回同路径也正常恢复。
       if (pending === keyOf(href)) stop()
