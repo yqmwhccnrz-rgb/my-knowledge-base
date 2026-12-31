@@ -101,7 +101,8 @@ function reveal() {
 function sectionBlocks(h) {
   const blocks = []
   for (let el = h.nextElementSibling; el && !el.matches('h2,h3'); el = el.nextElementSibling) {
-    blocks.push(el, ...el.querySelectorAll('details.kb-reveal'))
+    const children = el.matches('.kb-section-body') ? el.children : [el]
+    for (const child of children) blocks.push(child, ...child.querySelectorAll('details.kb-reveal'))
   }
   return blocks
 }

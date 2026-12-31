@@ -323,6 +323,25 @@
 
 .vp-doc a.listening-link, .vp-doc a.listening-link:hover { text-decoration: none; }
 
+/* 不拆笔记文件；全书 HTML 保留，公式密集小节在接近视口时才排版其正文。 */
+.vp-doc .kb-section-body {display:contents}
+@media screen {
+  @supports (overflow-anchor:auto) and (contain-intrinsic-block-size:auto 120px) {
+    .VPDoc.has-aside .vp-doc .kb-section-body {
+      display:block;
+      content-visibility:auto;
+      contain-intrinsic-block-size:auto calc(var(--kb-section-lines) * 20px);
+    }
+    .VPDoc.has-aside .vp-doc .kb-section-body > :first-child {margin-block-start:0}
+    .VPDoc.has-aside .vp-doc .kb-section-body > :last-child {margin-block-end:0}
+  }
+}
+@media screen and (max-width:640px) {
+  @supports (overflow-anchor:auto) and (contain-intrinsic-block-size:auto 120px) {
+    .VPDoc.has-aside .vp-doc .kb-section-body {contain-intrinsic-block-size:auto calc(var(--kb-section-lines) * 34px)}
+  }
+}
+
 /* 长笔记仅延后屏幕外重内容的排版，保留标题定位与打印的完整布局。 */
 @media screen {
   @supports (overflow-anchor:auto) and (contain-intrinsic-block-size:auto 120px) {

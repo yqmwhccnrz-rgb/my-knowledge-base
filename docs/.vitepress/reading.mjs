@@ -59,7 +59,7 @@ export function reading(md, subjects, questions) {
       if (figure) token.content = staticDemo(figure[1], figure[2])
     }
     layout(state, course, pools)
-    state.tokens = state.tokens.flatMap(token => readingBlocks(token, state.Token))
+    state.tokens = groupLongSections(state.tokens.flatMap(token => readingBlocks(token, state.Token)), state.Token)
   })
   md.core.ruler.after('row-headers', 'note-reading', ({ tokens }) => {
     let start = -1
@@ -209,4 +209,40 @@ function layout({ tokens, Token, md }, course, pools) {
     block(`<div class="kb-lead">${summary}</div><details class="kb-index"><summary>`),
     ...tokens.slice(toc.i, toc.i + 3), block('</summary>'),
     ...tokens.slice(toc.i + 3, tableEnd), ...info, block('</details>'))
+}
+
+// 公式密集的长课将每小节正文作为一个屏幕外布局单元。标题仍是原级别的
+// 独立节点，目录、原有锚点、全书搜索和打印都不依赖额外请求。
+function groupLongSections(tokens, Token) {
+  const inlineMath = tokens.reduce((n, token) => n + (token.children || []).filter(t => t.type === 'math_inline').length + (token.type === 'math_block' ? 1 : 0), 0)
+  if (inlineMath < 250 || tokens.some(t => t.type === 'heading_open' && ['h2','h3'].includes(t.tag) && t.level !== 0)) return tokens
+  const result = []
+  let start = -1
+  const appendBody = end => {
+    if (start < 0) return
+    const body = tokens.slice(start, end)
+    // 小节内估计行数；手机行宽比桌面窄，由 CSS 调整。高度只在首次进入屏幕前使用。
+    let lines = 0
+    for (const token of body) {
+      if (token.type === 'inline') lines += Math.max(1, Math.ceil(token.content.length / 38))
+      else if (token.type === 'math_block') lines += 3
+      else if (token.type === 'fence') lines += token.content.split('\n').length + 2
+      else if (token.type === 'paragraph_open' || token.type === 'tr_open') lines += .5
+    }
+    if (lines >= 10) {
+      const open = new Token('div_open', 'div', 1)
+      open.attrSet('class', 'kb-section-body')
+      open.attrSet('style', '--kb-section-lines:' + Math.ceil(lines))
+      result.push(open, ...body, new Token('div_close', 'div', -1))
+    } else result.push(...body)
+    start = -1
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]
+    if (token.type === 'heading_open' && ['h2','h3'].includes(token.tag)) appendBody(i)
+    if (start < 0) result.push(token)
+    if (token.type === 'heading_close' && token.tag === 'h3') start = i + 1
+  }
+  appendBody(tokens.length)
+  return result
 }
