@@ -2,7 +2,7 @@
 // 同一设备、静态预览及 CPU/网络条件对比；不要把这里的模拟结果直接当真机测速。
 import { chromium } from 'playwright'
 const base = process.argv[2] || 'http://127.0.0.1:5192'
-const names = process.argv.slice(3).length ? process.argv.slice(3) : ['math','mltheory','econometrics','interest']
+const names = process.argv.slice(3).length ? process.argv.slice(3) : ['math','mltheory','econometrics','interest','micro','datamining']
 const browser = await chromium.launch({headless:true})
 const round = n => Math.round(n || 0)
 const pause = ms => new Promise(resolve=>setTimeout(resolve,ms))
@@ -33,7 +33,8 @@ async function measure(kind,name) {
         return started
       },name)
       await page.waitForURL('**/notes/'+name+'.html')
-      await page.locator('.vp-doc._notes_'+name+' .katex').first().waitFor({state:'attached'})
+      // 首章可以没有公式（如数据挖掘第 0 章），使用新笔记的首个正文标题作为统一就绪点。
+      await page.locator('.vp-doc._notes_'+name+' h2[id]').first().waitFor({state:'attached'})
       elapsed = await page.evaluate(started => Math.round(performance.now()-started),started)
       await pause(900)
     }

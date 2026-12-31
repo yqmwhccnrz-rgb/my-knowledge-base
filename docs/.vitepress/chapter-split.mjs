@@ -4,7 +4,7 @@ import { parse } from '@vue/compiler-dom'
 import { createHash } from 'node:crypto'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 
-const trial = new Set(['math','mltheory','econometrics','interest'])
+const trial = new Set(['math','mltheory','econometrics','interest','micro','datamining'])
 export function splitNote(name, html) {
   if (!trial.has(name) || Buffer.byteLength(html) < 1_000_000) return null
   const errors = []

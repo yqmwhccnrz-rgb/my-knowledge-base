@@ -391,7 +391,7 @@ test('宽表独立滚动，含绝对值的公式保留在正确列', async ({pag
 })
 
 test('易混概念在手机上合并标题，打印恢复各列', async ({page, isMobile}) => {
-  await page.goto('/notes/micro.html')
+  await page.goto('/notes/micro.html#'+encodeURIComponent('易混概念对照'))
   const pair = page.locator('.vp-doc tr:has([data-column="概念 A"])').first()
   await pair.scrollIntoViewIfNeeded()
   const left = pair.locator('[data-column="概念 A"]')
@@ -1009,7 +1009,8 @@ test('四幅难点图解深浅色与打印标签完整、线条不依赖颜色',
   const fixtures = [['macro','is-lm'], ['macro','solow'], ['micro','indifference'], ['math','integration-order']]
   for (const [course,key] of fixtures) {
     await page.emulateMedia({media:'screen'})
-    await page.goto('/notes/'+course+'.html'+(course==='math'?'#_10-3-重积分换序的通用算法':''))
+    const anchor = {math:'_10-3-重积分换序的通用算法', micro:'_3-2-序数效用论-无差异曲线与预算线'}[course]
+    await page.goto('/notes/'+course+'.html'+(anchor?'#'+encodeURIComponent(anchor):''))
     const figure = page.locator('[data-study-diagram="'+key+'"]')
     await expect(figure.getByRole('img')).toBeVisible()
     await expect(figure.locator('figcaption')).not.toBeEmpty()
@@ -1468,6 +1469,31 @@ test('重笔记首屏分章、原锚点弱网重试、完整模式恢复全部�
   await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
   await expect(page.locator('[data-study-diagram="integration-order"] svg')).toBeVisible()
 })
+
+for (const [name,id,body] of [
+  ['micro','易混概念对照','h2:target + p + .kb-table tr:has([data-column="概念 A"])'],
+  ['datamining','_4-3-主成分分析-pca-★★★','h3:target + .kb-section-body .katex']
+]) {
+  test('重笔记推广 '+name+'：轻首屏、深链接与完整阅读', async ({page}) => {
+    const complete = readBuiltNote(name+'.html')
+    const formulas = (complete.match(/class="katex(?: [^"]*)?"/g)||[]).length
+    const headings = (complete.match(/<h[23] id="/g)||[]).length
+    await page.goto('/notes/'+name+'.html')
+    await expect(page.locator('.kb-mark').first()).toBeAttached()
+    await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+    expect(await page.locator('.vp-doc .katex').count()).toBeLessThan(formulas*.4)
+    await expect(page.locator('.vp-doc :is(h2,h3)[id]')).toHaveCount(headings)
+    await page.goto('/notes/'+name+'.html#'+encodeURIComponent(id))
+    await expect(page.locator(':is(h2,h3):target')).toBeInViewport()
+    await expect(page.locator(body).first()).toBeAttached()
+    await page.getByRole('link',{name:'完整阅读（全书查找）'}).click()
+    await expect(page.locator('.kb-chapter-mode').getByText('完整阅读',{exact:true})).toBeVisible({timeout:45000})
+    await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
+    await expect(page.locator('.vp-doc :is(h2,h3)[id]')).toHaveCount(headings)
+    expect(await page.locator('.vp-doc .katex').count()).toBe(formulas)
+    await expect(page.locator(body).first()).toBeAttached()
+  })
+}
 
 test('按章页面整本导出等待全部正文后才打开打印', async ({page}) => {
   await page.goto('/notes/interest.html')
