@@ -2,6 +2,7 @@
 import { useProgress } from './studyProgress.js'
 import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
+import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
@@ -225,7 +226,8 @@ const explanation = computed(() => mathText(question.value.explanation))
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
             <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
-          <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}<span v-if="question.source?.label"> · {{ question.source.label }}</span></div>
+          <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
+          <CpaSource :question="question" />
           <div class="stem" v-html="stem"></div>
           <div v-if="question.type === 'essay' || question.type === 'fill'">
             <textarea :value="draft" :disabled="submitted" :placeholder="question.type === 'essay' ? '写下你的解题思路（提交后自行对照参考答案）' : '输入答案'" @input="choose($event.target.value)" />
@@ -250,6 +252,7 @@ const explanation = computed(() => mathText(question.value.explanation))
               <strong class="feedback-heading">解析</strong>
               <div v-html="explanation"></div>
               <QuestionNote :question="question" />
+              <CpaSource :question="question" details />
             </div>
           </template>
           <div v-if="session.kind !== 'random'" class="navigation">

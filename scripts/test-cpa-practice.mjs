@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import katex from 'katex'
+import { cpaSourceInfo, safeSourceUrl } from '../docs/.vitepress/theme/cpa-source.js'
 import { cpaBank, chapterOf, poolFor, sessionIds, drawQuestionId, sessionScope, restoreOrderedSession, hasAnswer, resultFor, restoreSession } from '../docs/.vitepress/theme/cpa-practice.js'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 const read = file => JSON.parse(fs.readFileSync(new URL('../docs/public/data/' + file + '.json', import.meta.url)))
@@ -52,6 +53,45 @@ for (const q of bank.filter(q => q.review)) {
   assert.ok(q.review.scope && q.review.authorityUrl.startsWith('https://'), q.id)
 }
 console.log('CPA 全题库解析非空、无旧占位解析、公式可渲染，关键修订题回归通过')
+// 来源和专业核验独立；拒绝把考生回忆改编、编题依据或未登记历史题误标成真题。
+for (const q of bank) {
+  const info = cpaSourceInfo(q)
+  if (!q.source) assert.equal(info.label, '题目来源未核实', q.id)
+  else {
+    assert.ok(['original-mock', 'recall-inspired'].includes(q.source.kind), q.id)
+    assert.ok(q.source.label && safeSourceUrl(q.source.referenceUrl), q.id)
+    assert.match(q.source.batch, /^\d{4}-\d{2}-\d{2}$/, q.id)
+    if (q.source.authorityUrl) assert.ok(safeSourceUrl(q.source.authorityUrl), q.id)
+    if (q.source.kind === 'recall-inspired') assert.match(info.label, /改编.*非原题/, q.id)
+    else assert.match(info.label, /原创模拟题/, q.id)
+  }
+  if (q.review) {
+    assert.ok(info.review, q.id)
+    const date = new Date(q.review.date + 'T00:00:00Z')
+    assert.ok(Number.isFinite(date.getTime()) && date.toISOString().startsWith(q.review.date), q.id)
+    if (q.review.date === '2026-12-31') assert.ok(q.review.applicable && q.review.scope, q.id)
+  } else {
+    assert.equal(info.review, null, q.id)
+    if (['Tax','EconLaw'].includes(q.note)) assert.match(info.status, /待核/, q.id)
+  }
+}
+const taxReview = cpaSourceInfo(byQuestionId.get('tax-mock-20261225-17'))
+assert.match(taxReview.applicable, /2026-01-01/)
+assert.match(taxReview.review.scope, /27万元/)
+const companyReview = cpaSourceInfo(byQuestionId.get('elq076'))
+assert.equal(companyReview.label, '题目来源未核实')
+assert.match(companyReview.applicable, /2024-07-01/)
+assert.match(companyReview.review.scope, /第14、15条/)
+assert.match(byQuestionId.get('elq076').options[0], /法律规定不得.*应遵守/)
+assert.match(byQuestionId.get('elq073').options[1], /本公司股份总数/)
+assert.doesNotMatch(byQuestionId.get('elq073').options[1], /同一种类/)
+assert.ok(byQuestionId.get('elq078').question.includes('不包括因合并、分立'))
+assert.equal(safeSourceUrl('javascript:alert(1)'), null)
+assert.equal(safeSourceUrl('https://user:pass@example.org/'), null)
+assert.equal(safeSourceUrl('/unverified'), null)
+assert.equal(safeSourceUrl('https://example.org/'), 'https://example.org/')
+console.log('CPA 来源分类、适用期、核验范围和安全链接校验通过')
+
 // 按现有笔记标题核对过的分章修订；跨章题、未编号的导论或附录仍保留在科目入口。
 const verifiedChapterIds = {
   1: ['ml6', 'auq193'],
