@@ -4,9 +4,14 @@ import { parse } from '@vue/compiler-dom'
 import { createHash } from 'node:crypto'
 import { deflateRawSync, inflateRawSync } from 'node:zlib'
 
-const trial = new Set(['math','mltheory','econometrics','interest','micro','datamining'])
+// 明确列出经同条件测速的试点，不按所有笔记的文件大小自动推广。
+const minimum = new Map([
+  ...['math','mltheory','econometrics','interest','micro','datamining'].map(name=>[name,1_000_000]),
+  ['network',800_000], ['coa',800_000], ['matlab',300_000], ['accounting',300_000]
+])
+export const isChapterSplitCandidate = name => minimum.has(name)
 export function splitNote(name, html) {
-  if (!trial.has(name) || Buffer.byteLength(html) < 1_000_000) return null
+  if (!isChapterSplitCandidate(name) || Buffer.byteLength(html) < minimum.get(name)) return null
   const errors = []
   const ast = parse(html, { onError: error => errors.push(error) })
   const root = ast.children[0]

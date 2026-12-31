@@ -2,7 +2,7 @@
 // 同一设备、静态预览及 CPU/网络条件对比；不要把这里的模拟结果直接当真机测速。
 import { chromium } from 'playwright'
 const base = process.argv[2] || 'http://127.0.0.1:5192'
-const names = process.argv.slice(3).length ? process.argv.slice(3) : ['math','mltheory','econometrics','interest','micro','datamining']
+const names = process.argv.slice(3).length ? process.argv.slice(3) : ['math','mltheory','econometrics','interest','micro','datamining','network','coa','matlab','accounting']
 const browser = await chromium.launch({headless:true})
 const round = n => Math.round(n || 0)
 const pause = ms => new Promise(resolve=>setTimeout(resolve,ms))

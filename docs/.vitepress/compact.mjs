@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { posix } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { packSearchIndex, unpackSearchIndex } from './search-codec.mjs'
-import { splitNote } from './chapter-split.mjs'
+import { splitNote, isChapterSplitCandidate } from './chapter-split.mjs'
 
 const limit = 480_000
 const digest = text => createHash('sha256').update(text).digest('hex').slice(0, 20)
@@ -147,9 +147,13 @@ export function compact(chapterPlans = new Map()) {
         payloads.set(key, { search: true, bytes: packed })
         return 'export default "' + key + '"'
       }
-      if (Buffer.byteLength(code) < limit) return
       // 只处理由 Vue 编译的纯静态笔记，含组件和脚本的页面仍走原有流程。
-      if (!/\/notes\/(?!overview\.md$)[\w-]+\.md$/.test(id)) return
+      const note = id.match(/\/notes\/(?!overview\.md$)([\w-]+)\.md$/)
+      if (!note) return
+      const name = note[1]
+      const needsCompression = Buffer.byteLength(code) >= limit
+      // 测得切页偏慢的少量静态笔记，即使未超过单模块上限，也允许分章。
+      if (!needsCompression && !isChapterSplitCandidate(name)) return
       const meta = code.match(/^export const __pageData = .+$/m)
       const end = code.indexOf('import _export_sfc')
       if (!meta || end < 0 || !code.includes('const _sfc_main = {name:') || code.includes('_resolveComponent')) return
@@ -157,8 +161,8 @@ export function compact(chapterPlans = new Map()) {
       const module = await import('data:text/javascript;base64,' +
         Buffer.from(source + '\nexport default _sfc_render').toString('base64'))
       let html = await renderToString(module.default({}, []))
-      const name = id.match(/\/notes\/([\w-]+)\.md$/)[1]
       const plan = splitNote(name, html)
+      if (!plan && !needsCompression) return
       if (plan) {
         chapterPlans.set(name, plan)
         for (const asset of plan.assets) this.emitFile({type:'asset',fileName:asset.file,source:asset.bytes})

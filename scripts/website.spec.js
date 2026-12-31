@@ -1472,7 +1472,11 @@ test('重笔记首屏分章、原锚点弱网重试、完整模式恢复全部�
 
 for (const [name,id,body] of [
   ['micro','易混概念对照','h2:target + p + .kb-table tr:has([data-column="概念 A"])'],
-  ['datamining','_4-3-主成分分析-pca-★★★','h3:target + .kb-section-body .katex']
+  ['datamining','_4-3-主成分分析-pca-★★★','h3:target + .kb-section-body .katex'],
+  ['network','_5-9-tcp-的运输连接管理-★★★','h3:target + .kb-section-body p:has-text("三次握手为什么不能只用两次")'],
+  ['coa','_3-2-定点数加减运算-★★★','h3:target + .kb-section-body .katex'],
+  ['matlab','_6-4-曲线拟合','h3:target + p + .language-matlab'],
+  ['accounting','_3-2-折旧','h3:target + p:has-text("为什么要折旧")']
 ]) {
   test('重笔记推广 '+name+'：轻首屏、深链接与完整阅读', async ({page}) => {
     const complete = readBuiltNote(name+'.html')
@@ -1494,6 +1498,30 @@ for (const [name,id,body] of [
     await expect(page.locator(body).first()).toBeAttached()
   })
 }
+
+test('MATLAB 远章四级锚点与代码复制保持原行为', async ({page}) => {
+  await page.addInitScript(() => {
+    // 仅捕获本测试的写入，不访问系统剪贴板。
+    Object.defineProperty(navigator.clipboard,'writeText',{value:async text => {window.__copiedCode = text}})
+  })
+  await page.goto('/notes/matlab.html')
+  const id='_3-2-1-对角阵与三角阵'
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  const heading = 'h4[id="'+id+'"]'
+  await expect(page.locator(heading)).toHaveCount(0)
+  await page.goto('/notes/matlab.html#'+encodeURIComponent(id))
+  expect(decodeURIComponent(new URL(page.url()).hash.slice(1))).toBe(id)
+  // 远锚点插入后 Chromium 不一定重新计算 :target；验证真实元素和滚动位置。
+  await expect(page.locator(heading)).toBeInViewport()
+  await expect.poll(()=>page.locator(heading).evaluate(el=>Math.abs(el.getBoundingClientRect().top-(innerWidth>=960?90:68)))).toBeLessThan(8)
+  const block=page.locator(heading+' + .language-matlab')
+  await expect(block.locator('code')).toContainText('diag(A)')
+  const expected=await block.locator('code').textContent()
+  const copy=block.locator('button.copy')
+  await copy.focus()
+  await copy.click()
+  await expect.poll(()=>page.evaluate(()=>window.__copiedCode)).toBe(expected)
+})
 
 test('按章页面整本导出等待全部正文后才打开打印', async ({page}) => {
   await page.goto('/notes/interest.html')
