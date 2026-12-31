@@ -1379,3 +1379,44 @@ test('匿名凭证失效不冒用旧收藏，显式新会话可恢复访问', as
   expect(writes).toEqual([{scope:fresh.scope,id:'math',action:'add'}])
   expect(old.favorites).toEqual(['math'])
 })
+
+test('两类收藏服务缺配置时明确提示，不阻塞笔记与刷题，恢复后不自动上传旧收藏', async ({ page }) => {
+  let unavailable = true, writes = 0
+  const scope = 'D'.repeat(43)
+  const noteCloud = ['math']
+  await page.route('**/api/favorites', route => unavailable
+    ? route.fulfill({status:503,json:{code:'SYNC_NOT_CONFIGURED'}})
+    : route.fulfill({json:{scope,favorites:noteCloud}}))
+  await page.route('**/api/cpa-favorites', route => {
+    if (route.request().method() === 'POST') writes++
+    return unavailable
+      ? route.fulfill({status:503,json:{code:'SYNC_NOT_CONFIGURED'}})
+      : route.fulfill({json:{scope,favorites:[]}})
+  })
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-doc-actions [role=alert]')).toContainText('收藏服务尚未配置完整（503）')
+  await expect(page.locator('.vp-doc .katex').first()).toBeAttached()
+  await expect(page.locator('.kb-doc-actions .kb-focus-btn')).toBeVisible()
+  unavailable = false
+  await page.locator('.kb-fav-btn').click()
+  await expect(page.locator('.kb-fav-btn')).toHaveText('★ 已收藏')
+  await expect(page.locator('.kb-doc-actions [role=alert]')).toHaveCount(0)
+
+  unavailable = true
+  await page.goto('/cpa-practice.html?subject=Accounting')
+  await expect(page.locator('.favorite-sync')).toContainText('收藏服务尚未配置完整（503）')
+  await expect(page.locator('.favorite-sync')).toContainText('不会自动上传')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.locator('.options label').first().click()
+  await page.locator('.submit-answer').click()
+  await expect(page.locator('.result')).toBeVisible()
+  await page.locator('.favorite').click()
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  expect(writes).toBe(0)
+  unavailable = false
+  await page.getByRole('button',{name:'重试收藏同步'}).click()
+  await expect(page.getByRole('button',{name:'导入本机旧收藏（1）'})).toBeVisible()
+  await expect(page.locator('.saved-filter')).toContainText('(0)')
+  await expect(page.locator('.result')).toBeVisible()
+  expect(writes).toBe(0)
+})

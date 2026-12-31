@@ -228,3 +228,5 @@ console.log(`\n通过 ${pass} 项测试`)
 
 // CPA 收藏使用同一 Access 身份边界，但与笔记收藏分库。
 await import('./test-cpa-favorites.mjs')
+
+await import("./test-favorite-diagnostics.mjs")

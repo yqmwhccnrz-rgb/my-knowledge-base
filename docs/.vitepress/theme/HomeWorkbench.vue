@@ -6,7 +6,7 @@ import {useProgress} from './studyProgress.js'
 import {quizRecent} from './quiz-progress.js'
 import {listeningRecent} from './english-progress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
-import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired} from './favoritesApi.js'
+import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteIssueText} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
@@ -82,7 +82,7 @@ onBeforeUnmount(()=>{
     </div>
     <AnonymousFavoriteRecovery />
     <p v-if="favoriteAuthExpired" role="status">登录已过期，<button @click="loadSaved">重新验证</button></p>
-    <p v-else-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
+    <p v-if="syncFailed" role="status">收藏同步失败。{{ favoriteIssueText }} <button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
         <h2>继续学习</h2>

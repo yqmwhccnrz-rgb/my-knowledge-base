@@ -21,7 +21,7 @@ const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const { favorites, status: favoriteStatus, account: favoriteAccount, storageWarning, legacyCount, pendingCount, canImport,
+const { favorites, status: favoriteStatus, issueText: favoriteIssueText, account: favoriteAccount, storageWarning, legacyCount, pendingCount, canImport,
   beginFavorites, toggleFavorite, retryFavorites, importLegacy } = useCpaFavorites()
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
 const byId = computed(() => new Map(index.value.map(q => [q.id, q])))
@@ -253,8 +253,8 @@ const explanation = computed(() => mathText(question.value.explanation))
         <span v-if="favoriteStatus === 'checking'">正在连接收藏同步…</span>
         <span v-else-if="favoriteStatus === 'expired'">登录已过期，云端收藏已隐藏。</span>
         <span v-else-if="favoriteStatus === 'changed'">账号已切换，请重新连接。</span>
-        <span v-else-if="favoriteStatus === 'local'">当前收藏仅保存在此浏览器。</span>
-        <span v-else-if="favoriteStatus === 'error'">收藏同步失败，未发送的修改将保留。</span>
+        <span v-else-if="favoriteStatus === 'local'">收藏同步失败。{{ favoriteIssueText }} 当前收藏仅保存在此浏览器，不会自动上传。</span>
+        <span v-else-if="favoriteStatus === 'error'">收藏同步失败，未发送的修改将保留。{{ favoriteIssueText }}</span>
         <span v-else-if="pendingCount">正在同步 {{ pendingCount }} 项收藏…</span>
         <button v-if="favoriteStatus === 'expired'" type="button" @click="reloginFavorite">重新登录</button>
         <button v-else-if="['local','changed','error'].includes(favoriteStatus)" type="button" @click="retryFavorites">重试收藏同步</button>

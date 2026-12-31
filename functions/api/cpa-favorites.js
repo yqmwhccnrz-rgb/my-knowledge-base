@@ -1,5 +1,5 @@
 import { json, unauthorized } from '../_helpers.js'
-import { accountScope, resolveAccessIdentity } from '../_auth.js'
+import { accountScope, hasAccountScopeSecret, resolveAccessIdentity } from '../_auth.js'
 import { CPA_FAVORITE_IDS } from '../_cpa-favorite-ids.js'
 
 const BATCH_LIMIT = 20
@@ -9,7 +9,7 @@ const BATCH_LIMIT = 20
 export async function onRequest({ request, env }) {
   const identity = resolveAccessIdentity(request)
   if (!identity) return unauthorized()
-  if (!env.KB_KV || !env.ANON_SECRET) return json({ error: 'sync unavailable' }, 503)
+  if (!env.KB_KV || !hasAccountScopeSecret(env)) return json({ error: 'sync unavailable', code: 'SYNC_NOT_CONFIGURED' }, 503)
   const scope = await accountScope(identity.userId, env)
   const kv = env.KB_KV
   const prefix = 'cpa-fav:' + encodeURIComponent(identity.userId) + ':'
@@ -33,7 +33,7 @@ export async function onRequest({ request, env }) {
 
   if (request.method === 'POST') {
     const origin = request.headers.get('origin')
-    if (origin && origin !== new URL(request.url).origin) return json({ error: 'invalid origin' }, 403)
+    if (origin && origin !== new URL(request.url).origin) return json({ error: 'invalid origin', code: 'INVALID_ORIGIN' }, 403)
     if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: 'invalid content type' }, 415)
     const body = await request.json().catch(() => null)
     if (!body || body.scope !== scope) return json({ error: 'account changed; refresh' }, 409)

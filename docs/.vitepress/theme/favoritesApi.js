@@ -2,6 +2,8 @@ import { ref, computed } from 'vue'
 
 // 仅在已确认账号的同一文档内共享状态；并发读取合并，不把旧账号缓存用于新请求。
 export const syncFailed = ref(false)
+export const favoriteIssue = ref('')
+export const favoriteIssueText = computed(() => favoriteFailureText(favoriteIssue.value))
 export const favoriteIds = ref([])
 export const favoriteAuthExpired = ref(false)
 export const favoriteAnonymousUnavailable = ref(false)
@@ -35,6 +37,38 @@ function visitorId() {
 }
 class AnonymousSessionUnavailableError extends Error {}
 
+export class FavoriteSyncError extends Error {
+  constructor(kind, status = null) {
+    super(status === null ? kind : 'HTTP ' + status)
+    this.name = 'FavoriteSyncError'
+    this.kind = kind
+    this.status = status
+  }
+}
+
+// 仅展示可验证的错误类别，不展示服务端响应正文、账号、Cookie 或配置值。
+export function favoriteFailureKind(error) {
+  if (error instanceof FavoriteSyncError) return error.kind
+  if (error?.message === 'HTTP 409') return 'account-changed'
+  if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return 'timeout'
+  if (error instanceof TypeError) return 'format'
+  return 'network'
+}
+export function favoriteFailureText(kind) {
+  return ({
+    'network': '连接收藏服务失败；请检查网络，或重新打开正式站点确认已登录。',
+    'timeout': '连接收藏服务超时；请稍后重试。',
+    'missing': '收藏接口未找到（404）；静态预览可能未部署后端。',
+    'not-configured': '收藏服务尚未配置完整（503）；需要检查部署配置。',
+    'unavailable': '收藏服务暂时不可用；请稍后重试。',
+    'account-changed': '账号已切换，旧账号的修改未提交；请重新验证。',
+    'denied': '收藏请求被拒绝；请通过站点正常入口访问后重试。',
+    'format': '收藏接口返回格式异常；请确认前端与后端版本一致。',
+    'storage': '浏览器不允许保存本地凭证；请检查站点存储权限。',
+    'request': '收藏请求异常；请刷新重试。'
+  })[kind] || ''
+}
+
 // Access 会话过期时抛出的错误类型，供调用方区分「登录过期」与「网络/离线」
 export class LoginExpiredError extends Error {
   constructor(url) {
@@ -44,28 +78,40 @@ export class LoginExpiredError extends Error {
   }
 }
 
-// 统一封装需要登录的接口请求：识别 Cloudflare Access 会话过期并抛出
-// LoginExpiredError 让上层给出明确提示，而不是默默失败。
-//
-// 判定必须严格，避免误报：只有「被重定向到站外（Access 登录页在 cloudflareaccess.com）」
-// 或服务器明确返回 401/403，才算登录过期。其它非 JSON 响应（本地预览的 404、
-// Functions 冷启动报错页、KV 未绑定、离线失败等）都属于普通失败，静默降级即可。
+// 两类收藏共享错误分类。网络拒绝（包括某些 Access 跨域跳转）不能确定为登录过期。
 export async function fetchJson(url, init = {}) {
-  const res = await fetch(url, init)
+  let res
+  try { res = await fetch(url, init) }
+  catch (error) {
+    throw new FavoriteSyncError(init.signal?.aborted || error?.name === 'AbortError' || error?.name === 'TimeoutError' ? 'timeout' : 'network')
+  }
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const redirectedOffsite = res.redirected && (!origin || new URL(res.url, origin).origin !== origin)
-  // 匿名凭证失效与 Access 登出是不同情况：不广播全站登录过期，也不自动更换匿名身份。
-  if (!redirectedOffsite && url === endpoint && res.status === 401 && (res.headers.get('content-type') || '').includes('application/json')) {
-    const body = await res.json().catch(() => null)
-    if (body?.code === 'ANON_SESSION_UNAVAILABLE') throw new AnonymousSessionUnavailableError('匿名收藏凭证失效')
+  if (redirectedOffsite) throw new LoginExpiredError(url)
+  const isJson = (res.headers.get('content-type') || '').includes('application/json')
+  if (!res.ok) {
+    let body
+    // 仅读取用于区分错误类别的 JSON，不显示原始正文。
+    if (isJson && [401, 403, 503].includes(res.status)) {
+      // 已收到状态码时，响应正文损坏/超时也不能掩盖 401/403 等已知拒绝。
+      body = await res.json().catch(() => null)
+    }
+    if (url === endpoint && res.status === 401 && body?.code === 'ANON_SESSION_UNAVAILABLE') {
+      throw new AnonymousSessionUnavailableError('匿名收藏凭证失效')
+    }
+    if (res.status === 403 && body?.code === 'INVALID_ORIGIN') throw new FavoriteSyncError('denied', 403)
+    if (res.status === 401 || res.status === 403) throw new LoginExpiredError(url)
+    if (res.status === 409) throw new FavoriteSyncError('account-changed', 409)
+    if (res.status === 404) throw new FavoriteSyncError('missing', 404)
+    if (res.status === 503 && (body?.code === 'SYNC_NOT_CONFIGURED' || body?.error === 'sync unavailable')) throw new FavoriteSyncError('not-configured', 503)
+    if (res.status >= 500 || res.status === 429) throw new FavoriteSyncError('unavailable', res.status)
+    throw new FavoriteSyncError('request', res.status)
   }
-  if (redirectedOffsite || res.status === 401 || res.status === 403) {
-    throw new LoginExpiredError(url)
+  if (!isJson) throw new FavoriteSyncError('format')
+  try { return await res.json() }
+  catch (error) {
+    throw new FavoriteSyncError(init.signal?.aborted || error?.name === 'AbortError' ? 'timeout' : 'format')
   }
-  if (!res.ok) throw new Error('HTTP ' + res.status)
-  const ct = res.headers.get('content-type') || ''
-  if (!ct.includes('application/json')) throw new Error('Unexpected content-type: ' + ct)
-  return res.json()
 }
 
 // 广播「登录已过期」，UI 层监听 kb-auth-expired 显示重新登录提示
@@ -74,6 +120,7 @@ export function notifyAuthExpired() {
   favoriteAuthExpired.value = true
   favoriteAnonymousUnavailable.value = false
   syncFailed.value = false
+  favoriteIssue.value = ''
   if (authNotified) return
   authNotified = true
   if (typeof window !== 'undefined') {
@@ -90,6 +137,7 @@ function installListeners() {
     favoriteAuthExpired.value = true
     favoriteAnonymousUnavailable.value = false
     syncFailed.value = false
+    favoriteIssue.value = ''
   })
   // 账号可能在其他标签页变更。页面重新可见时重新确认，不沿用 60 秒旧账号缓存。
   document.addEventListener('visibilitychange', () => {
@@ -101,9 +149,12 @@ async function request(init = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 8000)
   try {
+    let visitor
+    try { visitor = visitorId() }
+    catch { throw new FavoriteSyncError('storage') }
     return await fetchJson(endpoint, {
       cache: 'no-store', credentials: 'same-origin', ...init,
-      headers: { 'x-visitor-id': visitorId(), 'x-kb-favorites-version': '2', ...init.headers },
+      headers: { 'x-visitor-id': visitor, 'x-kb-favorites-version': '2', ...init.headers },
       signal: controller.signal
     })
   } finally { clearTimeout(timer) }
@@ -115,8 +166,10 @@ function failure(error) {
     favoriteAnonymousUnavailable.value = true
     favoriteAuthExpired.value = false
     syncFailed.value = false
+    favoriteIssue.value = ''
   } else {
     clearAccount()
+    favoriteIssue.value = favoriteFailureKind(error)
     syncFailed.value = true
   }
 }
@@ -134,6 +187,7 @@ export async function recoverAnonymousSession() {
     favoriteAnonymousUnavailable.value = false
     await getFavorites().catch(() => {}) // 读取失败已由共享状态处理
   } catch {
+    favoriteIssue.value = 'storage'
     syncFailed.value = true // 浏览器拒绝存储新访客 ID
   } finally { favoriteRecovering.value = false }
 }
@@ -152,6 +206,7 @@ export function getFavorites() {
       scope.value = data.scope
       favoriteIds.value = [...new Set(data.favorites)]
       syncFailed.value = false
+      favoriteIssue.value = ''
       favoriteAuthExpired.value = false
       favoriteAnonymousUnavailable.value = false
       authNotified = false
@@ -181,6 +236,7 @@ export function toggleNoteFavorite(id) {
       if (action === 'add') next.push(id)
       favoriteIds.value = next
       syncFailed.value = false
+      favoriteIssue.value = ''
     })
     .catch(error => {
       if (generation === epoch) failure(error)

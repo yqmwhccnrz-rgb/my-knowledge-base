@@ -1,5 +1,5 @@
 import { readJSON, json, unauthorized } from '../_helpers.js'
-import { accountScope, resolveIdentity } from '../_auth.js'
+import { accountScope, hasAccountScopeSecret, resolveIdentity } from '../_auth.js'
 import { NOTE_FAVORITE_IDS } from '../_note-favorite-ids.js'
 
 // 旧数组保持原样，逐条覆盖（包括取消收藏的墓碑）优先；无需在首次访问时批量迁移。
@@ -35,7 +35,7 @@ async function readFavorites(kv, key, prefix) {
 }
 
 export async function onRequest({ request, env }) {
-  if (!env.KB_KV || !env.ANON_SECRET) return json({ error: 'sync unavailable' }, 503)
+  if (!env.KB_KV || !hasAccountScopeSecret(env)) return json({ error: 'sync unavailable', code: 'SYNC_NOT_CONFIGURED' }, 503)
   const identity = await resolveIdentity(request, env)
   if (identity.anonymousSessionUnavailable) return json({error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'}, 401, identity.setCookie)
   if (identity.rejected || !identity.userId) return unauthorized()
@@ -53,7 +53,7 @@ export async function onRequest({ request, env }) {
   }
   if (request.method === 'POST') {
     const origin = request.headers.get('origin')
-    if (origin && origin !== new URL(request.url).origin) return json({ error: 'invalid origin' }, 403)
+    if (origin && origin !== new URL(request.url).origin) return json({ error: 'invalid origin', code: 'INVALID_ORIGIN' }, 403)
     if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: 'invalid content type' }, 415)
     const body = await request.json().catch(() => null)
     if (!body || body.scope !== scope) return json({ error: 'account changed; refresh' }, 409, setCookie)

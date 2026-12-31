@@ -2,7 +2,7 @@
 import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import { computed, onMounted } from 'vue'
 import { useData, useRouter } from 'vitepress'
-import { getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteReady } from './favoritesApi.js'
+import { getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteReady, favoriteIssueText } from './favoritesApi.js'
 
 const { theme } = useData()
 const router = useRouter()
@@ -51,7 +51,7 @@ onMounted(load)
     </ul>
     <p v-else-if="favoriteReady && !syncFailed && !authExpired" class="kb-fav-empty">暂无收藏，点笔记页「☆ 收藏」即可加入</p>
     <AnonymousFavoriteRecovery />
-    <p v-if="syncFailed" class="kb-fav-empty">收藏同步失败，<button @click="load">重试</button></p>
+    <p v-if="syncFailed" class="kb-fav-empty">收藏同步失败。{{ favoriteIssueText }} <button @click="load">重试</button></p>
     <p v-if="authExpired" class="kb-auth-tip">登录已过期，<a href="#" @click.prevent="relogin">点此重新登录</a>后收藏会恢复</p>
   </div>
 </template>

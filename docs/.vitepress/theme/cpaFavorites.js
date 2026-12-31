@@ -1,5 +1,5 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
-import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
+import { fetchJson, LoginExpiredError, notifyAuthExpired, favoriteFailureKind, favoriteFailureText } from './favoritesApi.js'
 
 const LEGACY_KEY = 'kb_cpa_practice_v1'
 const OLD_QUEUE_PREFIX = 'kb_cpa_favorite_ops_v1:'
@@ -26,6 +26,8 @@ async function requestFavorites(init = {}) {
 export function createCpaFavorites({ request = requestFavorites, storage = () => localStorage, onExpired = notifyAuthExpired } = {}) {
   const favorites = ref([])
   const status = ref('checking')
+  const issue = ref('')
+  const issueText = computed(() => favoriteFailureText(issue.value))
   const storageWarning = ref(false)
   const legacyCount = ref(0)
   const pendingCount = ref(0)
@@ -121,6 +123,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
   function expire() {
     epoch++
     status.value = 'expired'
+    issue.value = ''
     clearAccount()
   }
   function failure(error) {
@@ -128,10 +131,12 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
     if (error instanceof LoginExpiredError) {
       expire()
       onExpired()
-    } else if (error?.message === 'HTTP 409') {
+    } else if (favoriteFailureKind(error) === 'account-changed') {
       status.value = 'changed'
+      issue.value = ''
       clearAccount()
     } else {
+      issue.value = favoriteFailureKind(error)
       status.value = scope.value ? 'error' : 'local'
       publish()
     }
@@ -167,7 +172,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
       }
       publish()
     }
-    if (!disposed && scope.value) status.value = 'synced'
+    if (!disposed && scope.value) { status.value = 'synced'; issue.value = '' }
   }
   function run(fn) {
     if (busy) return busy
@@ -189,6 +194,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
       for (const [id, op] of unsaved) pending.set(id, op)
       remote = new Set(validIds(data.favorites))
       status.value = 'synced'
+      issue.value = ''
       publish()
       await drain()
     })
@@ -228,7 +234,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
     publish()
     return run(drain)
   }
-  return { favorites, status, account: computed(() => scope.value), storageWarning, legacyCount, pendingCount, canImport,
+  return { favorites, status, issue, issueText, account: computed(() => scope.value), storageWarning, legacyCount, pendingCount, canImport,
     beginFavorites, toggleFavorite, retryFavorites: retry, importLegacy, expire,
     dispose() { disposed = true } }
 }
