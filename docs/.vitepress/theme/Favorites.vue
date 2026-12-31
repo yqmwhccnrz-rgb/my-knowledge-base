@@ -1,16 +1,11 @@
 <script setup>
-import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import { computed, onMounted } from 'vue'
 import { useData, useRouter } from 'vitepress'
-import { getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteReady, favoriteIssueText } from './favoritesApi.js'
+import { getFavorites, favoriteIds, favoriteReady, favoriteStorageWarning } from './localFavorites.js'
 
 const { theme } = useData()
 const router = useRouter()
 const favIds = favoriteIds
-const authExpired = favoriteAuthExpired
-function relogin() {
-  window.location.reload()
-}
 
 // 从主题配置的 sidebar 中提取 笔记ID -> { 标题, 链接 }
 // 这样新增笔记时收藏夹会自动同步，无需手改
@@ -36,7 +31,7 @@ const favList = computed(() =>
   favIds.value.map((id) => noteMap.value[id]).filter(Boolean)
 )
 
-function load() { return getFavorites().catch(() => {}) }
+function load() { return getFavorites() }
 function go(link) { router.go(link) }
 onMounted(load)
 </script>
@@ -49,10 +44,9 @@ onMounted(load)
         <a :href="f.link" @click.prevent="go(f.link)">{{ f.title }}</a>
       </li>
     </ul>
-    <p v-else-if="favoriteReady && !syncFailed && !authExpired" class="kb-fav-empty">暂无收藏，点笔记页「☆ 收藏」即可加入</p>
-    <AnonymousFavoriteRecovery />
-    <p v-if="syncFailed" class="kb-fav-empty">收藏同步失败。{{ favoriteIssueText }} <button @click="load">重试</button></p>
-    <p v-if="authExpired" class="kb-auth-tip">登录已过期，<a href="#" @click.prevent="relogin">点此重新登录</a>后收藏会恢复</p>
+    <p v-else-if="favoriteReady && !favoriteStorageWarning" class="kb-fav-empty">暂无收藏，点笔记页「☆ 收藏」即可加入</p>
+    <p v-if="favoriteStorageWarning" class="kb-fav-empty">本机收藏读取异常。<button @click="load">重试</button></p>
+    <p v-else class="kb-fav-empty">仅保存在此浏览器</p>
   </div>
 </template>
 

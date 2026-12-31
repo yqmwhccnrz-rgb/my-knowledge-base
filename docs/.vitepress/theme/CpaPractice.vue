@@ -1,7 +1,7 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
 import { readData, useDataLoad } from './useDataLoad.js'
-import { useCpaFavorites } from './cpaFavorites.js'
+import { useLocalCpaFavorites } from './localFavorites.js'
 import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
@@ -21,8 +21,7 @@ const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const { favorites, status: favoriteStatus, issueText: favoriteIssueText, account: favoriteAccount, storageWarning, legacyCount, pendingCount, canImport,
-  beginFavorites, toggleFavorite, retryFavorites, importLegacy } = useCpaFavorites()
+const { favorites, ready: favoriteReady, storageWarning, beginFavorites, toggleFavorite } = useLocalCpaFavorites()
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
 const byId = computed(() => new Map(index.value.map(q => [q.id, q])))
 const scope = computed(() => subject.value === 'all' ? index.value : index.value.filter(q => q.note === subject.value))
@@ -165,12 +164,6 @@ function startFavorites(restart = false) {
   if (!items.length || (!restart && session.value?.kind === kind)) return
   setSession({ kind, ids: sessionIds(items, false), index: 0, records: {} })
 }
-// 收藏练习是当前账号的快照。登录失效或切换账号时必须退出旧收藏序列。
-watch([favoriteAccount, favoriteStatus], ([account, status], [previous]) => {
-  if (session.value?.kind === 'favorites' && (account !== previous || ['checking', 'expired', 'changed'].includes(status))) {
-    showFiltered()
-  }
-})
 function restartSequence() {
   if (session.value?.kind === 'order') startOrder(true)
   else if (session.value?.kind === 'favorites') startFavorites(true)
@@ -209,7 +202,6 @@ watch(question, async q => {
 function favorite() {
   if (question.value) toggleFavorite(question.value.id)
 }
-function reloginFavorite() { location.reload() }
 const letter = i => String.fromCharCode(65 + i)
 function correctText(q) {
   if (q.type === 'essay') return q.answer || '暂无参考答案'
@@ -247,18 +239,7 @@ const explanation = computed(() => mathText(question.value.explanation))
       <div v-if="storageWarning || unavailable" class="warning" role="status">本地收藏或练习进度保存异常。</div>
       <div class="summary muted">
         <span>当前 {{ pool.length }} 题</span>
-        <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startFavorites()">收藏 ({{ favoritePool.length }})</button>
-      </div>
-      <div v-if="favoriteStatus !== 'synced' || pendingCount || canImport" class="favorite-sync muted" role="status">
-        <span v-if="favoriteStatus === 'checking'">正在连接收藏同步…</span>
-        <span v-else-if="favoriteStatus === 'expired'">登录已过期，云端收藏已隐藏。</span>
-        <span v-else-if="favoriteStatus === 'changed'">账号已切换，请重新连接。</span>
-        <span v-else-if="favoriteStatus === 'local'">收藏同步失败。{{ favoriteIssueText }} 当前收藏仅保存在此浏览器，不会自动上传。</span>
-        <span v-else-if="favoriteStatus === 'error'">收藏同步失败，未发送的修改将保留。{{ favoriteIssueText }}</span>
-        <span v-else-if="pendingCount">正在同步 {{ pendingCount }} 项收藏…</span>
-        <button v-if="favoriteStatus === 'expired'" type="button" @click="reloginFavorite">重新登录</button>
-        <button v-else-if="['local','changed','error'].includes(favoriteStatus)" type="button" @click="retryFavorites">重试收藏同步</button>
-        <button v-if="canImport" type="button" @click="importLegacy">导入本机旧收藏（{{ legacyCount }}）</button>
+        <button class="saved-filter" title="仅保存在此浏览器" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startFavorites()">收藏 ({{ favoritePool.length }})</button>
       </div>
       <div class="panel controls">
         <div class="filters">
@@ -288,7 +269,7 @@ const explanation = computed(() => mathText(question.value.explanation))
         <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
           <div class="meta">
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
-            <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :disabled="['checking','expired','changed'].includes(favoriteStatus)" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
+            <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :disabled="!favoriteReady" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
           <CpaSource :question="question" />
@@ -337,8 +318,6 @@ const explanation = computed(() => mathText(question.value.explanation))
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
 .summary { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .summary .saved-filter { padding: 4px 8px; min-height:36px; }
-.favorite-sync { display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; margin-bottom:8px; }
-.favorite-sync button { font-size: 13px; text-decoration:underline; }
 .panel { padding: 14px 0; margin-bottom: 12px; }
 .controls { padding: 0 0 12px; border-bottom: 1px solid var(--vp-c-divider); }
 .question { padding: 0; }

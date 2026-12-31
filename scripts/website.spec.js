@@ -138,11 +138,12 @@ test('模拟交卷纯主观题只展示参考答案，不显示错误的正确�
   await expect(page.locator('.quiz-score')).not.toContainText('0 / 0')
 })
 
-test('收藏失败重试、章节检索和导览', async ({ page }) => {
-  await page.route('**/api/favorites', route => route.fulfill({ status: 503 }), { times: 1 })
+test('收藏不依赖网络、章节检索和导览', async ({ page }) => {
+  let apiCalls=0
+  await page.route('**/api/favorites', route => { apiCalls++; return route.fulfill({status:503}) })
   await page.goto('/')
-  await page.getByRole('button', { name: '重试' }).click()
   await expect(page.locator('.study-home [role=status]')).toHaveCount(0)
+  expect(apiCalls).toBe(0)
   await page.goto('/search.html')
   await page.locator('.VPLocalSearchBox .search-input').fill('股东代表诉讼')
   await expect(page.locator('.VPLocalSearchBox .result[href*="/notes/econlaw.html#"]').first()).toBeVisible()
@@ -1183,75 +1184,45 @@ test('CPA 综合顺序、跨科收藏和随机只请求当前题所属科目', a
   expect(paths).not.toContain('/data/questions-cpa.json')
 })
 
-test('CPA 收藏跨设备同步、旧收藏主动迁移及失败重试', async ({ page }) => {
-  const scope = 'c'.repeat(43)
-  const cloud = new Set(['tax001'])
-  let fail = false
-  let writes = 0
-  await page.route('**/api/cpa-favorites', async route => {
-    if (route.request().method() === 'GET') {
-      await route.fulfill({ json: { scope, favorites: [...cloud] } })
-      return
-    }
-    writes++
-    if (fail) {
-      fail = false
-      await route.fulfill({ status: 503, json: { error: 'offline' } })
-      return
-    }
-    const body = route.request().postDataJSON()
-    expect(body.scope).toBe(scope)
-    for (const { id, action } of body.operations) action === 'add' ? cloud.add(id) : cloud.delete(id)
-    await route.fulfill({ json: { scope, applied: body.operations } })
-  })
-  await page.addInitScript(() => {
-    if (!sessionStorage.getItem('test-favorites-legacy-seeded')) {
-      localStorage.setItem('kb_cpa_practice_v1', JSON.stringify({ favorites: ['acc001'] }))
-      sessionStorage.setItem('test-favorites-legacy-seeded', '1')
-    }
-  })
+test('CPA 本机旧收藏与取消标记刷新后保留，旧账号队列不动', async ({page}) => {
+  const key='kb_cpa_favorite_ops_v2:'+ 'A'.repeat(43)+':tax001'
+  await page.addInitScript(key=>{
+    if (sessionStorage.getItem('local-fav-seeded')) return
+    sessionStorage.setItem('local-fav-seeded','1')
+    localStorage.setItem('kb_cpa_practice_v1',JSON.stringify({favorites:['acc001'],other:'keep'}))
+    localStorage.setItem(key,JSON.stringify({action:'add',token:'old'}))
+  },key)
+  let apiCalls=0
+  await page.route('**/api/cpa-favorites',route=>{apiCalls++;return route.fulfill({status:503})})
   await page.goto('/cpa-practice.html?subject=Accounting')
   await expect(page.locator('.saved-filter')).toContainText('(1)')
-  const importButton = page.getByRole('button', { name: '导入本机旧收藏（1）' })
-  await expect(importButton).toBeVisible()
-  expect(writes).toBe(0)
-  await importButton.click()
-  await expect(page.locator('.saved-filter')).toContainText('(2)')
-  await expect(page.locator('.favorite-sync')).toHaveCount(0)
-  expect(cloud.has('acc001')).toBe(true)
-  fail = true
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','true')
   await page.locator('.favorite').click()
-  await expect(page.locator('.favorite-sync')).toContainText('收藏同步失败')
-  await expect(page.locator('.saved-filter')).toContainText('(1)')
-  await page.getByRole('button', {name:'重试收藏同步'}).click()
-  await expect(page.locator('.favorite-sync')).toHaveCount(0)
-  expect(cloud.has('acc001')).toBe(false)
-  // 清除浏览器本地存储后仍能从云端恢复；不是依赖原浏览器收藏。
-  await page.evaluate(() => localStorage.clear())
+  await expect(page.locator('.saved-filter')).toContainText('(0)')
   await page.reload()
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','false')
+  await page.locator('.favorite').click()
   await expect(page.locator('.saved-filter')).toContainText('(1)')
-  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed', 'false')
+  expect(await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),key)).toEqual({action:'add',token:'old'})
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('kb_cpa_practice_v1')))).toEqual({favorites:['acc001'],other:'keep'})
+  expect(apiCalls).toBe(0)
 })
 
-test('CPA 登录失效和账号变化后退出旧账号收藏序列', async ({ page }) => {
-  let account = {scope: 'A'.repeat(43), favorites: ['tax002', 'acc001']}
-  await page.route('**/api/cpa-favorites', route => route.fulfill({json: account}))
+test('CPA 本机收藏跨标签页共享，与站点账号事件无关', async ({page,context})=>{
   await page.goto('/cpa-practice.html?subject=Accounting')
-  await expect(page.locator('.saved-filter')).toContainText('(2)')
-  await page.locator('.saved-filter').click()
-  await expect(page.locator('.question .meta')).toContainText('第 1 / 2 题')
-  await page.getByRole('button', {name:'下一题', exact:true}).click()
-  await expect(page.locator('.question .meta')).toContainText('第 2 / 2 题')
-  await page.evaluate(() => window.dispatchEvent(new Event('kb-auth-expired')))
-  await expect(page.locator('.saved-filter')).toContainText('(0)')
-  await expect(page.locator('.favorite-sync')).toContainText('登录已过期')
-  await expect(page.locator('.question .meta')).not.toContainText('/ 2 题')
-  account = {scope: 'B'.repeat(43), favorites: ['acc003']}
-  await page.evaluate(() => window.dispatchEvent(new Event('online')))
-  await expect(page.locator('.saved-filter')).toContainText('(1)')
-  await expect(page.locator('.favorite-sync')).toHaveCount(0)
+  await page.locator('.favorite').click()
   await page.locator('.saved-filter').click()
   await expect(page.locator('.question .meta')).toContainText('第 1 / 1 题')
+  await page.evaluate(()=>window.dispatchEvent(new Event('kb-auth-expired')))
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','true')
+  const other=await context.newPage()
+  await other.goto('/cpa-practice.html?subject=Tax')
+  await expect(other.locator('.saved-filter')).toContainText('(1)')
+  await other.locator('.favorite').click()
+  await expect(page.locator('.saved-filter')).toContainText('(2)')
+  await other.close()
+  await page.reload()
+  await expect(page.locator('.saved-filter')).toContainText('(2)')
 })
 
 test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({page}) => {
@@ -1278,46 +1249,26 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
 })
 
 
-test('笔记收藏写入确认、失效清空与账号切换拒绝旧操作', async ({page}) => {
-  let account = {scope:'A'.repeat(43),favorites:['math']}
-  let expired = false, rejectWrite = false
-  const writes = []
-  await page.route('**/api/favorites', async route => {
-    if (expired) return route.fulfill({status:401})
-    if (route.request().method() === 'GET') return route.fulfill({json:account})
-    const body=route.request().postDataJSON()
-    writes.push(body)
-    if (rejectWrite || body.scope !== account.scope) return route.fulfill({status:409})
-    account.favorites=body.action === 'add' ? [...new Set([...account.favorites,body.id])] : account.favorites.filter(id=>id!==body.id)
-    return route.fulfill({json:{scope:account.scope,applied:{id:body.id,action:body.action}}})
-  })
+test('笔记本机收藏跨页面和标签保留，不读取云端账号', async ({page,context})=>{
+  let apiCalls=0
+  await page.route('**/api/favorites',route=>{apiCalls++;return route.fulfill({json:{scope:'B'.repeat(43),favorites:['interest']}})})
   await page.goto('/notes/math.html')
   const btn=page.locator('.kb-fav-btn')
-  await expect(btn).toHaveText('★ 已收藏')
-  await btn.click()
   await expect(btn).toHaveText('☆ 收藏')
-  expect(writes[0]).toEqual({scope:account.scope,id:'math',action:'remove'})
   await btn.click()
   await expect(btn).toHaveText('★ 已收藏')
-  // 服务端检测到账号变化，旧操作不能写到新账号。
-  account={scope:'B'.repeat(43),favorites:['interest']}
-  rejectWrite=true
-  await btn.click()
-  await expect(btn).toHaveText('读取收藏')
-  await expect(page.getByText('收藏同步失败，请点击按钮重试')).toBeVisible()
-  rejectWrite=false
-  await btn.click()
-  await expect(btn).toHaveText('☆ 收藏')
-  expect(account.favorites).toEqual(['interest'])
+  await page.reload()
+  await expect(btn).toHaveText('★ 已收藏')
+  const other=await context.newPage()
+  await other.goto('/notes/interest.html')
+  await expect(other.locator('.kb-fav-btn')).toHaveText('☆ 收藏')
+  await other.locator('.kb-fav-btn').click()
   await page.goto('/')
+  await expect(page.getByText('我的收藏（2）')).toBeVisible()
+  await other.locator('.kb-fav-btn').click()
   await expect(page.getByText('我的收藏（1）')).toBeVisible()
-  expired=true
-  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.getByText('我的收藏（1）')).toHaveCount(0)
-  await expect(page.getByText('登录已过期，')).toBeVisible()
-  expired=false
-  await page.getByRole('button',{name:'重新验证'}).click()
-  await expect(page.getByText('我的收藏（1）')).toBeVisible()
+  await other.close()
+  expect(apiCalls).toBe(0)
 })
 
 test('重开旧笔记刷新最近阅读顺序且保留上次章节', async ({page}) => {
@@ -1338,91 +1289,54 @@ test('重开旧笔记刷新最近阅读顺序且保留上次章节', async ({pag
 })
 
 
-test('匿名凭证失效不冒用旧收藏，显式新会话可恢复访问', async ({page}) => {
-  const firstId='v_old'
-  const old={scope:'A'.repeat(43),favorites:['math']}
-  const fresh={scope:'B'.repeat(43),favorites:[]}
-  let invalid=false
-  const visits=[],writes=[]
-  await page.addInitScript(()=>{
-    if(!localStorage.getItem('kb_visitor_id')) localStorage.setItem('kb_visitor_id','v_old')
-    window.__authExpired=0
-    window.addEventListener('kb-auth-expired',()=>window.__authExpired++)
-  })
-  await page.route('**/api/favorites', async route=>{
-    const id=route.request().headers()['x-visitor-id']
-    visits.push(id)
-    if(id===firstId && invalid) return route.fulfill({status:401,json:{error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'}})
-    const account=id===firstId?old:fresh
-    if(route.request().method()==='GET')return route.fulfill({json:account})
-    const body=route.request().postDataJSON()
-    writes.push(body)
-    if(body.scope!==account.scope)return route.fulfill({status:409})
-    account.favorites.push(body.id)
-    return route.fulfill({json:{scope:account.scope,applied:{id:body.id,action:body.action}}})
-  })
-  await page.goto('/')
-  await expect(page.getByText('我的收藏（1）')).toBeVisible()
-  invalid=true
-  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
-  await expect(page.getByText('匿名收藏凭证已失效。')).toBeVisible()
-  await expect(page.getByText('我的收藏（1）')).toHaveCount(0)
-  expect(await page.evaluate(()=>localStorage.getItem('kb_visitor_id'))).toBe(firstId)
-  expect(await page.evaluate(()=>window.__authExpired)).toBe(0)
-  await page.getByRole('button',{name:'建立新匿名会话'}).click()
-  await expect(page.getByText('匿名收藏凭证已失效。')).toHaveCount(0)
-  const newId=await page.evaluate(()=>localStorage.getItem('kb_visitor_id'))
-  expect(newId).not.toBe(firstId)
-  expect(newId).toMatch(/^v_[A-Za-z0-9_-]+$/)
-  await expect.poll(()=>visits.includes(newId)).toBe(true)
+test('本机收藏不更改旧匿名凭证，新浏览器也不会继承', async ({page,browser})=>{
+  await page.addInitScript(()=>{if(!localStorage.getItem('kb_visitor_id'))localStorage.setItem('kb_visitor_id','v_old')})
   await page.goto('/notes/math.html')
-  const button=page.locator('.kb-fav-btn')
-  await expect(button).toHaveText('☆ 收藏')
-  await button.click()
-  await expect(button).toHaveText('★ 已收藏')
-  expect(writes).toEqual([{scope:fresh.scope,id:'math',action:'add'}])
-  expect(old.favorites).toEqual(['math'])
+  await page.locator('.kb-fav-btn').click()
+  expect(await page.evaluate(()=>localStorage.getItem('kb_visitor_id'))).toBe('v_old')
+  const context=await browser.newContext()
+  try {
+    const other=await context.newPage()
+    await other.goto(new URL('/notes/math.html',page.url()).href)
+    await expect(other.locator('.kb-fav-btn')).toHaveText('☆ 收藏')
+  } finally { await context.close() }
 })
 
-test('两类收藏服务缺配置时明确提示，不阻塞笔记与刷题，恢复后不自动上传旧收藏', async ({ page }) => {
-  let unavailable = true, writes = 0
-  const scope = 'D'.repeat(43)
-  const noteCloud = ['math']
-  await page.route('**/api/favorites', route => unavailable
-    ? route.fulfill({status:503,json:{code:'SYNC_NOT_CONFIGURED'}})
-    : route.fulfill({json:{scope,favorites:noteCloud}}))
-  await page.route('**/api/cpa-favorites', route => {
-    if (route.request().method() === 'POST') writes++
-    return unavailable
-      ? route.fulfill({status:503,json:{code:'SYNC_NOT_CONFIGURED'}})
-      : route.fulfill({json:{scope,favorites:[]}})
+test('两类收藏不请求失败的云服务，写入失败不假装收藏', async ({page})=>{
+  let apiCalls=0
+  for(const endpoint of ['favorites','cpa-favorites'])
+    await page.route('**/api/'+endpoint, route=>{apiCalls++;return route.fulfill({status:503,json:{code:'SYNC_NOT_CONFIGURED'}})})
+  await page.addInitScript(()=>{
+    const original=Storage.prototype.setItem
+    Storage.prototype.setItem=function(key,value){
+      if(window.__failLocalFavorite && key.startsWith('kb_local_')) throw new DOMException('blocked','QuotaExceededError')
+      return original.call(this,key,value)
+    }
   })
   await page.goto('/notes/math.html')
-  await expect(page.locator('.kb-doc-actions [role=alert]')).toContainText('收藏服务尚未配置完整（503）')
-  await expect(page.locator('.vp-doc .katex').first()).toBeAttached()
-  await expect(page.locator('.kb-doc-actions .kb-focus-btn')).toBeVisible()
-  unavailable = false
-  await page.locator('.kb-fav-btn').click()
-  await expect(page.locator('.kb-fav-btn')).toHaveText('★ 已收藏')
-  await expect(page.locator('.kb-doc-actions [role=alert]')).toHaveCount(0)
-
-  unavailable = true
+  const note=page.locator('.kb-fav-btn')
+  await expect(note).toHaveText('☆ 收藏')
+  await page.evaluate(()=>window.__failLocalFavorite=true)
+  await note.click()
+  await expect(note).toHaveText('☆ 收藏')
+  await expect(page.locator('.kb-doc-actions [role=alert]')).toContainText('保存异常')
+  await page.evaluate(()=>window.__failLocalFavorite=false)
+  await note.click()
+  await expect(note).toHaveText('★ 已收藏')
   await page.goto('/cpa-practice.html?subject=Accounting')
-  await expect(page.locator('.favorite-sync')).toContainText('收藏服务尚未配置完整（503）')
-  await expect(page.locator('.favorite-sync')).toContainText('不会自动上传')
   await expect(page.locator('.stem')).toBeVisible()
   await page.locator('.options label').first().click()
   await page.locator('.submit-answer').click()
   await expect(page.locator('.result')).toBeVisible()
+  await page.evaluate(()=>window.__failLocalFavorite=true)
+  await page.locator('.favorite').click()
+  await expect(page.locator('.saved-filter')).toContainText('(0)')
+  await expect(page.locator('.warning')).toContainText('保存异常')
+  await page.evaluate(()=>window.__failLocalFavorite=false)
   await page.locator('.favorite').click()
   await expect(page.locator('.saved-filter')).toContainText('(1)')
-  expect(writes).toBe(0)
-  unavailable = false
-  await page.getByRole('button',{name:'重试收藏同步'}).click()
-  await expect(page.getByRole('button',{name:'导入本机旧收藏（1）'})).toBeVisible()
-  await expect(page.locator('.saved-filter')).toContainText('(0)')
   await expect(page.locator('.result')).toBeVisible()
-  expect(writes).toBe(0)
+  expect(apiCalls).toBe(0)
 })
 
 test('重笔记首屏分章、原锚点弱网重试、完整模式恢复全部公式', async ({page}) => {

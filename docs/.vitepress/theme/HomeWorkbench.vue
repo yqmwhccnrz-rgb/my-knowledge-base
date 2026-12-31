@@ -1,12 +1,11 @@
 <script setup>
-import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {useProgress} from './studyProgress.js'
 import {quizRecent} from './quiz-progress.js'
 import {listeningRecent} from './english-progress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
-import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteIssueText} from './favoritesApi.js'
+import {getFavorites, favoriteIds, favoriteStorageWarning} from './localFavorites.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
@@ -31,7 +30,7 @@ function loadSections() {
 }
 const showAll = ref(false)
 const shortTitle = title => title.replace(/笔记(（.*）)?$/, '').trim()
-function loadSaved() { return getFavorites().catch(() => {}) }
+function loadSaved() { return getFavorites() }
 const shortcut = ref('Ctrl K')
 
 function search() {
@@ -80,9 +79,7 @@ onBeforeUnmount(()=>{
       <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
-    <AnonymousFavoriteRecovery />
-    <p v-if="favoriteAuthExpired" role="status">登录已过期，<button @click="loadSaved">重新验证</button></p>
-    <p v-if="syncFailed" role="status">收藏同步失败。{{ favoriteIssueText }} <button @click="loadSaved">重试</button></p>
+    <p v-if="favoriteStorageWarning" role="status">本机收藏读取异常，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
         <h2>继续学习</h2>

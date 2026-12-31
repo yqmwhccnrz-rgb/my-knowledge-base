@@ -1,8 +1,7 @@
 <script setup>
-import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import { computed, onMounted, watch } from 'vue'
 import { useData } from 'vitepress'
-import { getFavorites, toggleNoteFavorite, favoriteIds, favoriteReady, favoriteWriting, favoriteAuthExpired, syncFailed, favoriteIssueText } from './favoritesApi.js'
+import { getFavorites, toggleNoteFavorite, favoriteIds, favoriteReady, favoriteStorageWarning } from './localFavorites.js'
 
 const { page } = useData()
 const noteId = computed(() => {
@@ -10,21 +9,8 @@ const noteId = computed(() => {
   return path.startsWith('notes/') ? path.replace(/^notes\//, '').replace(/\.(md|html)$/, '') : ''
 })
 const favorited = computed(() => favoriteIds.value.includes(noteId.value))
-const loading = favoriteWriting
-const loaded = favoriteReady
-const writeFailed = syncFailed
-const authExpired = favoriteAuthExpired
-function load() {
-  if (noteId.value) return getFavorites().catch(() => {})
-}
-async function toggle() {
-  if (!noteId.value || loading.value) return
-  try {
-    if (!loaded.value) await load()
-    else await toggleNoteFavorite(noteId.value)
-  } catch { /* 同步层负责清理失效状态并显示重试提示 */ }
-}
-function relogin() { window.location.reload() }
+function load() { if (noteId.value) getFavorites() }
+function toggle() { if (noteId.value) toggleNoteFavorite(noteId.value) }
 onMounted(load)
 watch(noteId, load)
 </script>
@@ -34,17 +20,13 @@ watch(noteId, load)
     v-if="noteId"
     class="kb-fav-btn"
     :class="{ active: favorited }"
-    :disabled="loading"
+    :disabled="!favoriteReady"
     @click="toggle"
-    :title="favorited ? '取消收藏' : '收藏这篇笔记'"
+    :title="favorited ? '取消收藏' : '收藏这篇笔记（此浏览器）'"
   >
-    {{ !loaded ? '读取收藏' : favorited ? '★ 已收藏' : '☆ 收藏' }}
+    {{ !favoriteReady ? '读取收藏' : favorited ? '★ 已收藏' : '☆ 收藏' }}
   </button>
-  <AnonymousFavoriteRecovery v-if="noteId" />
-  <p v-if="noteId && writeFailed" class="kb-auth-tip" role="alert">收藏同步失败，请点击按钮重试。{{ favoriteIssueText }}</p>
-  <p v-if="noteId && authExpired" class="kb-auth-tip">
-    登录已过期，<a href="#" @click.prevent="relogin">点此重新登录</a>后可继续收藏
-  </p>
+  <p v-if="noteId && favoriteStorageWarning" class="kb-auth-tip" role="alert">本机收藏保存异常，请检查浏览器站点存储权限后重试。</p>
 </template>
 
 <style scoped>
