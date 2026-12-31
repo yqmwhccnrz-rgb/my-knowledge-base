@@ -4,6 +4,7 @@ import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {useProgress} from './studyProgress.js'
 import {quizRecent} from './quiz-progress.js'
+import {listeningRecent} from './english-progress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
 import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
@@ -47,9 +48,13 @@ function loadHistory() {
     return card && {...row, card}
   }).filter(Boolean)
   for (const [{read, remove}, link] of activities) {
-    let item = read('recent', { repair:link === '/quiz.html' })
+    let item = read('recent', { repair:link === '/quiz.html' || link === '/listening.html' })
     if (link === '/quiz.html') {
       const normalized = quizRecent(item)
+      if (item !== null && !normalized) remove('recent')
+      item = normalized
+    } else if (link === '/listening.html') {
+      const normalized = listeningRecent(item)
       if (item !== null && !normalized) remove('recent')
       item = normalized
     }

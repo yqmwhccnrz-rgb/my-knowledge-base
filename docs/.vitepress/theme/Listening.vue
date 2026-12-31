@@ -2,6 +2,7 @@
 import { useProgress } from './studyProgress.js'
 import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
+import { listeningFilter, listeningRequestedFilter, listeningView, listeningTime, listeningRate } from './english-progress.js'
 import { ref, reactive, computed, watch, nextTick } from 'vue'
 
 const groups = ref([])
@@ -18,11 +19,11 @@ const opened = ref(null)
 function expandRecording(row, i) {
   const number = currentPart.value.start + i + 1
   if (!row.clips.length) return [{ ...row, number }]
-  const old = read('time:' + row.id)
+  const old = restoreTime(row.id, row.duration)
   const clips = row.clips.map((clip, n) => {
     const { start, duration, index, next } = clip
     const segs = row.segs.slice(index + 1, next).map(s => ({ ...s, t0: s.t0 - start, t1: s.t1 - start }))
-    const resume = old >= start && old < start + duration ? old - start : 0
+    const resume = old !== null && old >= start && old < start + duration ? old - start : 0
     return { ...clip, id: row.id + '-' + (n + 1), number: n + 1, segs, resume, group: n === 0 && activeChapter.value !== 4 ? row.title : null }
   })
   return [...clips, { ...row, title: '整套播放', full: true }]
@@ -31,57 +32,72 @@ function expandRecording(row, i) {
 function openItem(id) {
   stopAll()
   opened.value = opened.value === id ? null : id
-  const view = read('view:' + id)
-  if (opened.value && view) {
-    enOpen[id] = view.en
-    zhOpen[id] = view.zh
+  if (opened.value) {
+    restoreView(id)
     nextTick(() => resumeFollow(id))
   }
   save('open:' + currentPart.value.fileName, opened.value)
 }
 
-const { read, save, unavailable } = useProgress('listen', true)
+const { read, save, remove, unavailable } = useProgress('listen', true)
 
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+function restoreTime(id, duration) {
+  const key = 'time:' + id
+  const raw = read(key, {repair:true})
+  const value = listeningTime(raw, duration)
+  // 不把字符串、对象等强制转成数字；坏分篇位置不妨碍从合法旧整套进度迁移。
+  if (raw !== null && value === null) remove(key)
+  return value
+}
+function restoreView(id) {
+  const key = 'view:' + id
+  const raw = read(key, {repair:true})
+  if (raw === null) return
+  const view = listeningView(raw)
+  enOpen[id] = view.en
+  zhOpen[id] = view.zh
+  save(key, view)
+}
+
+const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = readData, signal) => {
+  const requested = new URLSearchParams(location.search).get('resume')
   if (!groups.value.length) {
-    groups.value = await readData('listening-index')
-    const target = new URLSearchParams(location.search).get('resume')?.match(/^c([1-5])-(\d+)(?:-\d+)?$/)
-    const saved = target ? {c:Number(target[1])-1, p:Math.floor((Number(target[2])-1)/(target[1] === '5' ? 1 : 3)), single:true} : read('filter')
-    if (saved?.c === 4 && !saved.single) {
-      const start = saved.p * 3
-      const id = read('open:listening-4-' + start)
-      saved.p = id ? Number(id.split('-')[1]) - 1 : start
-      if (id) save('open:listening-4-' + saved.p, id)
-      save('filter', { ...saved, single: true })
-    }
-    if (saved && groups.value[saved.c]?.parts[saved.p]) {
-      activeChapter.value = saved.c
-      activePart.value = saved.p
-    }
+    const index = await scopeRead('listening-index')
+    if (signal?.aborted) return
+    groups.value = index
+    const savedRate = read('rate', {repair:true})
+    rate.value = listeningRate(savedRate, speeds)
+    if (savedRate !== null && savedRate !== rate.value) save('rate', rate.value)
+    const target = listeningRequestedFilter(requested, groups.value)
+    const saved = target ?? listeningFilter(read('filter', {repair:true}), groups.value,
+      start => read('open:listening-4-' + start, {repair:true}))
+    if (saved.migratedOpen) save('open:listening-4-' + saved.p, saved.migratedOpen)
+    activeChapter.value = saved.c
+    activePart.value = saved.p
+    save('filter', {c:saved.c,p:saved.p,single:true})
   }
+  opened.value = null
   currentItems.value = []
   paraCache.clear()
   zhCache.clear()
   const file = currentPart.value.fileName
-  const rows = await readData(file)
+  const rows = await scopeRead(file)
+  if (signal?.aborted) return
   currentItems.value = rows.flatMap(expandRecording)
-  const saved = read('open:' + file)
-  const requested = new URLSearchParams(location.search).get('resume')
+  const key = 'open:' + file
+  const saved = read(key, {repair:true})
   const selected = currentItems.value.find(it => it.id === requested) ?? currentItems.value.find(it => it.id === saved) ??
     currentItems.value.find(it => it.resume > 0) ?? currentItems.value[0]
+  if (!selected) throw new Error('听力分组为空')
   opened.value = selected.id
   if (requested) {
     const url = new URL(location.href)
     url.searchParams.delete('resume')
     history.replaceState(history.state, '', url)
     save('filter', { c:activeChapter.value, p:activePart.value, single:true })
-    save('open:' + file, selected.id)
   }
-  const view = read('view:' + selected.id)
-  if (view) {
-    enOpen[selected.id] = view.en
-    zhOpen[selected.id] = view.zh
-  }
+  if (requested || (saved !== null && saved !== selected.id)) save(key, selected.id)
+  restoreView(selected.id)
 })
 
 const categories = ['真题短文','长对话','短文','讲座','综合训练']
@@ -114,12 +130,14 @@ watch([activeChapter, activePart], () => {
 })
 
 const speeds = [0.75, 0.9, 1, 1.25, 1.5]
-const savedRate = read('rate')
-const rate = ref(speeds.includes(savedRate) ? savedRate : 1)
+const rate = ref(1)
 watch(rate, value => save('rate', value))
 const { stopAll, loading, loop, playSentence, repeatSentence, playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress } =
   useAudioPlayer(currentItems, {
-    rate, position: { read, save },
+    rate, position: { read:key => {
+      const item = currentItems.value.find(row => key === 'time:' + row.id)
+      return item ? restoreTime(item.id, item.duration) : null
+    }, save },
     onTime: id => nextTick(() => followActive(id))
   })
 

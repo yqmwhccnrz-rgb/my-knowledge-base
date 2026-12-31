@@ -1,6 +1,7 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
 import { readData, useDataLoad } from './useDataLoad.js'
+import { englishFilters, englishPosition, restoreEnglishItem } from './english-progress.js'
 import { englishWordCount, writingRequirements, writingWordRange, writingPlaceholder } from './writing-requirements.js'
 import { ref, reactive, watch, computed, defineAsyncComponent } from 'vue'
 const Dictation = defineAsyncComponent(() => import('./Dictation.vue'))
@@ -24,22 +25,27 @@ const submitted = ref(false)
 // 写作/翻译为主观题：草稿文本与「对照参考」开关，不自动判分
 const draft = ref('')
 const revealed = ref(false)
+// 草稿只写入已恢复的题目 ID，切换筛选或异步载入时不串到另一题。
+let loadedId = null
 // 词组短语背诵：recite=背诵模式（遮住中文与例句），pbRevealed 记录每条已揭晓的短语序号
 const recite = ref(false)
 const pbRevealed = reactive({})
 
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = readData, signal) => {
   if (!initialized) {
-    const last = read('last')
-    if (last && (last.mode === 'dictation' || Object.hasOwn(SRC, last.mode))) {
-      mode.value = last.mode
-      level.value = last.level
-    }
+    const last = englishFilters(read('last', {repair:true}))
+    mode.value = last.mode
+    level.value = last.level
+    save('last', last)
     initialized = true
   }
   if (mode.value === 'dictation') return
   const src = SRC[mode.value]
-  if (!src.value.length) src.value = await readData('reading-' + mode.value)
+  if (!src.value.length) {
+    const rows = await scopeRead('reading-' + mode.value)
+    if (signal?.aborted) return
+    src.value = rows
+  }
   resume()
 })
 
@@ -57,28 +63,33 @@ const writeWordRange = computed(() => writingWordRange(writeRequirements.value))
 const { read, save, unavailable } = useProgress('english-v1', true)
 const position = () => mode.value + ':' + level.value
 function resume() {
-  const id = read(position())
-  pick(Math.max(0, list.value.findIndex(item => item.id === id)))
+  pick(englishPosition(read(position(), {repair:true}), list.value))
 }
-watch([draft, answers, submitted, revealed], () => {
-  if (current.value) save(current.value.id, {
+function persistCurrent() {
+  if (loadedId !== null) save(loadedId, {
     draft: draft.value, answers, submitted: submitted.value, revealed: revealed.value
   })
-}, { deep: true })
+}
+watch([draft, answers, submitted, revealed], persistCurrent, { deep: true })
 
 function pick(n) {
+  persistCurrent()
+  loadedId = null
   const len = list.value.length
   idx.value = len ? ((n % len) + len) % len : 0
   reset()
   if (current.value) {
     save('last', { mode: mode.value, level: level.value })
     save(position(), current.value.id)
-    const saved = read(current.value.id)
-    if (saved) {
-      draft.value = saved.draft
-      submitted.value = saved.submitted
-      revealed.value = saved.revealed
-      Object.assign(answers, saved.answers)
+    loadedId = current.value.id
+    const saved = read(loadedId, {repair:true})
+    if (saved !== null) {
+      const restored = restoreEnglishItem(saved, mode.value, current.value)
+      draft.value = restored.draft
+      submitted.value = restored.submitted
+      revealed.value = restored.revealed
+      Object.assign(answers, restored.answers)
+      persistCurrent()
     }
   }
   // 词组短语背诵：切换分组时重置「已揭晓」与统计
@@ -98,6 +109,8 @@ function randomPick() {
 
 function switchMode(m) {
   if (mode.value === m) return
+  persistCurrent()
+  loadedId = null
   mode.value = m
   save('last', { mode: m, level: level.value })
   ready.value = false

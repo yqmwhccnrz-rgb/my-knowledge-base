@@ -1,31 +1,53 @@
 <script setup>
 import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
-import { ref, reactive, computed, onBeforeUnmount, watch, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { dictationDrafts, dictationPosition } from './english-progress.js'
 
 const bank = ref([])
 const activeUnit = ref(1)
 const activeGroup = ref(1)
 const drafts = reactive({})
 const answerOpen = reactive({})
+const unavailable = ref(false)
 
 let saveTimer = null
-onBeforeUnmount(() => {
+function flushDrafts() {
   if (saveTimer) {
     clearTimeout(saveTimer)
     saveDrafts()
   }
+}
+onMounted(() => window.addEventListener('pagehide', flushDrafts))
+onBeforeUnmount(() => {
+  window.removeEventListener('pagehide', flushDrafts)
+  flushDrafts()
 })
 
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
-  const rows = await readData('dictation')
+function readLocal(key) {
+  let raw
+  try { raw = localStorage.getItem(key) }
+  catch { unavailable.value = true; return {value:null,readable:false} }
+  try { return {value:JSON.parse(raw),readable:true} }
+  catch { return {value:null,readable:true} } // 单条非法 JSON 后续以规范值覆盖；不影响另一条记录。
+}
+function saveLocal(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)) }
+  catch { unavailable.value = true }
+}
+
+const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = readData, signal) => {
+  const rows = await scopeRead('dictation')
+  if (signal?.aborted) return
   bank.value = rows.map(row => ({...row, duration:row.t1 - row.t0}))
-  try {
-    Object.assign(drafts, JSON.parse(localStorage.getItem('dictation_drafts') || '{}'))
-    const pos = JSON.parse(localStorage.getItem('dictation_pos') || '{}')
-    if (pos.unit) activeUnit.value = pos.unit
-    if (pos.group) activeGroup.value = pos.group
-  } catch (e) {}
+  const oldDrafts = readLocal('dictation_drafts')
+  Object.assign(drafts, dictationDrafts(oldDrafts.value))
+  const oldPos = readLocal('dictation_pos')
+  const pos = dictationPosition(oldPos.value, rows)
+  activeUnit.value = pos.unit
+  activeGroup.value = pos.group
+  if (oldPos.readable) savePos()
+  if (oldDrafts.readable) saveDrafts()
 })
 
 const units = computed(() => {
@@ -67,9 +89,7 @@ function pickGroup(n) {
   savePos()
 }
 function savePos() {
-  try {
-    localStorage.setItem('dictation_pos', JSON.stringify({ unit: activeUnit.value, group: activeGroup.value }))
-  } catch (e) {}
+  saveLocal('dictation_pos', { unit: activeUnit.value, group: activeGroup.value })
 }
 function onInput(id, v) {
   drafts[id] = v
@@ -78,11 +98,11 @@ function onInput(id, v) {
 }
 function saveDrafts() {
   saveTimer = null
-  try { localStorage.setItem('dictation_drafts', JSON.stringify(drafts)) } catch (e) {}
+  saveLocal('dictation_drafts', drafts)
 }
 function clearDraft(id) {
   drafts[id] = ''
-  try { localStorage.setItem('dictation_drafts', JSON.stringify(drafts)) } catch (e) {}
+  saveLocal('dictation_drafts', drafts)
 }
 
 const { playingId, isPlaying, playbackError, states, toggle, seek, onTrackKey, fmt, progress, replay } =
@@ -160,6 +180,7 @@ const scores = computed(() => {
 
 <template>
   <div class="dict-wrap">
+    <p v-if="unavailable" role="status">本地存储不可用，请及时复制听写草稿。</p>
     <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
     <div v-else-if="!ready" class="dict-loading">听写题库加载中…</div>
