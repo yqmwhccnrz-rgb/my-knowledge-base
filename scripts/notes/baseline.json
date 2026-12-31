@@ -50,10 +50,10 @@
   "interest.md": {
     "chapters": 7,
     "sections": 47,
-    "math": 1066,
+    "math": 1068,
     "code": 0,
     "tables": 25,
-    "source": "440087885d26b06813ed78fa1cc62bcf6241b1eb14bed4adf7a1901d294c467a",
+    "source": "ac13d336a5bd01a42d554830c462d6a992946852dd97d0311b6f8816d7cdc50a",
     "questions": 175,
     "targets": "2cff94b24868c8973da23134b4ec86bce07755c7674519ddf0340e2162bee666"
   },
@@ -133,7 +133,7 @@
     "math": 419,
     "code": 0,
     "tables": 40,
-    "source": "e5d961e8ad5e2208c885cf09fe124e165f992b819eb0483e99dc6ad564ef29ce",
+    "source": "3ac71d45b4ef87c78c2d1fca7caeb6f56c0aef9e8edcc986a6a678e97c6b641f",
     "questions": 232,
     "targets": "e913e9842b61e122ef30eea4923dda93d491df218c46e2b74c0299a34b6ee3a6"
   },
