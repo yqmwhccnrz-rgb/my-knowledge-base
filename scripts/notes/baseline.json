@@ -223,9 +223,9 @@
     "math": 4,
     "code": 32,
     "tables": 19,
-    "source": "ad4576b8d78e2da6f7237017df5f3734f0d342b620c99368fbbfef8eb11e40d7",
+    "source": "452e078944b48c0acb461a5fc1e17d8fc9a4965b7ce40374481328db98518e16",
     "questions": 58,
-    "targets": "ae67ba6cde9997db3d4f0768674ff6dbab8ddecf0aa9df98ae7918aa56a09db7"
+    "targets": "17c1aa6b73deb11d76893a35bed5e6d431ece597d2440bedc89f9ba6e3898384"
   },
   "datamining.md": {
     "chapters": 9,
@@ -243,9 +243,9 @@
     "math": 43,
     "code": 27,
     "tables": 32,
-    "source": "775bf4a9b326cfa220f6f144512faf57b7a8ec54cb5813cf412184d39c8f4511",
+    "source": "2eb17aef7410a38a25a23817cb3b984cba9e5fc3fee8653dd4ca4caf2b7e802e",
     "questions": 68,
-    "targets": "4d2c74ae5a16fd310022fd8b191a58c03d56840a250ef941600ab1038d6ad465"
+    "targets": "f39ea5cdab173a73493b0591cd8c5c60456d5f61c5ecf014cbf585cb39c3a705"
   },
   "mltheory.md": {
     "chapters": 12,

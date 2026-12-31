@@ -55,7 +55,7 @@ import seaborn as sns
 
 数据分析通常按下面这条线走：
 
-> 数据收集（文件 → `DataFrame`）→ 数据清洗（缺失值、重复值、异常值）→ 数据分析（统计、对比、分组聚合）→ 数据可视化（出图）
+> 明确问题 → 收集数据 → 清洗缺失、重复和异常值 → 探索分布与差异 → 按需建模、画图 → 说明结论与局限。
 
 ### 1.2 ndarray 数组及其特性
 
@@ -63,16 +63,16 @@ import seaborn as sns
 
 1. **多维性**：可以是零维（标量）、一维、二维、三维……`shape` 用元组表示各维度长度。
 2. **同质性**：数组采用统一的 dtype；混合类型通常会被转换成兼容的 dtype（如整数和浮点数通常变成浮点），也可能转换失败。object dtype 可保存不同类型的 Python 对象引用。
-3. **高效性**：底层由 C 实现，向量化运算（一次对整个数组做运算）比 Python 的 `for` 循环快得多。
+3. **高效性**：数值数组可以批量计算，省去逐个解释 Python 循环的开销。
 
 ::: tip 提示
-「向量化」是 numpy 快的根本原因：写 `a + b` 而不是写循环逐个相加，既简洁又高效。
+例如给全班加 2 分，成绩数组 `a` 直接写 `a + 2`。同样的表达式用于普通列表会报错。
 :::
 
 ### 1.3 ndarray 的数据类型
 
 
-numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原笔记图片：
+`dtype` 决定元素的表示范围与精度。NumPy 2.x 在常见 64 位平台上，`np.array([1, 2])` 通常用 `int64`。指定小整数类型时要留意溢出。
 
 | 数据类型 | 说明 |
 | --- | --- |
@@ -124,13 +124,13 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 - 全 0：`np.zeros(shape)`
 - 全 1：`np.ones(shape)`
 - 固定值：`np.full(shape, 值)`
-- 未初始化（值是内存里的随机垃圾，别直接用）：`np.empty(shape)`
+- 未初始化：`np.empty(shape)`。数值数组中的初值不确定，先赋值再使用。
 
 **基于数值范围生成**：
 
 - `np.arange(开始, 结束, 步)` —— 通常左闭右开；浮点步长可能因舍入包含或越过结束值，常用于时间序列、坐标网格
 - `np.linspace(开始, 结束, 份数)` —— 默认包含两端点（点数为 1 时仅返回起点），等间隔取 `份数` 个点；可设置 `endpoint=False`
-- `np.logspace(开始, 结束, 份数, base=底数)` —— 对数间隔；`base` 不写默认以 10 为底
+- `np.logspace(开始, 结束, 点数, base=10)` 中起止值是指数。例如 `np.logspace(0, 2, 3)` 得到 1、10、100。
 
 **特殊矩阵生成**：
 
@@ -143,7 +143,7 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 - 指定区间均匀浮点：`np.random.uniform(开始, 结束, (行, 列))`
 - 指定区间随机整数（含起点、不含终点）：`np.random.randint(开始, 结束, (行, 列))`
 - 标准正态分布（均值 0、方差 1）：`np.random.randn(行, 列)`
-- **设置随机种子**：`np.random.seed(数字)` —— 同一种子下生成的随机数组相同，便于复现实验结果
+- **设置随机种子**：`np.random.seed(数字)` 重置旧接口的全局状态。在相同环境中，用同一种子重新初始化并按相同顺序调用，能复现同一序列。
 - **新版随机数生成器（推荐）**：`rng = np.random.default_rng(数字)`；用 `rng.random((行,列))`、`rng.integers(...)`、`rng.standard_normal(...)`，避免改动全局随机状态
 
 **高级构造方法**（原笔记图片补充）：`np.fromfunction(函数, shape)` 按坐标生成、`np.loadtxt('文件')` 从文本文件读入。
@@ -154,20 +154,23 @@ numpy 的数据类型（dtype）按占用字节分得很细，下表整理自原
 **一维数组**（从 0 开始）：
 
 ```python
-arr[0]            # 取下标 0 的元素
+arr = np.array([10, 20, 30, 40])
+arr[0]            # 第一个元素 10
+arr[-1]           # 最后一个元素 40
 arr[:]            # 取全部
-arr[开始:结束]     # 左闭右开，取不到「结束」下标，所以要多取一个
+arr[1:3]          # 下标 1、2，取出 [20, 30]，不含下标 3
 arr[(arr > 10) & (arr < 60)]   # 布尔筛选：& 表示「和」、| 表示「或」
-arr[slice(开始, 结束, 步)]      # 等价于 arr[开始:结束:步]，步可省略
+arr[slice(0, 4, 2)]            # 等价于 arr[0:4:2]，取出 [10, 30]
 ```
 
 **二维数组**：`arr[行, 列]` 这种逗号写法才是 numpy 的「同时指定行和列」，和 Python 列表的 `arr[行][列]` 不同。
 
 ```python
-arr[行, 列]        # 取某个具体元素
+arr = np.arange(10).reshape(2, 5)
+arr[1, 2]         # 下标从 0 起，第二行第三列是 7
 arr[:, :]         # 取全部
-arr[1, :]         # 取第 1 行全部
-arr[1, 2:5]       # 取第 1 行、第 2 到第 4 列（左闭右开）
+arr[1, :]         # 第二行 [5, 6, 7, 8, 9]
+arr[1, 2:5]       # 第二行，列下标 2、3、4，得到 [7, 8, 9]
 ```
 
 
@@ -177,7 +180,7 @@ arr[1, 2:5]       # 取第 1 行、第 2 到第 4 列（左闭右开）
 - **数组 + 标量**：数组里每个元素都和这个标量做一次运算（加减乘除同理）。
 - **广播（broadcast）**：当两个数组形状不完全一致时，numpy 会按规则「拉伸」较小数组使其兼容：
 
-  1. 从**最右边**的维度开始对齐；
+  1. 从最右边的维度开始对齐。左侧缺少的维度按 1 处理。
   2. 对应维度**相等**、或**其中一个为 1**，就能广播；否则报错。
 
 ```python
@@ -300,10 +303,10 @@ NumPy 数组是否共享内存可用 `np.shares_memory(a, v)` 检查；不要依
 | `np.sqrt(x)` | 平方根 |
 | `np.exp(x)` | $e$ 的 $x$ 次幂 |
 | `np.log(x)` | 自然对数（以 $e$ 为底，即 $x$ 的自然对数） |
-| `np.sin(x)` / `np.cos(x)` | 正弦 / 余弦 |
+| `np.sin(x)` / `np.cos(x)` | 正弦 / 余弦，角度要先用 `np.deg2rad` 转为弧度 |
 | `np.abs(x)` | 绝对值 |
 | `np.power(a, b)` | `a` 的 `b` 次幂 |
-| `np.round(x)` | 四舍五入（见下方易错点：银行家舍入） |
+| `np.round(x)` | 舍入到最近的值，恰好居中时取偶数。例如 `np.round([1.5, 2.5])` 得到两个 2 |
 | `np.ceil(x)` | 向上取整 |
 | `np.floor(x)` | 向下取整 |
 | `np.isnan(x)` | 检测数值中的 `NaN`（一般缺失值用 `pd.isna`） |
@@ -353,11 +356,14 @@ Python 去重先看是否要保留顺序。对 `[3, 1, 3]`，`np.unique` 默认�
 ### 3.5 线性代数（np.linalg）
 
 ```python
-np.linalg.inv(A)         # 逆矩阵
+A = np.array([[2., 0.], [0., 3.]])
+b = np.array([4., 9.])
+v = np.array([3., 4.])
+np.linalg.inv(A)         # 逆矩阵，要求方阵可逆
 np.linalg.det(A)         # 行列式
 np.linalg.eig(A)         # 特征值与特征向量 → (w, v)
-np.linalg.solve(A, b)    # A 为满秩方阵时直接解 Ax=b，通常不必先求逆
-np.linalg.norm(v)        # 默认向量 2 范数、二维矩阵 Frobenius 范数
+np.linalg.solve(A, b)    # 解 Ax=b 得 [2., 3.]，满秩方阵可直接求解
+np.linalg.norm(v)        # 向量默认 2 范数，此处为 5。矩阵默认 Frobenius 范数
 ```
 
 **试一试**　对形状为 (20, 3) 的成绩矩阵，想得到每门课的均分，应沿哪个轴求平均？
@@ -398,10 +404,10 @@ s = pd.Series({'a': 1, 'b': 2, 'c': 3})          # 用字典创建，键即索�
 访问数据的几种方式：
 
 ```python
-s['标签名']        # 按标签访问
-s[条件]            # 布尔索引，直接得到索引和对应值
-s.head(n)          # 看前 n 条，不填默认前 5 条
-s.tail(n)          # 看后 n 条，不填默认后 5 条
+s['a']            # 接上节的示例，标签 a 对应 1
+s[s > 1]          # 保留大于 1 的元素和对应标签
+s.head(2)         # 前 2 条，不填默认前 5 条
+s.tail(2)         # 后 2 条，不填默认后 5 条
 ```
 
 带 `i` 的（`iloc` / `iat`）按**位置**，不带 `i` 的（`loc` / `at`）按**标签**。常见有序标签的 `loc` 切片含结束标签，`iloc` 切片不含结束位置。
@@ -415,7 +421,7 @@ s.tail(n)          # 看后 n 条，不填默认后 5 条
 | `s.isna()` / `s.isin()` | 判断是否为缺失值 / 是否在集合中 |
 | `s.mean()` / `s.std()` / `s.var()` / `s.sum()` / `s.max()` / `s.median()` | 各类统计 |
 | `s.sort_values()` / `s.sort_index()` | 按值排序 / 按索引排序 |
-| `s.quantile()` | 分位数（填 **0~1** 的数，和 numpy 不同） |
+| `s.quantile(q)` | 分位数，`q` 在 0 到 1 之间，与 `np.quantile` 相同。`np.percentile` 用 0 到 100 |
 | `s.mode()` | 众数 |
 | `s.value_counts()` | 每个元素出现的次数（默认忽略缺失值） |
 | `s.drop_duplicates()` / `s.unique()` | 去重（返回类型不同） |
@@ -427,11 +433,11 @@ s.tail(n)          # 看后 n 条，不填默认后 5 条
 ```python
 idx = pd.date_range('2024-01-01', periods=10, freq='D')   # 生成日期索引，D=天
 s = pd.Series(range(10), index=idx)                      # 重采样需要时间类索引（也可指定时间列）
-s.resample('ME').mean()    # 重采样，ME=按月求均值（旧版 pandas 用 M；季/年/周同理）
+s.resample('ME').mean()    # ME 以月末标记分组，mean 求均值，1 月为 4.5
 ```
 
 ::: danger 易错点 · Series 运算按「标签」对齐
-两个 Series 相加时，pandas 是**按索引标签对齐后再相加**，而不是按位置！标签对不上的位置会变成 `NaN`。这是 pandas 和 numpy 最容易被忽略的区别。
+两个 Series 相加时，先按标签配对。某标签只在一边出现时，对应的结果通常为缺失值。
 
 ```python
 import pandas as pd
@@ -462,7 +468,9 @@ s1 + s2
 
 ```python
 import pandas as pd
-# 由多个 Series 组成（键是列名）
+# 用两个 Series 建表，按行标签对齐
+s1 = pd.Series([1, 2], index=['a', 'b'])
+s2 = pd.Series([3, 4], index=['b', 'a'])
 df = pd.DataFrame({'列1': s1, '列2': s2})
 # 由字典创建，可指定索引和列顺序
 df = pd.DataFrame({'a': [1, 2], 'b': [3, 4]},
@@ -518,11 +526,13 @@ df['grade'] = df.score.apply(lambda x: 'A' if x >= 90 else 'B')
 普通单层列索引下，先看列名是否唯一。若两列都叫“分数”，`df['分数']` 会选中两列，返回 DataFrame。以下示例假设列名唯一。
 
 ```python
-df['列名']            # 取单列，返回 Series
-df.列名               # 同上（列名是合法标识符时可用）
-df[['列1', '列2']]    # 取多列，返回 DataFrame
-df.head() / df.tail() # 看前 / 后 n 行，不填默认 5 行
-df.sample(n)          # 随机抽样 n 条；不填参数默认只取 1 条
+# 沿用上节的成绩表
+df['score']           # 取单列，返回 Series
+df.score              # 需为合法标识符，且不能与已有属性同名
+df[['name', 'score']] # 取多列，返回 DataFrame
+df.head()             # 前 5 行
+df.tail()             # 后 5 行
+df.sample(2)          # 随机抽样 2 条，默认只取 1 条
 ```
 
 ### 5.3 常用方法
@@ -559,25 +569,27 @@ df.sample(n)          # 随机抽样 n 条；不填参数默认只取 1 条
 ```python
 import pandas as pd
 df = pd.read_csv('文件夹/文件名.csv')     # 读 CSV
-df.to_csv('文件夹/文件名.csv')            # 导出 CSV
+df.to_csv('整理后.csv', index=False)      # 新文件名，省略行索引
 df = pd.read_json('文件夹/文件名.json')   # 读 JSON
 df = pd.read_excel('data.xlsx')          # 读 Excel（需要 openpyxl 库）
-df.to_excel('data.xlsx', index=False)    # 导出 Excel，index=False 不写出索引列
+df.to_excel('整理后.xlsx', index=False)   # 另存，保留原表
 ```
 
 ```python
 import json
 with open('文件.json', encoding='utf-8') as f:
-    data = json.load(f)                  # 读到字典，再转成 DataFrame
+    data = json.load(f)                  # JSON 对象读成字典，数组读成列表
 ```
 
-::: danger 易错点 · dropna / fillna 默认不改原表
-`dropna()`、`fillna()` 等默认返回新对象，不会修改原 DataFrame。如果想像「就地修改」一样，要么把结果赋回原变量 `df = df.dropna()`，要么加 `inplace=True`（如 `df.dropna(inplace=True)`）。
-:::
+读取中文 CSV 时，按文件的实际编码指定 `encoding`，例如 `pd.read_csv("原表.csv", encoding="utf-8-sig")`。导出前检查目标路径，同名文件可能被覆盖。
 
 ### 6.2 缺失值与重复值
 
-Python 删除空值前先确定哪些列必须有值。`df.dropna()` 默认会删除含任意缺失值的行；`df.dropna(subset=["分数"])` 只检查分数列。若缺失出现在[表连接](database.md#_6-2-多表连接-★★★)之后，先查键是否匹配，以免误删有效记录。
+::: danger 易错点 · dropna / fillna 默认不改原表
+`dropna()` 与 `fillna()` 默认返回新对象。要保留处理结果，可写 `df = df.dropna()`。也可直接调用 `df.dropna(inplace=True)`，此时返回 `None`，不要再赋给 `df`。
+:::
+
+删除空值前先确定哪些列必须有值。`df.dropna()` 默认会删除含任意缺失值的行；`df.dropna(subset=["分数"])` 只检查分数列。若缺失出现在[表连接](database.md#_6-2-多表连接-★★★)之后，先查键是否匹配，以免误删有效记录。
 
 ```python
 df.isna()                      # 布尔表：每个格子是否为缺失值
@@ -608,7 +620,7 @@ df.duplicated()                # 返回布尔 Series：该行是否与前面某�
 ```python
 pd.concat([df1, df2])                 # 纵向拼接（行方向）
 pd.merge(df1, df2, on='键')           # 按共同列做数据库连接
-df1.join(df2)                          # 按索引拼接
+df1.join(df2, rsuffix='_右')             # 按索引连接，重名列加后缀
 df.groupby('列')['值'].mean()          # 分组后聚合
 df.pivot_table(index='行', columns='列', values='值', aggfunc='mean')  # 透视表
 df.sort_values(by='列', ascending=False)  # 按值排序
@@ -647,7 +659,7 @@ assert result.groupby("city")["amount"].sum().to_dict() == {"杭州": 50, "南�
 df['日期'] = pd.to_datetime(df['日期'], errors='raise')  # 字符串转时间类型；非法值报错
 # 清洗场景可改 errors='coerce'，将非法值转为 NaT 后再处理
 df['年'] = df['日期'].dt.year        # 通过 .dt 取年月日、星期等
-df.set_index('日期').resample('ME').sum()  # 按月末频率重采样（旧版 pandas 用 M）
+df.set_index('日期')['销售额'].resample('ME').sum()  # 按月汇总销售额
 df.groupby('类别')['销售额'].agg(['sum', 'mean', 'count'])
 ```
 
@@ -707,9 +719,10 @@ B,420,800,80,340,0.53
 
 ```python
 import matplotlib.pyplot as plt
-plt.rcParams['font.sans-serif'] = ['SimHei']   # 让中文正常显示
+plt.rcParams['font.sans-serif'] = ['PingFang SC', 'SimHei', 'DejaVu Sans']  # 需已安装
 plt.rcParams['axes.unicode_minus'] = False     # 让负号正常显示
 
+x, y = [1, 2, 3], [5, 8, 6]
 plt.plot(x, y, label='曲线')
 plt.xlabel('横轴'); plt.ylabel('纵轴')
 plt.title('标题'); plt.legend()
@@ -727,23 +740,30 @@ plt.show()
 | pandas 快捷绘图 | `df.plot()` / `df['列'].plot(kind='bar')` |
 
 ::: danger 易错点 · 中文显示为方框
-matplotlib 默认字体不含中文，直接写中文标题会出现方框。需设置 `plt.rcParams['font.sans-serif']`，Mac 上常用 `Arial Unicode MS`，Windows 上常用 `SimHei`；同时设 `axes.unicode_minus=False` 避免负号变方块。
+选择电脑上已安装且包含中文字形的字体，如 macOS 的苹方或 Windows 的黑体。负号缺字时，可单独设置 `axes.unicode_minus=False`。
 :::
 
 ### 7.2 子图、双轴与 seaborn
 
 ```python
-fig, axes = plt.subplots(2, 2, figsize=(10, 8))   # 2×2 子图
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+x, y, y2 = [1, 2, 3, 4], [5, 8, 6, 9], [50, 55, 53, 57]
+df = pd.DataFrame({'sales': y, 'visits': y2})
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
 axes[0, 0].plot(x, y)
-plt.tight_layout()                                 # 自动调整间距
+axes[0, 1].plot(x, y)
 
 ax2 = axes[0, 1].twinx()      # 双 y 轴：共享 x 轴、右侧独立的 y 轴
 ax2.plot(x, y2, color='red')
 
-import seaborn as sns
-sns.histplot(df['列'], kde=True)   # 分布直方图 + 核密度
-sns.heatmap(df.corr(numeric_only=True), annot=True) # 相关性热力图
-sns.pairplot(df)                   # 两两散点图矩阵
+sns.histplot(data=df, x='sales', kde=True, ax=axes[1, 0])
+sns.heatmap(df.corr(), annot=True, ax=axes[1, 1])
+fig.tight_layout()
+sns.pairplot(df)                   # 另开一张图，比较变量两两关系
+plt.show()
 ```
 
 **怎样取出子图？** 默认情况下，第二个返回值的形状随布局变化。
@@ -770,10 +790,10 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 扩展窗口 | `s.expanding().mean()` | 从首行起累计；与滚动区别在于窗口不固定 |
 | 重采样 | `s.resample('ME').sum()`（pandas 2.2+；旧版用 `'M'`） | 需时间类索引或指定时间列；`'QE'` 季度、`'YE'` 年 |
 | 分组变换 | `df.groupby('k')['v'].transform('mean')` | 返回与原表等长，可直接 `df['v_mean']=...`；`agg` 是汇总、`apply` 更灵活 |
-| 缺失填充 | `df['v'].ffill()` / `df['v'].bfill()`（避免旧版 `fillna(method=...)` 写法） | 时序前向填充；组内 `groupby('k')['v'].ffill()` |
+| 缺失填充 | `df['v'].ffill()` / `df['v'].bfill()` | 先按时间排序。前者用上一有效值，后者用下一有效值。预测时要避免用到未来数据 |
 | 绘图中文 | `plt.rcParams['font.sans-serif']=['SimHei','Arial Unicode MS']`；`plt.rcParams['axes.unicode_minus']=False` | 解决中文方框与负号显示 |
 
-**易错**：`cut` 默认右闭（第一组可能不含最小值）；`rolling` 的首部 NaN 不是错误；`transform` 返回的是对齐原索引的 Series，不能直接赋值汇总表；`resample` 前必须把日期设为索引或使用 `on=` 参数。
+**易错**：`rolling(7)` 按 7 条记录计算，`rolling("7D")` 按 7 天计算，后者要有时间索引或时间列。`transform` 对齐原表，`agg` 通常每组输出一行。
 
 **试一试**　matplotlib 默认 squeeze=True，分别创建单图、一行两图和两行两图，怎样取得第一个坐标轴？
 
@@ -820,10 +840,10 @@ sns.pairplot(df)                   # 两两散点图矩阵
 
 | 目的 | 写法 |
 | --- | --- |
-| 创建 | `np.array()` / `np.arange()` / `np.zeros((3,3))` / `np.ones((3,3))` / `np.eye(3)` / `np.linspace(0, np.pi, 5)` |
+| 创建 | `np.array([1, 2])` / `np.arange(3)` / `np.zeros((3,3))` / `np.ones((3,3))` / `np.eye(3)` / `np.linspace(0, np.pi, 5)` |
 | 形状 | `a.shape` / `a.reshape(-1)` / `a.T` |
 | 统计 | `np.max` / `np.min` / `np.mean` / `np.std` / `np.sum`（可加 `axis`） |
-| 运算 | `+ - * /` 逐元素；矩阵乘用 `@` 或 `np.dot`；转置用 `.T` |
+| 运算 | `+ - * /` 逐元素计算。矩阵乘用 `@`，转置用 `.T` |
 | 筛选 | `a[a > 4]` 布尔索引；`a[a > 4] = 0` 批量赋值 |
 | 去重 / 唯一 | `np.unique(a)` |
 
@@ -847,7 +867,7 @@ sns.pairplot(df)                   # 两两散点图矩阵
 
 ### 9.3 一句话记忆
 
-> numpy 管「同类型的多维数组 + 向量化计算」，pandas 管「带标签的表格 + 清洗与聚合」；切片多是视图、索引分 `loc`/`iloc`、缺失用 `isna`、合并分 `concat`/`merge`——把这几个分界记牢，绝大多数易错点都能避开。
+> NumPy 用多维数组批量计算，基本切片共享数据。pandas 按标签对齐，用 `loc` 选标签，`iloc` 选位置，`isna` 查缺失。
 
 **试一试**　每个班既要统计记录行数，又要统计有效分数个数，怎样得到缺失数？能据此断定缺考吗？
 
@@ -882,7 +902,8 @@ sns.pairplot(df)                   # 两两散点图矩阵
 | 集合 set | `{1, 2, 3}` | 可变 | 自动去重（空集合写 `set()`）；交并差 `&` `\|` `-` |
 
 ```python
-[x * 2 for x in lst if x > 1]          # 列表推导式
+lst, dic = [1, 2, 3], {'a': 1, 'b': 2}
+[x * 2 for x in lst if x > 1]          # 列表推导式，得到 [4, 6]
 {k: v * 2 for k, v in dic.items()}     # 字典推导式
 ```
 
@@ -899,7 +920,7 @@ def f(a, b=1, *args, **kwargs):     # 默认参数、可变位置参数、可变
 g = lambda x: x + 1                 # 匿名函数，只能写单个表达式
 ```
 
-- ⚠️ 默认参数只在定义时求值一次：`def f(x, lst=[])` 会跨调用累积，应写 `lst=None` 再在函数体内新建
+- 默认参数在定义时求值一次。若在函数内修改默认列表，后续调用会看到上次留下的值。可用 `lst=None`，在函数内写 `if lst is None: lst = []`。
 - 作用域 LEGB：局部 → 外层函数 → 全局 → 内置；函数内重绑定全局变量须先 `global 名`，重绑定外层函数变量用 `nonlocal 名`
 
 ### A.4 文件、异常、OOP 与生成器
@@ -913,6 +934,9 @@ except ValueError as e: print('转换失败:', e)   # else 无异常才执行；
 ```
 
 ```python
+class Animal:
+    pass
+
 class Dog(Animal):                        # 括号里写父类即继承
     def __init__(self, name):             # 初始化方法，self 是已创建的实例
         super().__init__()                # 调用父类构造
@@ -945,6 +969,6 @@ print(list(it))
 
 ### A.5 环境与包管理
 
-- 安装当前解释器：`python -m pip install numpy pandas matplotlib seaborn openpyxl`；用 `python -m pip --version` 确认 pip 与 Python 对应
+- 为当前解释器安装包：`python -m pip install numpy pandas matplotlib seaborn openpyxl`；用 `python -m pip --version` 确认 pip 与 Python 对应
 - 导出依赖：`python -m pip freeze > requirements.txt`；还原：`python -m pip install -r requirements.txt`；生产环境建议另行锁定直接依赖版本
 - 虚拟环境：`python -m venv .venv`；激活（Windows）`.venv\Scripts\activate`、（macOS/Linux）`source .venv/bin/activate`；`deactivate` 退出
