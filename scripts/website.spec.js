@@ -154,6 +154,28 @@ test('收藏失败重试、章节检索和导览', async ({ page }) => {
   await expect(page.locator('.guide .course').nth(2)).toHaveAttribute('href', '/notes/tax.html')
 })
 
+test('全文索引首次网络失败后，关闭并重新打开搜索可重试', async ({page}) => {
+  const requested = []
+  const isIndex = url => /\/assets\/search\/[^/]+\.bin$/.test(url)
+  page.on('request', request => { if (isIndex(request.url())) requested.push(request.url()) })
+  await page.route('**/assets/search/*.bin', route => route.fulfill({status:503}), {times:1})
+  await page.goto('/')
+  expect(requested).toEqual([])
+  const failure = page.waitForResponse(response => isIndex(response.url()) && response.status() === 503)
+  await page.locator('.study-search').click()
+  const input = page.locator('.VPLocalSearchBox .search-input')
+  await input.fill('净现值')
+  const response = await failure
+  await response.finished()
+  await page.locator('.VPLocalSearchBox').waitFor()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.VPLocalSearchBox')).toHaveCount(0)
+  await page.locator('.study-search').click()
+  await input.fill('净现值')
+  await expect(page.locator('.result[href*="/notes/finmgr.html#_5-1"]').first()).toBeVisible()
+  expect(requested.filter(url => url === response.url())).toHaveLength(2)
+})
+
 test('高数直达复用正文，全文搜索可打开章节', async ({ page }) => {
   const content = []
   page.on('request', req => {
