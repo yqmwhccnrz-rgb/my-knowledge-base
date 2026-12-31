@@ -877,3 +877,101 @@ test('CPA 来源与法规口径明确区分，核验详情在答题后展示', a
   await expect(question.locator('.cpa-source-caption')).toContainText('法规口径待核')
   await expect(question.locator('.cpa-source-details')).toHaveCount(0)
 })
+
+test('CPA 章节入口按科下载，失败可重试且切科不受旧请求干扰', async ({ page }) => {
+  const paths = []
+  page.on('request', r => {
+    const path = new URL(r.url()).pathname
+    if (path.startsWith('/data/questions-cpa')) paths.push(path)
+  })
+  await page.route('**/questions-cpa-index.json', route => route.abort(), { times: 1 })
+  await page.route('**/questions-cpa-Accounting.json', route => route.abort(), { times: 1 })
+  await page.goto('/cpa-practice.html?subject=Accounting&chapter=2')
+  await expect(page.locator('.cpa-practice [role=alert]')).toContainText('题库加载失败')
+  await page.getByRole('button', { name: '重试', exact: true }).click()
+  await expect(page.locator('.cpa-practice [role=alert]')).toContainText('当前科目题库加载失败')
+  await page.getByRole('button', { name: '重试', exact: true }).click()
+  await expect(page.locator('#cpa-subject')).toHaveValue('Accounting')
+  await expect(page.locator('#cpa-chapter')).toHaveValue('2')
+  await expect(page.locator('.stem')).toBeVisible()
+  expect(paths).toEqual([
+    '/data/questions-cpa-index.json',
+    '/data/questions-cpa-index.json',
+    '/data/questions-cpa-Accounting.json',
+    '/data/questions-cpa-Accounting.json'
+  ])
+
+  // 切到 Audit 后先不返回网络响应，再切 Tax；旧请求不能覆盖当前题目。
+  let release
+  const gate = new Promise(resolve => { release = resolve })
+  await page.route('**/questions-cpa-Audit.json', async route => {
+    await gate
+    await route.continue()
+  })
+  const requested = page.waitForRequest('**/questions-cpa-Audit.json')
+  const subject = page.locator('#cpa-subject')
+  await subject.selectOption('Audit')
+  await requested
+  await subject.selectOption('Tax')
+  await expect(page.locator('.question .muted')).toContainText('税法')
+  const taxStem = await page.locator('.stem').innerText()
+  const auditResponse = page.waitForResponse('**/questions-cpa-Audit.json')
+  release()
+  await auditResponse
+  await expect(page.locator('.stem')).toHaveText(taxStem)
+  await subject.selectOption('Audit')
+  await expect(page.locator('.question .muted')).toContainText('审计')
+  await subject.selectOption('Accounting')
+  await expect(page.locator('.stem')).toBeVisible()
+  expect(paths).toEqual([
+    '/data/questions-cpa-index.json',
+    '/data/questions-cpa-index.json',
+    '/data/questions-cpa-Accounting.json',
+    '/data/questions-cpa-Accounting.json',
+    '/data/questions-cpa-Audit.json',
+    '/data/questions-cpa-Tax.json'
+  ])
+})
+
+test('CPA 综合顺序、跨科收藏和随机只请求当前题所属科目', async ({ page }) => {
+  const readBank = suffix => JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa' + suffix + '.json', import.meta.url), 'utf8'))
+  const index = readBank('-index')
+  const all = readBank('')
+  expect(index.map(([id, note]) => [id, note])).toEqual(all.map(q => [q.id, q.note]))
+  for (const note of new Set(index.map(row => row[1]))) {
+    expect(readBank('-' + note)).toEqual(all.filter(q => q.note === note))
+  }
+  const boundary = index.findIndex((row, i) => i > 0 && row[1] !== index[i - 1][1])
+  const prev = index[boundary - 1]
+  const next = index[boundary]
+  await page.addInitScript(({ prev, next }) => {
+    if (sessionStorage.getItem('cpa-test-seeded')) return
+    sessionStorage.setItem('cpa-test-seeded', '1')
+    sessionStorage.setItem('cpa-v1:order:all:all', JSON.stringify({id: prev[0], records: {}}))
+    localStorage.setItem('kb_cpa_practice_v1', JSON.stringify({favorites: [prev[0], next[0]]}))
+  }, { prev, next })
+  const paths = []
+  page.on('request', r => {
+    const path = new URL(r.url()).pathname
+    if (path.startsWith('/data/questions-cpa')) paths.push(path)
+  })
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.question .meta')).toContainText('第 ' + boundary + ' / ' + index.length + ' 题')
+  await expect(page.locator('.summary')).toContainText('当前 ' + index.length + ' 题')
+  await expect(page.locator('.saved-filter')).toContainText('(2)')
+  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + prev[1] + '.json'])
+  await page.getByRole('button', { name: '下一题', exact: true }).click()
+  await expect(page.locator('.question .meta')).toContainText('第 ' + (boundary + 1) + ' / ' + index.length + ' 题')
+  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + prev[1] + '.json', '/data/questions-cpa-' + next[1] + '.json'])
+  const nextStem = await page.locator('.stem').innerText()
+  await page.reload()
+  await expect(page.locator('.stem')).toHaveText(nextStem)
+  await page.locator('.saved-filter').click()
+  await expect(page.locator('.question .meta')).toContainText('第 1 / 2 题')
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '下一题', exact: true }).click()
+  await expect(page.locator('.stem')).toHaveText(nextStem)
+  await page.getByText('随机一题', { exact: true }).click()
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  expect(paths).not.toContain('/data/questions-cpa.json')
+})

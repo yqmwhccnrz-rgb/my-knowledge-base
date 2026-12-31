@@ -22,7 +22,8 @@ let activation
 listeners.activate({ waitUntil(promise) { activation = promise } })
 await activation
 assert.deepEqual(deleted, ['kb-cache-v5'])
-for (const path of ['/api/favorites', '/data/questions-cpa.json', '/assets/notes_math.md.hash.js',
+for (const path of ['/api/favorites', '/data/questions-cpa.json', '/data/questions-cpa-index.json', '/data/questions-cpa-Accounting.json',
+  '/assets/notes_math.md.hash.js',
   '/assets/chunks/@localSearchIndexroot.hash.js', '/listening/c1-01.m4a']) {
   listeners.fetch({ request: new Request(origin + path), respondWith() { assert.fail(path) } })
 }

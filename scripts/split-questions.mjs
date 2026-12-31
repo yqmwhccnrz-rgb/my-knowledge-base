@@ -2,7 +2,7 @@ import { prepareListening } from './listening.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
-import { cpaBank } from '../docs/.vitepress/theme/cpa-practice.js'
+import { cpaBank, chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 
 const file = name => new URL('../docs/public/data/' + name + '.json', import.meta.url)
 const read = name => JSON.parse(readFileSync(file(name), 'utf8'))
@@ -27,6 +27,22 @@ for (const [key, rows] of buckets) {
   assert.notEqual(key, 'all')
   writeFileSync(file('questions-general-' + key), JSON.stringify(rows))
 }
+
+// CPA 的轻量索引保留全库原顺序与章节、科目归属；实际题干、答案和解析按科目下载。
+// 这样「全部」顺序/随机和跨科收藏既可全库抽题，又无需先下载全部题干。
+const cpaIndex = cpa.map(q => [q.id, q.note, chapterOf(q)])
+writeFileSync(file('questions-cpa-index'), JSON.stringify(cpaIndex))
+const cpaBuckets = new Map()
+for (const q of cpa) {
+  if (!cpaBuckets.has(q.note)) cpaBuckets.set(q.note, [])
+  cpaBuckets.get(q.note).push(q)
+}
+for (const [key, rows] of cpaBuckets) {
+  assert.match(key, /^[A-Za-z0-9_-]+$/)
+  assert.notEqual(key, 'index')
+  writeFileSync(file('questions-cpa-' + key), JSON.stringify(rows))
+}
+
 
 for (const [mode, rows] of Object.entries(read('reading'))) {
   writeFileSync(file('reading-' + mode), JSON.stringify(rows))

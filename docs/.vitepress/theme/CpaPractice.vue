@@ -6,13 +6,17 @@ import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
-import { chapterOf, poolFor, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
+import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
 
 const { read, save, unavailable } = useProgress('cpa-v1')
 const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
 const subjects = ref([])
-const bank = shallowRef([])
+// 索引包含全库 ID、科目和章节；题干只加载当前题所属科目。
+const index = shallowRef([])
+const questionBanks = shallowRef(new Map())
+const requests = new Map()
+const failures = shallowRef(new Set())
 const loading = ref(true)
 const error = ref('')
 const storageWarning = ref(false)
@@ -22,23 +26,31 @@ const mode = ref('order')
 const session = ref(null)
 const favorites = ref([])
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
-const byId = computed(() => new Map(bank.value.map(q => [q.id, q])))
+const byId = computed(() => new Map(index.value.map(q => [q.id, q])))
+const scope = computed(() => subject.value === 'all' ? index.value : index.value.filter(q => q.note === subject.value))
 const chapters = computed(() => {
   const items = new Map()
-  for (const q of poolFor(bank.value, subject.value, 'all')) {
-    const key = chapterOf(q)
+  for (const q of scope.value) {
+    const key = q.chapter
     items.set(key, (items.get(key) || 0) + 1)
   }
   return [...items].sort(([a], [b]) => a === 'other' ? 1 : b === 'other' ? -1 : Number(a) - Number(b))
 })
-const pool = computed(() => poolFor(bank.value, subject.value, chapter.value))
-const question = computed(() => byId.value.get(session.value?.ids[session.value.index]))
+const pool = computed(() => chapter.value === 'all' ? scope.value : scope.value.filter(q => q.chapter === chapter.value))
+const currentId = computed(() => session.value?.ids[session.value.index])
+const currentSubject = computed(() => byId.value.get(currentId.value)?.note)
+const question = computed(() => questionBanks.value.get(currentSubject.value)?.get(currentId.value))
+const questionFailed = computed(() => failures.value.has(currentSubject.value))
+const questionLoading = computed(() => currentSubject.value && !question.value && !questionFailed.value)
 const record = computed(() => question.value && session.value?.records[question.value.id])
 const draft = computed(() => record.value?.answer ?? (question.value?.type === 'multi' ? [] : question.value?.type === 'essay' ? '' : null))
 const submitted = computed(() => record.value?.submitted === true)
 const feedbackCorrect = computed(() => submitted.value && question.value && hasAnswer(question.value, record.value.answer)
   ? resultFor(question.value, record.value.answer) : record.value?.correct ?? null)
-const favoritePool = computed(() => bank.value.filter(q => favorites.value.includes(q.id)))
+const favoritePool = computed(() => {
+  const saved = new Set(favorites.value)
+  return index.value.filter(q => saved.has(q.id))
+})
 function subjectInfo(key) { return subjects.value.find(s => s.questionKey === key) }
 function subjectName(key) { return subjectInfo(key)?.name.replace('笔记（CPA）', '') || key }
 function chapterName(key) {
@@ -54,9 +66,16 @@ function saveFavorites() {
 async function load() {
   loading.value = true; error.value = ''
   try {
-    const [all, registry] = await Promise.all([readData('questions-cpa'), readData('subjects')])
+    const [rows, registry] = await Promise.all([readData('questions-cpa-index'), readData('subjects')])
     subjects.value = registry.filter(s => s.enabled && s.group === 'cpa' && s.questionKey).sort((a,b) => a.sort-b.sort)
-    bank.value = all
+    const keys = new Set(subjects.value.map(s => s.questionKey))
+    if (!rows.length || rows.some(row => !Array.isArray(row) || row.length !== 3 ||
+        typeof row[0] !== 'string' || !row[0] || !keys.has(row[1]) ||
+        typeof row[2] !== 'string' || !/^(?:\d+|other)$/.test(row[2])) ||
+        new Set(rows.map(row => row[0])).size !== rows.length) {
+      throw new Error('invalid CPA index')
+    }
+    index.value = rows.map(([id, note, chapter]) => ({ id, note, chapter }))
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
       if (Array.isArray(saved.favorites)) {
@@ -79,6 +98,32 @@ async function load() {
 }
 onMounted(load)
 
+// 每科的请求只发一次；加载完成只写入对应科目缓存，不覆盖正在切换的题目。
+async function loadSubject(key = currentSubject.value) {
+  if (!key || questionBanks.value.has(key) || requests.has(key)) return
+  const nextFailures = new Set(failures.value)
+  nextFailures.delete(key)
+  failures.value = nextFailures
+  const request = readData('questions-cpa-' + key)
+  requests.set(key, request)
+  try {
+    const rows = await request
+    const indexed = index.value.filter(q => q.note === key)
+    const loaded = new Map(rows.map(q => [q.id, q]))
+    if (rows.length !== indexed.length || loaded.size !== indexed.length ||
+        indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== key || chapterOf(loaded.get(q.id)) !== q.chapter)) {
+      throw new Error('CPA subject bank does not match index')
+    }
+    questionBanks.value = new Map(questionBanks.value).set(key, loaded)
+  } catch {
+    failures.value = new Set(failures.value).add(key)
+  } finally {
+    requests.delete(key)
+  }
+}
+watch(currentSubject, key => loadSubject(key))
+
+
 function showFiltered() {
   if (mode.value === 'random') {
     const saved = read(sessionKey())
@@ -99,7 +144,9 @@ watch(() => [session.value?.index, session.value?.records], () => {
   if (current.index || Object.keys(current.records).length) save('recent', {name:'CPA 刷题', title:(subject.value === 'all' ? '综合' : subjectName(subject.value)) + ' · 第 ' + (current.index + 1) + ' 题', time:Date.now(), search:location.search})
   save(sessionKey(), { id: current.ids[current.index], records: current.records })
 }, { deep: true })
+let focusAfterMove = null
 function setSession(next) {
+  focusAfterMove = null
   session.value = next
 }
 function startOrder(restart = false) {
@@ -114,7 +161,7 @@ function startOrder(restart = false) {
   } : null)
 }
 function drawRandom() {
-  const id = drawQuestionId(pool.value, question.value?.id)
+  const id = drawQuestionId(pool.value, currentId.value)
   mode.value = 'random'
   setSession(id ? { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: {} } : null)
 }
@@ -147,13 +194,18 @@ function submit() {
 function move(offset) {
   const next = session.value.index + offset
   if (next < 0 || next >= session.value.ids.length) return
+  focusAfterMove = session.value.ids[next]
   session.value.index = next
-  nextTick(() => {
-    const panel = document.querySelector('.cpa-practice .question')
-    panel.focus({ preventScroll: true })
-    panel.scrollIntoView({ block: 'start' })
-  })
 }
+watch(question, async q => {
+  if (!q || q.id !== focusAfterMove) return
+  await nextTick()
+  if (question.value?.id !== q.id || focusAfterMove !== q.id) return
+  focusAfterMove = null
+  const panel = document.querySelector('.cpa-practice .question')
+  panel?.focus({ preventScroll: true })
+  panel?.scrollIntoView({ block: 'start' })
+})
 function favorite() {
   const id = question.value.id
   favorites.value = favorites.value.includes(id) ? favorites.value.filter(x => x !== id) : [...favorites.value, id]
@@ -220,7 +272,9 @@ const explanation = computed(() => mathText(question.value.explanation))
           </div>
         </div>
       </div>
-      <template v-if="question">
+      <div v-if="questionFailed" class="panel" role="alert">当前科目题库加载失败，请检查网络后重试。 <button @click="loadSubject()">重试</button></div>
+      <div v-else-if="questionLoading" class="panel muted" role="status">正在加载当前科目题库…</div>
+      <template v-else-if="question">
         <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
           <div class="meta">
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
