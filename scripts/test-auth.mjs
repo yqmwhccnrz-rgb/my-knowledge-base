@@ -208,7 +208,8 @@ await atest('畸形匿名 Cookie 返回明确 401，旧访客不可重新认领�
     const result=await onRequest({request:req({...headers,cookie}),env:config})
     assert.equal(result.status,401)
     assert.deepEqual(await result.json(),{error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'})
-    assert.match(result.headers.get('set-cookie'),/^kb_sid=;.*Max-Age=0/)
+    // 迟到的旧 401 不能撤销另一标签页刚取得的新 Cookie。
+    assert.equal(result.headers.get('set-cookie'),null)
   }
   assert.equal(kv._store.get('fav:vid:v_old'),'["math"]')
   assert.ok(kv._store.has('claim:v_old'))

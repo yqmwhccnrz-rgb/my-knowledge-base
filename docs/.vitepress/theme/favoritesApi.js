@@ -126,6 +126,9 @@ export async function recoverAnonymousSession() {
   if (!favoriteAnonymousUnavailable.value || favoriteRecovering.value) return
   favoriteRecovering.value = true
   try {
+    // 若另一组件正在重新验证，等待结果，避免刚恢复的合法身份被替换。
+    while (inflight) await inflight.catch(() => {})
+    if (!favoriteAnonymousUnavailable.value) return
     localStorage.setItem('kb_visitor_id', newVisitorId())
     clearAccount()
     favoriteAnonymousUnavailable.value = false

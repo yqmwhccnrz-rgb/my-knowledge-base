@@ -4,7 +4,6 @@
 const COOKIE = 'kb_sid'
 const DEFAULT_SECRET = 'kb-dev-only-anon-secret-do-not-use-in-prod'
 const TTL = 30 * 24 * 60 * 60 // 30 天，秒
-const CLEAR_COOKIE = `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VID_RE = /^v_[A-Za-z0-9_-]{1,64}$/
 
@@ -124,8 +123,8 @@ export async function resolveIdentity(request, env) {
       const claimed = await kv.get('claim:' + headerVid)
       if (claimed) {
         // 不允许仅凭旧访客 ID 重新认领：损坏/过期/缺失凭证均无法证明所有权。
-        // 只清除失效 Cookie，不删除认领记录或旧收藏；新匿名身份必须显式建立。
-        return { userId: null, setCookie: CLEAR_COOKIE, rejected: true, anonymousSessionUnavailable: true }
+        // 不修改 Cookie，避免旧标签页迟到的 401 清掉新会话；成功签发时再替换。
+        return { userId: null, setCookie: null, rejected: true, anonymousSessionUnavailable: true }
       }
       await kv.put('claim:' + headerVid, String(Math.floor(Date.now() / 1000)))
     }
