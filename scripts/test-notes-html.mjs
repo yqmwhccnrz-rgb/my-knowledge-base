@@ -5,9 +5,12 @@ import config from '../docs/.vitepress/config.mjs'
 import { demos, picture } from '../docs/.vitepress/demos.mjs'
 import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
+import { readBuiltNote } from './read-built-note.mjs'
 import { checkStudyDiagrams } from './test-study-diagrams.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
+const readRaw = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
+const read = path => path.startsWith('.vitepress/dist/notes/')
+  ? readBuiltNote(path.slice('.vitepress/dist/notes/'.length)) : readRaw(path)
 // 按站点插件变换后的顺序比对，包含拆行推导和提示框标题。
 const md = await createMarkdownRenderer('docs', config.markdown)
 const normalize = s => s.trim().replace(/\s+/g, ' ')
@@ -195,7 +198,7 @@ for (const file of readdirSync(assets, { recursive: true })) {
   if (!parts.length) continue
   const encoded = await Promise.all(parts.map(async m => (await import(new URL(m[1], url))).default))
   const body = decode(encoded.join(''))
-  assert.ok(body.startsWith('<div>') && read('.vitepress/dist/notes/' + note[1] + '.html').includes(body),
+  assert.ok(body.startsWith('<div>') && readRaw('.vitepress/dist/notes/' + note[1] + '.html').includes(body),
     file + ' 解压正文与直达页不一致')
   compressed++
 }

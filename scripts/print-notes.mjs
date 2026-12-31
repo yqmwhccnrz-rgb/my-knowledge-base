@@ -20,8 +20,9 @@ try {
     if (!questionKey) continue
     const page = await browser.newPage({ viewport: {width:669, height:986}, colorScheme:'dark' })
     await page.route('**/api/favorites', route => route.fulfill({json:[]}))
-    await page.goto(new URL(notePath, server.resolvedUrls.local[0]).href)
+    await page.goto(new URL(notePath+'?full=1', server.resolvedUrls.local[0]).href)
     await page.waitForSelector('.kb-export-btn')
+    await page.waitForFunction(() => !document.querySelector('.kb-chapter-gap'), null, {timeout:120_000})
     await page.emulateMedia({media:'print'})
     const overflow = await page.evaluate(async () => {
       window.dispatchEvent(new Event('beforeprint'))

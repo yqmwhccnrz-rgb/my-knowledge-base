@@ -9,6 +9,7 @@ const fixtures = [
   ['micro','3.2 序数效用论','indifference'],
   ['math','10.3 重积分换序','integration-order']
 ]
+import { readBuiltNote } from './read-built-note.mjs'
 const read = file => readFileSync(new URL('../docs/' + file, import.meta.url), 'utf8')
 const near = (a, b, tolerance = 1e-8) => assert.ok(Math.abs(a-b) <= tolerance, `${a} ≠ ${b}`)
 const pairs = d => d.match(/[-+]?(?:\d*\.\d+|\d+)/g).map(Number).reduce((acc,v,i,arr) =>
@@ -103,7 +104,7 @@ export function checkStudyDiagrams(built=false) {
     assert.match(src, /<figcaption>[^<]+<\/figcaption>/)
     assert.doesNotMatch(src, /<(?:script|image)|\b(?:href|src|on\w+)\s*=|https?:/i,key+' 不应依赖网络、脚本或外部图')
     for(const [,paint] of src.matchAll(/\b(?:fill|stroke)="([^"]+)"/g)) assert.ok(['none','currentColor'].includes(paint),key+' 应跟随主题并支持黑白打印')
-    diagrams[key]=built ? figure(read('.vitepress/dist/notes/'+course+'.html'),key) : src
+    diagrams[key]=built ? figure(readBuiltNote(course+'.html'),key) : src
   }
   geometry(diagrams)
   console.log('4 幅难点图解：小节定位、主题安全、可访问性、坐标与公式' + (built?'及构建产物':'') + '校验通过')

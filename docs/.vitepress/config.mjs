@@ -74,9 +74,11 @@ function cleanDescription(text) {
   return s.length > 150 ? `${s.slice(0, 148)}…` : s
 }
 
+const chapterPlans = new Map()
+
 export default defineConfig({
   vite: {
-    plugins: [searchIndexInput(), compact()],
+    plugins: [searchIndexInput(), compact(chapterPlans)],
     // 直接替换默认目录，避免两套滚动监听并存以及离页后更新已卸载的标记。
     resolve: { alias: { './VPDocAsideOutline.vue': path.resolve(here, 'theme/NoteOutline.vue') } }
   },
@@ -169,7 +171,13 @@ export default defineConfig({
   },
   // 去掉 VitePress 默认注入的 Inter 字体 preload 标签：站点已统一用系统字体，
   // 无需下载 66KB 的 woff2（@font-face 的 Inter 也因字体变量被覆盖而不再被引用）。
-  async transformHtml(html) {
+  async transformHtml(html, file) {
+    const note = file.match(/(?:^|\/)notes\/([\w-]+)\.html$/)?.[1]
+    const plan = chapterPlans.get(note)
+    if (plan) {
+      if (!html.includes(plan.full)) throw new Error(note + ' 静态正文与分章产物不一致')
+      html = html.replace(plan.full, () => plan.light)
+    }
     return html.replace(/<link rel="preload"[^>]*inter-roman[^>]*>/g, '')
   },
   // 社交分享卡片（Open Graph / Twitter）

@@ -19,3 +19,7 @@
 # 私有搜索索引需重新验证访问权限，且不进入 SW 离线缓存。
 /assets/search/*
   Cache-Control: private, no-cache
+
+# 按章正文同样是私有笔记内容，不能作为公共静态资源长期缓存。
+/assets/note-chapters/*
+  Cache-Control: private, no-cache

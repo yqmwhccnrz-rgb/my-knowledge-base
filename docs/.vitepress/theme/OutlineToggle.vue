@@ -1,6 +1,7 @@
 <script setup>
 import { ref, shallowRef, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import StudyIcon from './StudyIcon.vue'
+import { setupChapters } from './chapter-load.js'
 import { recentNotes, saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
 
 const props = defineProps({ path: String })
@@ -20,6 +21,30 @@ const dialog = ref(null)
 const showingTree = ref(false)
 const tucked = ref(false)
 let lastY = 0
+let loader
+let restoreGeneration = 0
+let anchoring = false
+let destroyed = false
+const chapterTotal = ref(0)
+const chapterLoaded = ref(0)
+const fullMode = ref(false)
+const fullLoading = ref(false)
+const fullFailed = ref(false)
+const fullLink = ref('')
+async function loadFull() {
+  if (!loader || fullLoading.value) return
+  fullLoading.value = true
+  fullFailed.value = false
+  const id = readHash()
+  const ok = await loader.loadAll()
+  if (!mounted.value) return
+  fullLoading.value = false
+  fullFailed.value = !ok
+  if (ok && id && id === readHash()) await restore({id,offset:0})
+}
+function readHash() {
+  try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' }
+}
 
 function setFocus(value) {
   // 正文宽度变化时按可见段落定位，避免长文按原滚动像素跳到另一节。
@@ -138,9 +163,13 @@ function measure() {
   timer = setTimeout(flush, 250)
 }
 function flush() {
-  if (!last) return
+  if (!last || anchoring) return
   const h = headings.find(item => item.id === last.id)
   if (h) {
+    if (loader && !loader.isLoaded(h.id)) {
+      last = null // 占位高度不是有效续读位置，避免覆盖实际阅读进度。
+      return
+    }
     const blocks = sectionBlocks(h.el)
     const line = window.innerWidth >= 960 ? 90 : 68
     const index = blocks.findLastIndex(el => el.getBoundingClientRect().top <= line)
@@ -170,6 +199,17 @@ function heading(el) {
   return { id:el.id, title:copy.textContent.trim(), el, children:[] }
 }
 async function restore(row) {
+  const generation = ++restoreGeneration
+  anchoring = true
+  try {
+    if (loader && row.id && !await loader.loadId(row.id)) return
+    if (!mounted.value || generation !== restoreGeneration) return
+    await restoreLocation(row,generation)
+  } finally {
+    if (generation === restoreGeneration) anchoring = false
+  }
+}
+async function restoreLocation(row,generation) {
   if (resume.value) {
     resume.value = null
     await nextTick()
@@ -187,7 +227,7 @@ async function restore(row) {
     // 长文的表格、公式进入视口后才有实际高度，等位置连续稳定再结束定位。
     let stable = 0
     for (let frame = 0; frame < 8 && stable < 2; frame++) {
-      if (!mounted.value || !el.isConnected) break
+      if (!mounted.value || generation !== restoreGeneration || !el.isConnected) break
       const rect = el.getBoundingClientRect()
       const delta = el === h.el ? row.offset : row.block.fraction * rect.height
       const top = rect.top + delta - (window.innerWidth >= 960 ? 90 : 68)
@@ -200,6 +240,22 @@ async function restore(row) {
     }
     for (const answer of expanded) answer.classList.remove('kb-restoring')
   } else if (!row.id) window.scrollTo(0,row.offset)
+  else {
+    const target = document.getElementById(row.id)
+    if (!target) return
+    await document.fonts.ready
+    let stable = 0
+    for (let i=0;i<8 && stable<2;i++) {
+      if (!mounted.value || generation !== restoreGeneration || !target.isConnected) break
+      const top = target.getBoundingClientRect().top - (innerWidth>=960?90:68)
+      if (Math.abs(top)<=1) stable++
+      else {
+        stable = 0
+        window.scrollBy({top,behavior:'instant'})
+      }
+      await new Promise(requestAnimationFrame)
+    }
+  }
 }
 async function onDemo(event) {
   const button = event.target.closest('.demo-toggle')
@@ -211,8 +267,40 @@ function openIndex() {
   const index = document.querySelector('.vp-doc .kb-index')
   if (index && location.hash === '#' + encodeURIComponent('全书目录')) index.open = true
 }
-onMounted(() => {
+function onHashChange() {
+  openIndex()
+  const id = readHash()
+  if (id && loader && id !== '全书目录') {
+    // 无论是新加载还是已载入章节，均在浏览器原锚点滚动后校准同一基线。
+    // 章目录的原生滚动基线为 134px；保留章节级高亮（不提前误判到紧邻的首小节）。
+    const element = document.getElementById(id)
+    const offset = element?.tagName === 'H2' ? (innerWidth>=960?90:68)-134 : 0
+    restore({id,offset}).then(() => {if (mounted.value) schedule()})
+  } else {
+    restoreGeneration++
+    anchoring = false
+  }
+  if (loader) updateFullLink()
+}
+function updateFullLink() {
+  const url = new URL(location.href)
+  fullMode.value = url.searchParams.get('full') === '1'
+  if (fullMode.value) url.searchParams.delete('full')
+  else url.searchParams.set('full','1')
+  fullLink.value = url.pathname + url.search + url.hash
+}
+onMounted(async () => {
+  // 路由切换时目录槽位与正文分属不同组件，等同一轮 DOM 更新完成再查标题。
+  await nextTick()
+  if (destroyed) return
   mounted.value = true
+  anchoring = !!readHash()
+  loader = setupChapters(document.querySelector('.VPDoc .vp-doc'),location.pathname,(loaded,total) => {
+    chapterLoaded.value = loaded
+    chapterTotal.value = total
+    if (!anchoring) schedule()
+  })
+  if (loader) updateFullLink()
   document.addEventListener('keydown', escape)
   document.addEventListener('click', onDemo)
   const roots = []
@@ -232,16 +320,19 @@ onMounted(() => {
   }
   const row = takeResume(props.path)
   openIndex()
-  window.addEventListener('hashchange', openIndex)
+  window.addEventListener('hashchange', onHashChange)
   const saved = recentNotes().find(r => r.path === props.path)
   if (!row && !location.hash && saved?.id && saved.id !== '全书目录' &&
       Number.isFinite(saved.offset) && headings.some(h => h.id === saved.id)) resume.value = saved
   frame = requestAnimationFrame(() => {
     frame = requestAnimationFrame(async () => {
-      const target = document.querySelector('.VPDoc .vp-doc :is(h2,h3):target')
+      const id = readHash()
       if (row && Number.isFinite(row.offset)) await restore(row)
-      else if (target && props.path !== 'notes/overview.md') await restore({ id:target.id, offset:0 })
+      else if (id && props.path !== 'notes/overview.md') await restore({ id, offset:0 })
+      else if (loader) await loader.restoreHistory()
+      anchoring = false
       if (!mounted.value) return
+      if (fullMode.value) loadFull()
       measure()
       window.addEventListener('scroll', schedule, {passive:true})
       window.addEventListener('resize', schedule)
@@ -250,12 +341,14 @@ onMounted(() => {
   })
 })
 onBeforeUnmount(() => {
+  destroyed = true
   mounted.value = false
   cancelAnimationFrame(frame)
   clearTimeout(timer)
   window.removeEventListener('storage', onStorage)
   flush()
-  window.removeEventListener('hashchange',openIndex)
+  window.removeEventListener('hashchange',onHashChange)
+  loader?.dispose()
   window.removeEventListener('scroll',schedule)
   window.removeEventListener('resize',schedule)
   window.removeEventListener('pagehide',flush)
@@ -265,6 +358,20 @@ onBeforeUnmount(() => {
 })
 </script>
 <template>
+  <Teleport v-if="chapterTotal" to=".kb-lead">
+    <div class="kb-chapter-mode">
+      <template v-if="fullMode">
+        <span v-if="fullLoading || !fullFailed && chapterLoaded < chapterTotal" role="status">整本加载中 {{chapterLoaded}} / {{chapterTotal}}，请稍候再全书查找或打印</span>
+        <span v-else-if="fullFailed" role="alert">整本加载未完成 <button type="button" @click="loadFull">重试</button></span>
+        <span v-else>完整阅读</span>
+        <a :href="fullLink" target="_self">返回按章模式</a>
+      </template>
+      <template v-else>
+        <a :href="fullLink" target="_self">完整阅读（全书查找）</a>
+        <span>按章加载 · 全书打印请使用导出 PDF</span>
+      </template>
+    </div>
+  </Teleport>
   <Teleport v-if="resume" to=".kb-lead">
     <button class="kb-resume" @click="restore(resume)">继续阅读 · {{ resume.title }}</button>
   </Teleport>

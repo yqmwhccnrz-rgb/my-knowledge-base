@@ -555,3 +555,43 @@
   .demo .demo-live,.demo .demo-toggle {display:none!important}
   .vp-doc .demo {color:#111;--kb-ink:#134985;--vp-c-bg:white;font-size:10pt}
 }
+
+/* 长笔记只载入正在阅读的章节。占位保留标题、章末刷题及打印按钮，弱网可原地重试。 */
+@media screen {
+  .vp-doc .kb-chapter-gap {
+    min-block-size:calc(var(--kb-gap-lines) * 20px);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    overflow-anchor:none;
+  }
+  .vp-doc .kb-chapter-retry {
+    position:sticky;
+    top:100px;
+    margin-block:12px;
+    padding:8px 16px;
+    min-height:44px;
+    color:var(--vp-c-brand-1);
+    border:1px solid var(--vp-c-divider);
+    border-radius:8px;
+    background:var(--vp-c-bg-soft);
+    font-size:14px;
+  }
+  .kb-chapter-mode {display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;line-height:1.6;color:var(--vp-c-text-2)}
+  .kb-chapter-mode :is(a,button) {color:var(--vp-c-brand-1)}
+}
+@media screen and (max-width:640px) {
+  .vp-doc .kb-chapter-gap {min-block-size:calc(var(--kb-gap-lines) * 34px)}
+  .vp-doc .kb-chapter-retry {top:76px}
+}
+@media print {
+  .kb-chapter-gap,.kb-chapter-mode {display:none!important}
+  .vp-doc:has(.kb-chapter-gap:not(.kb-print-omit))::before {
+    display:block;
+    content:'部分章节尚未载入，本次原生打印不是完整笔记。请取消并使用网站的导出 PDF，或在完整阅读载入结束后重新打印。';
+    color:#111;
+    font-weight:bold;
+    border:1px solid #111;
+    padding:8px;
+  }
+}

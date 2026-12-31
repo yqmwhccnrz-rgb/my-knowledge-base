@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { posix } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { packSearchIndex, unpackSearchIndex } from './search-codec.mjs'
+import { splitNote } from './chapter-split.mjs'
 
 const limit = 480_000
 const digest = text => createHash('sha256').update(text).digest('hex').slice(0, 20)
@@ -114,7 +115,7 @@ const disableQueryPersistence`)
   }
 }
 
-export function compact() {
+export function compact(chapterPlans = new Map()) {
   const payloads = new Map()
   let decoder, searchLoader
   return {
@@ -155,7 +156,14 @@ export function compact() {
       const source = code.slice(0, end).replace('from "vue"', 'from "' + import.meta.resolve('vue') + '"')
       const module = await import('data:text/javascript;base64,' +
         Buffer.from(source + '\nexport default _sfc_render').toString('base64'))
-      const html = await renderToString(module.default({}, []))
+      let html = await renderToString(module.default({}, []))
+      const name = id.match(/\/notes\/([\w-]+)\.md$/)[1]
+      const plan = splitNote(name, html)
+      if (plan) {
+        chapterPlans.set(name, plan)
+        for (const asset of plan.assets) this.emitFile({type:'asset',fileName:asset.file,source:asset.bytes})
+        html = plan.light
+      }
       const key = 'kb-data-' + digest(html)
       payloads.set(key, html)
       // VitePress 在直达页的 lean 模块中自动剥离静态正文，复用服务端 HTML。

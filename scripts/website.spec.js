@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { readBuiltNote } from './read-built-note.mjs'
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/api/favorites', route => route.fulfill({ json: {scope:'N'.repeat(43), favorites:[]} }))
@@ -383,7 +384,7 @@ test('宽表独立滚动，含绝对值的公式保留在正确列', async ({pag
     })).toBeGreaterThan(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   }
-  await page.goto('/notes/mltheory.html')
+  await page.goto('/notes/mltheory.html#a-11-推导索引')
   const row = page.locator('.vp-doc tr').filter({hasText:'Hoeffding + 有限'})
   await expect(row.locator('td')).toHaveCount(4)
   await expect(row.locator('td').last().locator('.katex')).toHaveCount(1)
@@ -513,14 +514,16 @@ test('直达长笔记末段时，延迟排版后标题仍位于视口内', async
 test('长笔记按小节延后排版，标题、公式和打印不丢失', async ({page}) => {
   await page.goto('/notes/math.html')
   await page.locator('.kb-mark').first().waitFor({state:'attached'})
-  const section = page.locator('.kb-section-body').last()
-  await expect(section).toBeAttached()
-  await expect(section).toHaveCSS('content-visibility','auto')
-  await expect(page.locator('.kb-section-body :is(h2,h3)')).toHaveCount(0)
-  const id = await section.evaluate(el => el.previousElementSibling.id)
+  // 冷启动应只保留首章正文；直接打开后半部分的原锚点仍要还原该节实际内容。
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  const id = '_10-3-重积分换序的通用算法'
   await page.goto('/')
   await page.goto('/notes/math.html#' + encodeURIComponent(id))
   await expect(page.locator('h3:target')).toBeInViewport()
+  const section = page.locator('h3:target + .kb-section-body')
+  await expect(section).toBeAttached()
+  await expect(section).toHaveCSS('content-visibility','auto')
+  await expect(page.locator('.kb-section-body :is(h2,h3)')).toHaveCount(0)
   const formula = section.locator('.katex').first()
   await formula.scrollIntoViewIfNeeded()
   await expect(formula.locator('.katex-html')).toBeVisible()
@@ -1006,7 +1009,7 @@ test('四幅难点图解深浅色与打印标签完整、线条不依赖颜色',
   const fixtures = [['macro','is-lm'], ['macro','solow'], ['micro','indifference'], ['math','integration-order']]
   for (const [course,key] of fixtures) {
     await page.emulateMedia({media:'screen'})
-    await page.goto('/notes/'+course+'.html')
+    await page.goto('/notes/'+course+'.html'+(course==='math'?'#_10-3-重积分换序的通用算法':''))
     const figure = page.locator('[data-study-diagram="'+key+'"]')
     await expect(figure.getByRole('img')).toBeVisible()
     await expect(figure.locator('figcaption')).not.toBeEmpty()
@@ -1046,7 +1049,7 @@ test('四幅难点图解深浅色与打印标签完整、线条不依赖颜色',
 test('动态图按需加载，操作后打印仍保留原图', async ({ page }) => {
   const requests = []
   page.on('request', req => { if (req.url().includes('/demo.')) requests.push(req.url()) })
-  await page.goto('/notes/math.html')
+  await page.goto('/notes/math.html#_2-1-导数的定义与几何意义')
   const figure = page.locator('[data-demo="tangent"]')
   const toggle = figure.locator('.demo-toggle')
   await expect(figure.locator('.demo-paper svg')).toBeVisible()
@@ -1419,4 +1422,113 @@ test('两类收藏服务缺配置时明确提示，不阻塞笔记与刷题，�
   await expect(page.locator('.saved-filter')).toContainText('(0)')
   await expect(page.locator('.result')).toBeVisible()
   expect(writes).toBe(0)
+})
+
+test('重笔记首屏分章、原锚点弱网重试、完整模式恢复全部公式', async ({page}) => {
+  const requests = []
+  page.on('request', req => {
+    if (req.url().includes('/assets/note-chapters/')) requests.push(req.url())
+  })
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  const initial = await page.locator('.vp-doc .katex').count()
+  const headings = await page.locator('.vp-doc :is(h2,h3)[id]').count()
+  expect(initial).toBeLessThan(300)
+  expect(headings).toBeGreaterThan(100)
+  expect(requests).toHaveLength(0)
+  const id = '_10-3-重积分换序的通用算法'
+  const target = page.locator('h3[id="'+id+'"]')
+  const url = await target.evaluate(el => el.nextElementSibling.dataset.kbFragment)
+  await page.route('**'+url,route=>route.abort(),{times:1})
+  // 原始片段链接仍可定位；一次失败不应误显示为空章节。
+  await page.goto('/notes/math.html#'+encodeURIComponent(id))
+  await expect(page.locator('h3:target')).toBeInViewport()
+  const gap = page.locator('h3:target + .kb-chapter-gap')
+  await expect(gap.getByRole('button')).toHaveText('本章加载失败，点击重试')
+  await gap.getByRole('button').click()
+  await expect(page.locator('h3:target + .kb-section-body .katex').first()).toBeAttached()
+  expect(new Set(requests).size).toBeLessThan(6)
+  await page.locator('h3:target .kb-mark').click()
+  await expect(page.locator('h3:target .kb-mark')).toHaveAttribute('aria-pressed','true')
+  const full = page.getByRole('link',{name:'完整阅读（全书查找）'})
+  await expect(full).toHaveAttribute('href',/\?full=1#/)
+  await full.click()
+  await expect(page).toHaveURL(/math\.html\?full=1#/)
+  // 等新文档的加载状态，不把真实导航中短暂的空 DOM 当作全部内容完成。
+  await expect(page.locator('.kb-chapter-mode').getByText('完整阅读',{exact:true})).toBeVisible({timeout:45_000})
+  await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
+  await expect(page.locator('.vp-doc :is(h2,h3)[id]')).toHaveCount(headings)
+  // 浏览器中的完整模式和源稿逐项校验过的构建全文完全一致。
+  const complete = readBuiltNote('math.html')
+  expect(await page.locator('.vp-doc .katex').count()).toBe((complete.match(/class="katex(?: [^"]*)?"/g)||[]).length)
+  await expect(page.locator('[data-study-diagram="integration-order"]')).toBeAttached()
+  await expect(page.locator('h3:target .kb-mark')).toHaveAttribute('aria-pressed','true')
+  await page.emulateMedia({media:'print'})
+  await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
+  await expect(page.locator('[data-study-diagram="integration-order"] svg')).toBeVisible()
+})
+
+test('按章页面整本导出等待全部正文后才打开打印', async ({page}) => {
+  await page.goto('/notes/interest.html')
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  await page.evaluate(() => {
+    window.__printed = null
+    window.print = () => {
+      window.__printed = {missing:document.querySelectorAll('.kb-chapter-gap').length,
+        formulas:document.querySelectorAll('.vp-doc .katex').length}
+      window.dispatchEvent(new Event('beforeprint'))
+    }
+  })
+  await page.locator('.kb-export-btn').click()
+  await expect.poll(() => page.evaluate(()=>window.__printed),{timeout:45000}).not.toBeNull()
+  expect(await page.evaluate(()=>window.__printed.missing)).toBe(0)
+  expect(await page.evaluate(()=>window.__printed.formulas)).toBe((readBuiltNote('interest.html').match(/class="katex(?: [^"]*)?"/g)||[]).length)
+  await expect(page.locator('.vp-doc .kb-reveal:not([open])')).toHaveCount(0)
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+})
+
+test('利息理论未载入的 h4 锚点、同页历史与回退保持定位', async ({page}) => {
+  await page.goto('/notes/interest.html')
+  const id = '补充例题-·-期限结构、久期与完全免疫-单位-万元'
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  const target = page.locator('h4[id="'+id+'"]')
+  await expect(target).toHaveCount(0)
+  await page.route('**/assets/note-chapters/*.bin', async route => {
+    // 模拟邻章与目标同时发起，在网络抖动时仍应按当前 hash 定位。
+    await new Promise(resolve=>setTimeout(resolve,150))
+    await route.continue()
+  })
+  await page.evaluate(id=>{location.hash=encodeURIComponent(id)},id)
+  await expect(target).toBeVisible()
+  await expect.poll(()=>target.evaluate(el=>Math.abs(el.getBoundingClientRect().top-(innerWidth>=960?90:68)))).toBeLessThan(8)
+  await page.goBack()
+  await expect(page).not.toHaveURL(/#/)
+  await page.goForward()
+  await expect(page).toHaveURL(/#/)
+  await expect(target).toBeInViewport()
+  // 通过同站实际路由离页，再回退到已加载内部锚点。
+  await page.locator('.kb-end').last().getByText('练习本章').click()
+  await expect(page).toHaveURL(/quiz\.html/)
+  await page.goBack()
+  await expect(page).toHaveURL(/interest\.html#/)
+  await expect(target).toBeVisible()
+})
+
+test('搜索未载入远章的独有词，保留全文索引和原始回链', async ({page}) => {
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached() // 等客户端已挂载搜索交互
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  await expect(page.locator('[data-study-diagram="integration-order"]')).toHaveCount(0)
+  await page.locator('.DocSearch-Button').first().click()
+  const input = page.locator('.VPLocalSearchBox .search-input')
+  await input.fill('重积分换序的通用算法')
+  const result=page.locator('.VPLocalSearchBox .result[href*="/notes/math.html#_10-3-"]').first()
+  await expect(result).toBeVisible({timeout:15000})
+  await result.click()
+  await expect(page).toHaveURL(/math\.html#_10-3-/)
+  await expect(page.locator('[data-study-diagram="integration-order"]')).toBeVisible()
+  // VitePress 同页搜索通过 history.pushState 更新，浏览器 :target 不一定随之变化。
+  const id = decodeURIComponent(new URL(page.url()).hash.slice(1))
+  await expect(page.locator('h3[id="'+id+'"]')).toBeInViewport()
 })

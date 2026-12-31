@@ -1,9 +1,12 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useData } from 'vitepress'
+import { chapterLoader } from './chapter-load.js'
 
 const { page } = useData()
 const hint = ref(false)
+const preparing = ref(false)
+const printError = ref(false)
 let hintTimer = null
 let savedTitle = ''
 let folded = []
@@ -98,17 +101,32 @@ async function waitForImages() {
 async function exportPdf() {
   if (busy) return
   busy = true
-  showHint()
+  preparing.value = true
+  printError.value = false
+  const path = page.value.relativePath
   try {
+    const loader = chapterLoader()
+    if (loader) {
+      const ready = chapter ? await loader.loadId(chapter.id) : await loader.loadAll()
+      if (path !== page.value.relativePath) return
+      if (!ready) {
+        printError.value = true
+        return
+      }
+    }
+    if (path !== page.value.relativePath) return
+    showHint()
     await waitForImages()
     cleanTitle()
     await document.fonts.ready
     window.print()
-  } catch (error) {
-    restoreTitle()
-    throw error
+  } catch {
+    printError.value = true
   } finally {
+    // 失败不会打开不完整打印对话框；清理当前章选择，允许明确重试。
+    if (printError.value) restoreTitle()
     busy = false
+    preparing.value = false
   }
 }
 
@@ -153,6 +171,7 @@ watch(() => page.value.relativePath, () => {
       class="kb-export-btn"
       type="button"
       @click="exportPdf"
+      :disabled="preparing"
       title="A4 打印讲义或另存为 PDF"
     >
       <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -160,9 +179,10 @@ watch(() => page.value.relativePath, () => {
         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
         <rect x="6" y="14" width="12" height="8" rx="1" />
       </svg>
-      导出 PDF
+      {{ preparing ? '准备打印…' : '导出 PDF' }}
     </button>
-    <span v-if="hint" class="kb-export-hint" role="status">
+    <span v-if="printError" class="kb-export-hint" role="alert">内容未加载完整，请检查网络后重新打印。</span>
+    <span v-else-if="hint" class="kb-export-hint" role="status">
       选择 <b>A4、默认缩放</b>，可另存为 PDF。双面打印选长边翻转。目录和解析自动展开。
     </span>
   </template>
