@@ -143,6 +143,16 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
   async function drain() {
     while (!disposed && scope.value && pending.size) {
       const account = scope.value
+      // 其他标签页可能已经确认/替换这笔待发送操作，不能重复提交旧意图。
+      for (const [id, op] of pending) {
+        if (!op.stored) continue
+        try {
+          const persisted = JSON.parse(storage().getItem(queueKey(account, id)) || 'null')
+          if (persisted?.token !== op.token) pending.delete(id)
+        } catch { storageWarning.value = true }
+      }
+      publish()
+      if (!pending.size) break
       const sent = [...pending].slice(0, BATCH_LIMIT)
       const operations = sent.map(([id, op]) => ({ id, action: op.action }))
       const result = await request({
