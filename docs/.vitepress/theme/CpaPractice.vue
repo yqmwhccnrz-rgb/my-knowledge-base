@@ -1,6 +1,7 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
 import { readData } from './useDataLoad.js'
+import { useCpaFavorites } from './cpaFavorites.js'
 import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
@@ -9,7 +10,6 @@ import katex from 'katex'
 import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor } from './cpa-practice.js'
 
 const { read, save, unavailable } = useProgress('cpa-v1')
-const KEY = 'kb_cpa_practice_v1'
 const { frontmatter } = useData()
 const subjects = ref([])
 // 索引包含全库 ID、科目和章节；题干只加载当前题所属科目。
@@ -19,12 +19,12 @@ const requests = new Map()
 const failures = shallowRef(new Set())
 const loading = ref(true)
 const error = ref('')
-const storageWarning = ref(false)
 const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const favorites = ref([])
+const { favorites, status: favoriteStatus, storageWarning, legacyCount, pendingCount, canImport,
+  beginFavorites, toggleFavorite, retryFavorites, importLegacy } = useCpaFavorites()
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
 const byId = computed(() => new Map(index.value.map(q => [q.id, q])))
 const scope = computed(() => subject.value === 'all' ? index.value : index.value.filter(q => q.note === subject.value))
@@ -58,11 +58,6 @@ function chapterName(key) {
   const name = frontmatter.value.cpaChapters?.[subject.value]?.[key] || ''
   return '第 ' + key + ' 章' + (name ? ' ' + name : '')
 }
-function saveFavorites() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ favorites: favorites.value }))
-  } catch { storageWarning.value = true }
-}
 async function load() {
   loading.value = true; error.value = ''
   try {
@@ -76,13 +71,7 @@ async function load() {
       throw new Error('invalid CPA index')
     }
     index.value = rows.map(([id, note, chapter]) => ({ id, note, chapter }))
-    try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || '{}')
-      if (Array.isArray(saved.favorites)) {
-        favorites.value = saved.favorites.filter(id => byId.value.has(id))
-        if (saved.session || saved.history || saved.orderedSessions) saveFavorites()
-      }
-    } catch { storageWarning.value = true }
+    beginFavorites([...byId.value.keys()])
     const params = new URLSearchParams(location.search)
     const last = read('filters' + location.search)
     const requested = params.get('subject') ?? last?.subject
@@ -207,10 +196,9 @@ watch(question, async q => {
   panel?.scrollIntoView({ block: 'start' })
 })
 function favorite() {
-  const id = question.value.id
-  favorites.value = favorites.value.includes(id) ? favorites.value.filter(x => x !== id) : [...favorites.value, id]
-  saveFavorites()
+  if (question.value) toggleFavorite(question.value.id)
 }
+function reloginFavorite() { location.reload() }
 const letter = i => String.fromCharCode(65 + i)
 function correctText(q) {
   if (q.type === 'essay') return q.answer || '暂无参考答案'
@@ -250,6 +238,17 @@ const explanation = computed(() => mathText(question.value.explanation))
         <span>当前 {{ pool.length }} 题</span>
         <button class="saved-filter" :class="{ chosen: session?.kind === 'favorites' }" :aria-pressed="session?.kind === 'favorites'" :disabled="!favoritePool.length" @click="startFavorites()">收藏 ({{ favoritePool.length }})</button>
       </div>
+      <div v-if="favoriteStatus !== 'synced' || pendingCount || canImport" class="favorite-sync muted" role="status">
+        <span v-if="favoriteStatus === 'checking'">正在连接收藏同步…</span>
+        <span v-else-if="favoriteStatus === 'expired'">登录已过期，云端收藏已隐藏。</span>
+        <span v-else-if="favoriteStatus === 'changed'">账号已切换，请重新连接。</span>
+        <span v-else-if="favoriteStatus === 'local'">当前收藏仅保存在此浏览器。</span>
+        <span v-else-if="favoriteStatus === 'error'">收藏同步失败，未发送的修改将保留。</span>
+        <span v-else-if="pendingCount">正在同步 {{ pendingCount }} 项收藏…</span>
+        <button v-if="favoriteStatus === 'expired'" type="button" @click="reloginFavorite">重新登录</button>
+        <button v-else-if="['local','changed','error'].includes(favoriteStatus)" type="button" @click="retryFavorites">重试收藏同步</button>
+        <button v-if="canImport" type="button" @click="importLegacy">导入本机旧收藏（{{ legacyCount }}）</button>
+      </div>
       <div class="panel controls">
         <div class="filters">
           <label class="filter subject-filter" for="cpa-subject">
@@ -278,7 +277,7 @@ const explanation = computed(() => mathText(question.value.explanation))
         <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
           <div class="meta">
             <span>{{ session.kind === 'random' ? '随机题' : '第 ' + (session.index + 1) + ' / ' + session.ids.length + ' 题' }} · {{ typeNames[question.type] || question.type }}</span>
-            <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
+            <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :disabled="['checking','expired','changed'].includes(favoriteStatus)" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
           <CpaSource :question="question" />
@@ -327,6 +326,8 @@ const explanation = computed(() => mathText(question.value.explanation))
 .summary,.muted { color: var(--vp-c-text-2); font-size: 13px; }
 .summary { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
 .summary .saved-filter { padding: 4px 8px; min-height:36px; }
+.favorite-sync { display:flex; align-items:center; gap:6px 10px; flex-wrap:wrap; margin-bottom:8px; }
+.favorite-sync button { font-size: 13px; text-decoration:underline; }
 .panel { padding: 14px 0; margin-bottom: 12px; }
 .controls { padding: 0 0 12px; border-bottom: 1px solid var(--vp-c-divider); }
 .question { padding: 0; }

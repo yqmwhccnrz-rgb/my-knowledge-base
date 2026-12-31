@@ -145,3 +145,6 @@ await atest('收藏写入幂等，损坏数据不会被覆盖', async () => {
 })
 
 console.log(`\n通过 ${pass} 项测试`)
+
+// CPA 收藏使用同一 Access 身份边界，但与笔记收藏分库。
+await import('./test-cpa-favorites.mjs')

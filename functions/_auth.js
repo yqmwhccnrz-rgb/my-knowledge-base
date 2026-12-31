@@ -87,10 +87,23 @@ function newVid() {
  * setCookie 非空时调用方需把它加入响应 Set-Cookie 头。
  * kv 可为空（本地预览无 KV 绑定）：跳过认领检查。
  */
+// 跨设备功能只允许 Access 已登录用户，不将匿名 Cookie 或自选访客 ID 当作账号。
+export function resolveAccessIdentity(request) {
+  const email = request.headers.get('Cf-Access-Authenticated-User-Email')
+  if (email && email.trim().length <= 254 && EMAIL_RE.test(email.trim())) return { userId: 'email:' + email.trim(), setCookie: null }
+  return null
+}
+
+// 绑定当前账号的不可读同步标识，防止浏览器切换账号后重放旧账号的队列。
+export async function accountScope(userId, env) {
+  if (!env?.ANON_SECRET || !secrets(env).length) throw new Error('Missing account scope secret')
+  return b64urlEncode(await hmac('kb.cpa-favorites.v1.' + userId, secrets(env)[0]))
+}
+
 export async function resolveIdentity(request, env) {
   // 1. 已认证用户：Access 注入头（依赖 Access 覆盖 API，见 SECURITY-AUDIT.md A1）
-  const email = request.headers.get('Cf-Access-Authenticated-User-Email')
-  if (email && EMAIL_RE.test(email.trim())) return { userId: 'email:' + email.trim(), setCookie: null }
+  const access = resolveAccessIdentity(request)
+  if (access) return access
 
   // 2. 可信匿名：验签 HttpOnly Cookie
   const token = cookieValue(request, COOKIE)

@@ -975,3 +975,53 @@ test('CPA 综合顺序、跨科收藏和随机只请求当前题所属科目', a
   await expect(page.locator('.question .meta')).toContainText('随机题')
   expect(paths).not.toContain('/data/questions-cpa.json')
 })
+
+test('CPA 收藏跨设备同步、旧收藏主动迁移及失败重试', async ({ page }) => {
+  const scope = 'c'.repeat(43)
+  const cloud = new Set(['tax001'])
+  let fail = false
+  let writes = 0
+  await page.route('**/api/cpa-favorites', async route => {
+    if (route.request().method() === 'GET') {
+      await route.fulfill({ json: { scope, favorites: [...cloud] } })
+      return
+    }
+    writes++
+    if (fail) {
+      fail = false
+      await route.fulfill({ status: 503, json: { error: 'offline' } })
+      return
+    }
+    const body = route.request().postDataJSON()
+    expect(body.scope).toBe(scope)
+    for (const { id, action } of body.operations) action === 'add' ? cloud.add(id) : cloud.delete(id)
+    await route.fulfill({ json: { scope, applied: body.operations } })
+  })
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('test-favorites-legacy-seeded')) {
+      localStorage.setItem('kb_cpa_practice_v1', JSON.stringify({ favorites: ['acc001'] }))
+      sessionStorage.setItem('test-favorites-legacy-seeded', '1')
+    }
+  })
+  await page.goto('/cpa-practice.html?subject=Accounting')
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  const importButton = page.getByRole('button', { name: '导入本机旧收藏（1）' })
+  await expect(importButton).toBeVisible()
+  expect(writes).toBe(0)
+  await importButton.click()
+  await expect(page.locator('.saved-filter')).toContainText('(2)')
+  await expect(page.locator('.favorite-sync')).toHaveCount(0)
+  expect(cloud.has('acc001')).toBe(true)
+  fail = true
+  await page.locator('.favorite').click()
+  await expect(page.locator('.favorite-sync')).toContainText('收藏同步失败')
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  await page.getByRole('button', {name:'重试收藏同步'}).click()
+  await expect(page.locator('.favorite-sync')).toHaveCount(0)
+  expect(cloud.has('acc001')).toBe(false)
+  // 清除浏览器本地存储后仍能从云端恢复；不是依赖原浏览器收藏。
+  await page.evaluate(() => localStorage.clear())
+  await page.reload()
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed', 'false')
+})
