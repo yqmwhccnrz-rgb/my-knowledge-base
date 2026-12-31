@@ -47,7 +47,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = read
     src.value = rows
   }
   resume()
-})
+}, {reuseStudyData:true})
 
 let initialized = false
 const SRC = { phrase: phrases, reading: readings, writing: writings, translation: translations, phrasebook: phrasebook, longsentence: longsentences }

@@ -108,3 +108,39 @@ test('预取失败不污染模块缓存，点击仍正常进入笔记', async ({
   await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
   await expect(page.getByRole('status',{name:'正在切换页面'})).toHaveCount(0)
 })
+
+test('同一文档切换学习页复用公开题库，刷新重新请求', async ({ page }) => {
+  const requests = []
+  page.on('request', r => {
+    const path = new URL(r.url()).pathname
+    if (path.startsWith('/data/')) requests.push(path)
+  })
+  await page.goto('/')
+  const routes = [
+    ['/quiz.html', '.quiz-card'],
+    ['/cpa-practice.html', '.stem'],
+    ['/reading.html', '.rd-card'],
+    ['/listening.html', '.listen .track']
+  ]
+  const go = async (href, selector) => {
+    await page.locator('.kb-dock a[href="'+href+'"], a[href="'+href+'"]').first().evaluate(a => a.click())
+    await page.waitForURL(url => url.pathname === href)
+    await expect(page.locator(selector).first()).toBeVisible()
+  }
+  const firstText = new Map()
+  for (const [href, selector] of routes) {
+    await go(href, selector)
+    firstText.set(href, await page.locator(selector).first().innerText())
+  }
+  await go('/', '.study-list a')
+  expect(requests.filter(path => path === '/data/subjects.json')).toHaveLength(1)
+  const count = requests.length
+  for (const [href, selector] of routes) {
+    await go(href, selector)
+    expect(await page.locator(selector).first().innerText()).toBe(firstText.get(href))
+  }
+  expect(requests).toHaveLength(count)
+  await page.reload()
+  await expect(page.locator('.listen .track').first()).toBeVisible()
+  expect(requests.length).toBeGreaterThan(count)
+})

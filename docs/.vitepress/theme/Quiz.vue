@@ -125,7 +125,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, sig
   if (signal.aborted) return
   ready.value = true
   resume()
-})
+}, {reuseStudyData:true})
 watch(filters, () => {
   if (!ready.value) return
   if (loadedSubject !== selectedNote.value) reloadData()

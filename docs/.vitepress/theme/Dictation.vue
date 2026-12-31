@@ -48,7 +48,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = read
   activeGroup.value = pos.group
   if (oldPos.readable) savePos()
   if (oldDrafts.readable) saveDrafts()
-})
+}, {reuseStudyData:true})
 
 const units = computed(() => {
   const seen = new Map()

@@ -1,6 +1,6 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
-import { readData, useDataLoad } from './useDataLoad.js'
+import { withStudyData, useDataLoad } from './useDataLoad.js'
 import { useLocalCpaFavorites } from './localFavorites.js'
 import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
@@ -78,7 +78,7 @@ const { ready: indexReady, failed: indexFailed, retry: load } = useDataLoad(asyn
     if (chapters.value.some(([key]) => key === target)) chapter.value = target
   }
   showFiltered()
-})
+}, {reuseStudyData:true})
 const loading = computed(() => !indexReady.value && !indexFailed.value)
 const error = computed(() => indexFailed.value ? '题库加载失败，请检查网络后重试。' : '')
 
@@ -93,16 +93,18 @@ async function loadSubject(key = currentSubject.value) {
   const request = { controller }
   requests.set(key, request)
   try {
-    const rows = await readData('questions-cpa-' + key, {signal:controller.signal})
-    // 请求身份随重试变化，旧响应只能写自己的科目，不能覆盖新代次。
-    if (requests.get(key) !== request || controller.signal.aborted) return
-    const indexed = index.value.filter(q => q.note === key)
-    const loaded = new Map(rows.map(q => [q.id, q]))
-    if (rows.length !== indexed.length || loaded.size !== indexed.length ||
-        indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== key || chapterOf(loaded.get(q.id)) !== q.chapter)) {
-      throw new Error('CPA subject bank does not match index')
-    }
-    questionBanks.value = new Map(questionBanks.value).set(key, loaded)
+    await withStudyData(controller.signal, async requestData => {
+      const rows = await requestData('questions-cpa-' + key)
+      // 请求身份随重试变化，旧响应只能写自己的科目，不能覆盖新代次。
+      if (requests.get(key) !== request || controller.signal.aborted) return
+      const indexed = index.value.filter(q => q.note === key)
+      const loaded = new Map(rows.map(q => [q.id, q]))
+      if (rows.length !== indexed.length || loaded.size !== indexed.length ||
+          indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== key || chapterOf(loaded.get(q.id)) !== q.chapter)) {
+        throw new Error('CPA subject bank does not match index')
+      }
+      questionBanks.value = new Map(questionBanks.value).set(key, loaded)
+    })
   } catch {
     if (requests.get(key) === request && !controller.signal.aborted)
       failures.value = new Set(failures.value).add(key)

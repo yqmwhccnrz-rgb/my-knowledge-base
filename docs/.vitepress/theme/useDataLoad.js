@@ -4,6 +4,57 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 export const DATA_IDLE_TIMEOUT_MS = 10_000
 export const DATA_TOTAL_TIMEOUT_MS = 60_000
 
+// 只缓存公开静态题库；不保存用户数据，不预取，不跨页面刷新持久化。
+const studyCache = new Map()
+const payloadBytes = new WeakMap()
+const MAX_CACHE_BYTES = 4 * 1024 * 1024
+const MAX_CACHE_ENTRIES = 12
+let cacheBytes = 0
+const cacheable = name => /^(?:subjects|questions-general(?:-[\w-]+)?|questions-cpa-[\w-]+|reading-(?:phrase|reading|writing|translation|phrasebook|longsentence)|listening-(?:index|\d+-\d+)|dictation)$/.test(name)
+function forget(name, expected) {
+  const entry = studyCache.get(name)
+  if (entry && (!expected || entry.data === expected)) {
+    cacheBytes -= entry.bytes
+    studyCache.delete(name)
+  }
+}
+function remember(name, data) {
+  const bytes = payloadBytes.get(data)
+  if (!bytes || bytes > MAX_CACHE_BYTES) return
+  forget(name)
+  studyCache.set(name, {data, bytes})
+  cacheBytes += bytes
+  while (studyCache.size > MAX_CACHE_ENTRIES || cacheBytes > MAX_CACHE_BYTES) {
+    forget(studyCache.keys().next().value)
+  }
+}
+
+// 等组件完成自己的结构/一致性校验才发布；取消或失败的数据不能污染下次加载。
+export async function withStudyData(signal, load) {
+  const staged = new Map(), hits = new Map()
+  try {
+    const result = await load(async (name, options) => {
+      if (signal?.aborted) throw canceledError(name)
+      if (!cacheable(name)) return readData(name, {...options, signal})
+      const entry = studyCache.get(name)
+      if (entry) {
+        studyCache.delete(name)
+        studyCache.set(name, entry)
+        hits.set(name, entry.data)
+        return entry.data
+      }
+      const data = await readData(name, {...options, signal})
+      if (!signal?.aborted) staged.set(name, data)
+      return data
+    })
+    if (!signal?.aborted) for (const [name, data] of staged) remember(name, data)
+    return result
+  } catch (error) {
+    if (!signal?.aborted) for (const [name, data] of hits) forget(name, data)
+    throw error
+  }
+}
+
 function canceledError(name, kind = 'AbortError') {
   const error = new Error(name + (kind === 'TimeoutError' ? ': 加载超时' : ': 请求已取消'))
   error.name = kind
@@ -38,7 +89,7 @@ export async function readData(name, {
     checkCanceled()
     if (!response.ok) throw new Error(name + ': HTTP ' + response.status)
     progress() // 已收到响应头，继续监督正文下载，而非只监督 fetch 返回。
-    let data
+    let data, bytes = 0
     if (response.body?.getReader) {
       const reader = response.body.getReader()
       const decoder = new TextDecoder()
@@ -50,6 +101,7 @@ export async function readData(name, {
           if (done) break
           if (!value?.length) continue
           progress()
+          bytes += value.length
           text += decoder.decode(value, { stream:true })
         }
         data = JSON.parse(text + decoder.decode())
@@ -59,6 +111,7 @@ export async function readData(name, {
       checkCanceled()
     }
     if (name !== 'reading' && !Array.isArray(data)) throw new TypeError(name)
+    if (bytes && data && typeof data === 'object') payloadBytes.set(data, bytes)
     return data
   }
   progress()
@@ -76,7 +129,7 @@ export async function readData(name, {
 
 // 独立执行代次只允许最后一次请求更新 ready/failed，并取消上一轮及同轮失败的并发请求。
 // 回调使用传入的 scoped readData；若在 await 后更新组件状态，同时核对 signal.aborted。
-export function createDataLoad(load) {
+export function createDataLoad(load, {reuseStudyData = false} = {}) {
   const ready = ref(false)
   const failed = ref(false)
   let active = null
@@ -92,7 +145,11 @@ export function createDataLoad(load) {
     ready.value = false
     failed.value = false
     try {
-      await load((name, options) => readData(name, { ...options, signal:attempt.signal }), attempt.signal)
+      if (reuseStudyData) {
+        await withStudyData(attempt.signal, request => load(request, attempt.signal))
+      } else {
+        await load((name, options) => readData(name, { ...options, signal:attempt.signal }), attempt.signal)
+      }
       if (active === attempt && !attempt.signal.aborted) ready.value = true
     } catch (error) {
       if (active !== attempt || attempt.signal.aborted) return
@@ -107,8 +164,8 @@ export function createDataLoad(load) {
   return { ready, failed, retry, cancel }
 }
 
-export function useDataLoad(load) {
-  const state = createDataLoad(load)
+export function useDataLoad(load, options) {
+  const state = createDataLoad(load, options)
   onMounted(state.retry)
   onBeforeUnmount(state.cancel)
   return state

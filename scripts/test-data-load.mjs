@@ -133,3 +133,47 @@ try {
   console.error = originalError
 }
 console.log('弱网无响应/正文停滞、持续传输、绝对超时、取消旧请求、并发失败与重试通过')
+
+// 只复用成功通过调用方校验的公开静态数据；失败、取消及超过上限的数据不得进入缓存。
+{
+  const { withStudyData } = await import('../docs/.vitepress/theme/useDataLoad.js')
+  const run = (name, fn = rows => rows, signal = new AbortController().signal) =>
+    withStudyData(signal, async request => fn(await request(name)))
+  let count = 0
+  try {
+    globalThis.fetch = async () => { count++; return json(['有效数据']) }
+    await assert.rejects(run('questions-cpa-Test', () => { throw Error('invalid index') }))
+    await run('questions-cpa-Test')
+    assert.equal(count, 2)
+    await run('questions-cpa-Test')
+    assert.equal(count, 2)
+    await assert.rejects(run('questions-cpa-Test', () => { throw Error('invalid cached data') }))
+    await run('questions-cpa-Test')
+    assert.equal(count, 3)
+    const controller = new AbortController()
+    await run('questions-general-Cancel', () => controller.abort(), controller.signal)
+    await run('questions-general-Cancel')
+    assert.equal(count, 5)
+    // 非公开题库不缓存。
+    await run('private-user')
+    await run('private-user')
+    assert.equal(count, 7)
+    // 个数限制：旧数据淘汰，最近使用的仍可复用。
+    for (let i=0; i<12; i++) await run('questions-general-Test'+i)
+    await run('questions-general-Test11')
+    assert.equal(count, 19)
+    await run('questions-cpa-Test')
+    assert.equal(count, 20)
+    // 字节限制：单个超大文件永不缓存；多个大文件触发 LRU 淘汰。
+    globalThis.fetch = async () => { count++; return json(['x'.repeat(5*1024*1024)]) }
+    await run('questions-general-Huge')
+    await run('questions-general-Huge')
+    assert.equal(count, 22)
+    globalThis.fetch = async () => { count++; return json(['x'.repeat(2*1024*1024)]) }
+    await run('questions-general-Big1')
+    await run('questions-general-Big2')
+    await run('questions-general-Big1')
+    assert.equal(count, 25)
+  } finally { globalThis.fetch = originalFetch }
+}
+console.log('学习数据缓存复用、校验失败、取消、公开数据限制、数量与字节上限通过')
