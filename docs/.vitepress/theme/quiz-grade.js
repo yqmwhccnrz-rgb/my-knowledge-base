@@ -22,7 +22,7 @@ export function isFillCorrect(blank, a) {
     const text = blank.matchCase ? String(value).trim() : normalize(value)
     if (blank.type !== 'fill') return text
     return text.replace(/−/g, '-').replace(/\s*[;；，、]\s*/g, ';')
-      .replace(/\s*([+\-*/=])\s*/g, '$1')
+      .replace(/\s*([,+\-*/=])\s*/g, '$1')
   }
   // 仅显式标记为顺序不限的列举题按集合顺序无关匹配。
   // 不放宽多空公式填空、代码题的顺序、个数或大小写。
@@ -32,7 +32,17 @@ export function isFillCorrect(blank, a) {
     return fillAnswers(blank).some(ans => listKey(ans) === got)
   }
   const got = key(a)
-  return got !== '' && fillAnswers(blank).some(ans => key(ans) === got)
+  return got !== '' && fillAnswers(blank).some(ans => {
+    const expected = key(ans)
+    if (expected === got) return true
+    // 仅参考答案已明确使用分隔符的位置接受英文逗号。
+    // 不把公式内部原有逗号、数字小数点、代码语法或答案顺序全局改写。
+    if (blank.type !== 'fill' || !expected.includes(';')) return false
+    const parts = expected.split(';')
+    if (parts.some(part => !part)) return false
+    const pattern = parts.map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[;,]')
+    return new RegExp('^' + pattern + '$').test(got)
+  })
 }
 
 // 多选题严格匹配：排序后比较（集合相等，不计顺序）
