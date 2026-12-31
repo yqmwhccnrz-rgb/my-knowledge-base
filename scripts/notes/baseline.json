@@ -80,10 +80,10 @@
   "tax.md": {
     "chapters": 14,
     "sections": 51,
-    "math": 140,
+    "math": 136,
     "code": 0,
     "tables": 74,
-    "source": "010dfda010c47e2e45e65fc500009a62cbbf4b2de95236c1806d9d8d4e69cbd0",
+    "source": "505e0cd180272a5a68757f854c9a0c9fa4bd6811c13586e3b2e2757fb7b899e2",
     "questions": 589,
     "targets": "3fa6ad817ebcf4a2e26e42eaf2b2d4faed0e0af097206f529fe64ae4d7dd4f5e"
   },
@@ -93,7 +93,7 @@
     "math": 0,
     "code": 0,
     "tables": 57,
-    "source": "c32996ec262264777f0fb649673e44eb46831c3f8c150eb1f971dc8e2fb53929",
+    "source": "d17cfe9adb03c39f1e52a6392f03c31b01909ee8578a7cb38acead9d14129c19",
     "questions": 228,
     "targets": "d4d107d96e58e4d5e5c63d8e7f7de8fb41f01e8af34caec1003f0a506cb954b6"
   },
