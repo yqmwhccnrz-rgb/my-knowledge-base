@@ -1,7 +1,8 @@
 // 先构建再预演。--emit graph 或 --emit links 只向标准输出发送选中的候选 JSON。
 import assert from 'node:assert/strict'
 import { parseArgs } from 'node:util'
-import { resolvedTargets } from './notes/targets.mjs'
+import { resolvedTargets, noteAnchors } from './notes/targets.mjs'
+import { readBuiltNote } from './read-built-note.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -106,7 +107,7 @@ for (const s of subjects.filter(s => s.enabled && s.questionKey)) {
   const clean = title => title.replace(/^\d+(?:\.\d+)+\s*/, '').replace(/（★.*?）/g, '').trim()
   const { chapters, sections, byId } = links[s.questionKey]
   assert.equal(links[s.questionKey].path, s.notePath)
-  const anchors = new Set(hs.map(h => h.id))
+  const anchors = noteAnchors(readBuiltNote(path.basename(s.notePath)))
   for (const [id] of [...Object.values(chapters), ...Object.values(sections)]) {
     assert(anchors.has(id), s.notePath + ' 失效锚点 ' + id)
   }

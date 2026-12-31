@@ -5,10 +5,12 @@ import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
 import { discardStudyData, MissingStudyAsset, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, shallowRef, computed, watch, nextTick } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick, defineAsyncComponent } from 'vue'
+import { explanationParts } from './quiz-explanation.js'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject } from './question-partitions.js'
 import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
+const QuizFormula = defineAsyncComponent(() => import('./QuizFormula.vue'))
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
@@ -522,7 +524,13 @@ function retry() {
         :class="isRight(q, i) ? 'ok' : 'bad'"
       >
         <strong>{{ isRight(q, i) ? '答对了' : '答错了' }}</strong>
-        正确答案 {{ correctText(q) }} · {{ q.explanation }}
+        正确答案 {{ correctText(q) }}
+        <div class="quiz-explanation">
+          <template v-for="(part, index) in explanationParts(q.explanation)" :key="index">
+            <QuizFormula v-if="index % 2" :source="part.slice(2,-2)" />
+            <template v-else>{{ part }}</template>
+          </template>
+        </div>
       </div>
 
       <!-- 计算分析题：展示参考答案（不计分） -->
@@ -783,17 +791,23 @@ function retry() {
 .quiz-result {
   margin-top: 12px;
   padding: 10px 12px;
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--vp-c-text-1);
+  overflow-wrap: anywhere;
+  background: var(--vp-c-bg-soft);
   border-radius: 8px;
 }
-.quiz-result.ok {
+.quiz-result strong { margin-right: 8px; }
+.quiz-result.ok strong {
   color: var(--vp-c-brand-1);
-  background: var(--vp-c-brand-soft);
 }
-.quiz-result.bad {
-  color: #c0392b;
-  background: rgba(192, 57, 43, 0.08);
+.quiz-result.bad strong {
+  color: var(--vp-c-danger-1);
+}
+.quiz-explanation {
+  margin-top: 6px;
+  white-space: pre-wrap;
 }
 .quiz-empty-hint {
   margin: 10px 0 0;
@@ -825,7 +839,7 @@ function retry() {
 .quiz-ref {
   margin-top: 8px;
   padding: 10px 12px;
-  font-size: 13px;
+  font-size: inherit;
   line-height: 1.75;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { digest, inspectNote } from './parse.mjs'
 import { checkChapters, courses } from './catalog.mjs'
 import { resolvedTargets } from './targets.mjs'
+import { checkExplanation } from './explanations.mjs'
 
 const { values } = parseArgs({ options:{ manifest:{ type:'boolean' } } })
 const docs = new URL('../../docs/', import.meta.url)
@@ -14,6 +15,10 @@ const questions = data('questions')
 const targets = resolvedTargets(questions, links)
 const current = {}
 const errors = []
+for (const q of questions) {
+  try { checkExplanation(q) }
+  catch (error) { errors.push(q.id + ' ' + error.message) }
+}
 const filename = path => path.split('/').pop().replace(/\.html$/, '.md')
 const files = readdirSync(new URL('notes/', docs), { withFileTypes:true })
   .filter(f => f.name.endsWith('.md')).map(f => {

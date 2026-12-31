@@ -555,6 +555,34 @@ test('长笔记按小节延后排版，标题、公式和打印不丢失', async
   await expect(page.locator('.kb-print-omit')).toHaveCount(0)
 })
 
+test('练习公式与例题回查不覆盖同课续读位置', async ({page}) => {
+  const key = 'quiz-v1:v3:' + JSON.stringify(['Interest',null,5,'all','practice'])
+  const saved = { ids:['int038','int057','int140','int164','int047'], answers:{0:1,1:1}, confirmed:[0,1], submitted:false }
+  const history = [{path:'notes/interest.md',id:'第7章-利率风险管理',title:'第 7 章',offset:105}]
+  await page.addInitScript(({key,saved,history})=>{
+    if (location.pathname !== '/quiz.html') return
+    sessionStorage.setItem(key,JSON.stringify(saved))
+    localStorage.setItem('kb-reading-history-v1',JSON.stringify(history))
+  },{key,saved,history})
+  await page.goto('/quiz.html?subject=Interest')
+  const result = page.locator('.quiz-result').first()
+  await expect(result).toHaveClass(/bad/)
+  await expect(result.locator('.katex').first()).toBeVisible()
+  await expect(page.locator('.quiz-result').nth(1)).toContainText('200000 ÷ 5000 = 40')
+  expect(await result.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.querySelector('strong')).color)).toBe(true)
+  const opened = page.waitForEvent('popup')
+  await page.locator('.question-note').first().click()
+  const note = await opened
+  const example = note.locator('#ex-interest-9')
+  await expect(example).toBeInViewport()
+  await example.locator('summary').click()
+  await expect(example.locator('.kb-sol')).toBeVisible()
+  await note.evaluate(() => window.dispatchEvent(new Event('pagehide')))
+  await note.close()
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('kb-reading-history-v1')))).toEqual(history)
+  await expect(result).toBeVisible()
+})
+
 test('答题后打开笔记定位到标题，原页保留答案', async ({page}) => {
   await page.goto('/quiz.html')
   await page.locator('.quiz-bar select').nth(2).selectOption('choice')
@@ -958,6 +986,25 @@ test('普通课程可直接选章节，只展示有题的题型', async ({page})
   await page.locator('.quiz-bar select').first().selectOption('Matlab')
   await page.locator('.quiz-bar select').last().selectOption('9')
   await expect(page.locator('.quiz-card')).toHaveCount(5)
+})
+
+test('按章与完整阅读双向保留段落及已展开的解析', async ({page})=>{
+  test.setTimeout(90000)
+  await page.goto('/notes/interest.html#ex-interest-9')
+  const example = page.locator('#ex-interest-9')
+  await expect(example).toBeInViewport()
+  const answer = example.locator('details')
+  await answer.locator('summary').click()
+  await answer.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-45,behavior:'instant'}))
+  const pos = () => page.evaluate(()=>JSON.parse(localStorage.getItem('kb-reading-history-v1'))?.[0])
+  await expect.poll(async()=> (await pos())?.expanded?.length).toBeGreaterThan(0)
+  for (const name of ['完整阅读（全书查找）','返回按章模式']) {
+    await page.getByRole('link',{name}).click()
+    if (name === '返回按章模式') await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+    else await expect(page.locator('.kb-chapter-mode').getByText('完整阅读',{exact:true})).toBeVisible({timeout:45000})
+    await expect(answer).toHaveAttribute('open','')
+    await expect.poll(async()=>Math.abs(await answer.evaluate(el=>el.getBoundingClientRect().top)-45)).toBeLessThan(8)
+  }
 })
 
 test('从首页恢复同一小节内的段落和展开的解析', async ({page})=>{

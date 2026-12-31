@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import { inspectNote } from './notes/parse.mjs'
-import { resolvedTargets } from './notes/targets.mjs'
+import { resolvedTargets, noteAnchors } from './notes/targets.mjs'
+import { checkExplanation } from './notes/explanations.mjs'
+
+const inspectAnswer = explanation => checkExplanation({ id:'fixture', explanation })
+inspectAnswer('2+4+…+100；$s 和 $t；\\(v^{10}\\)')
+assert.throws(() => inspectAnswer('aₙ×…代入得 2'), /中断/)
+assert.throws(() => inspectAnswer('缺右括号 \\(1+x'), /未配对/)
+assert.throws(() => inspectAnswer('\\(x^10\\)'), /上下标/)
+assert.throws(() => inspectAnswer('\\(\\frac{1}\\)'), /KaTeX/)
 
 const sample = String.raw`---
 summary: 测试
@@ -43,6 +51,8 @@ A\b % $X_1$ | ###
 </div>
 `
 const inspect = text => inspectNote('sample.md', text)
+assert.throws(() => inspect(sample.replace('x_{12}', '\\ln[\\cdots]')), /函数参数/)
+inspect(sample.replace('x_{12}', '\\ln(1+x+\\cdots+x^n)'))
 const original = inspect(sample)
 assert.equal(original.chapters, 1)
 assert.equal(original.math, 3)
@@ -88,6 +98,8 @@ inspect(sample.replace('计算。', '字面 \\*\\* 和 \\_\\_，代码 `**x**`�
 inspect(sample.replace('A\\b % $X_1$ | ###', '| A | B |\n**测试\n\\frac{1}{2}'))
 
 const q = { id:'cd7', note:'Python', topic:'类型' }
+assert.deepEqual([...noteAnchors('<h4 id="detail"></h4><div class="kb-example" id="ex-1"></div>')], ['detail','ex-1'])
+assert.throws(() => noteAnchors('<h3 id="dup"></h3><h4 id="dup"></h4>'), /重复/)
 const note = { path:'/notes/python.html', chapters:{ A2:['container','容器'] }, sections:{}, byId:{ cd7:['A2'] } }
 assert.deepEqual(resolvedTargets([q], { Python:note }).Python, [['cd7', 'byId', 'container']])
 assert.throws(() => resolvedTargets([q], { Python:{ ...note, chapters:{} } }), /cd7/)

@@ -50,12 +50,12 @@
   "interest.md": {
     "chapters": 7,
     "sections": 47,
-    "math": 1068,
+    "math": 1099,
     "code": 0,
-    "tables": 25,
-    "source": "ac13d336a5bd01a42d554830c462d6a992946852dd97d0311b6f8816d7cdc50a",
+    "tables": 27,
+    "source": "e2520c154e44d82abf63c84b73e4be4d5381c41292d915d5419b299f9509c91d",
     "questions": 175,
-    "targets": "2cff94b24868c8973da23134b4ec86bce07755c7674519ddf0340e2162bee666"
+    "targets": "6b389e2523970fd970091b2e666ba7ad9d6bb52bc427bf2fd8c60147c8cfe3df"
   },
   "accounting.md": {
     "chapters": 30,
@@ -82,8 +82,8 @@
     "sections": 51,
     "math": 138,
     "code": 0,
-    "tables": 74,
-    "source": "c3203b607f7262b2e4f5e99680b6e497b791f56126c35ff447c1bdd417406406",
+    "tables": 75,
+    "source": "0f26da4f1fc257c0416a32863aa0aadc78a01b0e695df294670aa7e829c44166",
     "questions": 589,
     "targets": "3fa6ad817ebcf4a2e26e42eaf2b2d4faed0e0af097206f529fe64ae4d7dd4f5e"
   },
@@ -223,7 +223,7 @@
     "math": 4,
     "code": 32,
     "tables": 19,
-    "source": "8b4320bd5409891ca23c63517393a8b49f921ee0d47355f2c9d2d92817d48811",
+    "source": "ad4576b8d78e2da6f7237017df5f3734f0d342b620c99368fbbfef8eb11e40d7",
     "questions": 58,
     "targets": "ae67ba6cde9997db3d4f0768674ff6dbab8ddecf0aa9df98ae7918aa56a09db7"
   },

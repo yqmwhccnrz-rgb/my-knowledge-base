@@ -2,7 +2,7 @@
 import { ref, shallowRef, computed, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import StudyIcon from './StudyIcon.vue'
 import { setupChapters } from './chapter-load.js'
-import { recentNotes, saveReading, takeResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
+import { recentNotes, saveReading, takeResume, requestResume, sectionBookmarks, toggleBookmark } from './readingHistory.js'
 
 const props = defineProps({ path: String })
 const collapsed = ref(false)
@@ -31,7 +31,14 @@ const fullMode = ref(false)
 const fullLoading = ref(false)
 const fullFailed = ref(false)
 const fullLink = ref('')
-async function loadFull() {
+let lookup = false
+let lastSection
+function switchMode(event) {
+  // 两种阅读模式共用段落索引。即使已回到页首点击切换，也能回到刚才的章节。
+  flush()
+  if (lastSection) requestResume(event,lastSection)
+}
+async function loadFull(position) {
   if (!loader || fullLoading.value) return
   fullLoading.value = true
   fullFailed.value = false
@@ -40,7 +47,10 @@ async function loadFull() {
   if (!mounted.value) return
   fullLoading.value = false
   fullFailed.value = !ok
-  if (ok && id && id === readHash()) await restore({id,offset:0})
+  if (ok && id === readHash()) {
+    if (position?.id) await restore(position)
+    else if (id) await restore({id,offset:0})
+  }
 }
 function readHash() {
   try { return decodeURIComponent(location.hash.slice(1)) } catch { return '' }
@@ -178,8 +188,9 @@ function flush() {
       if (rect.height) last.block = { index, fraction: (line - rect.top) / rect.height }
     }
     last.expanded = blocks.flatMap((el, i) => el.matches('details[open]') ? [i] : [])
+    if (last.id !== '全书目录') lastSection = last
   }
-  saveReading(last)
+  if (!lookup) saveReading(last)
   last = null
 }
 function schedule() {
@@ -205,6 +216,12 @@ async function restore(row) {
     if (loader && row.id && !await loader.loadId(row.id)) return
     if (!mounted.value || generation !== restoreGeneration) return
     await restoreLocation(row,generation)
+    if (lookup && generation === restoreGeneration && mounted.value && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.getElementById(row.id)?.animate(
+        [{backgroundColor:'transparent'}, {backgroundColor:'var(--vp-c-brand-soft)',offset:.15}, {backgroundColor:'transparent'}],
+        {duration:1550}
+      )
+    }
   } finally {
     if (generation === restoreGeneration) anchoring = false
   }
@@ -294,6 +311,7 @@ onMounted(async () => {
   await nextTick()
   if (destroyed) return
   mounted.value = true
+  lookup = new URLSearchParams(location.search).get('lookup') === '1'
   anchoring = !!readHash()
   loader = setupChapters(document.querySelector('.VPDoc .vp-doc'),location.pathname,(loaded,total) => {
     chapterLoaded.value = loaded
@@ -332,7 +350,7 @@ onMounted(async () => {
       else if (loader) await loader.restoreHistory()
       anchoring = false
       if (!mounted.value) return
-      if (fullMode.value) loadFull()
+      if (fullMode.value) loadFull(row)
       measure()
       window.addEventListener('scroll', schedule, {passive:true})
       window.addEventListener('resize', schedule)
@@ -362,12 +380,12 @@ onBeforeUnmount(() => {
     <div class="kb-chapter-mode">
       <template v-if="fullMode">
         <span v-if="fullLoading || !fullFailed && chapterLoaded < chapterTotal" role="status">整本加载中 {{chapterLoaded}} / {{chapterTotal}}，请稍候再全书查找或打印</span>
-        <span v-else-if="fullFailed" role="alert">整本加载未完成 <button type="button" @click="loadFull">重试</button></span>
+        <span v-else-if="fullFailed" role="alert">整本加载未完成 <button type="button" @click="loadFull(lastSection)">重试</button></span>
         <span v-else>完整阅读</span>
-        <a :href="fullLink" target="_self">返回按章模式</a>
+        <a :href="fullLink" target="_self" @click="switchMode">返回按章模式</a>
       </template>
       <template v-else>
-        <a :href="fullLink" target="_self">完整阅读（全书查找）</a>
+        <a :href="fullLink" target="_self" @click="switchMode">完整阅读（全书查找）</a>
         <span>按章加载 · 全书打印请使用导出 PDF</span>
       </template>
     </div>

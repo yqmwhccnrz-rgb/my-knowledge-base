@@ -6,6 +6,7 @@ import { demos, picture } from '../docs/.vitepress/demos.mjs'
 import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
 import { readBuiltNote } from './read-built-note.mjs'
+import { noteAnchors } from './notes/targets.mjs'
 import { checkStudyDiagrams } from './test-study-diagrams.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const readRaw = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
@@ -118,7 +119,7 @@ for (const name of readdirSync(new URL('../docs/notes/', import.meta.url)).filte
     assert.match(solution, /长投——损益调整/)
     assert.match(solution, /1\\,105/)
   }
-  anchors.set(path, new Set([...html.matchAll(/<h[23] id="([^"]+)"/g)].map(m => m[1])))
+  anchors.set(path, noteAnchors(html))
 }
 assert.deepEqual(demoKeys.sort(), Object.keys(demos).sort(), '演示缺失或重复')
 for (const demo of Object.values(demos)) {

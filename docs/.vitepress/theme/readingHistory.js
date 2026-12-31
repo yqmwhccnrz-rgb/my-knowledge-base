@@ -29,7 +29,7 @@ export function saveReading(row) {
   } catch { /* 浏览器禁用存储时仍允许正常阅读 */ }
 }
 
-// 只有从最近阅读进入才定位，普通链接与浏览器前进后退仍由 VitePress 处理。
+// 最近阅读及同页阅读模式切换才传递位置，普通链接与浏览器前进后退仍由 VitePress 处理。
 export function requestResume(event, row) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
   try { sessionStorage.setItem(RESUME, JSON.stringify({...row, time: Date.now()})) } catch {}

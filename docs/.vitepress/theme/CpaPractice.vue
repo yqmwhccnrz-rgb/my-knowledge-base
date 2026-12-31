@@ -374,7 +374,7 @@ textarea { resize: vertical; width: 100%; min-height: 110px; font-size: 14px; }
 .result.bad strong,.warning { color: var(--vp-c-red-1); }
 .warning { margin-bottom: 10px; font-size: 13px; }
 .feedback-heading { display: block; margin-bottom: 5px; }
-.explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 14px; }
+.explanation { margin-top: 10px; border-top: 1px solid var(--vp-c-divider); padding-top: 10px; line-height: 1.8; font-size: 15px; color: var(--vp-c-text-1); }
 .explanation a { display: inline-block; margin-top: 10px; margin-right: 12px; }
 .answer { padding-bottom: 12px; }
 @media(max-width:600px) {

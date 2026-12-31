@@ -13,7 +13,7 @@ const targets = computed(() => {
 </script>
 <template>
   <a v-for="[id, label] in targets" :key="id" class="question-note"
-    :href="withBase(frontmatter.questionLinks[question.note].path) + '#' + encodeURIComponent(id)"
+    :href="withBase(frontmatter.questionLinks[question.note].path) + '?lookup=1#' + encodeURIComponent(id)"
     target="_blank" rel="noopener">查看笔记 · {{label}} ↗</a>
 </template>
 <style scoped>

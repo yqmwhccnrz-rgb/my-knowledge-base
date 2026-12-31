@@ -598,7 +598,9 @@ df.duplicated()                # 返回布尔 Series：该行是否与前面某�
 | 查重复 | `df.duplicated()` |
 
 ::: danger 易错点 · NaN 不能用 == 判断
-浮点 `NaN != NaN`；而 pandas 可空类型的 `pd.NA == pd.NA` 返回 `pd.NA`，不是布尔值。检测缺失应统一用 `pd.isna()` / `isnull()`（也处理 `None`、`NaT`）；如 `s[s.isna()]` 选择缺失记录。`bool(pd.NA)` 本身会报错，不能当真值判断。见 [pandas 缺失数据文档](https://pandas.pydata.org/pandas-docs/stable/user_guide/missing_data.html)。另外 `dropna()` 用于**删除**缺失、`fillna()` 用于**填充**缺失，两者不要写反。
+对浮点数，`np.nan == np.nan` 为 `False`，`np.nan != np.nan` 为 `True`。对 pandas 可空类型，`pd.NA == pd.NA` 仍为 `pd.NA`，直接转成布尔值会报错。
+
+用 `s[s.isna()]` 选出缺失记录，也能识别 `None` 和 `NaT`。要删除缺失项用 `dropna()`，要填补用 `fillna()`。见 [pandas 缺失数据文档](https://pandas.pydata.org/pandas-docs/stable/user_guide/missing_data.html)。
 :::
 
 ### 6.3 数据变形与表合并
