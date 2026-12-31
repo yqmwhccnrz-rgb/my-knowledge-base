@@ -1211,7 +1211,7 @@ T1: X1(A); R1(A)=105; W1(A)=95; X1(B); R1(B)=0; W1(B)=10
 :::
 
 ::: danger 易错 · 日志与恢复
-- `TRUNCATE` 是 DDL、隐式提交，**不能靠 undo 回滚**；误删表只能靠备份 + binlog 恢复。
+- MySQL 中 `TRUNCATE TABLE` 清空数据并保留表结构，`DROP TABLE` 连同表定义一起删除。对普通表，这两种 DDL 都不能靠事务回滚撤销。若有可用备份与连续的二进制日志，可在隔离环境恢复到误操作之前。
 - binlog 是 **Server 层**逻辑日志，redo 是 **InnoDB 层**物理日志；MyISAM 没有 redo。
 - 「有备份」≠「能恢复」：RPO（最多丢多少数据）由备份频率 + binlog 决定，RTO（多久恢复）由备份大小与回放速度决定；必须**定期演练恢复**。
 - `mysqldump` 默认选项通常包含 --lock-tables；--single-transaction 可在事务表上避免长期锁表；MyISAM 表无法用该参数保证一致性。

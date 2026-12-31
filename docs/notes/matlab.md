@@ -582,8 +582,10 @@ diag(A)          % 提取主对角线元素 → 列向量
 diag(A,k)        % 提取第 k 条对角线（k>0 主对角线上方，k<0 下方）
 diag(V)          % 由向量 V 构造对角阵
 diag(V,k)        % 把 V 放在第 k 条对角线上
-triu(A)  / triu(A,k)   % 上三角（第 k 条对角线及以上保留）
-tril(A)  / tril(A,k)   % 下三角
+triu(A)              % 保留主对角线及以上部分
+triu(A,k)            % 改以第 k 条对角线为界
+tril(A)              % 保留主对角线及以下部分
+tril(A,k)            % k 为正时向上偏移，为负时向下偏移
 ```
 
 ::: danger 易错点 · `diag(diag(A))` 与 `diag(A)`
@@ -617,6 +619,8 @@ repmat(A, 2, 3)  % 把 A 平铺复制成 2×3 块
 inv(A)     % 方阵的逆（A 必须非奇异）
 pinv(A)    % 伪逆（Moore-Penrose），对奇异/非方阵也适用，基于 SVD
 ```
+
+若目的是解方程组，通常直接用 `A\b`。若解不唯一且需要最小范数的最小二乘解，可用 `lsqminnorm(A,b)`，无须先算出整个伪逆。
 
 
 ### 3.3 矩阵求值
@@ -1272,9 +1276,12 @@ plot3(sin(t), cos(t), t); grid on; xlabel('x'); ylabel('y'); zlabel('z')
 Z = f(X, Y);                  % 对每个网格点求函数值（必须用点运算）
 mesh(X, Y, Z)                 % 网格曲面（线框）
 surf(X, Y, Z)                 % 着色曲面
-surfc / surfl                 % 带等高线 / 带光照
-contour(X, Y, Z) / contour3  % 等高线
-meshc / meshz                 % 带等高线 / 带帘幕
+surfc(X,Y,Z)                 % 曲面下方叠加等高线
+surfl(X,Y,Z)                 % 带光照的曲面
+contour(X,Y,Z)       % 平面等高线
+contour3(X,Y,Z)      % 按高度绘制三维等高线
+meshc(X,Y,Z)                 % 网格下方叠加等高线
+meshz(X,Y,Z)                 % 带帘幕的网格
 ```
 
 ```matlab
@@ -1298,6 +1305,8 @@ surf(X,Y,Z); axis equal
 
 `bar3` / `pie3` / `stem3` / `fill3` / `scatter3` / `ribbon` / `contour3` / `slice`（体切片）/ `isosurface`。
 
+离散点云用 `scatter3`，规则网格上的高度用 `surf`。体数据中，`slice` 看指定平面的截面，`isosurface` 找数值相同的曲面。
+
 ### 5.4 隐函数绘图
 
 ```matlab
@@ -1310,11 +1319,12 @@ fimplicit3(@(x,y,z) x.^2 + y.^2 + z.^2 - 1)      % 三维隐曲面
 
 ```matlab
 view(az, el)        % 设置视点：方位角 az、仰角 el（默认 az=-37.5, el=30）
-view(2) / view(3)   % 俯视 / 默认三维
+view(2)             % 从上方俯视
+view(3)             % 切回默认三维视角
 rotate3d on         % 允许鼠标拖动旋转
 colormap(jet)       % 色图：jet / parula(默认) / hsv / hot / cool / gray / bone
 colorbar            % 显示色标
-shading flat / faceted / interp   % 曲面着色方式
+shading interp      % 插值着色。可改用 shading flat 或 shading faceted
 caxis([cmin cmax])  % 色标范围（R2022a 起推荐用 clim）
 light('Position',[1 0 1]); lighting gouraud; material shiny
 axis([xmin xmax ymin ymax zmin zmax]); axis vis3d
@@ -1394,7 +1404,8 @@ min(A)               % 同理
 #### 6.1.2 求和与求积 / 平均值与中值
 
 ```matlab
-sum(A) / sum(A,2)    % 按列 / 按行求和
+sum(A,1)             % 以下以二维矩阵为例。每列求和，得到一行
+sum(A,2)             % 每行求和，得到一列
 prod(A)              % 各列元素连乘
 mean(A)              % 算术平均
 median(A)            % 中位数
@@ -1408,6 +1419,8 @@ cumsum(A)            % 各列累加（第 k 行为前 k 行之和）
 cumprod(A)           % 各列累乘
 cumsum(A,2)          % 按行累加
 ```
+
+例如 `cumsum([2 3 4])` 得到 `[2 5 9]`，`cumprod([2 3 4])` 得到 `[2 6 24]`。两者保留每一步结果。
 
 #### 6.1.4 标准差与相关系数
 
@@ -1450,6 +1463,8 @@ conv(p1, p2)         % 多项式乘法（系数卷积）
 [q, r] = deconv(p1, p2)  % 多项式除法：p1 = conv(p2,q) + r
 ```
 
+加减法先按降幂对齐。计算二次多项式加一次多项式时，要给一次多项式补前导零，例如 `[1 0 2] + [0 3 4]` 得 `[1 3 6]`。
+
 #### 6.2.2 导函数
 
 ```matlab
@@ -1479,6 +1494,8 @@ polyvalm(p, A)       % 矩阵多项式按降幂矩阵乘法，常数项为相应
 roots(p)             % 求多项式全部根（内部构造伴随矩阵求特征值）
 poly(r)              % 由根反求多项式系数（首项系数为 1）
 ```
+
+例如 `roots([2 -6 4])` 得到根 1 和 2，顺序不固定。把根传给 `poly` 得到 `[1 -3 2]`，要恢复原系数还需乘原首项系数 2。
 
 ### 6.3 数据插值
 
@@ -1636,8 +1653,9 @@ I = integral2(@(x,y) x.*y, 0,1, 0, @(x) x)   % y 上限 = x
 ```matlab
 Y = fft(X)           % 一维快速傅里叶变换
 X = ifft(Y)          % 逆变换
-fft2 / ifft2         % 二维（图像频域）
-fftshift(Y)          % 把零频移到频谱中心（画图必备）
+F = fft2(A)          % 矩阵 A 的二维频谱
+B = ifft2(F)         % 二维逆变换，B 在舍入误差内还原 A
+fftshift(Y)          % 画居中频谱时把零频移到中心
 ```
 
 ```matlab
@@ -2144,7 +2162,10 @@ plot(simOut.tout, simOut.yout)  % 有 Outport 且设为 Array 格式时
 
 ### 12.5 S 函数
 
-S 函数（System Function）用 MATLAB / C / C++ 编写自定义模块，按 `初始化 → 计算导数 → 更新状态 → 计算输出 → 结束` 的**仿真阶段回调**组织。
+S 函数用 MATLAB、C 或 C++ 定义仿真模块。初始化时声明端口、状态和采样时间。仿真时按模块需要调用不同方法，结束时释放资源。
+
+- 计算输出使用当前输入或状态，更新离散状态为下一采样时刻做准备。
+- 连续状态由求解器调用导数方法推进，一个主时间步内可能调用多次。不能把这些回调背成每步固定执行一次的顺序。
 
 **试一试**　连续积分器初值为 1，输入恒为 2，没有复位和饱和限制，3 秒时输出多少？
 

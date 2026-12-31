@@ -13,7 +13,7 @@
     "math": 1990,
     "code": 0,
     "tables": 70,
-    "source": "e127eb646c581a8696c91b03bfa3e8bc25bd55b1b9a7224a0f49b93b151fedda",
+    "source": "997810a726e0af369a9e0a73055eb5ea92144d79f73e1e10465aecc2af55c771",
     "questions": 140,
     "targets": "db517401a763b8207f269fa81bbfc6451fb0e282a7ade735a059ef161091cc24"
   },
@@ -23,7 +23,7 @@
     "math": 1144,
     "code": 0,
     "tables": 65,
-    "source": "d084261d55e65bef876cfda56f4381901949d431f2d3b0d318c39640e6dc78dd",
+    "source": "2fb982a56b3f6dd985fad8baa74d4bbd8658345486087a89e4d64d8da3850503",
     "questions": 140,
     "targets": "f1e4787096166eef205a130346ba595a0220967857b4403f66ac00747d77e2df"
   },
@@ -33,9 +33,9 @@
     "math": 411,
     "code": 0,
     "tables": 53,
-    "source": "8ec00bc5ab7e0b774106cfffc3c45e19ef55f95914be606f1c386de2da93178d",
+    "source": "08b9d4e981d80e670e83a3eb21e154b1a4d10ae766578221df442d90a0da6ad3",
     "questions": 141,
-    "targets": "d950a86ff60e41f70df8d9f68a46f53f875cbbc7b01fa43d2f7869e1a1819fea"
+    "targets": "dd21a82214655350dd1341f4ba28063ec475993addf84fa7d75cbed50a5374fd"
   },
   "econometrics.md": {
     "chapters": 10,
@@ -43,7 +43,7 @@
     "math": 840,
     "code": 0,
     "tables": 50,
-    "source": "1202fa552ded486222c99a49935bd6672e3213306d21c881ef4e668eab07f746",
+    "source": "f906502cdd9dd7e755a605f83ca0ab18df23ef31c5e5cf0ddb86dadebeab042c",
     "questions": 130,
     "targets": "d7b102c4527784b7b1ccd39fd58e2815a9ef230ebafa8764d0ffcd5a3b5377b0"
   },
@@ -53,7 +53,7 @@
     "math": 1068,
     "code": 0,
     "tables": 25,
-    "source": "18713c1a2a1fcccded196b19fd55dbba9ab4720d3197e564f2cdc29b76d2fd1a",
+    "source": "549f23a13b492e46e888c09a320364e8ab0a06679c1e870e58e6f1cc5855f9ae",
     "questions": 175,
     "targets": "2cff94b24868c8973da23134b4ec86bce07755c7674519ddf0340e2162bee666"
   },
@@ -63,9 +63,9 @@
     "math": 103,
     "code": 0,
     "tables": 128,
-    "source": "92e007c529259d1b817720e7e0e01e1d21adaf48d0fa2e6b095d299f954898fb",
+    "source": "25650952476f924c0137037569343fd1fb515bdb8f1c2caa40d82edf200ec704",
     "questions": 453,
-    "targets": "4a2ce57abf2e9366c36b5a59b93af6e566e2f1dab7a65673d71e41843f7021f8"
+    "targets": "a464eca86788bb8c70ea84d5519d36650a8af2f049b8cb1e6551468e26d7833f"
   },
   "audit.md": {
     "chapters": 24,
@@ -73,7 +73,7 @@
     "math": 15,
     "code": 0,
     "tables": 76,
-    "source": "afbfdf17f2ce0ba5b7b33f89b75f9a0cfdfb119f245b48dafac06517be76c7bd",
+    "source": "e3e5bf46c795cbffba57eda78e0489fc0094e1e562ce00777adf8f98c0360438",
     "questions": 262,
     "targets": "4e9266ea90549960e2fe10f9b9dbf03636fd3c0d2fe0b9ba5d56a02a186fcf66"
   },
@@ -83,9 +83,9 @@
     "math": 140,
     "code": 0,
     "tables": 74,
-    "source": "442ec464a79b76f9398bb0b68fd08ab8b47370d6387afc7aaa4f36f8c6ad34eb",
+    "source": "010dfda010c47e2e45e65fc500009a62cbbf4b2de95236c1806d9d8d4e69cbd0",
     "questions": 589,
-    "targets": "331232e0718213ea30b1f105778d5d6301a3aa336faba85c688a5b436fd1fac7"
+    "targets": "3fa6ad817ebcf4a2e26e42eaf2b2d4faed0e0af097206f529fe64ae4d7dd4f5e"
   },
   "econlaw.md": {
     "chapters": 12,
@@ -93,7 +93,7 @@
     "math": 0,
     "code": 0,
     "tables": 57,
-    "source": "21499847aeb726b0db45c780fc247bb18c072183b8dfbf844ff1ece628f3d2e6",
+    "source": "c32996ec262264777f0fb649673e44eb46831c3f8c150eb1f971dc8e2fb53929",
     "questions": 228,
     "targets": "d4d107d96e58e4d5e5c63d8e7f7de8fb41f01e8af34caec1003f0a506cb954b6"
   },
@@ -103,9 +103,9 @@
     "math": 385,
     "code": 0,
     "tables": 43,
-    "source": "afa00358e61c43d84a1efe56afe629cb5bc32b3c4e9bbceade2a3cb748a4d271",
+    "source": "1bfbb7b7d9f9d3508ac4b740a5d15fa553b7d959259398858ad6bac0ce2732de",
     "questions": 241,
-    "targets": "653c70bc9fc77648a978f08029433c926b4f4d4e4a0d51a32e8e0ca8ec393d49"
+    "targets": "3b90f6340155095744ac627e5709404ba23c2b1a63940ec4a7cccfe73318773f"
   },
   "strategy.md": {
     "chapters": 8,
@@ -113,7 +113,7 @@
     "math": 26,
     "code": 0,
     "tables": 71,
-    "source": "98eee41665d18e45842f23ae37740cdf39510f59288ce651372490054b4b607c",
+    "source": "2ed2773937a99955bd87b04f90efd8beca68409932f19e478de51e97d0207162",
     "questions": 221,
     "targets": "ef48ddf763d8fca97a18c107609be7ba8a8c31b253b0cbf1b4f70a8c82f2446a"
   },
@@ -123,7 +123,7 @@
     "math": 146,
     "code": 0,
     "tables": 59,
-    "source": "ac19bd051ee6a4978c892f87135a0d4e97b69323f3884dde0f9451a1d72d78ea",
+    "source": "97513369af8d26d24aa341177ab207cc017c78f179d479c513c52f809a90c440",
     "questions": 167,
     "targets": "3c8b11c931e62203a480250b5cd013b66199f3830c2518e6057ef84e759f0e21"
   },
@@ -133,9 +133,9 @@
     "math": 419,
     "code": 0,
     "tables": 40,
-    "source": "f4e09da74fcd4f3715df7b4597723393d6f8446fb69ce589208457805afc1f4d",
+    "source": "9e206449ef99928ff8aeaaa1a36f1f7f181f294244dd75cd22d22dab65de44d1",
     "questions": 232,
-    "targets": "1a7b60160e303804f6ba6204199c745ce6be60d7a9e6f76c8bff83e2052b73b2"
+    "targets": "e913e9842b61e122ef30eea4923dda93d491df218c46e2b74c0299a34b6ee3a6"
   },
   "datastructure.md": {
     "chapters": 9,
@@ -143,7 +143,7 @@
     "math": 329,
     "code": 29,
     "tables": 12,
-    "source": "ae1e7417ff762e878d0906ab8f47db0b38eedc9621cb8b97a69a1fb9682851e2",
+    "source": "95ec55ee2380dc16c87a024cbba61c3ac57e3e6fef9c692eae50a731985f2bd4",
     "questions": 100,
     "targets": "0f666ce90318f4426c662670b3d65c1d778af67364d151e5efcd5cd6fad3b718"
   },
@@ -153,7 +153,7 @@
     "math": 313,
     "code": 7,
     "tables": 50,
-    "source": "c2303d84b4ba3fb10b7dd76eec7428868ef613e9b5cbca03b218ff4fe517712c",
+    "source": "d85c79839367c338047e1464a5d48499da36b55c96b86e80c1095b2e545a1834",
     "questions": 137,
     "targets": "73ca688a20f58b4b1fe96ea411a5c24db75d892d4486b595080032ad35ef2b45"
   },
@@ -163,9 +163,9 @@
     "math": 312,
     "code": 8,
     "tables": 72,
-    "source": "b4bdd722370b716f88540498a2cdb7387ad758ed3a99d60156d163b3f3f8d078",
+    "source": "233305f32cdbaa150160d06b2fa2efd08959da19fcf4f2fe3d5d07435629c46d",
     "questions": 140,
-    "targets": "7f216824a8d452d18d2d1562a0e5d29ad5e95a8d07958b00749db78902a9fc80"
+    "targets": "f86629f051673f3ce56be19e91617ace03b3f246c45975988b315506f112b7dd"
   },
   "network.md": {
     "chapters": 9,
@@ -173,7 +173,7 @@
     "math": 435,
     "code": 7,
     "tables": 92,
-    "source": "087fb6a250446505ca1d5fb73dc05fc27ff9d2664f11a9af9df6e9582239cb9e",
+    "source": "c63b1b863f6d3146a4f693ec7742547665887eed86f86e2528cae84a7006333b",
     "questions": 128,
     "targets": "bc12f92176a46ae34fb8757529ddb8fcae1a386ec11956614c798019deaddc19"
   },
@@ -183,9 +183,9 @@
     "math": 7,
     "code": 103,
     "tables": 18,
-    "source": "292584c889a5469e1eb7b37c707739d6255d1c4a716b70b5213190cb3b4d1a35",
+    "source": "c56ef6a63f32549e53793c67f1b29d9d4dbae220eefb9a8908bd697e3ad20f88",
     "questions": 82,
-    "targets": "13524ceebec86420abcf1f28633f89f5b582fac383fa2ea8c0c7b4944c3ff16c"
+    "targets": "fbfb9cf372458013f7433a071b01a037c079e61da3249d0ff9d60ad4496c20a5"
   },
   "java.md": {
     "chapters": 13,
@@ -193,7 +193,7 @@
     "math": 36,
     "code": 71,
     "tables": 43,
-    "source": "b51af1a43cddbe00fa43691fbd19e179a47523b8f85fe7e9debf66e9cb853053",
+    "source": "5d3baa0af2468a98a971bac9bcbf0db7987a01208fb906f51067c82db176d347",
     "questions": 191,
     "targets": "d47720691cba6dd6e5eec3d89a3708121a2c78df13b1ababb49121333cf7bd4b"
   },
@@ -203,9 +203,9 @@
     "math": 41,
     "code": 128,
     "tables": 24,
-    "source": "ba20cf8eac7233886960a3ac08d2f0021ecde1e7d3107e16a4aee1dd89562f83",
+    "source": "d49b204b7ca1bc90150b13cdab22c3cfad9f01020139053bb67e554a0c6caa5b",
     "questions": 142,
-    "targets": "64de59246ca0cca2ff506b705438ed7b892f5612fb0c7f718e142e9ee4cfc5b5"
+    "targets": "59e04e61f853aa9901c3d574ce98933cb6677d6f321560d19a14a8f2a8099954"
   },
   "database.md": {
     "chapters": 17,
@@ -213,7 +213,7 @@
     "math": 181,
     "code": 40,
     "tables": 61,
-    "source": "596c8203d09405c421f80960d84a9918fabe4c17e3576a402ed530e4809b34dd",
+    "source": "f5eaf4b20e955261c21b9037bb4305a5a7b6b91a9bde23261e985f76aa21898f",
     "questions": 140,
     "targets": "69052a2406547939863b1e3d75dee8f6480ceab1c5cf15d2d6c25013dbe8de81"
   },
@@ -223,7 +223,7 @@
     "math": 4,
     "code": 32,
     "tables": 19,
-    "source": "2eeeddbd524ea367fc8cf8b5806f2bc0c15679b42aad0536e13aa58fbf101388",
+    "source": "8241f06c4c89882266f0e19388a313ae835f837e320080ca719a2344eb585c01",
     "questions": 58,
     "targets": "ae67ba6cde9997db3d4f0768674ff6dbab8ddecf0aa9df98ae7918aa56a09db7"
   },
@@ -233,9 +233,9 @@
     "math": 628,
     "code": 35,
     "tables": 50,
-    "source": "b0eefcbd7cc5d55db5ce9ebc8972545bebaf0088f757cd465472bb3a22f06b2b",
+    "source": "b1e35df5a50ab38161b388cecd80ce7ae0323ba5dc1f6b35c5f628cfebe7e1dd",
     "questions": 141,
-    "targets": "d561687331ea42d2ab09f7a9182292bfa04264515177f6df3f9ad5aca19ad39f"
+    "targets": "e9fe3575b2831bb747a59f6b1c2cfb860e24f2054d9ff25ec0be17dc17d4c2a2"
   },
   "ml.md": {
     "chapters": 8,
@@ -243,7 +243,7 @@
     "math": 43,
     "code": 27,
     "tables": 32,
-    "source": "8735e6654de76b1fd776c2708678e67b896a5dca459a5d21af5bce51df07251c",
+    "source": "5964a68f9e6059abe4b43da4b2c3bd02bed2b0352e233ef1e2eb0277dae399d1",
     "questions": 68,
     "targets": "4d2c74ae5a16fd310022fd8b191a58c03d56840a250ef941600ab1038d6ad465"
   },
@@ -253,7 +253,7 @@
     "math": 1459,
     "code": 11,
     "tables": 59,
-    "source": "033861a3120944f248901183ea693733c1f692c12eb6c55618c463e3d610ae9c",
+    "source": "f275c2a66e7a7dad3c9d407df044a2d92d77b61a543ae19b0620a5e3e13573f9",
     "questions": 195,
     "targets": "553beafc509d199dc45754854099a91bb6e217ccbfba6f34dfc566b419725890"
   }

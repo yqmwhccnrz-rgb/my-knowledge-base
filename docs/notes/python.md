@@ -348,6 +348,8 @@ Python 去重先看是否要保留顺序。对 `[3, 1, 3]`，`np.unique` 默认�
 - 变形：`np.reshape(arr, (行, 列))`。
 - 展平：`arr.ravel()`（通常返回视图）/ `arr.flatten()`（总是返回拷贝）；`np.transpose(arr, (1,0))` 可按指定轴转置。
 
+若后续改动不能影响原数组，选 `flatten()` 或显式复制。判断两个数组是否共享实际内存，可用 `np.shares_memory(a, b)`，别只凭形状判断。
+
 ### 3.5 线性代数（np.linalg）
 
 ```python

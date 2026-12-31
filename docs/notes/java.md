@@ -416,7 +416,9 @@ System.out.println(p);                       // 0.3  —— 务必用字符串�
 ## 第 4 章 对象与类
 
 ### 4.1 面向对象概述（★★）
-OOP 三要素：封装（数据私有 + 访问器/更改器）、继承（复用与扩展）、多态（同一接口不同实现）。类间关系：依赖（use-a）、聚合（has-a）、继承（is-a）。
+- 封装把数据和操作放在一起，限制不合规则的修改。例如账户通过取款方法检查余额，无须开放任意改余额的方法。
+- 继承表示“是一种”，例如储蓄账户是一种账户。聚合表示“拥有”，例如客户持有账户。临时借用另一个对象完成工作是依赖。
+- 多态让同一次方法调用根据对象的实际类型执行不同实现，例如不同账户各自计算利息。
 
 ### 4.2 类的定义与对象（★★★）
 ```java
@@ -947,8 +949,8 @@ List<Number> ns = Pair.singleton(Integer.valueOf(1)); // 目标类型推断为 N
 :::
 
 ### 8.4 通配符与 PECS（★★★）
-- `List<? extends Number>`：**生产者（Producer）**，只能读取（out），不能写入（除 null）——上界通配。
-- `List<? super Integer>`：**消费者（Consumer）**，只能写入 Integer 及其子类型（in），读取返回 `Object`——下界通配。
+- `List<? extends Number>`：可把元素读作 `Number`，但不知道具体子类型，不能直接添加任意数字。这并不保证列表只读，例如可修改的列表仍可调用 `clear()`。
+- `List<? super Integer>`：若列表支持添加，可写入 `Integer`。读取时只能保证得到 `Object`，因为实际列表也可能是 `List<Object>`，里面还可有字符串。
 - **PECS 原则**：Producer Extends, Consumer Super。例如 `Collections.copy(dest, src)` 中 `src` 是生产者用 `? extends`，`dest` 是消费者用 `? super`。
 
 类型擦除后编译器可能生成桥方法以维持多态。按 PECS 原则，读取 T 的生产者用上界通配符，接收 T 的消费者用下界通配符。既读又写同一类型时通常直接使用 T。
@@ -994,7 +996,7 @@ public int compareTo(Object o) { return compareTo((String) o); }  // 转发 + �
 | 静态字段/方法用类的 `T` | 静态成员属于类，不属于某个参数化实例 | 改成**静态泛型方法**（自己声明 `<T>`） |
 | `catch (T e)` / 泛型异常类 | JVM 无法区分擦除后的异常类型 | 用具体异常类型；泛型信息放在异常字段里 |
 | 重载参数化类型 | 擦除后签名相同 | 换方法名或换参数个数 |
-| `List<String>` 赋给 `List<Object>` | 泛型**不协变** | 用 `List<? extends Object>` 只读视图，或用 `new ArrayList<Object>(strings)` 得到可独立添加 Object 的副本 |
+| `List<String>` 赋给 `List<Object>` | 泛型**不协变** | 用 `List<?>` 接收并按 Object 读取，或用 `new ArrayList<Object>(strings)` 得到可独立添加 Object 的副本 |
 
 > 泛型不协变是关键设计：若允许 `List<String>` 当 `List<Object>`，就能往里 `add(new Integer(...))`，类型安全彻底失效。数组却**是协变的**（`String[]` 可赋给 `Object[]`），代价是运行时用 `ArrayStoreException` 兜底——这是数组与泛型最重要的差异之一。
 

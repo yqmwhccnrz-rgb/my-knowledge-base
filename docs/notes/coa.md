@@ -1755,7 +1755,7 @@ $$
 
 **例题 · 多主设备争用**
 
-设总线上有 CPU 与一个 DMA 控制器，总线周期 `20 ns`，一次 DMA 传送 `1 KB`（每次占 4 B 数据 + 1 周期地址开销）：
+设总线上有 CPU 与一个 DMA 控制器，总线周期 `20 ns`，DMA 共传送 `1 KiB`（1024 B）。每次传 4 B，地址和数据各占 1 个总线周期，不采用突发传输：
 
 <details class="kb-reveal">
 <summary>查看解析</summary>
@@ -1763,7 +1763,7 @@ $$
 $$
 \begin{aligned}
 &\text{数据周期数} \; = \frac{1024}{4}= 256 \; \text{；总占用} \; \approx 256 \times 2= 512 \; \text{周期（若每次都含地址期）} \\
-&\text{占用时间} \; \approx 512 \times 20 ns= 10.24 \mu s \; \text{；期间} \; \text{CPU} \; \text{若需访存，只能靠周期窃取} \; \text{/} \; \text{等待}
+&\text{占用时间} \; \approx 512 \times 20 ns= 10.24 \mu s \; \text{；期间} \; \text{CPU} \; \text{若请求同一总线，须参与仲裁} \text{或等待}
 \end{aligned}
 $$
 
