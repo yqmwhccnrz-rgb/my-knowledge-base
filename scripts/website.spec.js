@@ -517,6 +517,66 @@ test('笔记行内文字、引用和表头与正文保持一致', async ({page})
   expect(mono).toMatch(/mono/i)
 })
 
+test('计量经济学正文行标题与同一行背景一致，保留列标题和打印样式', async ({page}) => {
+  await page.goto('/notes/econometrics.html')
+  const rowHeader = page.locator('.vp-doc tbody th[scope=row]').filter({hasText:/^面板数据$/}).first()
+  const table = rowHeader.locator('xpath=ancestor::table')
+  const bodyCell = rowHeader.locator('xpath=following-sibling::td[1]')
+  const columnHeader = table.locator('thead th').first()
+  for (const dark of [false, true]) {
+    await page.evaluate(dark => document.documentElement.classList.toggle('dark', dark), dark)
+    const bodyBackground = await bodyCell.evaluate(el => getComputedStyle(el).backgroundColor)
+    await expect(rowHeader).toHaveCSS('background-color', bodyBackground)
+    await expect(columnHeader).not.toHaveCSS('background-color', bodyBackground)
+    await expect(rowHeader).toHaveAttribute('scope', 'row')
+  }
+  await page.emulateMedia({media:'print'})
+  await expect(rowHeader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(columnHeader).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+})
+
+test('移动端底栏单一胶囊跟随路由滑动，支持返回和减少动态效果', async ({page, isMobile}) => {
+  test.skip(!isMobile, '底栏仅在手机宽度显示')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const dock = page.locator('.kb-dock')
+  const marker = dock.locator('.kb-dock-marker')
+  await expect(marker).toBeVisible()
+  await expect(dock.locator('a')).toHaveCount(5)
+  const aligned = () => dock.evaluate(el => {
+    const indicator = el.querySelector('.kb-dock-marker').getBoundingClientRect()
+    const active = el.querySelector('a[aria-current=page]')?.getBoundingClientRect()
+    return !!active && Math.abs(indicator.left - active.left) < 1 && Math.abs(indicator.width - active.width) < 1
+  })
+  await expect.poll(aligned).toBe(true)
+  await expect(marker).toHaveCSS('transition-property', 'transform')
+  await page.evaluate(() => {
+    window.dockMotionObserved = false
+    document.querySelector('.kb-dock-marker').addEventListener('transitionrun', event => {
+      if (event.propertyName === 'transform') window.dockMotionObserved = true
+    })
+  })
+  await dock.getByRole('link',{name:'CPA',exact:true}).click()
+  await expect(dock.locator('a[aria-current=page]')).toHaveText('CPA')
+  await expect.poll(() => page.evaluate(() => window.dockMotionObserved)).toBe(true)
+  await expect.poll(aligned).toBe(true)
+  await dock.getByRole('link',{name:'笔记',exact:true}).click()
+  await expect(dock.locator('a[aria-current=page]')).toHaveText('笔记')
+  await expect.poll(aligned).toBe(true)
+  await page.goBack()
+  await expect(dock.locator('a[aria-current=page]')).toHaveText('CPA')
+  await expect.poll(aligned).toBe(true)
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await expect.poll(() => marker.evaluate(el => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThanOrEqual(.001)
+  await dock.getByRole('link',{name:'英语',exact:true}).click()
+  await expect(dock.locator('a[aria-current=page]')).toHaveText('英语')
+  await expect.poll(aligned).toBe(true)
+  await expect.poll(() => dock.locator('.kb-dock-capsule').evaluate(el => el.getAnimations().length)).toBe(0)
+  await page.goto('/listening.html')
+  await expect(dock.locator('a[aria-current=page]')).toHaveText('英语')
+  await expect.poll(aligned).toBe(true)
+})
+
 test('按章打印只包含所选章，退出后恢复全文', async ({page}) => {
   await page.goto('/notes/python.html')
   await page.waitForSelector('.kb-export-btn')

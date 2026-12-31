@@ -26,7 +26,7 @@
   }
   .Layout .VPNavBar {isolation:isolate}
   .Layout .VPNavBar .VPNavBarMenuLink {align-self:center;height:36px;line-height:36px;border-radius:22px;padding:0 12px}
-  .Layout .VPNavBar .VPNavBarMenuLink.active,.kb-dock a[aria-current],.Layout .VPSidebarItem.is-active>.item {
+  .Layout .VPNavBar .VPNavBarMenuLink.active,.Layout .VPSidebarItem.is-active>.item {
     color:var(--kb-ink);background:var(--kb-tint)
   }
   .VPNavBar .DocSearch-Button {border-radius:24px}
@@ -59,6 +59,8 @@
   .Layout .vp-doc h2 {border-top:0;padding-top:0}
   .Layout .vp-doc :is(th,td) {border-color:var(--kb-edge)}
   .Layout .vp-doc th {background:var(--vp-c-bg-soft)}
+  /* 行标题保留语义与字重，底色与同一行正文一致。 */
+  .Layout .vp-doc tbody th[scope=row] {background:transparent}
   .Layout .vp-doc .custom-block {
     border:0; border-left:2px solid var(--vp-c-border); border-radius:0;
     background:var(--vp-c-bg-soft); box-shadow:none; padding:12px 18px;
@@ -132,7 +134,10 @@
   .kb-doc-actions button {padding-inline:8px}
   .Layout .VPContent {padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   .kb-dock {position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:28px;padding:4px;display:flex;width:min(92vw,420px);z-index:28}
-  .kb-dock a {flex:1;display:grid;place-items:center;gap:2px;font-size:11px;line-height:16px;padding:4px 0;border-radius:22px}
+  .kb-dock-marker {position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px) / var(--kb-dock-count));transform:translateX(calc(var(--kb-dock-index) * 100%));pointer-events:none}
+  .kb-dock-capsule {display:block;width:100%;height:100%;border-radius:22px;background:var(--kb-tint);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--kb-ink) 8%,transparent)}
+  .kb-dock a[aria-current] {color:var(--kb-ink)}
+  .kb-dock a {position:relative;flex:1 1 0;min-width:0;display:grid;place-items:center;gap:2px;font-size:11px;line-height:16px;padding:4px 0;border-radius:22px}
   .kb-dock svg {width:18px;height:18px}
   html {scroll-padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   .listen-player {scroll-margin-bottom:12px}
@@ -201,6 +206,7 @@
 }
 @media screen and (prefers-reduced-motion:no-preference) {
   .kb-dock {transition:transform .22s ease-out}
+  .kb-dock-marker {transition:transform .38s cubic-bezier(.22,.8,.24,1)}
   .kb-dock.retracted {transition-duration:.18s}
   .kb-focus-btn {transition:background-color .15s,scale .15s}
   .kb-focus-btn:active {scale:.97}

@@ -42,6 +42,21 @@ function active(key) {
   return path.value===key+'.md'
 }
 const tabs = [['首页','index'],['笔记','notes/overview'],['练习','quiz'],['CPA','cpa-practice'],['英语','reading']]
+const activeTab = computed(() => tabs.findIndex(([, key]) => active(key)))
+const capsule = ref(null)
+let ripple
+// 路由状态决定选中位置；仅在切换时轻微拉伸，不参与布局或滚动计算。
+watch(activeTab, (next, previous) => {
+  ripple?.cancel()
+  if (next < 0 || previous < 0 || !capsule.value?.animate ||
+      !window.matchMedia('(max-width:767px) and (prefers-reduced-motion:no-preference)').matches) return
+  ripple = capsule.value.animate([
+    { transform: 'scale(1)' },
+    { transform: 'scale(1.10,.92)', offset: .32 },
+    { transform: 'scale(.98,1.02)', offset: .78 },
+    { transform: 'scale(1)' }
+  ], { duration: 380, easing: 'ease-out' })
+}, { flush: 'post' })
 function close() {
   if (tools.value && !document.querySelector('.install-mask')) tools.value.open = false
 }
@@ -72,6 +87,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   tracker?.dispose()
+  ripple?.cancel()
   clearTimeout(pendingNote)
   for (const type of ['pointerover','pointerdown','focusin']) document.removeEventListener(type, warmNote)
   document.removeEventListener('click', outside)
@@ -84,7 +100,11 @@ onUnmounted(() => {
     <div class="kb-tool-list"><InstallApp/><LogoutButton/></div>
   </details>
   <Teleport to="body" v-if="mounted">
-    <nav class="kb-dock" :class="{retracted}" :inert="retracted" aria-label="快捷导航">
+    <nav class="kb-dock" :class="{retracted}" :inert="retracted" aria-label="快捷导航"
+      :style="{'--kb-dock-index': Math.max(0, activeTab), '--kb-dock-count': tabs.length}">
+      <span v-show="activeTab >= 0" class="kb-dock-marker" aria-hidden="true">
+        <span ref="capsule" class="kb-dock-capsule"/>
+      </span>
       <a v-for="[label,key] in tabs" :key="key" :href="withBase(key==='index' ? '/' : '/'+key+'.html')"
         :aria-current="active(key)?'page':undefined">
         <StudyIcon :name="label"/>{{label}}
