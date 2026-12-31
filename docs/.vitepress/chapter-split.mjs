@@ -7,7 +7,9 @@ import { deflateRawSync, inflateRawSync } from 'node:zlib'
 // 明确列出经同条件测速的试点，不按所有笔记的文件大小自动推广。
 const minimum = new Map([
   ...['math','mltheory','econometrics','interest','micro','datamining'].map(name=>[name,1_000_000]),
-  ['network',800_000], ['coa',800_000], ['matlab',300_000], ['accounting',300_000]
+  ['network',800_000], ['coa',800_000], ['matlab',300_000], ['accounting',300_000],
+  ...['finmgr','securities','datastructure','os','macro'].map(name=>[name,700_000]),
+  ['database',600_000]
 ])
 export const isChapterSplitCandidate = name => minimum.has(name)
 export function splitNote(name, html) {

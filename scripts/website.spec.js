@@ -374,7 +374,7 @@ test('按需预取单篇笔记，长公式仅在自身区域滚动', async ({ pa
 })
 
 test('宽表独立滚动，含绝对值的公式保留在正确列', async ({page, isMobile}) => {
-  await page.goto('/notes/datastructure.html')
+  await page.goto('/notes/datastructure.html#'+encodeURIComponent('_4-2-串的模式匹配-★★★'))
   const wide = page.locator('.kb-table:has(th:nth-child(10))').first()
   await wide.scrollIntoViewIfNeeded()
   await expect(wide).toHaveCSS('overflow-x', 'auto')
@@ -1010,7 +1010,9 @@ test('四幅难点图解深浅色与打印标签完整、线条不依赖颜色',
   const fixtures = [['macro','is-lm'], ['macro','solow'], ['micro','indifference'], ['math','integration-order']]
   for (const [course,key] of fixtures) {
     await page.emulateMedia({media:'screen'})
-    const anchor = {math:'_10-3-重积分换序的通用算法', micro:'_3-2-序数效用论-无差异曲线与预算线'}[course]
+    const anchor = course==='macro'
+      ? (key==='is-lm'?'_4-3-一般均衡':'_7-4-索洛—斯旺模型-★-核心模型')
+      : {math:'_10-3-重积分换序的通用算法', micro:'_3-2-序数效用论-无差异曲线与预算线'}[course]
     await page.goto('/notes/'+course+'.html'+(anchor?'#'+encodeURIComponent(anchor):''))
     const figure = page.locator('[data-study-diagram="'+key+'"]')
     await expect(figure.getByRole('img')).toBeVisible()
@@ -1390,7 +1392,13 @@ for (const [name,id,body] of [
   ['network','_5-9-tcp-的运输连接管理-★★★','h3:target + .kb-section-body p:has-text("三次握手为什么不能只用两次")'],
   ['coa','_3-2-定点数加减运算-★★★','h3:target + .kb-section-body .katex'],
   ['matlab','_6-4-曲线拟合','h3:target + p + .language-matlab'],
-  ['accounting','_3-2-折旧','h3:target + p:has-text("为什么要折旧")']
+  ['accounting','_3-2-折旧','h3:target + p:has-text("为什么要折旧")'],
+  ['finmgr','_3-2-货币时间价值-★★★','h3:target + .kb-section-body .katex'],
+  ['securities','_9-3-久期与凸度-★★★-计算-名词解释','h3:target + .kb-section-body .katex'],
+  ['datastructure','_4-2-串的模式匹配-★★★','h3:target + .kb-section-body .kb-table:has(th:nth-child(10))'],
+  ['os','_3-3-工作例题-·-四种算法的完整手算-★★★','h3:target + .kb-section-body .katex'],
+  ['macro','_4-3-一般均衡','h3:target + .kb-section-body [data-study-diagram="is-lm"]'],
+  ['database','_9-1-事务与-acid-★★★','h3:target + p + .language-sql']
 ]) {
   test('重笔记推广 '+name+'：轻首屏、深链接与完整阅读', async ({page}) => {
     const complete = readBuiltNote(name+'.html')
