@@ -61,9 +61,11 @@ test('笔记预取只请求入口而不执行模块，触屏不额外预取', as
     await page.waitForTimeout(300)
     expect(await page.evaluate(() => !!globalThis.__kbNoteExecuted)).toBe(false)
   }
-  await link.click()
+  if (isMobile) await link.tap()
+  else await link.click()
   await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
   expect(await page.evaluate(() => !!globalThis.__kbNoteExecuted)).toBe(true)
+  if (isMobile) expect(requests).toHaveLength(1)
 })
 
 
@@ -88,4 +90,21 @@ test('真实 HTTP 缓存复用预取资源，不二次传输同一个笔记入�
     expect(resources.filter(r=>r.bytes>0)).toHaveLength(1)
     expect(resources.filter(r=>r.type==='link')).toHaveLength(1)
   } finally { await context.close() }
+})
+
+
+test('预取失败不污染模块缓存，点击仍正常进入笔记', async ({page, isMobile}) => {
+  test.skip(isMobile, '纯触屏不运行悬停预取')
+  const math = /\/assets\/notes_math\.md\.[\w-]+\.js$/
+  let rejected = false
+  await page.route(math, async route => { rejected = true; await route.abort() }, {times:1})
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-tabs button').nth(1).click()
+  const link = page.locator('.study-list a[href="/notes/math.html"]')
+  await link.hover()
+  await expect.poll(() => rejected).toBe(true)
+  await link.click()
+  await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
+  await expect(page.getByRole('status',{name:'正在切换页面'})).toHaveCount(0)
 })
