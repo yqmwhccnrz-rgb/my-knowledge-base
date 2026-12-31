@@ -18,7 +18,7 @@
     "test:auth": "node scripts/test-auth.mjs",
     "test:grade": "node scripts/test-grade.mjs",
     "test:cpa": "node scripts/test-cpa-practice.mjs",
-    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:grade && npm run test:cpa && node scripts/test-writing.mjs && node scripts/test-note-examples.mjs && node scripts/test-dock.mjs && node scripts/test-sw.mjs && node scripts/test-thin-coverage.mjs && node scripts/test-ocr-format.mjs"
+    "validate": "npm run validate:subjects && npm run validate:questions && npm run validate:graph && npm run validate:links && npm run test:auth && npm run test:grade && npm run test:cpa && node scripts/test-writing.mjs && node scripts/test-note-examples.mjs && node scripts/test-dock.mjs && node scripts/test-sw.mjs && node scripts/test-thin-coverage.mjs && node scripts/test-ocr-format.mjs && node scripts/test-english-progress.mjs && node scripts/test-data-load.mjs"
   },
   "devDependencies": {
     "@ffmpeg-installer/ffmpeg": "^1.1.0",
