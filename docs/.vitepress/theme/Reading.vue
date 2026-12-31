@@ -1,4 +1,5 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useProgress } from './studyProgress.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import { englishFilters, englishPosition, restoreEnglishItem } from './english-progress.js'
@@ -229,7 +230,7 @@ const QTYPE = { detail: '细节理解', inference: '推理判断', vocab: '词�
     <Dictation v-if="mode === 'dictation'" />
     <template v-else>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
-    <p v-else-if="!ready" class="rd-tip">题库加载中，请稍候…</p>
+    <p v-else-if="!ready" class="rd-tip" role="status"><LoadingIndicator label="题库加载中，请稍候…" /></p>
     <p v-else-if="!current" class="rd-tip">该难度下暂无题目，请切换难度或题型。</p>
 
     <template v-else>

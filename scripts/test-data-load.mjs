@@ -177,3 +177,20 @@ console.log('弱网无响应/正文停滞、持续传输、绝对超时、取消
   } finally { globalThis.fetch = originalFetch }
 }
 console.log('学习数据缓存复用、校验失败、取消、公开数据限制、数量与字节上限通过')
+
+// Only an actual missing asset or same-origin SPA HTML can opt into old-bank compatibility.
+// Sign-in redirects and general network errors must remain failures.
+{
+  const { MissingStudyAsset } = await import('../docs/.vitepress/theme/useDataLoad.js')
+  try {
+    globalThis.fetch = async () => new Response('not found',{status:404})
+    await assert.rejects(readData('missing'), MissingStudyAsset)
+    globalThis.fetch = async () => new Response('<html></html>',{headers:{'Content-Type':'text/html'}})
+    await assert.rejects(readData('missing'), MissingStudyAsset)
+    globalThis.fetch = async () => ({ok:true,status:200,redirected:true,headers:new Headers({'Content-Type':'text/html'}),json:async()=>{throw new SyntaxError('sign in')}})
+    await assert.rejects(readData('login'), error => !(error instanceof MissingStudyAsset))
+    globalThis.fetch = async () => new Response('unavailable',{status:503})
+    await assert.rejects(readData('unavailable'), error => !(error instanceof MissingStudyAsset) && error.message.includes('503'))
+  } finally { globalThis.fetch = originalFetch }
+  console.log('新分片缺失兼容与登录跳转、503 区分通过')
+}

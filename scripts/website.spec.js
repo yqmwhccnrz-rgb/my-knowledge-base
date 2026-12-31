@@ -1640,3 +1640,30 @@ test('全科练习科目正文异常时重试不覆盖保存好的题组或答�
   expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
   await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
 })
+
+test('新索引文件尚未部署时普通刷题回退到完整旧题库并保留作答', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const picked=all.filter(q=>q.note==='Math'&&q.type==='choice').slice(0,5)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:picked.map(q=>q.id)})
+  await page.route('**/questions-general-index.json',r=>r.fulfill({status:404,body:'not found'}))
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  await expect(page.locator('.quiz-tip')).toContainText(String(all.length)+' 题')
+})
+
+test('CPA 分批文件尚未部署时按原科目题库兼容加载并保留题目顺序', async ({page}) => {
+  const tax=JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa-Tax.json',import.meta.url),'utf8'))
+  await page.route(/\/data\/questions-cpa-Tax-b\d+\.json$/,r=>r.fulfill({status:200,contentType:'text/html',body:'<!doctype html><html><body>old SPA</body></html>'}))
+  await page.addInitScript(({id})=>sessionStorage.setItem('cpa-v1:order:Tax:all',JSON.stringify({id,records:{}})),{id:tax[CPA_BATCH_SIZE-1].id})
+  await page.goto('/cpa-practice.html?subject=Tax')
+  await expect(page.locator('.question .meta')).toContainText('第 '+CPA_BATCH_SIZE+' / '+tax.length+' 题')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.getByRole('button',{name:'下一题',exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('第 '+(CPA_BATCH_SIZE+1)+' / '+tax.length+' 题')
+  await expect(page.locator('.stem')).toBeVisible()
+})

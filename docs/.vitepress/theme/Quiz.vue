@@ -1,12 +1,13 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
-import { discardStudyData, useDataLoad } from './useDataLoad.js'
+import { discardStudyData, MissingStudyAsset, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
-import { parseGeneralIndex, verifyGeneralSubject } from './question-partitions.js'
+import { generalIndex, parseGeneralIndex, verifyGeneralSubject } from './question-partitions.js'
 import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
@@ -116,6 +117,7 @@ async function resume(requestData, signal) {
 }
 let initialized = false
 const cache = new Map()
+let compatibilityBank = null
 const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, signal) => {
   if (!initialized) {
     const subjects = await requestData('subjects')
@@ -161,6 +163,7 @@ function checkSubject(bank, note) {
   catch (error) {
     cache.delete(note)
     cache.delete('all')
+    compatibilityBank = null
     discardStudyData('questions-general-' + note, bank)
     discardStudyData('questions-general-index')
     pendingGroup = null
@@ -169,14 +172,32 @@ function checkSubject(bank, note) {
 }
 async function loadCourse(key, requestData, signal) {
   if (cache.has(key)) return cache.get(key)
-  const rows = key === 'all'
-    ? parseGeneralIndex(await requestData('questions-general-index'), noteOptions.value.filter(o => o.key !== 'all').map(o => o.key))
-    : await requestData('questions-general-' + key)
+  let rows
+  if (key === 'all') {
+    const subjects = noteOptions.value.filter(o => o.key !== 'all').map(o => o.key)
+    try {
+      rows = parseGeneralIndex(await requestData('questions-general-index'), subjects)
+      if (!signal.aborted) compatibilityBank = null
+    } catch (error) {
+      if (!(error instanceof MissingStudyAsset) || signal.aborted) throw error
+      const full = await requestData('questions-general')
+      // 仅新索引文件确实缺失才回退到旧版全集；不得接受不合法题目或改变题干去重语义。
+      if (!full.length || full.some(q => typeof q?.question !== 'string' || !q.question.trim()))
+        throw new Error('invalid general fallback bank')
+      rows = parseGeneralIndex(generalIndex(full), subjects)
+      if (!signal.aborted) compatibilityBank = new Map(full.map(q => [q.id, q]))
+    }
+  } else rows = await requestData('questions-general-' + key)
   if (!signal.aborted && key !== 'all' && cache.has('all')) checkSubject(rows, key)
   if (!signal.aborted) cache.set(key, rows)
   return rows
 }
 async function hydrateGroup(rows, requestData, signal) {
+  if (compatibilityBank) return rows.map(row => {
+    const actual = compatibilityBank.get(row.id)
+    if (!actual) throw new Error('general question missing from fallback bank')
+    return actual
+  })
   const notes = [...new Set(rows.map(q => q.note))]
   const banks = await Promise.all(notes.map(async note => {
     const bank = await loadCourse(note, requestData, signal)
@@ -378,7 +399,7 @@ function retry() {
 
     <p v-if="unavailable" role="status">本地存储不可用，刷新后进度会丢失。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
-    <p v-else-if="!ready" class="quiz-tip">题库加载中，请稍候…</p>
+    <p v-else-if="!ready" class="quiz-tip" role="status"><LoadingIndicator label="题库加载中，请稍候…" /></p>
     <p v-else class="quiz-tip">
       <template v-if="chapter">第 {{ chapter }} 章 · <button @click="chapter = null">查看全科</button> · </template>
       {{ bankForNote.length }} 题 ·

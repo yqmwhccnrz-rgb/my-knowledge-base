@@ -1,4 +1,5 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useDataLoad } from './useDataLoad.js'
 import { ref, computed } from 'vue'
 
@@ -27,7 +28,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (readData, signal
     <p class="pj-sub">把课程知识转化为可展示成果的项目模板。以下为<strong>建议项目</strong>，尚未完成；成果链接与复盘留空，不虚构产出。点击卡片查看目标、前置知识、任务拆分与验收标准。</p>
 
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
-    <div v-else-if="!ready" class="pj-empty">加载中…</div>
+    <div v-else-if="!ready" class="pj-empty" role="status"><LoadingIndicator label="加载中…" /></div>
     <template v-else>
       <div class="pj-bar">
         <label>

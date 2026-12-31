@@ -1,4 +1,5 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
 import { ref, reactive, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
@@ -183,7 +184,7 @@ const scores = computed(() => {
     <p v-if="unavailable" role="status">本地存储不可用，请及时复制听写草稿。</p>
     <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
-    <div v-else-if="!ready" class="dict-loading">听写题库加载中…</div>
+    <div v-else-if="!ready" class="dict-loading" role="status"><LoadingIndicator label="听写题库加载中…" /></div>
 
     <template v-else>
       <div class="dict-filter">

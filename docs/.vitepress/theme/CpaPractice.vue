@@ -1,6 +1,7 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useProgress } from './studyProgress.js'
-import { withStudyData, useDataLoad } from './useDataLoad.js'
+import { withStudyData, useDataLoad, MissingStudyAsset } from './useDataLoad.js'
 import { useLocalCpaFavorites } from './localFavorites.js'
 import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
@@ -96,10 +97,23 @@ async function loadBatch(key = currentBatch.value) {
   requests.set(key, request)
   try {
     await withStudyData(controller.signal, async requestData => {
-      const rows = await requestData('questions-cpa-' + key)
+      let rows
+      const indexed = partitions.value.batches.get(key) || []
+      try {
+        rows = await requestData('questions-cpa-' + key)
+      } catch (error) {
+        if (!(error instanceof MissingStudyAsset) || controller.signal.aborted || !indexed.length) throw error
+        const note = indexed[0].note
+        const full = await requestData('questions-cpa-' + note)
+        const expected = index.value.filter(q => q.note === note)
+        const byId = new Map(full.map(q => [q.id, q]))
+        if (full.length !== expected.length || byId.size !== expected.length ||
+            expected.some(q => !byId.has(q.id) || byId.get(q.id).note !== note || chapterOf(byId.get(q.id)) !== q.chapter))
+          throw new Error('CPA fallback bank does not match index')
+        rows = indexed.map(q => byId.get(q.id))
+      }
       // 请求身份随重试变化，旧响应只能写自己的批次，不能覆盖新代次。
       if (requests.get(key) !== request || controller.signal.aborted) return
-      const indexed = partitions.value.batches.get(key) || []
       const loaded = new Map(rows.map(q => [q.id, q]))
       if (rows.length !== indexed.length || loaded.size !== indexed.length ||
           indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== q.note || chapterOf(loaded.get(q.id)) !== q.chapter)) {
@@ -237,7 +251,7 @@ const explanation = computed(() => mathText(question.value.explanation))
 
 <template>
   <div class="cpa-practice">
-    <div v-if="loading" class="muted">正在加载 CPA 题库…</div>
+    <div v-if="loading" class="muted" role="status"><LoadingIndicator label="正在加载 CPA 题库…" /></div>
     <div v-else-if="error" class="panel" role="alert">{{ error }} <button @click="load">重试</button></div>
     <template v-else>
       <div v-if="storageWarning || unavailable" class="warning" role="status">本地收藏或练习进度保存异常。</div>
@@ -268,7 +282,7 @@ const explanation = computed(() => mathText(question.value.explanation))
         </div>
       </div>
       <div v-if="questionFailed" class="panel" role="alert">当前科目题库加载失败，请检查网络后重试。 <button @click="loadBatch()">重试</button></div>
-      <div v-else-if="questionLoading" class="panel muted" role="status">正在加载当前科目题库…</div>
+      <div v-else-if="questionLoading" class="panel muted" role="status"><LoadingIndicator label="正在加载当前科目题库…" /></div>
       <template v-else-if="question">
         <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">
           <div class="meta">

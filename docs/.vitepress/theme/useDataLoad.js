@@ -64,6 +64,10 @@ function canceledError(name, kind = 'AbortError') {
   return error
 }
 
+export class MissingStudyAsset extends Error {
+  constructor(name) { super(name + ': 静态文件尚不可用'); this.name = 'MissingStudyAsset' }
+}
+
 export async function readData(name, {
   signal, idleMs = DATA_IDLE_TIMEOUT_MS, totalMs = DATA_TOTAL_TIMEOUT_MS
 } = {}) {
@@ -90,6 +94,10 @@ export async function readData(name, {
   async function load() {
     const response = await fetch('/data/' + name + '.json', { signal:controller.signal })
     checkCanceled()
+    // 部署切换时旧版本可能尚无新分片；SPA 回退 HTML 也不是题库。
+    // 登录跳转绝不是缺失文件，不能用兼容分支掩盖访问控制或其他 HTTP 错误。
+    if (!response.redirected && ([404, 410].includes(response.status) || (response.ok &&
+        response.headers?.get('content-type')?.includes('text/html')))) throw new MissingStudyAsset(name)
     if (!response.ok) throw new Error(name + ': HTTP ' + response.status)
     progress() // 已收到响应头，继续监督正文下载，而非只监督 fetch 返回。
     let data, bytes = 0

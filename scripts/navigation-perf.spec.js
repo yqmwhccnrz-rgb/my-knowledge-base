@@ -144,3 +144,47 @@ test('同一文档切换学习页复用公开题库，刷新重新请求', async
   await expect(page.locator('.listen .track').first()).toBeVisible()
   expect(requests.length).toBeGreaterThan(count)
 })
+
+test('慢路由胶囊位于底栏上方、不拦截点击并尊重减少动效', async ({page,isMobile}) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-tabs button').nth(1).click()
+  let release
+  const hold = new Promise(resolve=>{release=resolve})
+  await page.route(/\/assets\/notes_math\.md\.[\w-]+\.js$/,async route=>{await hold;await route.continue().catch(()=>{})})
+  try {
+    await page.locator('.study-list a[href="/notes/math.html"]').evaluate(a=>a.click())
+    const capsule=page.locator('.kb-route-loading')
+    await expect(capsule).toBeVisible()
+    await expect(capsule).toHaveText('正在加载')
+    await expect(capsule).toHaveCSS('pointer-events','none')
+    await expect(capsule.locator('.kb-liquid-dots i')).toHaveCount(3)
+    await expect(capsule.locator('.kb-liquid-dots i').first()).toHaveCSS('animation-name','none')
+    if(isMobile) {
+      const dock=await page.locator('.kb-dock').boundingBox()
+      const rect=await capsule.boundingBox()
+      expect(rect.y+rect.height).toBeLessThan(dock.y)
+    }
+    release()
+    await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
+    await expect(capsule).toHaveCount(0)
+  } finally {release()}
+})
+
+test('路由已完成但题库仍加载时显示相同液态动画，完成立即消失', async ({page}) => {
+  let release
+  const hold = new Promise(resolve=>{release=resolve})
+  await page.route('**/questions-general-index.json',async route=>{await hold;await route.continue().catch(()=>{})})
+  try {
+    await page.goto('/quiz.html')
+    const waiting=page.locator('.quiz-tip .kb-loading-indicator')
+    await expect(waiting).toBeVisible()
+    await expect(waiting.locator('.kb-liquid-dots i')).toHaveCount(3)
+    await expect(waiting).toContainText('题库加载中')
+    await expect(page.locator('.kb-route-loading')).toHaveCount(0)
+    release()
+    await expect(page.locator('.quiz-card')).toHaveCount(5)
+    await expect(waiting).toHaveCount(0)
+  } finally {release()}
+})

@@ -1,4 +1,5 @@
 <script setup>
+import LoadingIndicator from './LoadingIndicator.vue'
 import { useProgress } from './studyProgress.js'
 import { useAudioPlayer } from './useAudioPlayer.js'
 import { readData, useDataLoad } from './useDataLoad.js'
@@ -340,7 +341,7 @@ watch([zhOpen, enOpen, qOpen, currentItems], refreshAllHints, { flush: 'post' })
     <p v-if="unavailable" role="status">本地存储不可用，无法记住播放位置。</p>
     <p v-if="playbackError" role="alert">音频播放失败，请重新播放。</p>
     <p v-if="failed" role="alert">加载失败，请检查网络后<button type="button" @click="reloadData">重试</button></p>
-    <p v-else-if="!ready" class="listen-tip">听力题库加载中，请稍候…</p>
+    <p v-else-if="!ready" class="listen-tip" role="status"><LoadingIndicator label="听力题库加载中，请稍候…" /></p>
     <template v-else>
       <div class="listen-filter">
         <div class="chip-row">
