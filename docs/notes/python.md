@@ -356,7 +356,7 @@ Python 去重先看是否要保留顺序。对 `[3, 1, 3]`，`np.unique` 默认�
 np.linalg.inv(A)         # 逆矩阵
 np.linalg.det(A)         # 行列式
 np.linalg.eig(A)         # 特征值与特征向量 → (w, v)
-np.linalg.solve(A, b)    # 解线性方程组 Ax=b（数值上优于先求 inv 再相乘）
+np.linalg.solve(A, b)    # A 为满秩方阵时直接解 Ax=b，通常不必先求逆
 np.linalg.norm(v)        # 默认向量 2 范数、二维矩阵 Frobenius 范数
 ```
 

@@ -2195,7 +2195,7 @@ S 函数用 MATLAB、C 或 C++ 定义仿真模块。初始化时声明端口、�
 if fid < 0
     error('打开失败: %s', msg);
 end
-A = fscanf(fid, '%f', [3 inf]);
+A = fscanf(fid, '%f', [3 inf]);  % 每列填 3 个数，按列读入，末列不足补零
 fclose(fid);
 
 [fid, msg] = fopen('out.txt', 'w');   % 写文件必须用可写模式
