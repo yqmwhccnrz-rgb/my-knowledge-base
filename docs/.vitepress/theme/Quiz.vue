@@ -2,9 +2,9 @@
 import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
-import { readData } from './useDataLoad.js'
+import { useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 import { quizFilters, restoreQuizGroup, hasQuizAnswer } from './quiz-progress.js'
 const bank = shallowRef([])
@@ -100,12 +100,32 @@ function resume() {
   persistGroup()
   confirmSubmit.value = false
 }
-const ready = ref(false)
-const failed = ref(false)
 let initialized = false
 let loadedSubject = null
-let loading = false
 const cache = new Map()
+const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, signal) => {
+  if (!initialized) {
+    const subjects = await requestData('subjects')
+    if (signal.aborted) return
+    noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
+    const last = read('filters' + location.search, { repair:true })
+    const params = new URLSearchParams(location.search)
+    const restored = quizFilters(last, noteOptions.value.map(s => s.key), params.get('subject'), params.get('chapter'))
+    filters.forEach((item, i) => { item.value = restored[i] })
+    initialized = true
+  }
+  const key = selectedNote.value
+  const rows = await loadCourse(key, requestData, signal)
+  if (signal.aborted) return
+  bank.value = rows
+  loadedSubject = key
+  if (chapter.value && !chapterIndex.value.has(chapter.value)) chapter.value = null
+  if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) typeFilter.value = 'all'
+  await nextTick() // 初始化/修正筛选器时不触发第二次抽题
+  if (signal.aborted) return
+  ready.value = true
+  resume()
+})
 watch(filters, () => {
   if (!ready.value) return
   if (loadedSubject !== selectedNote.value) reloadData()
@@ -124,49 +144,15 @@ watch([() => picked.value.map(q => q.id), answers, confirmed, submitted], () => 
   persistGroup()
 }, { deep: true })
 
-async function loadCourse(key) {
+async function loadCourse(key, requestData, signal) {
   if (cache.has(key)) return cache.get(key)
   // 全集已加载时复用内存数据；从章节入口进入则不下载全集。
   const rows = key !== 'all' && cache.has('all')
     ? cache.get('all').filter(q => q.note === key)
-    : await readData(key === 'all' ? 'questions-general' : 'questions-general-' + key)
-  cache.set(key, rows)
+    : await requestData(key === 'all' ? 'questions-general' : 'questions-general-' + key)
+  if (!signal.aborted) cache.set(key, rows)
   return rows
 }
-
-async function reloadData() {
-  if (loading) return
-  loading = true
-  ready.value = false
-  failed.value = false
-  try {
-    if (!initialized) {
-      const subjects = await readData('subjects')
-      noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
-      const last = read('filters' + location.search, { repair:true })
-      const params = new URLSearchParams(location.search)
-      const restored = quizFilters(last, noteOptions.value.map(s => s.key), params.get('subject'), params.get('chapter'))
-      filters.forEach((item, i) => { item.value = restored[i] })
-      initialized = true
-    }
-    const key = selectedNote.value
-    bank.value = await loadCourse(key)
-    loadedSubject = key
-    if (chapter.value && !chapterIndex.value.has(chapter.value)) chapter.value = null
-    if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) typeFilter.value = 'all'
-    await nextTick() // 初始化/修正筛选器时不触发第二次抽题
-    // 筛选器变更和首次加载共用恢复流程，一次生成题组。
-    ready.value = true
-    resume()
-  } catch (error) {
-    console.error(error)
-    failed.value = true
-    ready.value = false
-  } finally {
-    loading = false
-  }
-}
-onMounted(reloadData)
 
 function isSelected(q, i, k) {
   const a = answers.value[i]

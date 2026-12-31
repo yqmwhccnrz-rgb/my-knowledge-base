@@ -1,5 +1,5 @@
 <script setup>
-import { readData, useDataLoad } from './useDataLoad.js'
+import { useDataLoad } from './useDataLoad.js'
 import { ref, computed } from 'vue'
 
 const projects = ref([])
@@ -13,8 +13,9 @@ const nameOf = (id) => subjects.value.find((s) => s.id === id)?.name || id
 
 function toggle(id) { openId.value = openId.value === id ? null : id }
 
-const { ready, failed, retry: reloadData } = useDataLoad(async () => {
+const { ready, failed, retry: reloadData } = useDataLoad(async (readData, signal) => {
   const [p, s] = await Promise.all([readData('projects'), readData('subjects')])
+  if (signal.aborted) return
   projects.value = p
   subjects.value = s
 })

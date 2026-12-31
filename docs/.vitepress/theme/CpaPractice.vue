@@ -1,10 +1,10 @@
 <script setup>
 import { useProgress } from './studyProgress.js'
-import { readData } from './useDataLoad.js'
+import { readData, useDataLoad } from './useDataLoad.js'
 import { useCpaFavorites } from './cpaFavorites.js'
 import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
-import { computed, watch, nextTick, onMounted, ref, shallowRef } from 'vue'
+import { computed, watch, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
 import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor, CPA_RECORD_REVISION, compatibleRecords } from './cpa-practice.js'
@@ -17,8 +17,6 @@ const index = shallowRef([])
 const questionBanks = shallowRef(new Map())
 const requests = new Map()
 const failures = shallowRef(new Set())
-const loading = ref(true)
-const error = ref('')
 const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
@@ -58,34 +56,33 @@ function chapterName(key) {
   const name = frontmatter.value.cpaChapters?.[subject.value]?.[key] || ''
   return '第 ' + key + ' 章' + (name ? ' ' + name : '')
 }
-async function load() {
-  loading.value = true; error.value = ''
-  try {
-    const [rows, registry] = await Promise.all([readData('questions-cpa-index'), readData('subjects')])
-    subjects.value = registry.filter(s => s.enabled && s.group === 'cpa' && s.questionKey).sort((a,b) => a.sort-b.sort)
-    const keys = new Set(subjects.value.map(s => s.questionKey))
-    if (!rows.length || rows.some(row => !Array.isArray(row) || row.length !== 3 ||
-        typeof row[0] !== 'string' || !row[0] || !keys.has(row[1]) ||
-        typeof row[2] !== 'string' || !/^(?:\d+|other)$/.test(row[2])) ||
-        new Set(rows.map(row => row[0])).size !== rows.length) {
-      throw new Error('invalid CPA index')
-    }
-    index.value = rows.map(([id, note, chapter]) => ({ id, note, chapter }))
-    beginFavorites([...byId.value.keys()])
-    const params = new URLSearchParams(location.search)
-    const last = read('filters' + location.search)
-    const requested = params.get('subject') ?? last?.subject
-    const target = params.get('chapter') ?? (requested === last?.subject ? last?.chapter : null)
-    if (last && last.subject === requested && last.chapter === target) mode.value = last.mode
-    if (subjects.value.some(s => s.questionKey === requested)) {
-      subject.value = requested
-      if (chapters.value.some(([key]) => key === target)) chapter.value = target
-    }
-    showFiltered()
-  } catch { error.value = '题库加载失败，请检查网络后重试。' }
-  finally { loading.value = false }
-}
-onMounted(load)
+const { ready: indexReady, failed: indexFailed, retry: load } = useDataLoad(async (requestData, signal) => {
+  const [rows, registry] = await Promise.all([requestData('questions-cpa-index'), requestData('subjects')])
+  if (signal.aborted) return
+  subjects.value = registry.filter(s => s.enabled && s.group === 'cpa' && s.questionKey).sort((a,b) => a.sort-b.sort)
+  const keys = new Set(subjects.value.map(s => s.questionKey))
+  if (!rows.length || rows.some(row => !Array.isArray(row) || row.length !== 3 ||
+      typeof row[0] !== 'string' || !row[0] || !keys.has(row[1]) ||
+      typeof row[2] !== 'string' || !/^(?:\d+|other)$/.test(row[2])) ||
+      new Set(rows.map(row => row[0])).size !== rows.length) {
+    throw new Error('invalid CPA index')
+  }
+  index.value = rows.map(([id, note, chapter]) => ({ id, note, chapter }))
+  beginFavorites([...byId.value.keys()])
+  const params = new URLSearchParams(location.search)
+  const last = read('filters' + location.search)
+  const requested = params.get('subject') ?? last?.subject
+  const target = params.get('chapter') ?? (requested === last?.subject ? last?.chapter : null)
+  if (last && last.subject === requested && last.chapter === target) mode.value = last.mode
+  if (subjects.value.some(s => s.questionKey === requested)) {
+    subject.value = requested
+    if (chapters.value.some(([key]) => key === target)) chapter.value = target
+  }
+  showFiltered()
+})
+const loading = computed(() => !indexReady.value && !indexFailed.value)
+const error = computed(() => indexFailed.value ? '题库加载失败，请检查网络后重试。' : '')
+
 
 // 每科的请求只发一次；加载完成只写入对应科目缓存，不覆盖正在切换的题目。
 async function loadSubject(key = currentSubject.value) {
@@ -93,10 +90,13 @@ async function loadSubject(key = currentSubject.value) {
   const nextFailures = new Set(failures.value)
   nextFailures.delete(key)
   failures.value = nextFailures
-  const request = readData('questions-cpa-' + key)
+  const controller = new AbortController()
+  const request = { controller }
   requests.set(key, request)
   try {
-    const rows = await request
+    const rows = await readData('questions-cpa-' + key, {signal:controller.signal})
+    // 请求身份随重试变化，旧响应只能写自己的科目，不能覆盖新代次。
+    if (requests.get(key) !== request || controller.signal.aborted) return
     const indexed = index.value.filter(q => q.note === key)
     const loaded = new Map(rows.map(q => [q.id, q]))
     if (rows.length !== indexed.length || loaded.size !== indexed.length ||
@@ -105,12 +105,17 @@ async function loadSubject(key = currentSubject.value) {
     }
     questionBanks.value = new Map(questionBanks.value).set(key, loaded)
   } catch {
-    failures.value = new Set(failures.value).add(key)
+    if (requests.get(key) === request && !controller.signal.aborted)
+      failures.value = new Set(failures.value).add(key)
   } finally {
-    requests.delete(key)
+    if (requests.get(key) === request) requests.delete(key)
   }
 }
 watch(currentSubject, key => loadSubject(key))
+onBeforeUnmount(() => {
+  for (const request of requests.values()) request.controller.abort()
+  requests.clear()
+})
 
 
 function showFiltered() {

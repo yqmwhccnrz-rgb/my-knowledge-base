@@ -1,0 +1,135 @@
+import assert from 'node:assert/strict'
+import { createDataLoad, DATA_IDLE_TIMEOUT_MS, readData } from '../docs/.vitepress/theme/useDataLoad.js'
+
+const originalFetch = globalThis.fetch
+const originalError = console.error
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms))
+const deferred = () => {
+  let resolve
+  const promise = new Promise(r => { resolve = r })
+  return { promise, resolve }
+}
+const json = data => new Response(JSON.stringify(data), {headers:{'content-type':'application/json'}})
+const opts = { idleMs:30, totalMs:250 }
+assert.ok(DATA_IDLE_TIMEOUT_MS < 12_000)
+
+try {
+  // HTTP 请求一直不返回，且代理忽略取消时也不能让 loading 永远挂住。
+  let firstSignal
+  const first = deferred()
+  globalThis.fetch = (_url, {signal}) => {
+    firstSignal = signal
+    return first.promise
+  }
+  await assert.rejects(readData('slow',opts), {name:'TimeoutError'})
+  assert.ok(firstSignal.aborted)
+  first.resolve(json(['旧数据']))
+
+  // 响应头已返回、正文未完成同样受超时保护。
+  let streamController, bodySignal
+  globalThis.fetch = (_url, {signal}) => {
+    bodySignal = signal
+    return Promise.resolve(new Response(new ReadableStream({start(c){streamController=c}})))
+  }
+  await assert.rejects(readData('slow-body',opts), {name:'TimeoutError'})
+  assert.ok(bodySignal.aborted)
+  streamController.enqueue(new TextEncoder().encode('[]'))
+  streamController.close()
+
+  // 持续有字节到达的弱网：总下载时间超过空闲阈值也不会被误判；中文跨分块不损坏。
+  const encoder = new TextEncoder()
+  const bytes = encoder.encode('["你好，弱网"]')
+  globalThis.fetch = async () => new Response(new ReadableStream({
+    async start(c) {
+      for (let i=0;i<bytes.length;i+=3) {
+        c.enqueue(bytes.slice(i,i+3))
+        await sleep(8)
+      }
+      c.close()
+    }
+  }))
+  assert.deepEqual(await readData('steady', {idleMs:25,totalMs:300}), ['你好，弱网'])
+
+  // 极慢滴答响应也有绝对上限，不允许无限续命。
+  let dripController
+  const stopDrip = setInterval(()=>dripController?.enqueue(encoder.encode(' ')),5)
+  try {
+    globalThis.fetch = async () => new Response(new ReadableStream({start(c){dripController=c}}))
+    await assert.rejects(readData('drip',{idleMs:30,totalMs:45}), {name:'TimeoutError'})
+  } finally {
+    clearInterval(stopDrip)
+    dripController.close()
+  }
+
+  // 旧版环境没有 ReadableStream 时，json() 的悬挂仍然超时。
+  let canceledJson
+  globalThis.fetch = async (_url, {signal}) => {
+    canceledJson = signal
+    return {ok:true,json:()=>new Promise(()=>{})}
+  }
+  await assert.rejects(readData('legacy',opts), {name:'TimeoutError'})
+  assert.ok(canceledJson.aborted)
+  const alreadyCanceled = new AbortController()
+  alreadyCanceled.abort()
+  globalThis.fetch = () => assert.fail('取消后不应发送网络请求')
+  await assert.rejects(readData('canceled',{signal:alreadyCanceled.signal}), {name:'AbortError'})
+
+  // 重试/离开页面时取消上次执行；故意让已取消的 fetch 最后返回，不能覆盖新结果/状态。
+  const old = deferred(), received = []
+  let calls = 0, oldSignal
+  globalThis.fetch = (_url,{signal}) => {
+    if (calls++ === 0) {oldSignal=signal;return old.promise}
+    return Promise.resolve(json(['新数据']))
+  }
+  const loader = createDataLoad(async (request,signal) => {
+    const rows = await request('bank',opts)
+    if (!signal.aborted) received.push(rows[0])
+  })
+  const attempt = loader.retry()
+  const retry = loader.retry()
+  await retry
+  await attempt
+  assert.ok(oldSignal.aborted)
+  assert.equal(loader.ready.value,true)
+  old.resolve(json(['过时数据']))
+  await sleep(0)
+  assert.deepEqual(received,['新数据'])
+
+  // 一次加载中多个请求并行，任一失败应取消其他请求，然后允许手动重试。
+  let siblingSignal
+  let fail = true
+  globalThis.fetch = (url,{signal}) => {
+    if (!fail) return Promise.resolve(json([url]))
+    if (url.includes('index')) return Promise.resolve(new Response('',{status:503}))
+    siblingSignal=signal
+    return new Promise(()=>{})
+  }
+  console.error = () => {}
+  const parallel = createDataLoad(async request => {
+    await Promise.all([request('index',opts),request('subjects',opts)])
+  })
+  await parallel.retry()
+  assert.ok(siblingSignal.aborted)
+  assert.equal(parallel.failed.value,true)
+  assert.equal(parallel.ready.value,false)
+  fail=false
+  await parallel.retry()
+  assert.equal(parallel.failed.value,false)
+  assert.equal(parallel.ready.value,true)
+
+  let disposedSignal
+  const late = deferred()
+  globalThis.fetch = (_url,{signal}) => { disposedSignal=signal;return late.promise }
+  const disposed = createDataLoad(async request => { await request('unmount',opts); assert.fail('取消后不可续写') })
+  const pending = disposed.retry()
+  disposed.cancel()
+  assert.ok(disposedSignal.aborted)
+  await pending
+  late.resolve(json([]))
+  assert.equal(disposed.ready.value,false)
+  assert.equal(disposed.failed.value,false)
+} finally {
+  globalThis.fetch = originalFetch
+  console.error = originalError
+}
+console.log('弱网无响应/正文停滞、持续传输、绝对超时、取消旧请求、并发失败与重试通过')

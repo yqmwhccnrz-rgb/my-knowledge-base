@@ -1,26 +1,115 @@
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-export async function readData(name) {
-  const response = await fetch('/data/' + name + '.json')
-  if (!response.ok) throw new Error(name + ': HTTP ' + response.status)
-  const data = await response.json()
-  if (name !== 'reading' && !Array.isArray(data)) throw new TypeError(name)
-  return data
+// 弱网持续有数据时允许下载，10 秒没有响应/新字节才提示重试；避免慢速流无限悬挂。
+export const DATA_IDLE_TIMEOUT_MS = 10_000
+export const DATA_TOTAL_TIMEOUT_MS = 60_000
+
+function canceledError(name, kind = 'AbortError') {
+  const error = new Error(name + (kind === 'TimeoutError' ? ': 加载超时' : ': 请求已取消'))
+  error.name = kind
+  return error
+}
+
+export async function readData(name, {
+  signal, idleMs = DATA_IDLE_TIMEOUT_MS, totalMs = DATA_TOTAL_TIMEOUT_MS
+} = {}) {
+  if (signal?.aborted) throw canceledError(name)
+  const controller = new AbortController()
+  let idleTimer, totalTimer, cancelReason
+  let rejectCanceled
+  const canceled = new Promise((_, reject) => { rejectCanceled = reject })
+  function cancel(kind) {
+    if (controller.signal.aborted) return
+    cancelReason = canceledError(name, kind)
+    rejectCanceled(cancelReason)
+    controller.abort()
+  }
+  const onAbort = () => cancel('AbortError')
+  signal?.addEventListener('abort', onAbort, { once:true })
+  function checkCanceled() {
+    if (controller.signal.aborted) throw cancelReason
+  }
+  function progress() {
+    clearTimeout(idleTimer)
+    idleTimer = setTimeout(() => cancel('TimeoutError'), idleMs)
+  }
+  async function load() {
+    const response = await fetch('/data/' + name + '.json', { signal:controller.signal })
+    checkCanceled()
+    if (!response.ok) throw new Error(name + ': HTTP ' + response.status)
+    progress() // 已收到响应头，继续监督正文下载，而非只监督 fetch 返回。
+    let data
+    if (response.body?.getReader) {
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let text = ''
+      try {
+        for (;;) {
+          const { value, done } = await reader.read()
+          checkCanceled()
+          if (done) break
+          if (!value?.length) continue
+          progress()
+          text += decoder.decode(value, { stream:true })
+        }
+        data = JSON.parse(text + decoder.decode())
+      } finally { reader.releaseLock() }
+    } else {
+      data = await response.json()
+      checkCanceled()
+    }
+    if (name !== 'reading' && !Array.isArray(data)) throw new TypeError(name)
+    return data
+  }
+  progress()
+  totalTimer = setTimeout(() => cancel('TimeoutError'), totalMs)
+  try {
+    // 即使网络代理/测试替身忽略 AbortSignal，也让失败/取消即时退出；
+    // 原迟到响应不可能再作为本次成功值返回。
+    return await Promise.race([load(), canceled])
+  } finally {
+    clearTimeout(idleTimer)
+    clearTimeout(totalTimer)
+    signal?.removeEventListener('abort', onAbort)
+  }
+}
+
+// 独立执行代次只允许最后一次请求更新 ready/failed，并取消上一轮及同轮失败的并发请求。
+// 回调使用传入的 scoped readData；若在 await 后更新组件状态，同时核对 signal.aborted。
+export function createDataLoad(load) {
+  const ready = ref(false)
+  const failed = ref(false)
+  let active = null
+  function cancel() {
+    const old = active
+    active = null
+    old?.abort()
+  }
+  async function retry() {
+    cancel()
+    const attempt = new AbortController()
+    active = attempt
+    ready.value = false
+    failed.value = false
+    try {
+      await load((name, options) => readData(name, { ...options, signal:attempt.signal }), attempt.signal)
+      if (active === attempt && !attempt.signal.aborted) ready.value = true
+    } catch (error) {
+      if (active !== attempt || attempt.signal.aborted) return
+      attempt.abort() // Promise.all 一项失败时停止其余同批下载。
+      ready.value = false
+      console.error(error)
+      failed.value = true
+    } finally {
+      if (active === attempt) active = null
+    }
+  }
+  return { ready, failed, retry, cancel }
 }
 
 export function useDataLoad(load) {
-  const ready = ref(false)
-  const failed = ref(false)
-  async function retry() {
-    failed.value = false
-    try {
-      await load()
-      ready.value = true
-    } catch (error) {
-      console.error(error)
-      failed.value = true
-    }
-  }
-  onMounted(retry)
-  return { ready, failed, retry }
+  const state = createDataLoad(load)
+  onMounted(state.retry)
+  onBeforeUnmount(state.cancel)
+  return state
 }
