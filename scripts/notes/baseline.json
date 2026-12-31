@@ -34,8 +34,8 @@
     "code": 0,
     "tables": 53,
     "source": "5293e25c3701827b676b299fe3fa5d46151f40fd688d2dee7649f782e6c80d6b",
-    "questions": 141,
-    "targets": "dd21a82214655350dd1341f4ba28063ec475993addf84fa7d75cbed50a5374fd"
+    "questions": 156,
+    "targets": "9740e76aecfba27ed9c04878d6602d7bd3ca4bbed7f779e2acfb77c0309fb12f"
   },
   "econometrics.md": {
     "chapters": 10,
@@ -124,8 +124,8 @@
     "code": 0,
     "tables": 59,
     "source": "0509d3b59d5882b2790b3bc6ffb532b4710d72295c28eeb33412df2d396ca495",
-    "questions": 167,
-    "targets": "3c8b11c931e62203a480250b5cd013b66199f3830c2518e6057ef84e759f0e21"
+    "questions": 185,
+    "targets": "1a865fce5763759e39f6f34f05376cb53b896b8e45d7028238df2e4074c63a84"
   },
   "securities.md": {
     "chapters": 9,
@@ -144,8 +144,8 @@
     "code": 29,
     "tables": 12,
     "source": "f0eff50855d897fc72eb606c92c5f33cd542c87a3874eac21dd1074d9ff73a93",
-    "questions": 100,
-    "targets": "0f666ce90318f4426c662670b3d65c1d778af67364d151e5efcd5cd6fad3b718"
+    "questions": 108,
+    "targets": "910ad072bbeee2ad23ce0d314c80dc5361c4f0540543caa6d18b291d0d486d05"
   },
   "coa.md": {
     "chapters": 9,
@@ -164,8 +164,8 @@
     "code": 8,
     "tables": 72,
     "source": "f506c90cf6f89b53a56dff0c52a10846eba1b74a14f456b6668adb1953398168",
-    "questions": 140,
-    "targets": "f86629f051673f3ce56be19e91617ace03b3f246c45975988b315506f112b7dd"
+    "questions": 143,
+    "targets": "5112bc40df22f222950bbda4be69414d4449a04865549f4d4ab4161f3a53cc4e"
   },
   "network.md": {
     "chapters": 9,
@@ -184,8 +184,8 @@
     "code": 103,
     "tables": 18,
     "source": "60a3d81634ed08fe967318df0e83ac5d4fe83647b0aa18d3d03da345c06d4d48",
-    "questions": 82,
-    "targets": "fbfb9cf372458013f7433a071b01a037c079e61da3249d0ff9d60ad4496c20a5"
+    "questions": 94,
+    "targets": "03b05adc6efa15d10f0f5457df7d3250057e7cf69037cd4a3637c88a84a4443c"
   },
   "java.md": {
     "chapters": 13,
@@ -194,8 +194,8 @@
     "code": 71,
     "tables": 43,
     "source": "4e64717d772016e9258fd2219abc48bf76f9439bf3bb683230b6ceffd11800f3",
-    "questions": 191,
-    "targets": "d47720691cba6dd6e5eec3d89a3708121a2c78df13b1ababb49121333cf7bd4b"
+    "questions": 199,
+    "targets": "75c6fc4dc81d8098322534afa6188531837336dcbbfe1864ee4a926b2d46dcb5"
   },
   "matlab.md": {
     "chapters": 14,
@@ -214,8 +214,8 @@
     "code": 40,
     "tables": 61,
     "source": "d0a0981a4575dbe412c7a3aea0709e6f02259031fce96635d6b0a482b96aba1a",
-    "questions": 140,
-    "targets": "69052a2406547939863b1e3d75dee8f6480ceab1c5cf15d2d6c25013dbe8de81"
+    "questions": 155,
+    "targets": "29b070fbbb38f8d3c509ca80bf440d26a20377912db897727ce714c3e34118c7"
   },
   "python.md": {
     "chapters": 9,
