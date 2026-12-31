@@ -1,22 +1,23 @@
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 
-// 收藏数据的共享读取层。
-// 之前 FavoriteButton 与 Favorites 在同一页面各发一次 /api/favorites，
-// 切换笔记时又重复请求；而该接口走 Cloudflare Functions + KV，冷启动较慢。
-// 这里做三件事：合并并发请求、SPA 会话内短时缓存、写操作后更新缓存。
-//
-// 另一职责：检测 Cloudflare Access 会话过期。过期时后端会把请求 302 重定向到
-// 登录页（返回 HTML 而非 JSON），若不做区分，res.json() 会抛错被 catch 吞掉，
-// 用户看到空收藏 / 空成绩却以为是网站坏了。这里统一识别并广播「登录已过期」事件。
-
+// 仅在已确认账号的同一文档内共享状态；并发读取合并，不把旧账号缓存用于新请求。
 export const syncFailed = ref(false)
-let cache = null
-let cacheAt = 0
-let inflight = null
-const TTL = 60 * 1000
-
-// 登录过期信号：已广播过就不再重复广播，成功拿到一次数据后重置，允许下次再提示
+export const favoriteIds = ref([])
+export const favoriteAuthExpired = ref(false)
+const scope = ref(null)
+export const favoriteReady = computed(() => !!scope.value)
+export const favoriteWriting = ref(false)
+let inflight = null, writing = null, epoch = 0, listening = false
 let authNotified = false
+const SCOPE_RE = /^[A-Za-z0-9_-]{43}$/
+const endpoint = '/api/favorites'
+
+function clearAccount() {
+  epoch++
+  scope.value = null
+  favoriteIds.value = []
+  inflight = null
+}
 
 function visitorId() {
   let id = localStorage.getItem('kb_visitor_id')
@@ -45,7 +46,7 @@ export class LoginExpiredError extends Error {
 export async function fetchJson(url, init = {}) {
   const res = await fetch(url, init)
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
-  const redirectedOffsite = res.redirected && (!origin || !res.url.startsWith(origin))
+  const redirectedOffsite = res.redirected && (!origin || new URL(res.url, origin).origin !== origin)
   if (redirectedOffsite || res.status === 401 || res.status === 403) {
     throw new LoginExpiredError(url)
   }
@@ -57,6 +58,9 @@ export async function fetchJson(url, init = {}) {
 
 // 广播「登录已过期」，UI 层监听 kb-auth-expired 显示重新登录提示
 export function notifyAuthExpired() {
+  clearAccount()
+  favoriteAuthExpired.value = true
+  syncFailed.value = false
   if (authNotified) return
   authNotified = true
   if (typeof window !== 'undefined') {
@@ -64,36 +68,87 @@ export function notifyAuthExpired() {
   }
 }
 
-export function getFavorites(force = false) {
-  const fresh = cache && Date.now() - cacheAt < TTL
-  if (!force && fresh) return Promise.resolve(cache)
-  // 多个组件同时请求时复用同一个 in-flight promise，避免重复往返
+
+function installListeners() {
+  if (listening || typeof window === 'undefined') return
+  listening = true
+  window.addEventListener('kb-auth-expired', () => {
+    clearAccount()
+    favoriteAuthExpired.value = true
+    syncFailed.value = false
+  })
+  // 账号可能在其他标签页变更。页面重新可见时重新确认，不沿用 60 秒旧账号缓存。
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') getFavorites().catch(() => {})
+  })
+}
+
+async function request(init = {}) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 8000)
+  try {
+    return await fetchJson(endpoint, {
+      cache: 'no-store', credentials: 'same-origin', ...init,
+      headers: { 'x-visitor-id': visitorId(), 'x-kb-favorites-version': '2', ...init.headers },
+      signal: controller.signal
+    })
+  } finally { clearTimeout(timer) }
+}
+function failure(error) {
+  if (error instanceof LoginExpiredError) notifyAuthExpired()
+  else {
+    clearAccount()
+    syncFailed.value = true
+  }
+}
+
+export function getFavorites() {
+  installListeners()
   if (inflight) return inflight
-  inflight = Promise.resolve().then(() => fetchJson('/api/favorites', { headers: { 'x-visitor-id': visitorId() } }))
-    .then((data) => {
-      setFavorites(data)
-      authNotified = false // 成功一次即可允许下次过期再提示
-      return cache
+  if (writing) return writing.catch(() => {}).then(getFavorites)
+  clearAccount()
+  const generation = epoch
+  let promise
+  promise = Promise.resolve().then(() => request())
+    .then(data => {
+      if (generation !== epoch) return []
+      if (!SCOPE_RE.test(data?.scope || '') || !Array.isArray(data.favorites) || data.favorites.some(id => typeof id !== 'string')) throw new TypeError('收藏数据格式错误')
+      scope.value = data.scope
+      favoriteIds.value = [...new Set(data.favorites)]
+      syncFailed.value = false
+      favoriteAuthExpired.value = false
+      authNotified = false
+      return favoriteIds.value
     })
-    .catch((err) => {
-      if (err instanceof LoginExpiredError) notifyAuthExpired()
-      // 离线或后端未绑定时保留旧缓存，避免界面闪烁
-      syncFailed.value = !(err instanceof LoginExpiredError)
-      if (!cache) throw err
-      return cache
+    .catch(error => {
+      if (generation === epoch) failure(error)
+      throw error
     })
-    .finally(() => { inflight = null })
-  return inflight
+    .finally(() => { if (inflight === promise) inflight = null })
+  inflight = promise
+  return promise
 }
 
-// 收藏/取消收藏成功后调用，立即更新缓存，其他组件无需再发请求
-export function setFavorites(list) {
-  if (!Array.isArray(list) || list.some(id => typeof id !== 'string')) throw new TypeError('收藏数据格式错误')
-  syncFailed.value = false
-  cache = list
-  cacheAt = Date.now()
-}
-
-export function currentVisitorId() {
-  return visitorId()
+export function toggleNoteFavorite(id) {
+  if (writing || !scope.value) return Promise.reject(new Error('请先读取收藏'))
+  const account = scope.value
+  const generation = epoch
+  const action = favoriteIds.value.includes(id) ? 'remove' : 'add'
+  favoriteWriting.value = true
+  // 只按服务端已确认的操作更新当前列表，不立即回读 KV 可能仍旧的跨地域副本。
+  writing = request({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({scope: account, id, action}) })
+    .then(data => {
+      if (epoch !== generation) return
+      if (data?.scope !== account || data.applied?.id !== id || data.applied?.action !== action) throw new TypeError('收藏确认格式错误')
+      const next = favoriteIds.value.filter(item => item !== id)
+      if (action === 'add') next.push(id)
+      favoriteIds.value = next
+      syncFailed.value = false
+    })
+    .catch(error => {
+      if (generation === epoch) failure(error)
+      throw error
+    })
+    .finally(() => { writing = null; favoriteWriting.value = false })
+  return writing
 }

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 test.beforeEach(async ({ page }) => {
-  await page.route('**/api/favorites', route => route.fulfill({ json: [] }))
+  await page.route('**/api/favorites', route => route.fulfill({ json: {scope:'N'.repeat(43), favorites:[]} }))
 })
 
 test.afterEach(async ({ page }) => {
@@ -1090,4 +1090,64 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
   await expect(page.locator('.result')).toContainText('回答正确')
   await page.reload()
   await expect(page.locator('.result')).toContainText('回答正确')
+})
+
+
+test('笔记收藏写入确认、失效清空与账号切换拒绝旧操作', async ({page}) => {
+  let account = {scope:'A'.repeat(43),favorites:['math']}
+  let expired = false, rejectWrite = false
+  const writes = []
+  await page.route('**/api/favorites', async route => {
+    if (expired) return route.fulfill({status:401})
+    if (route.request().method() === 'GET') return route.fulfill({json:account})
+    const body=route.request().postDataJSON()
+    writes.push(body)
+    if (rejectWrite || body.scope !== account.scope) return route.fulfill({status:409})
+    account.favorites=body.action === 'add' ? [...new Set([...account.favorites,body.id])] : account.favorites.filter(id=>id!==body.id)
+    return route.fulfill({json:{scope:account.scope,applied:{id:body.id,action:body.action}}})
+  })
+  await page.goto('/notes/math.html')
+  const btn=page.locator('.kb-fav-btn')
+  await expect(btn).toHaveText('★ 已收藏')
+  await btn.click()
+  await expect(btn).toHaveText('☆ 收藏')
+  expect(writes[0]).toEqual({scope:account.scope,id:'math',action:'remove'})
+  await btn.click()
+  await expect(btn).toHaveText('★ 已收藏')
+  // 服务端检测到账号变化，旧操作不能写到新账号。
+  account={scope:'B'.repeat(43),favorites:['interest']}
+  rejectWrite=true
+  await btn.click()
+  await expect(btn).toHaveText('读取收藏')
+  await expect(page.getByText('收藏同步失败，请点击按钮重试')).toBeVisible()
+  rejectWrite=false
+  await btn.click()
+  await expect(btn).toHaveText('☆ 收藏')
+  expect(account.favorites).toEqual(['interest'])
+  await page.goto('/')
+  await expect(page.getByText('我的收藏（1）')).toBeVisible()
+  expired=true
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('我的收藏（1）')).toHaveCount(0)
+  await expect(page.getByText('登录已过期，')).toBeVisible()
+  expired=false
+  await page.getByRole('button',{name:'重新验证'}).click()
+  await expect(page.getByText('我的收藏（1）')).toBeVisible()
+})
+
+test('重开旧笔记刷新最近阅读顺序且保留上次章节', async ({page}) => {
+  await page.goto('/')
+  await page.evaluate(() => {
+    localStorage.setItem('kb-reading-history-v1', JSON.stringify([
+      {path:'notes/interest.md',id:'interest-test',title:'旧利息章节',time:2},
+      {path:'notes/math.md',id:'_1-2-数列极限',title:'旧高数章节',time:1,offset:123,block:{index:1,fraction:.4},expanded:[0]}
+    ]))
+  })
+  await page.goto('/notes/math.html')
+  await expect.poll(async()=>page.evaluate(()=>JSON.parse(localStorage.getItem('kb-reading-history-v1'))[0].path)).toBe('notes/math.md')
+  const row=await page.evaluate(()=>JSON.parse(localStorage.getItem('kb-reading-history-v1'))[0])
+  expect(row.id).toBe('_1-2-数列极限')
+  expect(row.offset).toBe(123)
+  expect(row.block).toEqual({index:1,fraction:.4})
+  expect(row.expanded).toEqual([0])
 })

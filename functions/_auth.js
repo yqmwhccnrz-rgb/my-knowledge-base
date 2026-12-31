@@ -95,9 +95,9 @@ export function resolveAccessIdentity(request) {
 }
 
 // 绑定当前账号的不可读同步标识，防止浏览器切换账号后重放旧账号的队列。
-export async function accountScope(userId, env) {
+export async function accountScope(userId, env, purpose = 'cpa-favorites') {
   if (!env?.ANON_SECRET || !secrets(env).length) throw new Error('Missing account scope secret')
-  return b64urlEncode(await hmac('kb.cpa-favorites.v1.' + userId, secrets(env)[0]))
+  return b64urlEncode(await hmac('kb.' + purpose + '.v1.' + userId, secrets(env)[0]))
 }
 
 export async function resolveIdentity(request, env) {

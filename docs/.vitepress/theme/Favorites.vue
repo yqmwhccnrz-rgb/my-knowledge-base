@@ -1,17 +1,14 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useData, useRouter } from 'vitepress'
-import { getFavorites, syncFailed } from './favoritesApi.js'
+import { getFavorites, syncFailed, favoriteIds, favoriteAuthExpired, favoriteReady } from './favoritesApi.js'
 
 const { theme } = useData()
 const router = useRouter()
-const favIds = ref([])
-const authExpired = ref(false)
+const favIds = favoriteIds
+const authExpired = favoriteAuthExpired
 function relogin() {
   window.location.reload()
-}
-function onAuthExpired() {
-  authExpired.value = true
 }
 
 // 从主题配置的 sidebar 中提取 笔记ID -> { 标题, 链接 }
@@ -38,30 +35,9 @@ const favList = computed(() =>
   favIds.value.map((id) => noteMap.value[id]).filter(Boolean)
 )
 
-async function load() {
-  // 与收藏按钮共用一份缓存/请求，避免同一页面重复打后端
-  try {
-    favIds.value = await getFavorites()
-  } catch { /* 登录失效或同步失败由下方提示展示，保留已有列表 */ }
-}
-
-function go(link) {
-  router.go(link)
-}
-
-function onChange() {
-  load()
-}
-
-onMounted(() => {
-  load()
-  window.addEventListener('kb-fav-changed', onChange)
-  window.addEventListener('kb-auth-expired', onAuthExpired)
-})
-onBeforeUnmount(() => {
-  window.removeEventListener('kb-fav-changed', onChange)
-  window.removeEventListener('kb-auth-expired', onAuthExpired)
-})
+function load() { return getFavorites().catch(() => {}) }
+function go(link) { router.go(link) }
+onMounted(load)
 </script>
 
 <template>
@@ -72,7 +48,7 @@ onBeforeUnmount(() => {
         <a :href="f.link" @click.prevent="go(f.link)">{{ f.title }}</a>
       </li>
     </ul>
-    <p v-else-if="!syncFailed && !authExpired" class="kb-fav-empty">暂无收藏，点笔记页「☆ 收藏」即可加入</p>
+    <p v-else-if="favoriteReady && !syncFailed && !authExpired" class="kb-fav-empty">暂无收藏，点笔记页「☆ 收藏」即可加入</p>
     <p v-if="syncFailed" class="kb-fav-empty">收藏同步失败，<button @click="load">重试</button></p>
     <p v-if="authExpired" class="kb-auth-tip">登录已过期，<a href="#" @click.prevent="relogin">点此重新登录</a>后收藏会恢复</p>
   </div>

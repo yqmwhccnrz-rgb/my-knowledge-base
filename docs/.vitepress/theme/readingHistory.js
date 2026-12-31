@@ -21,8 +21,9 @@ export function saveReading(row) {
   try {
     const history = recentNotes()
     const previous = history.find(r => r.path === row.path)
-    if (previous?.id && (!row.id || row.id === '全书目录')) return
-    const rows = [{...row, time: Date.now()}, ...history.filter(r => r.path !== row.path)]
+    // 打开旧笔记的开篇时保留上次章节、段落和展开状态，但刷新最近阅读顺序。
+    const location = previous?.id && (!row.id || row.id === '全书目录') ? previous : row
+    const rows = [{...location, time: Date.now()}, ...history.filter(r => r.path !== row.path)]
     localStorage.setItem(KEY, JSON.stringify(rows.slice(0, 25)))
     localStorage.setItem('kb-last-note', row.path)
   } catch { /* 浏览器禁用存储时仍允许正常阅读 */ }

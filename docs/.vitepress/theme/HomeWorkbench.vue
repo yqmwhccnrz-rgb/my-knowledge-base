@@ -3,7 +3,7 @@ import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {useProgress} from './studyProgress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
-import {getFavorites, syncFailed} from './favoritesApi.js'
+import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
 
 const props = defineProps({cards: {type:Array, default:()=>[]}})
@@ -17,7 +17,7 @@ const recent = ref([])
 function continueStudy(event, row) {
   if (row.path) requestResume(event, row)
 }
-const savedNotes = ref([])
+const savedNotes = computed(() => favoriteIds.value.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean))
 const savedSections = ref([])
 const saved = computed(() => [...savedSections.value, ...savedNotes.value])
 function loadSections() {
@@ -28,11 +28,7 @@ function loadSections() {
 }
 const showAll = ref(false)
 const shortTitle = title => title.replace(/笔记(（.*）)?$/, '').trim()
-async function loadSaved() {
-  let ids
-  try { ids = await getFavorites() } catch { return }
-  savedNotes.value = ids.map(id => props.cards.find(c => c.link === '/notes/'+id+'.html')).filter(Boolean)
-}
+function loadSaved() { return getFavorites().catch(() => {}) }
 const shortcut = ref('Ctrl K')
 
 function search() {
@@ -60,11 +56,9 @@ onMounted(()=>{
   loadHistory()
   window.addEventListener('storage',loadHistory)
   loadSaved()
-  window.addEventListener('kb-fav-changed',loadSaved)
 
 })
 onBeforeUnmount(()=>{
-  window.removeEventListener('kb-fav-changed',loadSaved)
   window.removeEventListener('storage',loadHistory)
 })
 </script>
@@ -74,7 +68,8 @@ onBeforeUnmount(()=>{
       <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
-    <p v-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
+    <p v-if="favoriteAuthExpired" role="status">登录已过期，<button @click="loadSaved">重新验证</button></p>
+    <p v-else-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
       <section v-if="recent.length">
         <h2>继续学习</h2>

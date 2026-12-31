@@ -1,5 +1,6 @@
 // 身份与数据隔离单元测试（P0-2）：用 Web Crypto + mock KV/Request 覆盖关键安全分支。
 // 运行：node scripts/test-auth.mjs（不依赖 Cloudflare 环境）
+import './note-favorite-ids.mjs'
 import { onRequest } from '../functions/api/favorites.js'
 import assert from 'node:assert/strict'
 import { signSession, verifySession, resolveIdentity } from '../functions/_auth.js'
@@ -11,9 +12,11 @@ function req(headers = {}) {
 }
 function mockKV() {
   const store = new Map()
+  const metadata = new Map()
   return {
     get: async (k) => (store.has(k) ? store.get(k) : null),
-    put: async (k, v) => { store.set(k, v) },
+    put: async (k, v, options) => { store.set(k, v); metadata.set(k, options?.metadata) },
+    list: async ({prefix}) => ({keys: [...store.keys()].filter(name => name.startsWith(prefix)).map(name => ({name, metadata: metadata.get(name)})), list_complete: true}),
     _store: store
   }
 }
@@ -126,22 +129,70 @@ await atest('无 header 无 Cookie → 服务端生成新 vid', async () => {
   assert.match(id.userId, /^vid:v_[A-Za-z0-9_-]+$/)
 })
 
-await atest('收藏写入幂等，损坏数据不会被覆盖', async () => {
-  const kv = mockKV()
-  const post = () => onRequest({
-    env: { ...env, KB_KV: kv },
-    request: new Request('https://example.com/api/favorites', {
-      method: 'POST', headers: { 'Cf-Access-Authenticated-User-Email': 'test@example.com' },
-      body: JSON.stringify({ id: 'math', action: 'add' })
-    })
+function noteRequest(kv, email, body, headers = {}) {
+  const r = new Request('https://example.com/api/favorites', {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Cf-Access-Authenticated-User-Email': email, 'x-kb-favorites-version': '2', 'content-type': 'application/json', ...headers },
+    ...(body ? {body: JSON.stringify(body)} : {})
   })
-  const first = await post()
+  return onRequest({request: r, env: {...env, KB_KV: kv}})
+}
+
+await atest('笔记收藏并发写入不同笔记不会覆盖，旧收藏透明迁移', async () => {
+  const kv = mockKV(), email = 'test@example.com'
+  kv._store.set('fav:email:' + email, JSON.stringify(['finance','math']))
+  const first = await noteRequest(kv,email)
   assert.equal(first.headers.get('cache-control'), 'private, no-store')
-  assert.deepEqual(await first.json(), { favorites: ['math'] })
-  kv.put = async () => assert.fail('不应覆盖')
-  assert.deepEqual(await (await post()).json(), { favorites: ['math'] })
-  kv._store.set('fav:email:test@example.com', '{')
-  await assert.rejects(post, SyntaxError)
+  const {scope, favorites} = await first.json()
+  assert.deepEqual(favorites, ['finance','math'])
+  // 两设备同时添加，各自返回独立确认。
+  const ops = [{scope,id:'micro',action:'add'},{scope,id:'interest',action:'add'},{scope,id:'math',action:'remove'}]
+  const replies = await Promise.all(ops.map(op => noteRequest(kv,email,op)))
+  for (let i=0;i<ops.length;i++) {
+    assert.equal(replies[i].status,200)
+    const {id, action} = ops[i]
+    assert.deepEqual(await replies[i].json(), {scope,applied:{id,action}})
+  }
+  let data = await (await noteRequest(kv,email)).json()
+  assert.deepEqual(new Set(data.favorites), new Set(['finance','micro','interest']))
+  assert.equal(kv._store.get('fav:email:' + email), '["finance","math"]')
+  await noteRequest(kv,email,ops[2])
+  data = await (await noteRequest(kv,email)).json()
+  assert.ok(!data.favorites.includes('math'))
+  await noteRequest(kv,email,{scope,id:'math',action:'add'})
+  data = await (await noteRequest(kv,email)).json()
+  assert.ok(data.favorites.includes('math'))
+  const old = await noteRequest(kv,email,null,{'x-kb-favorites-version':'1'})
+  assert.deepEqual(await old.json(),data.favorites)
+  // 旧数组格式异常时不能冒充有效数据，也不覆盖旧记录。
+  kv._store.set('fav:email:' + email, '{')
+  await assert.rejects(() => noteRequest(kv,email), SyntaxError)
+  assert.equal(kv._store.get('fav:email:' + email), '{')
+})
+
+await atest('笔记旧账号 scope 不可写入新账号，旧版无 scope 写入须刷新', async () => {
+  const kv = mockKV()
+  const a = await (await noteRequest(kv,'a@example.com')).json()
+  const b = await (await noteRequest(kv,'b@example.com')).json()
+  assert.notEqual(a.scope,b.scope)
+  assert.equal((await noteRequest(kv,'b@example.com',{scope:a.scope,id:'math',action:'add'})).status,409)
+  assert.equal((await noteRequest(kv,'b@example.com',{id:'math',action:'add'})).status,409)
+  assert.equal((await noteRequest(kv,'b@example.com',{scope:b.scope,id:'not-a-real-note',action:'add'})).status,400)
+  assert.equal((await noteRequest(kv,'b@example.com',{scope:b.scope,id:'math',action:'add'},{origin:'https://evil.example'})).status,403)
+  assert.deepEqual((await (await noteRequest(kv,'b@example.com')).json()).favorites,[])
+})
+
+await atest('笔记匿名 Cookie 与新协议 scope 保留旧收藏', async () => {
+  const kv = mockKV()
+  kv._store.set('fav:vid:v_alice', '["math"]')
+  const headers = {'x-visitor-id':'v_alice','x-kb-favorites-version':'2'}
+  const get = await onRequest({request:req(headers),env:{...env,KB_KV:kv}})
+  const cookie = get.headers.get('set-cookie').match(/kb_sid=([^;]+)/)[0]
+  const {scope,favorites} = await get.json()
+  assert.deepEqual(favorites,['math'])
+  const post = await onRequest({request:new Request('https://example.com/api/favorites',{method:'POST',headers:{...headers,cookie,'content-type':'application/json'},body:JSON.stringify({scope,id:'micro',action:'add'})}),env:{...env,KB_KV:kv}})
+  assert.equal(post.status,200)
+  assert.deepEqual(new Set((await (await onRequest({request:req({...headers,cookie}),env:{...env,KB_KV:kv}})).json()).favorites),new Set(['math','micro']))
 })
 
 console.log(`\n通过 ${pass} 项测试`)
