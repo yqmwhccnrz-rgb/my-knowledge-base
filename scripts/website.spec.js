@@ -1245,3 +1245,50 @@ test('重开旧笔记刷新最近阅读顺序且保留上次章节', async ({pag
   expect(row.block).toEqual({index:1,fraction:.4})
   expect(row.expanded).toEqual([0])
 })
+
+
+test('匿名凭证失效不冒用旧收藏，显式新会话可恢复访问', async ({page}) => {
+  const firstId='v_old'
+  const old={scope:'A'.repeat(43),favorites:['math']}
+  const fresh={scope:'B'.repeat(43),favorites:[]}
+  let invalid=false
+  const visits=[],writes=[]
+  await page.addInitScript(()=>{
+    if(!localStorage.getItem('kb_visitor_id')) localStorage.setItem('kb_visitor_id','v_old')
+    window.__authExpired=0
+    window.addEventListener('kb-auth-expired',()=>window.__authExpired++)
+  })
+  await page.route('**/api/favorites', async route=>{
+    const id=route.request().headers()['x-visitor-id']
+    visits.push(id)
+    if(id===firstId && invalid) return route.fulfill({status:401,json:{error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'}})
+    const account=id===firstId?old:fresh
+    if(route.request().method()==='GET')return route.fulfill({json:account})
+    const body=route.request().postDataJSON()
+    writes.push(body)
+    if(body.scope!==account.scope)return route.fulfill({status:409})
+    account.favorites.push(body.id)
+    return route.fulfill({json:{scope:account.scope,applied:{id:body.id,action:body.action}}})
+  })
+  await page.goto('/')
+  await expect(page.getByText('我的收藏（1）')).toBeVisible()
+  invalid=true
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await expect(page.getByText('匿名收藏凭证已失效。')).toBeVisible()
+  await expect(page.getByText('我的收藏（1）')).toHaveCount(0)
+  expect(await page.evaluate(()=>localStorage.getItem('kb_visitor_id'))).toBe(firstId)
+  expect(await page.evaluate(()=>window.__authExpired)).toBe(0)
+  await page.getByRole('button',{name:'建立新匿名会话'}).click()
+  await expect(page.getByText('匿名收藏凭证已失效。')).toHaveCount(0)
+  const newId=await page.evaluate(()=>localStorage.getItem('kb_visitor_id'))
+  expect(newId).not.toBe(firstId)
+  expect(newId).toMatch(/^v_[A-Za-z0-9_-]+$/)
+  await expect.poll(()=>visits.includes(newId)).toBe(true)
+  await page.goto('/notes/math.html')
+  const button=page.locator('.kb-fav-btn')
+  await expect(button).toHaveText('☆ 收藏')
+  await button.click()
+  await expect(button).toHaveText('★ 已收藏')
+  expect(writes).toEqual([{scope:fresh.scope,id:'math',action:'add'}])
+  expect(old.favorites).toEqual(['math'])
+})

@@ -4,6 +4,8 @@ import { ref, computed } from 'vue'
 export const syncFailed = ref(false)
 export const favoriteIds = ref([])
 export const favoriteAuthExpired = ref(false)
+export const favoriteAnonymousUnavailable = ref(false)
+export const favoriteRecovering = ref(false)
 const scope = ref(null)
 export const favoriteReady = computed(() => !!scope.value)
 export const favoriteWriting = ref(false)
@@ -19,14 +21,19 @@ function clearAccount() {
   inflight = null
 }
 
+function newVisitorId() {
+  const id = globalThis.crypto?.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+  return 'v_' + id
+}
 function visitorId() {
   let id = localStorage.getItem('kb_visitor_id')
   if (!id) {
-    id = 'v_' + (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2))
+    id = newVisitorId()
     localStorage.setItem('kb_visitor_id', id)
   }
   return id
 }
+class AnonymousSessionUnavailableError extends Error {}
 
 // Access 会话过期时抛出的错误类型，供调用方区分「登录过期」与「网络/离线」
 export class LoginExpiredError extends Error {
@@ -47,6 +54,11 @@ export async function fetchJson(url, init = {}) {
   const res = await fetch(url, init)
   const origin = typeof window !== 'undefined' ? window.location.origin : ''
   const redirectedOffsite = res.redirected && (!origin || new URL(res.url, origin).origin !== origin)
+  // 匿名凭证失效与 Access 登出是不同情况：不广播全站登录过期，也不自动更换匿名身份。
+  if (!redirectedOffsite && url === endpoint && res.status === 401 && (res.headers.get('content-type') || '').includes('application/json')) {
+    const body = await res.json().catch(() => null)
+    if (body?.code === 'ANON_SESSION_UNAVAILABLE') throw new AnonymousSessionUnavailableError('匿名收藏凭证失效')
+  }
   if (redirectedOffsite || res.status === 401 || res.status === 403) {
     throw new LoginExpiredError(url)
   }
@@ -60,6 +72,7 @@ export async function fetchJson(url, init = {}) {
 export function notifyAuthExpired() {
   clearAccount()
   favoriteAuthExpired.value = true
+  favoriteAnonymousUnavailable.value = false
   syncFailed.value = false
   if (authNotified) return
   authNotified = true
@@ -75,6 +88,7 @@ function installListeners() {
   window.addEventListener('kb-auth-expired', () => {
     clearAccount()
     favoriteAuthExpired.value = true
+    favoriteAnonymousUnavailable.value = false
     syncFailed.value = false
   })
   // 账号可能在其他标签页变更。页面重新可见时重新确认，不沿用 60 秒旧账号缓存。
@@ -96,10 +110,29 @@ async function request(init = {}) {
 }
 function failure(error) {
   if (error instanceof LoginExpiredError) notifyAuthExpired()
-  else {
+  else if (error instanceof AnonymousSessionUnavailableError) {
+    clearAccount()
+    favoriteAnonymousUnavailable.value = true
+    favoriteAuthExpired.value = false
+    syncFailed.value = false
+  } else {
     clearAccount()
     syncFailed.value = true
   }
+}
+
+// 用户明确选择建立新身份；不能使用原访客 ID，也不会迁移、覆盖或删除旧云端收藏。
+export async function recoverAnonymousSession() {
+  if (!favoriteAnonymousUnavailable.value || favoriteRecovering.value) return
+  favoriteRecovering.value = true
+  try {
+    localStorage.setItem('kb_visitor_id', newVisitorId())
+    clearAccount()
+    favoriteAnonymousUnavailable.value = false
+    await getFavorites().catch(() => {}) // 读取失败已由共享状态处理
+  } catch {
+    syncFailed.value = true // 浏览器拒绝存储新访客 ID
+  } finally { favoriteRecovering.value = false }
 }
 
 export function getFavorites() {
@@ -117,6 +150,7 @@ export function getFavorites() {
       favoriteIds.value = [...new Set(data.favorites)]
       syncFailed.value = false
       favoriteAuthExpired.value = false
+      favoriteAnonymousUnavailable.value = false
       authNotified = false
       return favoriteIds.value
     })

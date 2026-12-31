@@ -4,6 +4,7 @@
 const COOKIE = 'kb_sid'
 const DEFAULT_SECRET = 'kb-dev-only-anon-secret-do-not-use-in-prod'
 const TTL = 30 * 24 * 60 * 60 // 30 天，秒
+const CLEAR_COOKIE = `${COOKIE}=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0`
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const VID_RE = /^v_[A-Za-z0-9_-]{1,64}$/
 
@@ -70,7 +71,11 @@ function cookieValue(request, name) {
   for (const part of raw.split(';')) {
     const i = part.indexOf('=')
     if (i < 0) continue
-    if (part.slice(0, i).trim() === name) return decodeURIComponent(part.slice(i + 1).trim())
+    if (part.slice(0, i).trim() === name) {
+      // 浏览器或旧客户端可能留下非法百分号编码；绝不因畸形 Cookie 抛出 500。
+      try { return decodeURIComponent(part.slice(i + 1).trim()) }
+      catch { return null }
+    }
   }
   return null
 }
@@ -117,7 +122,11 @@ export async function resolveIdentity(request, env) {
   if (headerVid && VID_RE.test(headerVid)) {
     if (kv) {
       const claimed = await kv.get('claim:' + headerVid)
-      if (claimed) return { userId: null, setCookie: null, rejected: true } // 已认领且无 Cookie → 拒绝
+      if (claimed) {
+        // 不允许仅凭旧访客 ID 重新认领：损坏/过期/缺失凭证均无法证明所有权。
+        // 只清除失效 Cookie，不删除认领记录或旧收藏；新匿名身份必须显式建立。
+        return { userId: null, setCookie: CLEAR_COOKIE, rejected: true, anonymousSessionUnavailable: true }
+      }
       await kv.put('claim:' + headerVid, String(Math.floor(Date.now() / 1000)))
     }
     vid = headerVid

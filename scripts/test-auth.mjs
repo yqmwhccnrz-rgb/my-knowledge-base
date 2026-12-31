@@ -195,6 +195,34 @@ await atest('笔记匿名 Cookie 与新协议 scope 保留旧收藏', async () =
   assert.deepEqual(new Set((await (await onRequest({request:req({...headers,cookie}),env:{...env,KB_KV:kv}})).json()).favorites),new Set(['math','micro']))
 })
 
+await atest('畸形匿名 Cookie 返回明确 401，旧访客不可重新认领，显式新身份不接触旧收藏', async () => {
+  const kv = mockKV()
+  const config = {...env, KB_KV:kv}
+  const headers = {'x-visitor-id':'v_old','x-kb-favorites-version':'2'}
+  const first = await onRequest({request:req(headers),env:config})
+  assert.equal(first.status,200)
+  const oldCookie = first.headers.get('set-cookie').match(/kb_sid=([^;]+)/)[0]
+  kv._store.set('fav:vid:v_old','["math"]')
+  const expiredToken=await signSession('v_old',env,Math.floor(Date.now()/1000)-31*86400)
+  for (const cookie of ['kb_sid=%', 'kb_sid=%E0%A4%A', 'kb_sid=tampered', 'kb_sid='+encodeURIComponent(expiredToken), '']) {
+    const result=await onRequest({request:req({...headers,cookie}),env:config})
+    assert.equal(result.status,401)
+    assert.deepEqual(await result.json(),{error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'})
+    assert.match(result.headers.get('set-cookie'),/^kb_sid=;.*Max-Age=0/)
+  }
+  assert.equal(kv._store.get('fav:vid:v_old'),'["math"]')
+  assert.ok(kv._store.has('claim:v_old'))
+  const fresh=await onRequest({request:req({...headers,'x-visitor-id':'v_new',cookie:'kb_sid=%'}),env:config})
+  assert.equal(fresh.status,200)
+  assert.deepEqual((await fresh.json()).favorites,[])
+  // 服务端仍接受原始有效签名，说明恢复新身份并未清除原账号数据。
+  const original=await onRequest({request:req({...headers,cookie:oldCookie}),env:config})
+  assert.deepEqual((await original.json()).favorites,['math'])
+  // Access 认证优先，不因无关的畸形匿名 Cookie 失效。
+  const access=await onRequest({request:req({...headers,cookie:'kb_sid=%','cf-access-authenticated-user-email':'a@example.com'}),env:config})
+  assert.equal(access.status,200)
+})
+
 console.log(`\n通过 ${pass} 项测试`)
 
 // CPA 收藏使用同一 Access 身份边界，但与笔记收藏分库。

@@ -37,6 +37,7 @@ async function readFavorites(kv, key, prefix) {
 export async function onRequest({ request, env }) {
   if (!env.KB_KV || !env.ANON_SECRET) return json({ error: 'sync unavailable' }, 503)
   const identity = await resolveIdentity(request, env)
+  if (identity.anonymousSessionUnavailable) return json({error:'unauthorized',code:'ANON_SESSION_UNAVAILABLE'}, 401, identity.setCookie)
   if (identity.rejected || !identity.userId) return unauthorized()
   const { userId, setCookie } = identity
   const kv = env.KB_KV

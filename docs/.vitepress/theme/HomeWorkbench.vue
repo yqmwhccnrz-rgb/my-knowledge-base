@@ -1,4 +1,5 @@
 <script setup>
+import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {useProgress} from './studyProgress.js'
@@ -68,6 +69,7 @@ onBeforeUnmount(()=>{
       <h1 class="visually-hidden">我的知识库</h1>
       <button class="study-search" @click="search"><StudyIcon name="搜索"/>搜索笔记<kbd>{{shortcut}}</kbd></button>
     </div>
+    <AnonymousFavoriteRecovery />
     <p v-if="favoriteAuthExpired" role="status">登录已过期，<button @click="loadSaved">重新验证</button></p>
     <p v-else-if="syncFailed" role="status">收藏同步失败，<button @click="loadSaved">重试</button></p>
     <div v-if="recent.length || saved.length" class="study-personal">
