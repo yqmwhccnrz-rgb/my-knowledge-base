@@ -1,6 +1,7 @@
 // 判分规则单元测试（P1-3）：node scripts/test-grade.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { quizFilters, restoreQuizGroup, hasQuizAnswer, quizRecent } from '../docs/.vitepress/theme/quiz-progress.js'
 import { fillAnswers, normalize, isFillCorrect, isProgramBlankCorrect, multiStrict, multiPartial, gradeQuestion, matchesDifficulty } from '../docs/.vitepress/theme/quiz-grade.js'
 
 let pass = 0
@@ -174,6 +175,78 @@ test('仅明确数值填空接受十进制等值，不放宽精度、单位、�
   for (const dim of ['1','2']) for (const f of ['max','mean','min','median','mode','unique']) assert.equal(gradeQuestion(get('mlp5'), [dim,f]), 1)
   assert.equal(gradeQuestion(get('mlp5'), ['3','max']), 0)
   assert.equal(gradeQuestion(get('mlp5'), ['1','sum']), 0)
+})
+
+// 会话恢复与判分分开：修复状态不能把错误答案转换成正确答案。
+test('普通练习恢复筛选：保留合法旧值，坏字段单独回退，URL 入口优先', () => {
+  const subjects = ['all', 'Math', 'OS']
+  assert.deepEqual(quizFilters(['Math','2',10,'judge','exam'], subjects), ['Math','2',10,'judge','exam'])
+  assert.deepEqual(quizFilters(['Math',{},999,'invalid',true], subjects), ['Math',null,5,'all','practice'])
+  assert.deepEqual(quizFilters(['Math','2','10','fill','exam'], subjects), ['Math','2',5,'fill','exam'])
+  assert.deepEqual(quizFilters(['Math','2',10,'judge','exam'], subjects, 'OS', '1'), ['OS','1',5,'all','practice'])
+  assert.deepEqual(quizFilters({0:'Math',1:'2'}, subjects), ['all',null,5,'all','practice'])
+  assert.deepEqual(quizFilters(['all','2',10,'all','exam'], subjects), ['all',null,10,'all','exam'])
+})
+
+const quizRows = [
+  {id:'single',type:'choice',options:['a','b'],answer:1},
+  {id:'multi',type:'multi',options:['a','b','c'],answer:[0,2]},
+  {id:'fill',type:'fill',answer:'12;20'},
+  {id:'program',type:'program',blanks:[{answer:'x'},{answer:'y'}]},
+  {id:'essay',type:'essay',answer:'示例'}
+]
+const ids = quizRows.map(q => q.id)
+
+test('普通练习题目身份异常：空、类型错误、重复、越界和科目之外的 ID 不复用', () => {
+  for (const saved of [null, [], {}, {ids:null}, {ids:'single'},
+    {ids:[...ids.slice(0,4),'single']},{ids:[...ids.slice(0,4),'unknown']},
+    {ids:[...ids.slice(0,4),4]},{ids:ids.slice(0,4)}]) {
+    assert.equal(restoreQuizGroup(saved, quizRows, 5,'practice'), null)
+  }
+  const saved = {ids,answers:null,confirmed:null,submitted:true}
+  assert.deepEqual(restoreQuizGroup(saved, quizRows, 5,'practice'), {rows:quizRows,answers:{},confirmed:[],submitted:false})
+})
+
+test('普通练习部分坏答案仅恢复合法草稿和确认，不修正错误选项', () => {
+  const restored = restoreQuizGroup({
+    ids, answers:{0:0,1:[0,'2'],2:12,3:{0:'x',1:2,5:'extra'},4:'我的推导',9:'other'},
+    confirmed:[0,1,2,3,'4',null,99], submitted:true
+  },quizRows,5,'practice')
+  assert.deepEqual(restored, {rows:quizRows,answers:{0:0,3:{0:'x'},4:'我的推导'},confirmed:[0],submitted:false})
+  assert.equal(gradeQuestion(quizRows[0],restored.answers[0]),0)
+  assert.equal(gradeQuestion(quizRows[3],restored.answers[3]),0)
+  for (const value of [[0,0],[0,3],['0',2]]) {
+    const state=restoreQuizGroup({ids,answers:{1:value},confirmed:[1]},quizRows,5,'practice')
+    assert.deepEqual(state.answers,{})
+    assert.deepEqual(state.confirmed,[])
+  }
+  assert.deepEqual(restoreQuizGroup({ids,answers:{1:[]}},quizRows,5,'practice').answers,{1:[]})
+})
+
+test('普通练习模拟考试坏交卷状态可继续作答，合法旧状态原样恢复', () => {
+  const answers={0:1,1:[2,0],2:'12;20',3:{0:'x',1:'y'},4:'我的推导'}
+  const valid={ids,answers,confirmed:[],submitted:true}
+  assert.deepEqual(restoreQuizGroup(valid,quizRows,5,'exam'),{rows:quizRows,answers,confirmed:[],submitted:true})
+  const broken={...valid,answers:{...answers,2:12},confirmed:[0,1,2,3,4]}
+  const restored=restoreQuizGroup(broken,quizRows,5,'exam')
+  assert.equal(restored.submitted,false)
+  assert.deepEqual(restored.confirmed,[])
+  assert.deepEqual(restored.answers,{0:1,1:[2,0],3:{0:'x',1:'y'},4:'我的推导'})
+  assert.equal(restoreQuizGroup({...valid,submitted:'true'},quizRows,5,'exam').submitted,false)
+  assert.equal(restoreQuizGroup({...valid,confirmed:[0,1,2,3,4]},quizRows,5,'practice').submitted,true)
+  assert.deepEqual(restoreQuizGroup({...valid,confirmed:[]},quizRows,5,'practice').confirmed,[0])
+  assert.equal(hasQuizAnswer(quizRows[3],{0:'x',1:' '}),false)
+  assert.equal(hasQuizAnswer(quizRows[1],[0,0]),false)
+  assert.equal(hasQuizAnswer(quizRows[0],'1'),false)
+})
+
+test('普通练习首页最近记录校验不破坏合法记录', () => {
+  const recent={name:'课程刷题',title:'高等数学 · 第 2 章',time:Date.now(),search:'?subject=Math&chapter=2'}
+  assert.deepEqual(quizRecent(recent),recent)
+  for (const value of [{...recent,name:42},{...recent,title:[]},{...recent,time:'now'},
+    {...recent,time:-1},{...recent,search:'//evil.test'},{...recent,search:'?x=#fragment'},null,[]]) {
+    assert.equal(quizRecent(value),null)
+  }
 })
 
 console.log(`\n通过 ${pass} 项测试`)

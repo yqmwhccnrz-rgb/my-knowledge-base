@@ -3,6 +3,7 @@ import AnonymousFavoriteRecovery from './AnonymousFavoriteRecovery.vue'
 import {ref, computed, onMounted, onBeforeUnmount} from 'vue'
 import {useData, withBase} from 'vitepress'
 import {useProgress} from './studyProgress.js'
+import {quizRecent} from './quiz-progress.js'
 import {recentNotes, requestResume, sectionBookmarks} from './readingHistory.js'
 import {getFavorites, syncFailed, favoriteIds, favoriteAuthExpired} from './favoritesApi.js'
 import StudyIcon from './StudyIcon.vue'
@@ -45,8 +46,13 @@ function loadHistory() {
     const card = props.cards.find(c => c.link.slice(1).replace('.html','.md') === row.path)
     return card && {...row, card}
   }).filter(Boolean)
-  for (const [{read}, link] of activities) {
-    const item = read('recent')
+  for (const [{read, remove}, link] of activities) {
+    let item = read('recent', { repair:link === '/quiz.html' })
+    if (link === '/quiz.html') {
+      const normalized = quizRecent(item)
+      if (item !== null && !normalized) remove('recent')
+      item = normalized
+    }
     if (item?.name && typeof item.search === 'string') recent.value.push({ ...item, card: { title:item.name, link:link + item.search } })
   }
   recent.value = recent.value.sort((a,b) => (b.time ?? -1) - (a.time ?? -1)).slice(0,3)

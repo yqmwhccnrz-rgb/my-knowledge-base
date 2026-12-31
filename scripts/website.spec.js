@@ -586,6 +586,89 @@ test('同一标签页恢复两类练习的题目和答案', async ({page}) => {
   await expect(choice).toBeChecked()
 })
 
+test('普通练习坏筛选、损坏题组及首页最近记录可自修复', async ({page}) => {
+  const key = 'quiz-v1:v3:' + JSON.stringify(['Math',null,5,'all','practice'])
+  const otherKey = 'quiz-v1:v3:' + JSON.stringify(['OS',null,5,'all','practice'])
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json',import.meta.url),'utf8'))
+  const other = JSON.stringify({ids:bank.filter(q=>q.note==='OS').slice(0,5).map(q=>q.id),answers:{0:1},confirmed:[0],submitted:false})
+  const favorite = JSON.stringify({favorites:['acc001']})
+  await page.addInitScript(({key,otherKey,other,favorite}) => {
+    if (sessionStorage.getItem('quiz-repair-seeded')) return
+    sessionStorage.setItem('quiz-repair-seeded','1')
+    sessionStorage.setItem('quiz-v1:filters?subject=Math',JSON.stringify(['Math',{},99,'invalid','bad']))
+    sessionStorage.setItem(key,JSON.stringify({ids:null,answers:{}}))
+    sessionStorage.setItem(otherKey,other)
+    sessionStorage.setItem('quiz-v1:recent',JSON.stringify({name:{},title:'坏记录',time:1,search:''}))
+    localStorage.setItem('kb_cpa_practice_v1',favorite)
+  },{key,otherKey,other,favorite})
+  await page.goto('/')
+  await expect(page.locator('.study-head')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('quiz-v1:recent'))).toBeNull()
+  await page.goto('/quiz.html?subject=Math')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  const selects=page.locator('.quiz-bar select')
+  await expect(selects.nth(0)).toHaveValue('Math')
+  await expect(selects.nth(1)).toHaveValue('practice')
+  await expect(selects.nth(2)).toHaveValue('all')
+  await expect(selects.nth(3)).toHaveValue('5')
+  await expect(page.getByText('本地存储不可用，刷新后进度会丢失。')).toHaveCount(0)
+  const readGroup = () => page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),key)
+  await expect.poll(async()=>new Set((await readGroup()).ids).size).toBe(5)
+  // 破损 JSON 与正常 JSON 的错误结构同样可自修复，且不误报成网络或存储故障。
+  await page.evaluate(key=>sessionStorage.setItem(key,'{'),key)
+  await page.reload()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  await expect(page.getByText('加载失败，请检查网络后')).toHaveCount(0)
+  await expect(page.getByText('本地存储不可用，刷新后进度会丢失。')).toHaveCount(0)
+  await expect.poll(async()=>new Set((await readGroup()).ids).size).toBe(5)
+  expect(await page.evaluate(({otherKey})=>[sessionStorage.getItem(otherKey),localStorage.getItem('kb_cpa_practice_v1')],{otherKey})).toEqual([other,favorite])
+})
+
+test('普通练习仅恢复合法作答，坏的已确认和交卷状态可继续答题', async ({page}) => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json',import.meta.url),'utf8'))
+  const rows = ['choice','multi','fill','essay','judge'].map(type=>bank.find(q=>q.note==='Math'&&q.type===type))
+  const ids = rows.map(q=>q.id)
+  const practiceKey='quiz-v1:v3:'+JSON.stringify(['Math',null,5,'all','practice'])
+  const examKey='quiz-v1:v3:'+JSON.stringify(['Math',null,5,'all','exam'])
+  const practice={ids,answers:{0:rows[0].answer,1:[0,99],2:42,3:'独立推导',4:'1'},confirmed:[0,1,2,4,'3',99],submitted:true}
+  const exam={ids,answers:{0:rows[0].answer,1:rows[1].answer,2:42,3:'独立推导',4:rows[4].answer},confirmed:[0,1,2,3,4],submitted:true}
+  await page.addInitScript(({practiceKey,examKey,practice,exam}) => {
+    if(sessionStorage.getItem('quiz-partial-seeded'))return
+    sessionStorage.setItem('quiz-partial-seeded','1')
+    sessionStorage.setItem(practiceKey,JSON.stringify(practice))
+    sessionStorage.setItem(examKey,JSON.stringify(exam))
+  },{practiceKey,examKey,practice,exam})
+  await page.goto('/quiz.html?subject=Math')
+  const cards=page.locator('.quiz-card')
+  await expect(cards).toHaveCount(5)
+  await expect(cards.nth(0).locator('input').nth(rows[0].answer)).toBeChecked()
+  await expect(cards.nth(0).locator('.quiz-result')).toBeVisible()
+  await expect(cards.nth(1).locator('input:checked')).toHaveCount(0)
+  await expect(cards.nth(2).locator('.quiz-fill')).toHaveValue('')
+  await expect(cards.nth(3).locator('textarea')).toHaveValue('独立推导')
+  await expect(cards.nth(3).locator('textarea')).toBeEnabled()
+  await expect(cards.nth(4).locator('input:checked')).toHaveCount(0)
+  await expect(page.locator('.quiz-result')).toHaveCount(1)
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)),practiceKey)).toEqual({
+    ids,answers:{0:rows[0].answer,3:'独立推导'},confirmed:[0],submitted:false
+  })
+  await page.locator('.quiz-bar select').nth(1).selectOption('exam')
+  await expect(cards.nth(0).locator('input').nth(rows[0].answer)).toBeChecked()
+  await expect(page.locator('.quiz-result')).toHaveCount(0)
+  await expect(page.getByRole('button',{name:'交卷',exact:true})).toBeDisabled()
+  await page.reload()
+  await expect(page.locator('.quiz-bar select').nth(1)).toHaveValue('exam')
+  await expect(cards.nth(2).locator('.quiz-fill')).toHaveValue('')
+  await expect(cards.nth(3).locator('textarea')).toHaveValue('独立推导')
+  await expect(page.getByRole('button',{name:'交卷',exact:true})).toBeDisabled()
+  const fill=Array.isArray(rows[2].answer)?rows[2].answer[0]:rows[2].answer
+  await cards.nth(2).locator('.quiz-fill').fill(fill)
+  await page.getByRole('button',{name:'交卷',exact:true}).click()
+  await page.getByRole('button',{name:'确认交卷？',exact:true}).click()
+  await expect(page.locator('.quiz-result')).toHaveCount(5)
+  await expect(page.locator('.quiz-score strong')).toHaveText('4 / 4')
+})
+
 test('听力按段加载，恢复位置并保持暂停', async ({page}) => {
   const files = []
   page.on('request', req => {

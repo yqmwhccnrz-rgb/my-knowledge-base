@@ -6,6 +6,7 @@ import { readData } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, onMounted, nextTick } from 'vue'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
+import { quizFilters, restoreQuizGroup, hasQuizAnswer } from './quiz-progress.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
@@ -86,15 +87,17 @@ function resume() {
     return
   }
   save('filters' + location.search, filters.map(item => item.value))
-  const saved = read(groupKey.value)
-  if (!saved) return start()
-  const pool = new Map(bankForNote.value.map(q => [q.id, q]))
-  const rows = saved.ids.map(id => pool.get(id))
-  if (rows.some(q => !q) || rows.length !== Math.min(size.value, pool.size)) return start()
-  picked.value = rows
-  answers.value = saved.answers
-  confirmed.value = new Set(saved.confirmed)
-  submitted.value = saved.submitted
+  const restored = restoreQuizGroup(read(groupKey.value, { repair:true }), bankForNote.value, size.value, mode.value)
+  if (!restored) {
+    start()
+    persistGroup()
+    return
+  }
+  picked.value = restored.rows
+  answers.value = restored.answers
+  confirmed.value = new Set(restored.confirmed)
+  submitted.value = restored.submitted
+  persistGroup()
   confirmSubmit.value = false
 }
 const ready = ref(false)
@@ -109,13 +112,16 @@ watch(filters, () => {
   else resume()
 })
 // 题目数据不可变，只监听 ID 和作答状态，避免深度遍历题干与解析。
-watch([() => picked.value.map(q => q.id), answers, confirmed, submitted], () => {
-  if (!ready.value) return
-  if (Object.keys(answers.value).length) save('recent', {name:'课程刷题', title:noteName(selectedNote.value) + (chapter.value ? ' · 第 ' + chapter.value + ' 章' : ''), time:Date.now(), search:location.search})
+function persistGroup() {
   save(groupKey.value, {
     ids: picked.value.map(q => q.id), answers: answers.value,
     confirmed: [...confirmed.value], submitted: submitted.value
   })
+}
+watch([() => picked.value.map(q => q.id), answers, confirmed, submitted], () => {
+  if (!ready.value) return
+  if (Object.keys(answers.value).length) save('recent', {name:'课程刷题', title:noteName(selectedNote.value) + (chapter.value ? ' · 第 ' + chapter.value + ' 章' : ''), time:Date.now(), search:location.search})
+  persistGroup()
 }, { deep: true })
 
 async function loadCourse(key) {
@@ -137,17 +143,10 @@ async function reloadData() {
     if (!initialized) {
       const subjects = await readData('subjects')
       noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
-      const last = read('filters' + location.search)
+      const last = read('filters' + location.search, { repair:true })
       const params = new URLSearchParams(location.search)
-      const requested = params.get('subject')
-      const target = params.get('chapter')
-      if (last && (!requested || last[0] === requested) && (!target || last[1] === target) &&
-          noteOptions.value.some(s => s.key === last[0])) {
-        filters.forEach((item, i) => { item.value = last[i] })
-      } else if (requested && requested !== 'all' && noteOptions.value.some(s => s.key === requested)) {
-        selectedNote.value = requested
-        chapter.value = target
-      }
+      const restored = quizFilters(last, noteOptions.value.map(s => s.key), params.get('subject'), params.get('chapter'))
+      filters.forEach((item, i) => { item.value = restored[i] })
       initialized = true
     }
     const key = selectedNote.value
@@ -191,13 +190,7 @@ function isSingle(q) {
 }
 
 function hasAnswer(q, i) {
-  const a = answers.value[i]
-  if (q.type === 'fill' || q.type === 'essay') return typeof a === 'string' && a.trim() !== ''
-  if (q.type === 'program') {
-    return !!a && (q.blanks || []).every((_, b) => typeof a[b] === 'string' && a[b].trim() !== '')
-  }
-  if (q.type === 'multi') return Array.isArray(a) && a.length > 0
-  return Number.isInteger(a) && a >= 0 && a < (q.options || []).length
+  return hasQuizAnswer(q, answers.value[i])
 }
 
 function selectSingle(i, k) {
