@@ -222,3 +222,8 @@ CPA 采用[中注协专业阶段大纲](https://www.cicpa.org.cn/xxfb/tzgg/20260
 
 - 保持题库 4,720 题及题目 ID、顺序、科目、章节。修订 sec198（颈线不必水平）、sec204（现金流现值加权的麦考利久期与价格敏感度的修正久期）、int136（当期收益率与 YTM 区别、零息债券定义）、int123（赎回条款可能产生负凸度，不作必然结论）、int162（年名义利率的连续复利等价换算及选项指向）。同步两篇课程笔记与核对基线。
 - 依据： [FINRA 债券收益率说明](https://www.finra.org/sites/default/files/NoticeDocument/p013616.pdf#page=13)、[Schwab 头肩形态示意](https://www.schwab.com/learn/story/identifying-head-and-shoulders-patterns-stock-charts)；久期与利息力由教材公式复算。仅定向核查，不宣称全库已无错误。
+
+### 判分等值修复
+
+- 18 道已有小数参考答案的数值填空显式标记十进制等值匹配（如 4.17=4.170），按精确十进制字符串比较，不使用浮点近似容差，不互换百分号与小数，不扩大公式、代码、固定输出匹配规则。
+- MATLAB mlp5 接受按行/按列求和，两者得到全为 34 的向量，接受能返回单个 34 的六种列举函数。依据 [MathWorks magic](https://www.mathworks.com/help/matlab/ref/magic.html)、[sum](https://www.mathworks.com/help/matlab/ref/double.sum.html)。新增真实正反例。

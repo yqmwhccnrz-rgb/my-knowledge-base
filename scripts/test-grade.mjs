@@ -162,3 +162,17 @@ test('难度筛选：精确匹配', () => {
 })
 
 console.log(`\n通过 ${pass} 项测试`)
+
+test('仅明确数值填空接受十进制等值，不放宽精度、单位、代码语法', () => {
+  const bank = JSON.parse(readFileSync(new URL('../docs/public/data/questions.json', import.meta.url), 'utf8'))
+  const get = id => bank.find(q => q.id === id)
+  for (const [id, a] of [['os125','4.170'], ['dm126','0.100'], ['mlt173','−1.38630'], ['finx05','4.850%'], ['math120','0.500']]) {
+    assert.equal(gradeQuestion(get(id), a), 1, id)
+  }
+  for (const [id, a] of [['os125','4.171'], ['dm126','0.10000000000000001'], ['dm126','10%'], ['math120','0.51'], ['finx05','4.85'], ['mlt173','1.3863'], ['f3','0.0'], ['java171','3.0']]) {
+    assert.equal(gradeQuestion(get(id), a), 0, id)
+  }
+  for (const dim of ['1','2']) for (const f of ['max','mean','min','median','mode','unique']) assert.equal(gradeQuestion(get('mlp5'), [dim,f]), 1)
+  assert.equal(gradeQuestion(get('mlp5'), ['3','max']), 0)
+  assert.equal(gradeQuestion(get('mlp5'), ['1','sum']), 0)
+})

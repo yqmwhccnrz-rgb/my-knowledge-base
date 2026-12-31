@@ -16,6 +16,15 @@ export function isProgramBlankCorrect(blank, answer) {
   const key = value => JSON.stringify(String(value).match(CODE_TOKEN) || [])
   return fillAnswers(blank).some(value => key(value) === key(answer))
 }
+// 仅显式标注的数值题允许十进制等值写法，不用浮点容差，避免近似错误被判正确。
+function decimalKey(value) {
+  const m = /^([+-]?)(\d+)(?:\.(\d+))?(%?)$/.exec(value)
+  if (!m) return null
+  const integer = m[2].replace(/^0+(?=\d)/, '')
+  const fraction = (m[3] || '').replace(/0+$/, '')
+  const negative = m[1] === '-' && (integer !== '0' || fraction)
+  return (negative ? '-' : '') + integer + (fraction ? '.' + fraction : '') + m[4]
+}
 export function isFillCorrect(blank, a) {
   if (typeof a !== 'string' || !a.trim()) return false
   const key = value => {
@@ -35,6 +44,11 @@ export function isFillCorrect(blank, a) {
   return got !== '' && fillAnswers(blank).some(ans => {
     const expected = key(ans)
     if (expected === got) return true
+    // 保留百分号单位，不自动将百分数、小数、科学计数或多空公式互相转换。
+    if (blank.type === 'fill' && blank.numericEquivalent === true) {
+      const number = decimalKey(expected)
+      if (number !== null && number === decimalKey(got)) return true
+    }
     // 仅参考答案已明确使用分隔符的位置接受英文逗号。
     // 不把公式内部原有逗号、数字小数点、代码语法或答案顺序全局改写。
     if (blank.type !== 'fill' || !expected.includes(';')) return false
