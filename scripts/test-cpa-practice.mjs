@@ -91,6 +91,31 @@ assert.equal(safeSourceUrl('https://user:pass@example.org/'), null)
 assert.equal(safeSourceUrl('/unverified'), null)
 assert.equal(safeSourceUrl('https://example.org/'), 'https://example.org/')
 console.log('CPA 来源分类、适用期、核验范围和安全链接校验通过')
+// 第五轮逐题法规口径；保留原题号、正确选项索引与题源的不确定性。
+for (const [id, answer, scope] of [
+  ['tax016', 2, /第9号/],
+  ['tax058', 1, /第25号/],
+  ['tax172', 3, /第11号/],
+  ['tax287', 2, /个人所得税法第6条/],
+  ['tax318', [0, 1, 3], /第57号/],
+  ['elq157', [0, 1, 2, 3], /第84、160、214条/]
+]) {
+  const q = byQuestionId.get(id)
+  assert.deepEqual(q.answer, answer, id)
+  const info = cpaSourceInfo(q)
+  assert.equal(info.label, '题目来源未核实', id)
+  assert.match(info.review.scope, scope, id)
+  assert.match(info.status, /有定向核验记录/, id)
+  assert.ok(q.review.applicable, id)
+}
+assert.match(byQuestionId.get('tax058').review.applicable, /9月1日.*1—8月未处理/)
+assert.match(byQuestionId.get('tax318').review.applicable, /2024—2027/)
+const taxNotes = fs.readFileSync(new URL('../docs/notes/tax.md', import.meta.url), 'utf8')
+assert.match(taxNotes, /同一张发票的金额栏分别注明/)
+assert.match(taxNotes, /出口适用增值税退（免）税政策，且为购进或委托加工收回/)
+assert.match(taxNotes, /没有综合所得.*60 000 元\/年/)
+console.log('六道现行法规题的适用期、答案索引、来源及笔记口径回归通过')
+
 
 // 按现有笔记标题核对过的分章修订；跨章题、未编号的导论或附录仍保留在科目入口。
 const verifiedChapterIds = {
