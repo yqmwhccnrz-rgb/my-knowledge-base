@@ -1025,3 +1025,24 @@ test('CPA 收藏跨设备同步、旧收藏主动迁移及失败重试', async (
   await expect(page.locator('.saved-filter')).toContainText('(1)')
   await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('CPA 登录失效和账号变化后退出旧账号收藏序列', async ({ page }) => {
+  let account = {scope: 'A'.repeat(43), favorites: ['tax002', 'acc001']}
+  await page.route('**/api/cpa-favorites', route => route.fulfill({json: account}))
+  await page.goto('/cpa-practice.html?subject=Accounting')
+  await expect(page.locator('.saved-filter')).toContainText('(2)')
+  await page.locator('.saved-filter').click()
+  await expect(page.locator('.question .meta')).toContainText('第 1 / 2 题')
+  await page.getByRole('button', {name:'下一题', exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('第 2 / 2 题')
+  await page.evaluate(() => window.dispatchEvent(new Event('kb-auth-expired')))
+  await expect(page.locator('.saved-filter')).toContainText('(0)')
+  await expect(page.locator('.favorite-sync')).toContainText('登录已过期')
+  await expect(page.locator('.question .meta')).not.toContainText('/ 2 题')
+  account = {scope: 'B'.repeat(43), favorites: ['acc003']}
+  await page.evaluate(() => window.dispatchEvent(new Event('online')))
+  await expect(page.locator('.saved-filter')).toContainText('(1)')
+  await expect(page.locator('.favorite-sync')).toHaveCount(0)
+  await page.locator('.saved-filter').click()
+  await expect(page.locator('.question .meta')).toContainText('第 1 / 1 题')
+})

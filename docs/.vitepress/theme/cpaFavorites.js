@@ -2,7 +2,10 @@ import { ref, computed, onBeforeUnmount } from 'vue'
 import { fetchJson, LoginExpiredError, notifyAuthExpired } from './favoritesApi.js'
 
 const LEGACY_KEY = 'kb_cpa_practice_v1'
-const QUEUE_PREFIX = 'kb_cpa_favorite_ops_v1:'
+const OLD_QUEUE_PREFIX = 'kb_cpa_favorite_ops_v1:'
+const QUEUE_PREFIX = 'kb_cpa_favorite_ops_v2:'
+const token = () => globalThis.crypto?.randomUUID?.() || Date.now() + ':' + Math.random()
+const validAction = value => value === 'add' || value === 'remove'
 const BATCH_LIMIT = 20
 const SCOPE_RE = /^[A-Za-z0-9_-]{43}$/
 
@@ -49,12 +52,50 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
     const previous = readStorage(LEGACY_KEY)
     return writeStorage(LEGACY_KEY, { ...(previous && typeof previous === 'object' ? previous : {}), favorites: next })
   }
-  function readQueue(account) {
-    const rows = readStorage(QUEUE_PREFIX + account)
-    return new Map(Array.isArray(rows) ? rows.filter(op => op && known.has(op.id) && ['add', 'remove'].includes(op.action)).map(op => [op.id, op.action]) : [])
+  const queueKey = (account, id) => QUEUE_PREFIX + account + ':' + id
+  function removeStorage(key) {
+    try { storage().removeItem(key); return true }
+    catch { storageWarning.value = true; return false }
   }
-  function saveQueue() {
-    return writeStorage(QUEUE_PREFIX + scope.value, [...pending].map(([id, action]) => ({ id, action })))
+  function readQueue(account) {
+    const out = new Map()
+    try {
+      const store = storage()
+      // 旧版本的账号队列按题迁移，已有更新版本的条目优先。
+      const oldKey = OLD_QUEUE_PREFIX + account
+      const old = readStorage(oldKey)
+      if (Array.isArray(old)) {
+        let migrated = true
+        for (const op of old) {
+          if (!op || !known.has(op.id) || !validAction(op.action)) continue
+          const key = queueKey(account, op.id)
+          if (!readStorage(key)) {
+            if (!writeStorage(key, { action: op.action, token: token() })) migrated = false
+          }
+        }
+        if (migrated) removeStorage(oldKey)
+      }
+      const prefix = QUEUE_PREFIX + account + ':'
+      for (let i = 0; i < store.length; i++) {
+        const key = store.key(i)
+        if (!key?.startsWith(prefix)) continue
+        const id = key.slice(prefix.length), op = readStorage(key)
+        if (known.has(id) && validAction(op?.action) && typeof op.token === 'string') out.set(id, {...op, stored: true})
+      }
+    } catch { storageWarning.value = true }
+    return out
+  }
+  function enqueue(id, action) {
+    const op = { action, token: token() }
+    op.stored = writeStorage(queueKey(scope.value, id), op)
+    pending.set(id, op)
+    return op.stored
+  }
+  function acknowledge(account, id, op) {
+    const key = queueKey(account, id)
+    // 另一个标签页可能已写入新操作；只删除本次已确认的操作。
+    if (readStorage(key)?.token === op.token) removeStorage(key)
+    if (pending.get(id)?.token === op.token) pending.delete(id)
   }
   function apply(list, id, action) {
     action === 'add' ? list.add(id) : list.delete(id)
@@ -67,7 +108,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
       return
     }
     const result = new Set(remote)
-    for (const [id, action] of pending) apply(result, id, action)
+    for (const [id, op] of pending) apply(result, id, op.action)
     favorites.value = [...result]
   }
   function clearAccount() {
@@ -102,40 +143,40 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
   async function drain() {
     while (!disposed && scope.value && pending.size) {
       const account = scope.value
-      const operations = [...pending].slice(0, BATCH_LIMIT).map(([id, action]) => ({ id, action }))
+      const sent = [...pending].slice(0, BATCH_LIMIT)
+      const operations = sent.map(([id, op]) => ({ id, action: op.action }))
       const result = await request({
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ scope: account, operations })
       })
       if (disposed || account !== scope.value) return
       if (result?.scope !== account || JSON.stringify(result.applied) !== JSON.stringify(operations)) throw new TypeError('Invalid favorite response')
-      for (const { id, action } of operations) {
-        apply(remote, id, action)
-        // 等待网络时可能再次反向点击，绝不清除后续操作。
-        if (pending.get(id) === action) pending.delete(id)
+      for (const [id, op] of sent) {
+        apply(remote, id, op.action)
+        acknowledge(account, id, op)
       }
-      saveQueue()
       publish()
     }
     if (!disposed && scope.value) status.value = 'synced'
   }
   function run(fn) {
     if (busy) return busy
-    busy = Promise.resolve().then(fn).catch(failure).finally(() => { busy = null })
+    const generation = epoch
+    busy = Promise.resolve().then(fn).catch(error => { if (generation === epoch) failure(error) }).finally(() => { busy = null })
     return busy
   }
   function retry() {
     if (!initialized || disposed) return Promise.resolve()
     return run(async () => {
-      if (!scope.value) status.value = 'checking'
+      if (!scope.value) { status.value = 'checking'; publish() }
       const generation = epoch
       const data = await request()
       if (disposed || generation !== epoch) return
       validateSnapshot(data)
-      if (scope.value !== data.scope) {
-        scope.value = data.scope
-        pending = readQueue(data.scope)
-      }
+      const unsaved = scope.value === data.scope ? [...pending].filter(([,op]) => !op.stored) : []
+      scope.value = data.scope
+      pending = readQueue(data.scope)
+      for (const [id, op] of unsaved) pending.set(id, op)
       remote = new Set(validIds(data.favorites))
       status.value = 'synced'
       publish()
@@ -161,8 +202,7 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
       publish()
       return
     }
-    pending.set(id, action)
-    saveQueue()
+    enqueue(id, action)
     publish()
     // 失败时明确保留队列，点重试或重新联网可继续；不循环请求离线服务器。
     return run(drain)
@@ -170,12 +210,15 @@ export function createCpaFavorites({ request = requestFavorites, storage = () =>
   function importLegacy() {
     if (!canImport.value || disposed) return
     // 仅在已确认登录账号时由用户主动合并旧收藏，不覆盖其他设备数据。
-    for (const id of legacy) if (!favorites.value.includes(id)) pending.set(id, 'add')
-    if (saveQueue() && saveLegacy([])) legacy = []
+    let stored = true
+    for (const id of legacy) {
+      if (!favorites.value.includes(id) && !enqueue(id, 'add')) stored = false
+    }
+    if (stored && saveLegacy([])) legacy = []
     publish()
     return run(drain)
   }
-  return { favorites, status, storageWarning, legacyCount, pendingCount, canImport,
+  return { favorites, status, account: computed(() => scope.value), storageWarning, legacyCount, pendingCount, canImport,
     beginFavorites, toggleFavorite, retryFavorites: retry, importLegacy, expire,
     dispose() { disposed = true } }
 }

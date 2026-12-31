@@ -56,7 +56,7 @@ assert.equal(store.get('fav:email:a@example.com'), '["math"]')
 console.log('CPA 收藏接口：Access 账号隔离、分页、旧账号队列拒绝、ID 白名单、幂等与笔记隔离通过')
 
 const local = new Map()
-const storage = () => ({ getItem: k => local.get(k) ?? null, setItem: (k, v) => local.set(k, v) })
+const storage = () => ({ getItem: k => local.get(k) ?? null, setItem: (k, v) => local.set(k, v), removeItem: k => local.delete(k), get length() { return local.size }, key: i => [...local.keys()][i] ?? null })
 const idList = ['acc001', 'tax001', 'tax002']
 const oldKey = 'kb_cpa_practice_v1'
 local.set(oldKey, JSON.stringify({ favorites: ['tax001', 'removed-id'] }))
@@ -138,4 +138,39 @@ resolvePost()
 await flight
 assert.deepEqual(slowRequests, [[add('tax002')], [remove('tax002')]])
 assert.deepEqual(slow.favorites.value, [])
+// 同账号多个标签页分别修改不同题，成功的写入不能清除另一个标签页的离线队列。
+const crossStore = new Map()
+const shared = () => ({ getItem: k => crossStore.get(k) ?? null, setItem: (k,v) => crossStore.set(k,v), removeItem: k => crossStore.delete(k), get length() { return crossStore.size }, key: i => [...crossStore.keys()][i] ?? null })
+const cloud = new Set()
+const tabRequest = async init => {
+  if (!init) return { scope: a.scope, favorites: [...cloud] }
+  const body = JSON.parse(init.body)
+  for (const {id, action} of body.operations) action === 'add' ? cloud.add(id) : cloud.delete(id)
+  return {scope: body.scope, applied: body.operations}
+}
+const tabA = createCpaFavorites({storage: shared, request: async init => { if (init) throw new Error('offline'); return tabRequest() }})
+const tabB = createCpaFavorites({storage: shared, request: tabRequest})
+await tabA.beginFavorites(idList)
+await tabB.beginFavorites(idList)
+await tabA.toggleFavorite('tax001')
+await tabB.toggleFavorite('acc001')
+assert.deepEqual([...cloud], ['acc001'])
+tabA.dispose(); tabB.dispose()
+const reopened = createCpaFavorites({storage: shared, request: tabRequest})
+await reopened.beginFavorites(idList)
+assert.deepEqual([...cloud].sort(), ['acc001','tax001'])
+assert.equal(reopened.pendingCount.value, 0)
+reopened.expire()
+assert.equal(reopened.account.value, null)
+assert.deepEqual(reopened.favorites.value, [])
+// 登录已失效时，不允许之前仍在运行的失败请求恢复无账号旧收藏。
+let rejectOld
+const late = create({ request: async () => new Promise((_, reject) => { rejectOld = reject }) })
+const waiting = late.beginFavorites(idList)
+await Promise.resolve()
+late.expire()
+rejectOld(new Error('offline'))
+await waiting
+assert.equal(late.status.value, 'expired')
+assert.deepEqual(late.favorites.value, [])
 console.log('CPA 收藏客户端：显式迁移、离线本地保存、按账号重放、账号切换与反向点击通过')

@@ -23,7 +23,7 @@ const subject = ref('all')
 const chapter = ref('all')
 const mode = ref('order')
 const session = ref(null)
-const { favorites, status: favoriteStatus, storageWarning, legacyCount, pendingCount, canImport,
+const { favorites, status: favoriteStatus, account: favoriteAccount, storageWarning, legacyCount, pendingCount, canImport,
   beginFavorites, toggleFavorite, retryFavorites, importLegacy } = useCpaFavorites()
 const typeNames = { choice: '单选题', multi: '多选题', judge: '判断题', essay: '主观题', fill: '填空题' }
 const byId = computed(() => new Map(index.value.map(q => [q.id, q])))
@@ -160,6 +160,12 @@ function startFavorites(restart = false) {
   if (!items.length || (!restart && session.value?.kind === kind)) return
   setSession({ kind, ids: sessionIds(items, false), index: 0, records: {} })
 }
+// 收藏练习是当前账号的快照。登录失效或切换账号时必须退出旧收藏序列。
+watch([favoriteAccount, favoriteStatus], ([account, status], [previous]) => {
+  if (session.value?.kind === 'favorites' && (account !== previous || ['checking', 'expired', 'changed'].includes(status))) {
+    showFiltered()
+  }
+})
 function restartSequence() {
   if (session.value?.kind === 'order') startOrder(true)
   else if (session.value?.kind === 'favorites') startFavorites(true)
