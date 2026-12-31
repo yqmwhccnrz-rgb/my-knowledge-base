@@ -53,6 +53,6 @@ python3 -m pip install 'pypdf>=6,<7' lxml reportlab 'pypdfium2>=5,<6'
 python3 scripts/package-notes.py ../print-notes "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
 ```
 
-[内容审查记录](CONTENT-AUDIT.md) · [部署安全检查](SECURITY-AUDIT.md)
+[内容审查记录](CONTENT-AUDIT.md) · [部署安全检查](SECURITY-AUDIT.md) · [维护交接记录](MAINTENANCE.md)
 
 </details>
