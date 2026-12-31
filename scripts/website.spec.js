@@ -356,7 +356,11 @@ test('按需预取单篇笔记，长公式仅在自身区域滚动', async ({ pa
   }
   await math.click()
   await expect(page.locator('.vp-doc .kb-mark').first()).toBeAttached()
-  expect(notes).toEqual(['math'])
+  // Playwright 路由拦截会禁用 HTTP 缓存。下载式预取可有一次提示请求和一次实际模块请求，
+  // 但不能请求其他笔记；真实缓存复用在 navigation-perf.spec.js 中另行验证。
+  expect(notes.every(id => id === 'math')).toBe(true)
+  expect(notes.length).toBeGreaterThanOrEqual(1)
+  expect(notes.length).toBeLessThanOrEqual(2)
   const short = page.locator('.vp-doc p > .kb-short').first()
   await expect(short).toHaveCSS('white-space', 'nowrap')
   const equation = page.locator('.kb-equation').first()

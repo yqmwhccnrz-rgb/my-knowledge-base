@@ -7,6 +7,7 @@ const Listening = defineAsyncComponent(() => import('./Listening.vue'))
 const Reading = defineAsyncComponent(() => import('./Reading.vue'))
 import LogoutButton from './LogoutButton.vue'
 import LayoutFix from './LayoutFix.vue'
+import RouteLoading from './RouteLoading.vue'
 import ColumnResizer from './ColumnResizer.vue'
 import FavoriteButton from './FavoriteButton.vue'
 import ExportPdf from './ExportPdf.vue'
@@ -50,7 +51,7 @@ export default {
       'sidebar-nav-before': () => [h('div', {id:'kb-outline-slot'}), h(Favorites)],
       'nav-bar-content-after': () => h(StudyShell),
       'nav-screen-content-after': () => h('div', {class:'kb-mobile-tools'}, [h(InstallApp), h(LogoutButton)]),
-      'layout-bottom': () => [h(LayoutFix), h(ColumnResizer)]
+      'layout-bottom': () => [h(LayoutFix), h(ColumnResizer), h(RouteLoading)]
     })
   }
 }

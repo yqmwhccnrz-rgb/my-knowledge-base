@@ -1,0 +1,91 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/favorites', route => route.fulfill({json:{scope:'N'.repeat(43), favorites:[]}}))
+})
+
+test('慢导航立即可继续交互，后续导航不会被先前的迟到请求清除', async ({page, isMobile}) => {
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  const math = /\/assets\/notes_math\.md\.[\w-]+\.js$/
+  let release
+  const hold = new Promise(resolve => { release = resolve })
+  let requested
+  const requestStarted = new Promise(resolve => { requested = resolve })
+  await page.route(math, async route => { requested(); await hold; await route.continue().catch(() => {}) })
+  try {
+    await page.locator('.study-tabs button').nth(1).click()
+    // 使用 DOM 点击，不依赖 hover 或真实网络缓存。
+    await page.locator('.study-list a[href="/notes/math.html"]').evaluate(a => a.click())
+    await requestStarted
+    const progress = page.getByRole('status', {name:'正在切换页面'})
+    await expect(progress).toBeVisible()
+    // 仍留在原页，不能用遮罩阻止用户改变主意。
+    await expect(page.locator('.study-library')).toBeVisible()
+    if (isMobile) await page.locator('.kb-dock a[href="/reading.html"]').click()
+    else await page.evaluate(() => {
+      const a = document.createElement('a'); a.href = '/reading.html'; document.body.append(a); a.click(); a.remove()
+    })
+    await expect(page.locator('.rd-badge')).toBeVisible()
+    await expect(progress).toHaveCount(0)
+    const finished = page.waitForResponse(r => math.test(new URL(r.url()).pathname))
+    release()
+    await finished
+    // 等实际模块下载/执行后再验证，避免只检查 release 前的页面。
+    await page.waitForFunction(() => performance.getEntriesByType('resource').some(r => /\/assets\/notes_math\.md\.[\w-]+\.js$/.test(new URL(r.name).pathname)))
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await expect(page.locator('.rd-badge')).toBeVisible()
+    await expect(page).toHaveURL(/reading\.html/)
+    await expect(progress).toHaveCount(0)
+  } finally { release() }
+})
+
+test('笔记预取只请求入口而不执行模块，触屏不额外预取', async ({page,isMobile}) => {
+  const requests = []
+  await page.route(/\/assets\/notes_math\.md\.[\w-]+\.js$/, async route => {
+    requests.push(route.request().url())
+    const response = await route.fetch()
+    await route.fulfill({response,body:'globalThis.__kbNoteExecuted = true;\n'+await response.text()})
+  })
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.study-tabs button').nth(1).click()
+  const link = page.locator('.study-list a[href="/notes/math.html"]')
+  if (isMobile) {
+    await link.dispatchEvent('pointerover', {pointerType:'touch'})
+    await page.waitForTimeout(220)
+    expect(requests).toHaveLength(0)
+  } else {
+    await link.hover()
+    await expect.poll(() => requests.length).toBe(1)
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => !!globalThis.__kbNoteExecuted)).toBe(false)
+  }
+  await link.click()
+  await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
+  expect(await page.evaluate(() => !!globalThis.__kbNoteExecuted)).toBe(true)
+})
+
+
+test('真实 HTTP 缓存复用预取资源，不二次传输同一个笔记入口', async ({browser, isMobile}) => {
+  test.skip(isMobile, '触屏没有悬停预取')
+  // 不使用 page.route：Playwright 请求拦截会禁用缓存，而此处要验证实际缓存行为。
+  const context = await browser.newContext({baseURL:'http://127.0.0.1:5191', serviceWorkers:'block'})
+  try {
+    const page = await context.newPage()
+    await page.goto('/')
+    await expect(page.locator('.kb-dock')).toBeAttached()
+    await page.locator('.study-tabs button').nth(1).click()
+    const link = page.locator('.study-list a[href="/notes/math.html"]')
+    const entries = () => page.evaluate(() => performance.getEntriesByType('resource')
+      .filter(r => /\/assets\/notes_math\.md\.[\w-]+\.js$/.test(r.name))
+      .map(r => ({type:r.initiatorType, bytes:r.transferSize})))
+    await link.hover()
+    await expect.poll(async () => (await entries()).filter(r=>r.type==='link').length).toBe(1)
+    await link.click()
+    await expect(page.locator('.vp-doc h1')).toContainText('高等数学')
+    const resources = await entries()
+    expect(resources.filter(r=>r.bytes>0)).toHaveLength(1)
+    expect(resources.filter(r=>r.type==='link')).toHaveLength(1)
+  } finally { await context.close() }
+})
