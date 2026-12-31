@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 import { cpaBank, chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
+import { generalIndex, CPA_BATCH_SIZE, cpaBatchKey } from '../docs/.vitepress/theme/question-partitions.js'
 
 const file = name => new URL('../docs/public/data/' + name + '.json', import.meta.url)
 const read = name => JSON.parse(readFileSync(file(name), 'utf8'))
@@ -19,7 +20,9 @@ for (const [name, rows] of [['questions-general', general], ['questions-cpa', cp
   console.log(name, rows.length)
 }
 
-// 按课程入口只加载对应题库；保留全集文件供“全部”练习使用。
+// 保留全集供兼容/校验，但“全部”练习只先读索引，再加载实际抽中的科目。
+writeFileSync(file('questions-general-index'), JSON.stringify(generalIndex(general)))
+// 按课程入口只加载对应题库。
 const buckets = new Map(generalQuizOptions(subjects).map(({ key }) => [key, []]))
 for (const q of general) buckets.get(q.note).push(q)
 for (const [key, rows] of buckets) {
@@ -28,7 +31,7 @@ for (const [key, rows] of buckets) {
   writeFileSync(file('questions-general-' + key), JSON.stringify(rows))
 }
 
-// CPA 的轻量索引保留全库原顺序与章节、科目归属；实际题干、答案和解析按科目下载。
+// CPA 的轻量索引保留全库原顺序与章节、科目归属；实际题干、答案和解析按科目分批下载。
 // 这样「全部」顺序/随机和跨科收藏既可全库抽题，又无需先下载全部题干。
 const cpaIndex = cpa.map(q => [q.id, q.note, chapterOf(q)])
 writeFileSync(file('questions-cpa-index'), JSON.stringify(cpaIndex))
@@ -41,6 +44,9 @@ for (const [key, rows] of cpaBuckets) {
   assert.match(key, /^[A-Za-z0-9_-]+$/)
   assert.notEqual(key, 'index')
   writeFileSync(file('questions-cpa-' + key), JSON.stringify(rows))
+  for (let start=0;start<rows.length;start+=CPA_BATCH_SIZE) {
+    writeFileSync(file('questions-cpa-' + cpaBatchKey(key, start)), JSON.stringify(rows.slice(start, start+CPA_BATCH_SIZE)))
+  }
 }
 
 

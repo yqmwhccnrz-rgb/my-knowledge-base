@@ -42,7 +42,7 @@ async function stallOnce(page, path, body) {
 for (const item of [
   {title:'普通刷题按章',url:'/quiz.html?subject=Math&chapter=1',path:'/data/questions-general-Math.json',root:'.quiz',result:'.quiz-card'},
   {title:'CPA 索引',url:'/cpa-practice.html?subject=Accounting',path:'/data/questions-cpa-index.json',root:'.cpa-practice',result:'.stem'},
-  {title:'CPA 科目正文',url:'/cpa-practice.html?subject=Accounting',path:'/data/questions-cpa-Accounting.json',root:'.cpa-practice',result:'.stem',body:true},
+  {title:'CPA 分批正文',url:'/cpa-practice.html?subject=Accounting',path:'/data/questions-cpa-Accounting-b0.json',root:'.cpa-practice',result:'.stem',body:true},
   {title:'英语阅读',url:'/reading.html',path:'/data/reading-phrase.json',root:'.rd',result:'.rd-badge'},
   {title:'英语听力正文',url:'/listening.html',path:'/data/listening-0-0.json',root:'.listen',result:'.listen-card',body:true},
   {title:'英语听写',url:'/reading.html',path:'/data/dictation.json',root:'.dict-wrap',result:'.dict-card',dictation:true}

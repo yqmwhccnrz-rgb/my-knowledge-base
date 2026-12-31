@@ -18,6 +18,9 @@ function forget(name, expected) {
     studyCache.delete(name)
   }
 }
+// 调用方跨索引校验发现错误时，同时淘汰已缓存的旧正文。
+export function discardStudyData(name, expected) { forget(name, expected) }
+
 function remember(name, data) {
   const bytes = payloadBytes.get(data)
   if (!bytes || bytes > MAX_CACHE_BYTES) return

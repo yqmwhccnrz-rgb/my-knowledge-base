@@ -228,3 +228,36 @@ const oldRecords = { elq004: {answer:1,submitted:true}, auq003: {answer:1,submit
 assert.deepEqual(compatibleRecords({records:oldRecords}), {tax001:oldRecords.tax001})
 assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:oldRecords}),oldRecords)
 assert.deepEqual(compatibleRecords({}),{})
+
+// 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
+{
+  const { generalIndex, parseGeneralIndex, verifyGeneralSubject, cpaBatches, CPA_BATCH_SIZE } =
+    await import('../docs/.vitepress/theme/question-partitions.js')
+  const raw = generalIndex(ordinary)
+  const rows = parseGeneralIndex(raw, ordinaryOptions.map(s=>s.key))
+  assert.deepEqual(rows.map(q=>q.id),ordinary.map(q=>q.id))
+  const rawStemByGroup=new Map(), groupByRawStem=new Map()
+  for(let i=0;i<rows.length;i++){
+    const q=rows[i], original=ordinary[i], stem=String(original.question||'').trim()
+    if(rawStemByGroup.has(q.stemKey)) assert.equal(rawStemByGroup.get(q.stemKey),stem)
+    if(groupByRawStem.has(stem)) assert.equal(groupByRawStem.get(stem),q.stemKey)
+    rawStemByGroup.set(q.stemKey,stem)
+    groupByRawStem.set(stem,q.stemKey)
+  }
+  for(const {key} of ordinaryOptions) {
+    const subject=ordinary.filter(q=>q.note===key)
+    verifyGeneralSubject(rows,subject,key)
+    if(subject.length) assert.throws(()=>verifyGeneralSubject(rows,subject.slice(1),key))
+  }
+  assert.throws(()=>parseGeneralIndex([raw[0],raw[0]],ordinaryOptions.map(s=>s.key)))
+  assert.throws(()=>parseGeneralIndex([],ordinaryOptions.map(s=>s.key)))
+  const index=bank.map(q=>({id:q.id,note:q.note,chapter:chapterOf(q)}))
+  const {byId,batches}=cpaBatches(index)
+  for(const q of index) assert.ok(batches.get(byId.get(q.id)).includes(q))
+  for(const note of cpaKeys) {
+    const ordered=[...batches.entries()].filter(([key])=>key.startsWith(note+'-b')).flatMap(([,v])=>v)
+    assert.deepEqual(ordered,index.filter(q=>q.note===note))
+  }
+  assert.ok([...batches.values()].every(v=>v.length<=CPA_BATCH_SIZE))
+  console.log('全科索引、原题去重关系及 CPA 分批原顺序校验通过')
+}

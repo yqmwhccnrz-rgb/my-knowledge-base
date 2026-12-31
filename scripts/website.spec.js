@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
+import { CPA_BATCH_SIZE, cpaBatches, generalIndex } from '../docs/.vitepress/theme/question-partitions.js'
 import { readBuiltNote } from './read-built-note.mjs'
 
 test.beforeEach(async ({ page }) => {
@@ -43,7 +44,7 @@ test('课程排序、长笔记和解析', async ({ page }) => {
 })
 
 test('题库失败重试、判分与 CPA 收藏', async ({ page }) => {
-  await page.route('**/questions-general.json', route => route.abort(), { times: 1 })
+  await page.route('**/questions-general-index.json', route => route.abort(), { times: 1 })
   await page.goto('/quiz.html')
   await page.getByRole('button', { name: '重试' }).click()
   await page.locator('.quiz-bar select').nth(2).selectOption('choice')
@@ -78,9 +79,13 @@ test('按章练习只加载当前课程，切换与重试正常', async ({ page 
   await page.locator('.quiz-bar select').first().selectOption('all')
   await expect(page.locator('.quiz-card')).toHaveCount(5)
   await expect(page.locator('.quiz-bar select').first()).toHaveValue('all')
-  expect(requested).toEqual(['/data/questions-general-Math.json',
+  expect(requested.slice(0,4)).toEqual(['/data/questions-general-Math.json',
     '/data/questions-general-Micro.json', '/data/questions-general-Micro.json',
-    '/data/questions-general.json'])
+    '/data/questions-general-index.json'])
+  expect(requested).not.toContain('/data/questions-general.json')
+  expect(requested.filter(path => path === '/data/questions-general-Math.json')).toHaveLength(1)
+  expect(requested.filter(path => path === '/data/questions-general-Micro.json')).toHaveLength(2)
+  expect(requested.length).toBeLessThanOrEqual(9)
 })
 
 test('听写、音频失败和恢复', async ({ page }) => {
@@ -1088,14 +1093,14 @@ test('CPA 来源与法规口径明确区分，核验详情在答题后展示', a
   await expect(question.locator('.cpa-source-details')).toHaveCount(0)
 })
 
-test('CPA 章节入口按科下载，失败可重试且切科不受旧请求干扰', async ({ page }) => {
+test('CPA 章节入口分批下载，失败可重试且切科不受旧请求干扰', async ({ page }) => {
   const paths = []
   page.on('request', r => {
     const path = new URL(r.url()).pathname
     if (path.startsWith('/data/questions-cpa')) paths.push(path)
   })
   await page.route('**/questions-cpa-index.json', route => route.abort(), { times: 1 })
-  await page.route('**/questions-cpa-Accounting.json', route => route.abort(), { times: 1 })
+  await page.route('**/questions-cpa-Accounting-b0.json', route => route.abort(), { times: 1 })
   await page.goto('/cpa-practice.html?subject=Accounting&chapter=2')
   await expect(page.locator('.cpa-practice [role=alert]')).toContainText('题库加载失败')
   await page.getByRole('button', { name: '重试', exact: true }).click()
@@ -1107,25 +1112,25 @@ test('CPA 章节入口按科下载，失败可重试且切科不受旧请求干�
   expect(paths).toEqual([
     '/data/questions-cpa-index.json',
     '/data/questions-cpa-index.json',
-    '/data/questions-cpa-Accounting.json',
-    '/data/questions-cpa-Accounting.json'
+    '/data/questions-cpa-Accounting-b0.json',
+    '/data/questions-cpa-Accounting-b0.json'
   ])
 
   // 切到 Audit 后先不返回网络响应，再切 Tax；旧请求不能覆盖当前题目。
   let release
   const gate = new Promise(resolve => { release = resolve })
-  await page.route('**/questions-cpa-Audit.json', async route => {
+  await page.route('**/questions-cpa-Audit-b0.json', async route => {
     await gate
     await route.continue()
   })
-  const requested = page.waitForRequest('**/questions-cpa-Audit.json')
+  const requested = page.waitForRequest('**/questions-cpa-Audit-b0.json')
   const subject = page.locator('#cpa-subject')
   await subject.selectOption('Audit')
   await requested
   await subject.selectOption('Tax')
   await expect(page.locator('.question .muted')).toContainText('税法')
   const taxStem = await page.locator('.stem').innerText()
-  const auditResponse = page.waitForResponse('**/questions-cpa-Audit.json')
+  const auditResponse = page.waitForResponse('**/questions-cpa-Audit-b0.json')
   release()
   await auditResponse
   await expect(page.locator('.stem')).toHaveText(taxStem)
@@ -1136,20 +1141,25 @@ test('CPA 章节入口按科下载，失败可重试且切科不受旧请求干�
   expect(paths).toEqual([
     '/data/questions-cpa-index.json',
     '/data/questions-cpa-index.json',
-    '/data/questions-cpa-Accounting.json',
-    '/data/questions-cpa-Accounting.json',
-    '/data/questions-cpa-Audit.json',
-    '/data/questions-cpa-Tax.json'
+    '/data/questions-cpa-Accounting-b0.json',
+    '/data/questions-cpa-Accounting-b0.json',
+    '/data/questions-cpa-Audit-b0.json',
+    '/data/questions-cpa-Tax-b0.json'
   ])
 })
 
-test('CPA 综合顺序、跨科收藏和随机只请求当前题所属科目', async ({ page }) => {
+test('CPA 综合顺序、跨科收藏和随机只请求当前题所在批次', async ({ page }) => {
   const readBank = suffix => JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa' + suffix + '.json', import.meta.url), 'utf8'))
   const index = readBank('-index')
   const all = readBank('')
   expect(index.map(([id, note]) => [id, note])).toEqual(all.map(q => [q.id, q.note]))
+  const partition = cpaBatches(index.map(([id,note,chapter]) => ({id,note,chapter})))
   for (const note of new Set(index.map(row => row[1]))) {
     expect(readBank('-' + note)).toEqual(all.filter(q => q.note === note))
+    const expected = all.filter(q => q.note === note)
+    const batches = Array.from({length:Math.ceil(expected.length / CPA_BATCH_SIZE)}, (_,i) => readBank('-' + note + '-b' + i))
+    expect(batches.flat()).toEqual(expected)
+    expect(batches.every(rows => rows.length <= CPA_BATCH_SIZE)).toBe(true)
   }
   const boundary = index.findIndex((row, i) => i > 0 && row[1] !== index[i - 1][1])
   const prev = index[boundary - 1]
@@ -1169,10 +1179,10 @@ test('CPA 综合顺序、跨科收藏和随机只请求当前题所属科目', a
   await expect(page.locator('.question .meta')).toContainText('第 ' + boundary + ' / ' + index.length + ' 题')
   await expect(page.locator('.summary')).toContainText('当前 ' + index.length + ' 题')
   await expect(page.locator('.saved-filter')).toContainText('(2)')
-  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + prev[1] + '.json'])
+  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + partition.byId.get(prev[0]) + '.json'])
   await page.getByRole('button', { name: '下一题', exact: true }).click()
   await expect(page.locator('.question .meta')).toContainText('第 ' + (boundary + 1) + ' / ' + index.length + ' 题')
-  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + prev[1] + '.json', '/data/questions-cpa-' + next[1] + '.json'])
+  expect(paths).toEqual(['/data/questions-cpa-index.json', '/data/questions-cpa-' + partition.byId.get(prev[0]) + '.json', '/data/questions-cpa-' + partition.byId.get(next[0]) + '.json'])
   const nextStem = await page.locator('.stem').innerText()
   await page.reload()
   await expect(page.locator('.stem')).toHaveText(nextStem)
@@ -1558,4 +1568,75 @@ test('搜索未载入远章的独有词，保留全文索引和原始回链', as
   // VitePress 同页搜索通过 history.pushState 更新，浏览器 :target 不一定随之变化。
   const id = decodeURIComponent(new URL(page.url()).hash.slice(1))
   await expect(page.locator('h3[id="'+id+'"]')).toBeInViewport()
+})
+
+test('全科练习索引与题库逐条一致、仅下载选中科目并恢复作答', async ({page}) => {
+  const read = name => JSON.parse(readFileSync(new URL('../docs/public/data/'+name+'.json',import.meta.url),'utf8'))
+  const all = read('questions-general')
+  expect(read('questions-general-index')).toEqual(generalIndex(all))
+  const keys = [...new Set(all.map(q=>q.note))].slice(0,5)
+  const picked = keys.map(note=>all.find(q=>q.note===note && q.type==='choice'))
+  const group = 'quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    if (!sessionStorage.getItem('quiz-index-seeded')) {
+      sessionStorage.setItem('quiz-index-seeded','1')
+      sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+    }
+  },{key:group,ids:picked.map(q=>q.id)})
+  const paths=[]
+  page.on('request',r=>{
+    const path=new URL(r.url()).pathname
+    if(path.startsWith('/data/questions-general')) paths.push(path)
+  })
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  expect(paths.sort()).toEqual(['/data/questions-general-index.json',...keys.map(k=>'/data/questions-general-'+k+'.json')].sort())
+  await expect(page.locator('.quiz-tip')).toContainText(String(all.length)+' 题')
+  await page.reload()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+})
+
+test('CPA 题目跨同科分批边界仍按全库顺序并复用已下载批次', async ({page}) => {
+  const read=name=>JSON.parse(readFileSync(new URL('../docs/public/data/'+name+'.json',import.meta.url),'utf8'))
+  const tax=read('questions-cpa-Tax')
+  const prev=tax[CPA_BATCH_SIZE-1], next=tax[CPA_BATCH_SIZE]
+  await page.addInitScript(({id})=>{
+    sessionStorage.setItem('cpa-v1:order:Tax:all',JSON.stringify({id,records:{}}))
+  },{id:prev.id})
+  const paths=[]
+  page.on('request',r=>{
+    const path=new URL(r.url()).pathname
+    if (path.startsWith('/data/questions-cpa')) paths.push(path)
+  })
+  await page.goto('/cpa-practice.html?subject=Tax')
+  await expect(page.locator('.question .meta')).toContainText('第 '+CPA_BATCH_SIZE+' / '+tax.length+' 题')
+  const prevText=await page.locator('.stem').innerText()
+  await page.getByRole('button',{name:'下一题',exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('第 '+(CPA_BATCH_SIZE+1)+' / '+tax.length+' 题')
+  const nextText=await page.locator('.stem').innerText()
+  expect(nextText).not.toBe(prevText)
+  await page.getByRole('button',{name:'上一题',exact:true}).click()
+  await expect(page.locator('.stem')).toHaveText(prevText)
+  expect(paths).toEqual(['/data/questions-cpa-index.json','/data/questions-cpa-Tax-b0.json','/data/questions-cpa-Tax-b1.json'])
+})
+
+test('全科练习科目正文异常时重试不覆盖保存好的题组或答案', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const picked=all.filter(q=>q.note==='Math'&&q.type==='choice').slice(0,5)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:picked.map(q=>q.id)})
+  await page.route('**/questions-general-Math.json',r=>r.fulfill({json:[]}),{times:1})
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz [role=alert]')).toContainText('加载失败')
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).toEqual(picked.map(q=>q.id))
+  await page.getByRole('button',{name:'重试',exact:true}).click()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
 })

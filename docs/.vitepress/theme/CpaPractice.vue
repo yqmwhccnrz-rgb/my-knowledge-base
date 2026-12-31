@@ -7,12 +7,13 @@ import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import katex from 'katex'
+import { cpaBatches } from './question-partitions.js'
 import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor, CPA_RECORD_REVISION, compatibleRecords } from './cpa-practice.js'
 
 const { read, save, unavailable } = useProgress('cpa-v1')
 const { frontmatter } = useData()
 const subjects = ref([])
-// 索引包含全库 ID、科目和章节；题干只加载当前题所属科目。
+// 索引包含全库 ID、科目和章节；题干只加载当前题所在科目的一小批。
 const index = shallowRef([])
 const questionBanks = shallowRef(new Map())
 const requests = new Map()
@@ -35,10 +36,11 @@ const chapters = computed(() => {
 })
 const pool = computed(() => chapter.value === 'all' ? scope.value : scope.value.filter(q => q.chapter === chapter.value))
 const currentId = computed(() => session.value?.ids[session.value.index])
-const currentSubject = computed(() => byId.value.get(currentId.value)?.note)
-const question = computed(() => questionBanks.value.get(currentSubject.value)?.get(currentId.value))
-const questionFailed = computed(() => failures.value.has(currentSubject.value))
-const questionLoading = computed(() => currentSubject.value && !question.value && !questionFailed.value)
+const partitions = computed(() => cpaBatches(index.value))
+const currentBatch = computed(() => partitions.value.byId.get(currentId.value))
+const question = computed(() => questionBanks.value.get(currentBatch.value)?.get(currentId.value))
+const questionFailed = computed(() => failures.value.has(currentBatch.value))
+const questionLoading = computed(() => currentBatch.value && !question.value && !questionFailed.value)
 const record = computed(() => question.value && session.value?.records[question.value.id])
 const draft = computed(() => record.value?.answer ?? (question.value?.type === 'multi' ? [] : question.value?.type === 'essay' ? '' : null))
 const submitted = computed(() => record.value?.submitted === true)
@@ -83,8 +85,8 @@ const loading = computed(() => !indexReady.value && !indexFailed.value)
 const error = computed(() => indexFailed.value ? '题库加载失败，请检查网络后重试。' : '')
 
 
-// 每科的请求只发一次；加载完成只写入对应科目缓存，不覆盖正在切换的题目。
-async function loadSubject(key = currentSubject.value) {
+// 每批请求只发一次；加载完成只写入对应批次缓存，不覆盖正在切换的题目。
+async function loadBatch(key = currentBatch.value) {
   if (!key || questionBanks.value.has(key) || requests.has(key)) return
   const nextFailures = new Set(failures.value)
   nextFailures.delete(key)
@@ -95,12 +97,12 @@ async function loadSubject(key = currentSubject.value) {
   try {
     await withStudyData(controller.signal, async requestData => {
       const rows = await requestData('questions-cpa-' + key)
-      // 请求身份随重试变化，旧响应只能写自己的科目，不能覆盖新代次。
+      // 请求身份随重试变化，旧响应只能写自己的批次，不能覆盖新代次。
       if (requests.get(key) !== request || controller.signal.aborted) return
-      const indexed = index.value.filter(q => q.note === key)
+      const indexed = partitions.value.batches.get(key) || []
       const loaded = new Map(rows.map(q => [q.id, q]))
       if (rows.length !== indexed.length || loaded.size !== indexed.length ||
-          indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== key || chapterOf(loaded.get(q.id)) !== q.chapter)) {
+          indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== q.note || chapterOf(loaded.get(q.id)) !== q.chapter)) {
         throw new Error('CPA subject bank does not match index')
       }
       questionBanks.value = new Map(questionBanks.value).set(key, loaded)
@@ -112,7 +114,7 @@ async function loadSubject(key = currentSubject.value) {
     if (requests.get(key) === request) requests.delete(key)
   }
 }
-watch(currentSubject, key => loadSubject(key))
+watch(currentBatch, key => loadBatch(key))
 onBeforeUnmount(() => {
   for (const request of requests.values()) request.controller.abort()
   requests.clear()
@@ -265,7 +267,7 @@ const explanation = computed(() => mathText(question.value.explanation))
           </div>
         </div>
       </div>
-      <div v-if="questionFailed" class="panel" role="alert">当前科目题库加载失败，请检查网络后重试。 <button @click="loadSubject()">重试</button></div>
+      <div v-if="questionFailed" class="panel" role="alert">当前科目题库加载失败，请检查网络后重试。 <button @click="loadBatch()">重试</button></div>
       <div v-else-if="questionLoading" class="panel muted" role="status">正在加载当前科目题库…</div>
       <template v-else-if="question">
         <div class="panel question" tabindex="-1" :key="question.id" @keydown.left.self.prevent="move(-1)" @keydown.right.self.prevent="move(1)">

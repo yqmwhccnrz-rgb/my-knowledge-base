@@ -54,7 +54,7 @@ function recoverAnswer(q, answer) {
   return isOption(q, answer) ? {value:answer, intact:true} : null
 }
 
-export function restoreQuizGroup(saved, bank, size, mode) {
+export function quizGroupRows(saved, bank, size) {
   if (!record(saved) || !Array.isArray(saved.ids) || saved.ids.length !== Math.min(size, bank.length) ||
     Array.from(saved.ids).some(id => typeof id !== 'string') || new Set(saved.ids).size !== saved.ids.length) return null
   const pool = new Map(bank.map(q => [q.id, q]))
@@ -62,6 +62,12 @@ export function restoreQuizGroup(saved, bank, size, mode) {
   // 无法确认题目身份或顺序时，只重抽本组；绝不把原下标答案套给不同题。
   if (rows.some(q => !q)) return null
 
+  return rows
+}
+
+export function restoreQuizGroup(saved, bank, size, mode) {
+  const rows = quizGroupRows(saved, bank, size)
+  if (!rows) return null
   const rawAnswers = record(saved.answers) ? saved.answers : {}
   const rawConfirmed = new Set(Array.isArray(saved.confirmed) ? saved.confirmed.filter(Number.isInteger) : [])
   const answers = {}

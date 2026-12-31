@@ -2,11 +2,12 @@
 import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
-import { useDataLoad } from './useDataLoad.js'
+import { discardStudyData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, nextTick } from 'vue'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
-import { quizFilters, restoreQuizGroup, hasQuizAnswer } from './quiz-progress.js'
+import { parseGeneralIndex, verifyGeneralSubject } from './question-partitions.js'
+import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
 const bank = shallowRef([])
 const noteOptions = ref([])
 const selectedNote = ref('all')
@@ -29,7 +30,7 @@ function noteName(note) {
 
 // 按所选笔记 + 题型过滤题库；全部模式也只使用非 CPA 题目
 const { frontmatter } = useData()
-// bank 只包含当前课程（或者“全部”）。一次分组代替每个章节反复扫描。
+// bank 包含当前课程正文，或“全部”模式的全库轻量索引。一次分组代替每个章节反复扫描。
 const courseBank = computed(() => bank.value)
 const chapterIndex = computed(() => {
   const index = new Map()
@@ -61,7 +62,7 @@ function shuffle(list) {
   return arr
 }
 
-function start() {
+function drawRows() {
   const n = Math.min(Number(size.value), bankForNote.value.length)
   // 题库里存在少量「题干相同、选项/考点不同」的变体题。同一组练习若同时抽到，
   // 用户会误以为是重复出错题，这里按题干去重；若去重后不足 n 题，再用剩余题补足。
@@ -69,39 +70,51 @@ function start() {
   const unique = []
   const rest = []
   for (const item of shuffle(bankForNote.value)) {
-    const key = String(item.question || '').trim()
+    const key = item.stemKey ?? String(item.question || '').trim()
     if (seen.has(key)) rest.push(item)
     else { seen.add(key); unique.push(item) }
   }
-  picked.value = unique.concat(rest).slice(0, n)
-  retry()
+  return unique.concat(rest).slice(0, n)
 }
 
 const { read, save, unavailable } = useProgress('quiz-v1')
 const filters = [selectedNote, chapter, size, typeFilter, mode]
 // 题库选项重排及判断题修订后，旧组中保存的选项下标不可继续复用。
 const groupKey = computed(() => 'v3:' + JSON.stringify(filters.map(item => item.value)))
-function resume() {
-  if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) {
-    typeFilter.value = 'all'
-    return
+// 失败重试复用本次选择，不因为网络错误重新抽题或覆盖旧作答。
+let pendingGroup = null
+let forceNew = false
+function start() {
+  forceNew = true
+  pendingGroup = null
+  reloadData()
+}
+async function resume(requestData, signal) {
+  const key = groupKey.value
+  if (!pendingGroup || pendingGroup.key !== key) {
+    const saved = forceNew ? null : read(key, { repair:true })
+    pendingGroup = {key, saved, rows:quizGroupRows(saved, bankForNote.value, size.value) ?? drawRows()}
+    forceNew = false
   }
+  const plan = pendingGroup
+  const rows = selectedNote.value === 'all'
+    ? await hydrateGroup(plan.rows, requestData, signal)
+    : plan.rows
+  if (signal.aborted || key !== groupKey.value) return
+  const actual = new Map(rows.map(q => [q.id, q]))
+  const restored = restoreQuizGroup(plan.saved, bankForNote.value.map(q => actual.get(q.id) || q), size.value, mode.value)
+  picked.value = rows
+  if (restored) {
+    answers.value = restored.answers
+    confirmed.value = new Set(restored.confirmed)
+    submitted.value = restored.submitted
+    confirmSubmit.value = false
+  } else retry()
   save('filters' + location.search, filters.map(item => item.value))
-  const restored = restoreQuizGroup(read(groupKey.value, { repair:true }), bankForNote.value, size.value, mode.value)
-  if (!restored) {
-    start()
-    persistGroup()
-    return
-  }
-  picked.value = restored.rows
-  answers.value = restored.answers
-  confirmed.value = new Set(restored.confirmed)
-  submitted.value = restored.submitted
   persistGroup()
-  confirmSubmit.value = false
+  pendingGroup = null
 }
 let initialized = false
-let loadedSubject = null
 const cache = new Map()
 const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, signal) => {
   if (!initialized) {
@@ -118,18 +131,17 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, sig
   const rows = await loadCourse(key, requestData, signal)
   if (signal.aborted) return
   bank.value = rows
-  loadedSubject = key
   if (chapter.value && !chapterIndex.value.has(chapter.value)) chapter.value = null
   if (typeFilter.value !== 'all' && !availableTypes.value.includes(typeFilter.value)) typeFilter.value = 'all'
   await nextTick() // 初始化/修正筛选器时不触发第二次抽题
   if (signal.aborted) return
-  ready.value = true
-  resume()
+  await resume(requestData, signal)
 }, {reuseStudyData:true})
 watch(filters, () => {
   if (!ready.value) return
-  if (loadedSubject !== selectedNote.value) reloadData()
-  else resume()
+  pendingGroup = null
+  forceNew = false
+  reloadData()
 })
 // 题目数据不可变，只监听 ID 和作答状态，避免深度遍历题干与解析。
 function persistGroup() {
@@ -144,14 +156,42 @@ watch([() => picked.value.map(q => q.id), answers, confirmed, submitted], () => 
   persistGroup()
 }, { deep: true })
 
+function checkSubject(bank, note) {
+  try { verifyGeneralSubject(cache.get('all'), bank, note) }
+  catch (error) {
+    cache.delete(note)
+    cache.delete('all')
+    discardStudyData('questions-general-' + note, bank)
+    discardStudyData('questions-general-index')
+    pendingGroup = null
+    throw error
+  }
+}
 async function loadCourse(key, requestData, signal) {
   if (cache.has(key)) return cache.get(key)
-  // 全集已加载时复用内存数据；从章节入口进入则不下载全集。
-  const rows = key !== 'all' && cache.has('all')
-    ? cache.get('all').filter(q => q.note === key)
-    : await requestData(key === 'all' ? 'questions-general' : 'questions-general-' + key)
+  const rows = key === 'all'
+    ? parseGeneralIndex(await requestData('questions-general-index'), noteOptions.value.filter(o => o.key !== 'all').map(o => o.key))
+    : await requestData('questions-general-' + key)
+  if (!signal.aborted && key !== 'all' && cache.has('all')) checkSubject(rows, key)
   if (!signal.aborted) cache.set(key, rows)
   return rows
+}
+async function hydrateGroup(rows, requestData, signal) {
+  const notes = [...new Set(rows.map(q => q.note))]
+  const banks = await Promise.all(notes.map(async note => {
+    const bank = await loadCourse(note, requestData, signal)
+    // 校验缓存的科目同样与索引一致；按题号取实际正文而非索引的元数据。
+    if (signal.aborted) return []
+    checkSubject(bank, note)
+    return bank
+  }))
+  if (signal.aborted) return []
+  const byId = new Map(banks.flat().map(q => [q.id,q]))
+  return rows.map(row => {
+    const actual = byId.get(row.id)
+    if (!actual) throw new Error('general question missing from subject')
+    return actual
+  })
 }
 
 function isSelected(q, i, k) {
