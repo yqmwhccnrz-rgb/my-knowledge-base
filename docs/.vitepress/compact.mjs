@@ -9,20 +9,107 @@ import { packSearchIndex, unpackSearchIndex } from './search-codec.mjs'
 const limit = 480_000
 const digest = text => createHash('sha256').update(text).digest('hex').slice(0, 20)
 
-// 只在生产构建中用 MiniSearch 的对象入口，避免解码后立即 JSON.stringify/parse。
-// 模糊匹配、排序和 VitePress 原搜索 UI 原样保留；开发服务器及其他语种仍可用 JSON。
+// 保留 VitePress 原搜索框、检索规则与结果展示，扩展索引加载状态和原地重试。
+// 生产构建使用无损对象入口，开发服务器/其他语种仍可接收原始 JSON。
 export function searchIndexInput() {
   return {
     name: 'kb-search-input',
     enforce: 'pre',
-    apply: 'build',
     transform(code, id) {
       if (!id.endsWith('/vitepress/dist/client/theme-default/components/VPLocalSearchBox.vue')) return
+      // 仅适配当前上游组件中的明确接口，升级时若结构变动应停止构建、人工核对。
+      const replace = (source, before, after) => {
+        if (source.split(before).length !== 2) this.error('VitePress 搜索接口变更，请重新核对索引适配')
+        return source.replace(before, () => after)
+      }
       const call = 'MiniSearch.loadJSON<Result>('
       const argument = '(await searchIndexData.value[localeIndex.value]?.())?.default,'
-      if (!code.includes(call) || !code.includes(argument)) this.error('VitePress 搜索接口变更，请重新核对索引适配')
-      return code.replace(call, 'MiniSearch.loadJS<Result>(')
-        .replace(argument, "(data => typeof data === 'string' ? JSON.parse(data) : data)(" + argument.slice(0, -1) + "),")
+      let patched = replace(code, call, 'MiniSearch.loadJS<Result>(')
+      patched = replace(patched, argument,
+        "(data => typeof data === 'string' ? JSON.parse(data) : data)(" + argument.slice(0, -1) + "),")
+      patched = replace(patched, 'const searchIndex = computedAsync(async () =>\n  markRaw(',
+        `const searchIndexLoading = ref(false)
+const searchIndexFailed = ref(false)
+const searchIndexAttempt = ref(0)
+
+function retrySearchIndex() {
+  if (searchIndexLoading.value || !searchIndexFailed.value) return
+  searchIndexLoading.value = true
+  searchIndexFailed.value = false
+  // 回到仍保留原查询的输入框，防止删除按钮后键盘焦点丢失。
+  focusSearchInput(false)
+  searchIndexAttempt.value++
+}
+
+const searchIndex = computedAsync(async (onCancel) => {
+  // 读取当前重试代次，使重试无需重新打开组件。
+  void searchIndexAttempt.value
+  let canceled = false
+  onCancel(() => { canceled = true })
+  searchIndexLoading.value = true
+  searchIndexFailed.value = false
+  try {
+    return markRaw(`)
+      patched = replace(patched, '  )\n)\n\nconst disableQueryPersistence',
+        `  )
+  } catch {
+    // 组件关闭或切换语言后，不让旧请求覆盖当前状态。
+    if (!canceled) searchIndexFailed.value = true
+    return undefined
+  } finally {
+    if (!canceled) searchIndexLoading.value = false
+  }
+})
+
+const disableQueryPersistence`)
+      // 加载异常不能被当作没有搜索结果，也不向用户泄露底层异常信息。
+      patched = replace(patched, '    if (!index) return\n\n    // Search',
+        `    if (!index) {
+      results.value = []
+      enableNoResults.value = false
+      return
+    }
+
+    // Search`)
+      patched = replace(patched, '          <li\n            v-if="filterText && !results.length && enableNoResults"',
+        `          <li v-if="searchIndexLoading" class="kb-search-status" role="status" aria-live="polite">
+            正在加载搜索索引…
+          </li>
+          <li v-else-if="searchIndexFailed" class="kb-search-status">
+            <span role="alert">搜索索引加载失败，请检查网络后重试。</span>
+            <button type="button" class="kb-search-retry" @click="retrySearchIndex">重试搜索</button>
+          </li>
+          <li
+            v-else-if="filterText && !results.length && enableNoResults"`)
+      return replace(patched, '<style scoped>',
+        `<style scoped>
+.kb-search-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 12px;
+  color: var(--vp-c-text-2);
+  font-size: 14px;
+  text-align: center;
+}
+.kb-search-retry {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 6px;
+  color: var(--vp-c-brand-1);
+  font-weight: 500;
+}
+.kb-search-retry:hover {
+  background: var(--vp-c-bg-soft);
+}
+.kb-search-retry:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+`)
     }
   }
 }

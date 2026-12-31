@@ -176,6 +176,59 @@ test('全文索引首次网络失败后，关闭并重新打开搜索可重试',
   expect(requested.filter(url => url === response.url())).toHaveLength(2)
 })
 
+test('搜索索引失败显示提示，原搜索框可直接重试且保留查询', async ({page, isMobile}) => {
+  let failedUrl, failedAttempts = 0, requested = 0
+  // 同一分片连续失败两次，第三次恢复，验证重试不是一次性操作。
+  await page.route('**/assets/search/*.bin', route => {
+    const url = route.request().url()
+    if (!failedUrl) failedUrl = url
+    if (url === failedUrl) {
+      requested++
+      if (failedAttempts < 2) {
+        failedAttempts++
+        return route.fulfill({status:503})
+      }
+    }
+    return route.continue()
+  })
+  await page.goto('/')
+  expect(requested).toBe(0)
+  await page.locator('.study-search').click()
+  const modal = page.locator('.VPLocalSearchBox')
+  const input = modal.locator('.search-input')
+  await input.fill('净现值')
+  // 标记本次打开的 DOM，确保没有通过关闭/重开来偷换重试。
+  await modal.evaluate(el => { el.dataset.retryTest = 'same' })
+  const alert = modal.getByRole('alert')
+  const retry = modal.getByRole('button', {name:'重试搜索'})
+  for (let i = 0; i < 2; i++) {
+    await expect(alert).toContainText('搜索索引加载失败')
+    await expect(modal.locator('.no-results')).toHaveCount(0)
+    await expect(input).toHaveValue('净现值')
+    await expect(retry).toBeVisible()
+    if (isMobile) await retry.tap()
+    else {
+      await retry.focus()
+      await retry.press('Enter')
+    }
+    await expect.poll(() => requested).toBe(i + 2)
+  }
+  await expect(modal.locator('.result[href*="/notes/finmgr.html#_5-1"]').first()).toBeVisible()
+  await expect(modal).toHaveAttribute('data-retry-test','same')
+  await expect(input).toHaveValue('净现值')
+  await expect(input).toBeFocused()
+  await expect(alert).toHaveCount(0)
+  await expect(retry).toHaveCount(0)
+  expect(requested).toBe(3)
+  // 检索恢复后，键盘选择及手机点击仍走 VitePress 原导航。
+  const selected = modal.locator('.result.selected')
+  const href = await selected.getAttribute('href')
+  if (isMobile) await selected.tap()
+  else await input.press('Enter')
+  await expect(modal).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(href.split('#')[0].replaceAll('.', '\\.')))
+})
+
 test('高数直达复用正文，全文搜索可打开章节', async ({ page }) => {
   const content = []
   page.on('request', req => {
