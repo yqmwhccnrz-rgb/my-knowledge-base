@@ -862,6 +862,47 @@ test('单句临时查看随播放位置清空，合译不提前展示', async ({
   await expect(peek).toHaveCount(0)
 })
 
+test('四幅难点图解深浅色与打印标签完整、线条不依赖颜色', async ({ page }) => {
+  const fixtures = [['macro','is-lm'], ['macro','solow'], ['micro','indifference'], ['math','integration-order']]
+  for (const [course,key] of fixtures) {
+    await page.emulateMedia({media:'screen'})
+    await page.goto('/notes/'+course+'.html')
+    const figure = page.locator('[data-study-diagram="'+key+'"]')
+    await expect(figure.getByRole('img')).toBeVisible()
+    await expect(figure.locator('figcaption')).not.toBeEmpty()
+    await figure.scrollIntoViewIfNeeded()
+    const inspect = () => figure.evaluate(f => {
+      const svg=f.querySelector('svg'), view=svg.viewBox.baseVal, css=getComputedStyle(f)
+      return {
+        ink:css.color, breakInside:css.breakInside, width:f.getBoundingClientRect().width, available:f.parentElement.clientWidth,
+        clipped:[...svg.querySelectorAll('text')].filter(t => {
+          const b=t.getBBox()
+          return b.x<-.1 || b.y<-.1 || b.x+b.width>view.width+.1 || b.y+b.height>view.height+.1
+        }).map(t=>t.textContent),
+        wrongInk:[...svg.querySelectorAll('text')].some(t=>getComputedStyle(t).fill!==css.color)
+      }
+    })
+    for (const dark of [false,true]) {
+      await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark)
+      const screen=await inspect()
+      expect(screen.width,key).toBeLessThanOrEqual(screen.available+.1)
+      expect(screen.clipped,key).toEqual([])
+      expect(screen.wrongInk,key).toBe(false)
+      const red=Number(screen.ink.match(/rgba?\((\d+)/)[1])
+      if(dark) expect(red,key).toBeGreaterThan(130)
+      else expect(red,key).toBeLessThan(130)
+    }
+    // 从深色模式直接打印。打印布局中父节点可为 display:contents，因此使用纸面图宽上限。
+    await page.emulateMedia({media:'print'})
+    const paper=await inspect()
+    expect(paper.ink,key).toBe('rgb(17, 17, 17)')
+    expect(paper.breakInside,key).toBe('avoid')
+    expect(paper.width,key).toBeLessThanOrEqual(94*96/25.4+1)
+    expect(paper.clipped,key).toEqual([])
+    expect(paper.wrongInk,key).toBe(false)
+  }
+})
+
 test('动态图按需加载，操作后打印仍保留原图', async ({ page }) => {
   const requests = []
   page.on('request', req => { if (req.url().includes('/demo.')) requests.push(req.url()) })

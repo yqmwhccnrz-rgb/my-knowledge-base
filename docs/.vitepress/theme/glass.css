@@ -521,8 +521,12 @@
   max-width:440px;margin:1.2em auto;break-inside:avoid;font-size:15px;
 }
 .vp-doc .note-figure svg {display:block;width:100%;height:auto}
+.vp-doc .note-figure[data-study-diagram] {color:var(--vp-c-text-1)}
+.vp-doc .note-figure[data-study-diagram] figcaption {margin:4px auto 0;text-align:center;font-size:14px;line-height:1.55;text-wrap:pretty}
 @media print {
   .vp-doc .note-figure {max-width:94mm;margin:6pt auto}
+  .vp-doc .note-figure[data-study-diagram] {color:#111}
+  .vp-doc .note-figure[data-study-diagram] figcaption {font-size:10pt}
 }
 
 .vp-doc .demo {text-align:center;font-variant-numeric:tabular-nums}

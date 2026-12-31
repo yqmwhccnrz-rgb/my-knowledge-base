@@ -5,6 +5,7 @@ import config from '../docs/.vitepress/config.mjs'
 import { demos, picture } from '../docs/.vitepress/demos.mjs'
 import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
 import decode from '../docs/.vitepress/decode.mjs'
+import { checkStudyDiagrams } from './test-study-diagrams.mjs'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 const read = path => readFileSync(new URL('../docs/' + path, import.meta.url), 'utf8')
 // 按站点插件变换后的顺序比对，包含拆行推导和提示框标题。
@@ -199,3 +200,5 @@ for (const file of readdirSync(assets, { recursive: true })) {
   compressed++
 }
 console.log('最大 JS 文件', largest, '字节，压缩正文比对通过', compressed, '篇')
+
+checkStudyDiagrams(true)
