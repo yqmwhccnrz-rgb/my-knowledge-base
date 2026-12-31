@@ -9,7 +9,9 @@ const minimum = new Map([
   ...['math','mltheory','econometrics','interest','micro','datamining'].map(name=>[name,1_000_000]),
   ['network',800_000], ['coa',800_000], ['matlab',300_000], ['accounting',300_000],
   ...['finmgr','securities','datastructure','os','macro'].map(name=>[name,700_000]),
-  ['database',600_000]
+  ['database',600_000],
+  ['tax',400_000], ['audit',200_000], ['java',400_000],
+  ['welcome',350_000], ['finance',250_000]
 ])
 export const isChapterSplitCandidate = name => minimum.has(name)
 export function splitNote(name, html) {
@@ -21,6 +23,10 @@ export function splitNote(name, html) {
   const nodes = root.children
   const id = n => n.props?.find(p => p.name === 'id')?.value?.content
   const chapter = n => n.tag === 'h2' && /^第-?\d+-?章/.test(id(n) || '')
+  // 部分 C 语言练习以独立容器包住 h3；目录依赖真实 DOM 标题。
+  // 保留含目录标题的完整容器，不能为了切分而拆掉练习卡片或藏起目录项。
+  const hasOutlineHeading = n => (['h2','h3'].includes(n.tag) && !!id(n)) ||
+    (n.children || []).some(hasOutlineHeading)
   const first = nodes.findIndex(chapter)
   if (first < 0) throw new Error(name + ' 缺少首章')
   const next = nodes.findIndex((n, i) => i > first && n.tag === 'h2')
@@ -59,7 +65,7 @@ export function splitNote(name, html) {
       const node = nodes[i]
       deepIds(node, anchors)
       // 标题和章末按钮始终在 DOM，避免旧锚点或按章刷题入口失效。
-      if (node.tag === 'h3' || node.tag === 'footer' && source(node).startsWith('<footer class="kb-end"')) {
+      if (hasOutlineHeading(node) || node.tag === 'h3' || node.tag === 'footer' && source(node).startsWith('<footer class="kb-end"')) {
         addPart(i)
         from = i + 1
       }
@@ -80,6 +86,9 @@ export function splitNote(name, html) {
     start = end
   }
   const light = edits.reverse().reduce((result,{a,b,value}) => result.slice(0,a)+value+result.slice(b),html)
+  // 构建时拒绝任何目录标题缺失或顺序变化，而不仅靠浏览器专项发现。
+  const outline = text => [...text.matchAll(/<h[23] id="([^"]+)"/g)].map(match=>match[1])
+  if (JSON.stringify(outline(light)) !== JSON.stringify(outline(html))) throw new Error(name + ' 分章目录标题不完整')
   const byFile = new Map(assets.map(a => ['/'+a.file, JSON.parse(inflateRawSync(a.bytes))]))
   if (restoreNote(light, url => byFile.get(url)) !== html) throw new Error(name + ' 分章还原与原文不符')
   return { full:html, light, assets }

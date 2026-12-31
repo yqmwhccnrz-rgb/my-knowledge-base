@@ -1398,7 +1398,12 @@ for (const [name,id,body] of [
   ['datastructure','_4-2-串的模式匹配-★★★','h3:target + .kb-section-body .kb-table:has(th:nth-child(10))'],
   ['os','_3-3-工作例题-·-四种算法的完整手算-★★★','h3:target + .kb-section-body .katex'],
   ['macro','_4-3-一般均衡','h3:target + .kb-section-body [data-study-diagram="is-lm"]'],
-  ['database','_9-1-事务与-acid-★★★','h3:target + p + .language-sql']
+  ['database','_9-1-事务与-acid-★★★','h3:target + p + .language-sql'],
+  ['tax','_2-3-税率与征收率','h3:target + .kb-table td[data-column="适用范围"]'],
+  ['audit','_24-2-项目质量复核','h3:target + .kb-table td[data-column="结论"]'],
+  ['java','_4-2-类的定义与对象-★★★','h3:target + .language-java'],
+  ['welcome','_5-6-二维数组','h3:target + .language-c'],
+  ['finance','_4-6-票据市场-贴现、转贴现与再贴现','h3:target + .kb-table td[data-column="交易双方"]']
 ]) {
   test('重笔记推广 '+name+'：轻首屏、深链接与完整阅读', async ({page}) => {
     const complete = readBuiltNote(name+'.html')
@@ -1420,6 +1425,42 @@ for (const [name,id,body] of [
     await expect(page.locator(body).first()).toBeAttached()
   })
 }
+
+test('C 语言完整练习卡片的嵌套标题在首屏目录中保留', async ({page}) => {
+  await page.goto('/notes/welcome.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  const id='_14-井字棋'
+  const heading=page.locator('.kb-exercise > h3[id="'+id+'"]')
+  await expect(heading).toBeAttached()
+  await expect(page.locator('.vp-doc .kb-exercise > h3[id]')).toHaveCount(14)
+  await page.goto('/notes/welcome.html#'+encodeURIComponent(id))
+  await expect(heading).toBeInViewport()
+  await expect(heading.locator('..').locator('pre code').first()).toBeAttached()
+})
+
+test('Java 远章代码可复制，完整版恢复全部代码块', async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.clipboard,'writeText',{value:async text => {window.__copiedCode = text}})
+  })
+  const id='_4-2-类的定义与对象-★★★'
+  await page.goto('/notes/java.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  await expect(page.locator('.vp-doc .language-java')).toHaveCount(0)
+  await page.goto('/notes/java.html#'+encodeURIComponent(id))
+  const block=page.locator('h3[id="'+id+'"] + .language-java')
+  await expect(block.locator('code')).toContainText('class ')
+  const expected=await block.locator('code').textContent()
+  const copy=block.locator('button.copy')
+  await copy.focus()
+  await copy.click()
+  await expect.poll(()=>page.evaluate(()=>window.__copiedCode)).toBe(expected)
+  const complete=readBuiltNote('java.html')
+  await page.getByRole('link',{name:'完整阅读（全书查找）'}).click()
+  await expect(page.locator('.kb-chapter-mode').getByText('完整阅读',{exact:true})).toBeVisible({timeout:45000})
+  await expect(page.locator('.kb-chapter-gap')).toHaveCount(0)
+  await expect(page.locator('.vp-doc button.copy')).toHaveCount((complete.match(/<button title="Copy Code" class="copy"/g)||[]).length)
+})
 
 test('MATLAB 远章四级锚点与代码复制保持原行为', async ({page}) => {
   await page.addInitScript(() => {
