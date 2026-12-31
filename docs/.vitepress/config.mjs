@@ -1,5 +1,5 @@
 import { reading } from './reading.mjs'
-import { compact } from './compact.mjs'
+import { compact, searchIndexInput } from './compact.mjs'
 import { courseGroups, cleanHeading } from './theme/courseGroups.js'
 import { defineConfig } from 'vitepress'
 import fs from 'node:fs'
@@ -76,7 +76,7 @@ function cleanDescription(text) {
 
 export default defineConfig({
   vite: {
-    plugins: [compact()],
+    plugins: [searchIndexInput(), compact()],
     // 直接替换默认目录，避免两套滚动监听并存以及离页后更新已卸载的标记。
     resolve: { alias: { './VPDocAsideOutline.vue': path.resolve(here, 'theme/NoteOutline.vue') } }
   },

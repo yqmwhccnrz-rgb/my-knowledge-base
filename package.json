@@ -6,7 +6,7 @@
   "scripts": {
     "sync": "node scripts/sync-originals.mjs && node scripts/split-questions.mjs",
     "dev": "npm run sync && vitepress dev docs --port 5190 --strictPort",
-    "build": "npm run check:notes && npm run sync && vitepress build docs && node scripts/test-notes-html.mjs && node scripts/gen-knowledge-points.mjs",
+    "build": "npm run check:notes && npm run sync && vitepress build docs && node scripts/test-notes-html.mjs && node scripts/test-search-codec.mjs && node scripts/gen-knowledge-points.mjs",
     "notes:review": "node scripts/notes/batch.mjs",
     "check:notes": "node scripts/notes/check.mjs",
     "test:notes": "node scripts/test-note-quality.mjs && node scripts/test-note-batch.mjs",
