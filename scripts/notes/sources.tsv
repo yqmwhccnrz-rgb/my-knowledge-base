@@ -247,14 +247,14 @@ matlab	3	MATLAB 矩阵处理	本地参考	本地课程 PPT 第 86–125 页
 matlab	4	MATLAB 程序流程控制	本地参考	本地课程 PPT 第 126–193 页
 matlab	5	MATLAB 绘图	本地参考	本地课程 PPT 第 194–282 页
 matlab	6	数据分析与多项式计算	本地参考	本地课程 PPT 第 283–348 页
-matlab	7	数值微分与积分	本地参考	本地课程 PPT 第 349–394 页
-matlab	8	MATLAB 方程数值求解	本地参考	本地课程 PPT 第 349–394 页
+matlab	7	数值微分与积分	本地参考	本地课程 PPT 第 349–364 页
+matlab	8	MATLAB 方程数值求解	本地参考	本地课程 PPT 第 365–393、513–526 页
 matlab	9	MATLAB 符号计算	本地参考	本地课程 PPT 第 395–425 页
-matlab	10	MATLAB 图形对象句柄（低层绘图）	本地参考	本地课程 PPT 第 194–282 页
-matlab	11	MATLAB 图形用户界面设计	本地参考	本地课程 PPT 第 426–450 页
+matlab	10	MATLAB 图形对象句柄（低层绘图）	本地参考	本地课程 PPT 第 194–282、426–449 页
+matlab	11	MATLAB 图形用户界面设计	公开参考	[App Designer](https://www.mathworks.com/help/matlab/app-designer.html) 和 [GUIDE 编辑器变动](https://www.mathworks.com/help/matlab/ref/guide.html)
 matlab	12	MATLAB Simulink 系统仿真	公开参考	[ Simulink](https://www.mathworks.com/help/simulink/)
-matlab	13	MATLAB 外部程序接口技术	公开参考	[ External Language Interfaces](https://www.mathworks.com/help/matlab/external-language-interfaces.html)
-matlab	14	MATLAB 的综合应用	公开参考	[ fmincon](https://www.mathworks.com/help/optim/ug/fmincon.html)
+matlab	13	MATLAB 外部程序接口技术	公开参考	本地课程 PPT 第 451–474 页和 [External Language Interfaces](https://www.mathworks.com/help/matlab/external-language-interfaces.html)
+matlab	14	MATLAB 的综合应用	公开参考	本地课程 PPT 第 476–512 页和 [fmincon](https://www.mathworks.com/help/optim/ug/fmincon.html)、[组合有效前沿](https://www.mathworks.com/help/finance/portfolio.estimatefrontier.html)
 database	1	数据库系统概述	公开参考	[MySQL 8.4 17.1 Introduction to InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-introduction.html)（相关背景）
 database	2	关系数据库	公开参考	[MySQL 8.4 Join Types Index](https://dev.mysql.com/doc/refman/8.4/en/dynindex-jointype.html)
 database	3	SQL 的基本概念和 MySQL 简介	公开参考	[MySQL 8.4 15 SQL Statements](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html)

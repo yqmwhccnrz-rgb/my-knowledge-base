@@ -200,12 +200,12 @@
   "matlab.md": {
     "chapters": 14,
     "sections": 66,
-    "math": 41,
-    "code": 128,
-    "tables": 24,
-    "source": "807a84ae0de4ec18999adf5936e89a998ca51ee51acbace6b617e43abdb9d437",
+    "math": 102,
+    "code": 131,
+    "tables": 25,
+    "source": "e061a717e3df7f46451fcec317b10f8cb6b42ad80b1f3fd0327134b62dfbe150",
     "questions": 142,
-    "targets": "59e04e61f853aa9901c3d574ce98933cb6677d6f321560d19a14a8f2a8099954"
+    "targets": "f02ad4594a0eef769af07c4b95c2ede5e84c74c62892116073d92971893f40d6"
   },
   "database.md": {
     "chapters": 17,
