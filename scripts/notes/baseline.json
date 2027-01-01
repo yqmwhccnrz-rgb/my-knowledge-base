@@ -230,12 +230,12 @@
   "datamining.md": {
     "chapters": 9,
     "sections": 53,
-    "math": 628,
+    "math": 724,
     "code": 35,
-    "tables": 50,
-    "source": "77777c83ba57198068d5fbc1dbbe9b850687bedb6037e661ac04099a7b55ee9c",
+    "tables": 53,
+    "source": "fa87409edecf40f7d22d99cdfb463a659362b05215b85ef92b00b31b2f8ca288",
     "questions": 141,
-    "targets": "e9fe3575b2831bb747a59f6b1c2cfb860e24f2054d9ff25ec0be17dc17d4c2a2"
+    "targets": "c0aee40889c617a96d33314b0a62b33d33ae71e24eaba639cddd22d91ff64ea3"
   },
   "ml.md": {
     "chapters": 8,
