@@ -179,13 +179,13 @@
   },
   "welcome.md": {
     "chapters": 11,
-    "sections": 86,
-    "math": 7,
-    "code": 103,
+    "sections": 89,
+    "math": 9,
+    "code": 104,
     "tables": 18,
-    "source": "60a3d81634ed08fe967318df0e83ac5d4fe83647b0aa18d3d03da345c06d4d48",
+    "source": "dc548a02ac853c6bd75545f7da1776d476c76542a3799931681c841f3f66f1ef",
     "questions": 94,
-    "targets": "03b05adc6efa15d10f0f5457df7d3250057e7cf69037cd4a3637c88a84a4443c"
+    "targets": "997fe09ab000a716c797531a7936a694baba33e36de242f722d18c85eeb11369"
   },
   "java.md": {
     "chapters": 13,
