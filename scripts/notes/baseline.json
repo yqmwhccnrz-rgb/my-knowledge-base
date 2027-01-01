@@ -40,10 +40,10 @@
   "econometrics.md": {
     "chapters": 10,
     "sections": 66,
-    "math": 837,
+    "math": 886,
     "code": 0,
     "tables": 50,
-    "source": "8d490dee59ad509e4e81508db76baeea32973d1240fc8b62c8fd808d558db563",
+    "source": "c9ba5a4b4e838caf4bf00912b91c0bc4e4616cc99c26635f44563bc0e0f8a6cf",
     "questions": 130,
     "targets": "d7b102c4527784b7b1ccd39fd58e2815a9ef230ebafa8764d0ffcd5a3b5377b0"
   },
