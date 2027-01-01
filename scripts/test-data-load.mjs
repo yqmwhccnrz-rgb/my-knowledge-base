@@ -215,3 +215,54 @@ console.log('普通小批次独立24项配额、跨学习页复用与批次LRU�
   } finally { globalThis.fetch = originalFetch }
   console.log('新分片缺失兼容与登录跳转、503 区分通过')
 }
+
+// 真实导航并行请求由目标页接管：无重复、未校验不入缓存、取消/失败不污染。
+{
+  const { startNavigationData, cancelNavigationData, withStudyData } = await import('../docs/.vitepress/theme/useDataLoad.js')
+  const paths = [], signals = []
+  const key = '/quiz.html'
+  const request = (name, route, controller = new AbortController()) =>
+    withStudyData(controller.signal, read=>read(name), route)
+  try {
+    globalThis.fetch = async (url,{signal}) => {paths.push(url);signals.push(signal);return json(['early'])}
+    startNavigationData(key,['questions-general-Nav1','private-user'])
+    startNavigationData(key,['questions-general-Nav1'])
+    assert.equal(paths.length,1)
+    assert.deepEqual(await request('questions-general-Nav1',key),['early'])
+    assert.equal(paths.length,1)
+    startNavigationData(key,['questions-general-Nav1'])
+    assert.equal(paths.length,1)
+    // 目的地不匹配时不认领；切走取消尚未接管的请求，不发布旧响应。
+    startNavigationData(key,['questions-general-Nav2'])
+    startNavigationData('/reading.html',['questions-general-Nav3'])
+    assert.ok(signals[1].aborted)
+    cancelNavigationData()
+    assert.ok(signals[2].aborted)
+    await request('questions-general-Nav2',key)
+    assert.equal(paths.length,4)
+    // 预先完成的错误交给组件自己的失败处理，再次重试实际发请求。
+    globalThis.fetch=async()=>{paths.push('failure');return new Response('',{status:503})}
+    startNavigationData(key,['questions-general-NavFail'])
+    await assert.rejects(request('questions-general-NavFail',key),/503/)
+    assert.equal(paths.length,5)
+    globalThis.fetch=async()=>{paths.push('retry');return json(['retry'])}
+    assert.deepEqual(await request('questions-general-NavFail',key),['retry'])
+    assert.equal(paths.length,6)
+    // 接管后，导航取消不能中断目标组件；组件自己的取消仍可立即停止请求。
+    const pending=deferred()
+    globalThis.fetch=(_url,{signal})=>{signals.push(signal);return pending.promise}
+    startNavigationData(key,['questions-general-NavClaim'])
+    const controller=new AbortController()
+    const claimed=request('questions-general-NavClaim',key,controller)
+    cancelNavigationData()
+    assert.equal(signals.at(-1).aborted,false)
+    controller.abort()
+    await assert.rejects(claimed,{name:'AbortError'})
+    assert.equal(signals.at(-1).aborted,true)
+    pending.resolve(json(['late']))
+  } finally {
+    cancelNavigationData()
+    globalThis.fetch=originalFetch
+  }
+}
+console.log('导航数据提前并行、单次接管、取消、失败及重试通过')

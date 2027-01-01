@@ -80,7 +80,7 @@ const { ready: indexReady, failed: indexFailed, retry: load } = useDataLoad(asyn
     if (chapters.value.some(([key]) => key === target)) chapter.value = target
   }
   showFiltered()
-}, {reuseStudyData:true})
+}, {reuseStudyData:true, navigationPage:'cpa-practice.html'})
 const loading = computed(() => !indexReady.value && !indexFailed.value)
 const error = computed(() => indexFailed.value ? '题库加载失败，请检查网络后重试。' : '')
 

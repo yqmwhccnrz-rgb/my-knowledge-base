@@ -99,7 +99,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (scopeRead = read
   }
   if (requested || (saved !== null && saved !== selected.id)) save(key, selected.id)
   restoreView(selected.id)
-}, {reuseStudyData:true})
+}, {reuseStudyData:true, navigationPage:'listening.html'})
 
 const categories = ['真题短文','长对话','短文','讲座','综合训练']
 watch(ready, async ok => {

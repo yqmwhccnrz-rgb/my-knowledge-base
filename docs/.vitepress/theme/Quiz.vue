@@ -9,7 +9,7 @@ import { ref, shallowRef, computed, watch, nextTick, onBeforeUnmount, defineAsyn
 import { explanationParts } from './quiz-explanation.js'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, generalBatches, verifyGeneralBatch } from './question-partitions.js'
-import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
+import { quizFilters, wantsGeneralIndex, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
 const QuizFormula = defineAsyncComponent(() => import('./QuizFormula.vue'))
 const bank = shallowRef([])
 const noteOptions = ref([])
@@ -212,7 +212,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, sig
     const requested = params.get('subject')
     // 明确进入全科时，课程注册表和索引互不依赖，合并两个网络往返。
     // 单科直达、恢复非全科筛选仍只加载实际科目；旧索引缺失走原兼容路径。
-    const all = requested === 'all' || (!requested && (!Array.isArray(last) || !last[0] || last[0] === 'all'))
+    const all = wantsGeneralIndex(last, requested)
     const registry = requestData('subjects')
     if (all) {
       const index = requestData('questions-general-index').then(data => ({data}), error => ({error}))
@@ -240,7 +240,7 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, sig
   await nextTick() // 初始化/修正筛选器时不触发第二次抽题
   if (signal.aborted) return
   await resume(requestData, signal)
-}, {reuseStudyData:true})
+}, {reuseStudyData:true, navigationPage:'quiz.html'})
 watch(ready, value => { if (value) scheduleWarm() })
 onBeforeUnmount(cancelWarm)
 watch(filters, () => {

@@ -37,13 +37,57 @@ function remember(name, data) {
   while (cacheBytes > MAX_CACHE_BYTES) forget(studyCache.keys().next().value)
 }
 
+// 路由真实开始时先取确定需要的数据，与入口/组件脚本并行。
+// 尚未被目标页面接管的请求最多存活 12 秒，不进入已验证缓存。
+let navigation = null
+export function cancelNavigationData() {
+  const previous = navigation
+  navigation = null
+  if (!previous) return
+  clearTimeout(previous.timer)
+  for (const entry of previous.entries.values()) entry.controller.abort()
+}
+export function startNavigationData(key, names) {
+  if (navigation?.key === key) return
+  cancelNavigationData()
+  if (!names.length) return
+  const entries = new Map()
+  for (const name of new Set(names)) {
+    if (!cacheable(name) || studyCache.has(name)) continue
+    const controller = new AbortController()
+    // 包装失败为结果，避免组件尚未挂载时出现未处理拒绝。
+    const promise = readData(name, {signal:controller.signal}).then(data=>({data}), error=>({error}))
+    entries.set(name, {controller,promise})
+  }
+  if (!entries.size) return
+  const current = {key,entries,timer:setTimeout(()=>{
+    if (navigation === current) cancelNavigationData()
+  },12_000)}
+  navigation = current
+}
+function navigationRead(key, name, signal) {
+  if (!key || navigation?.key !== key) return null
+  const entry = navigation.entries.get(name)
+  if (!entry) return null
+  navigation.entries.delete(name)
+  if (!navigation.entries.size) cancelNavigationData() // 已接管的请求不再归导航所有。
+  const abort = () => entry.controller.abort()
+  if (signal?.aborted) abort()
+  else signal?.addEventListener('abort',abort,{once:true})
+  return entry.promise.then(result=>{
+    if (signal?.aborted) throw canceledError(name)
+    if ('error' in result) throw result.error
+    return result.data
+  }).finally(()=>signal?.removeEventListener('abort',abort))
+}
+
 // 已验证的预取结果只在实际被选中时进入跨页面缓存。
 export function publishStudyData(name, data) {
   if (cacheable(name)) remember(name, data)
 }
 
 // 等组件完成自己的结构/一致性校验才发布；取消或失败的数据不能污染下次加载。
-export async function withStudyData(signal, load) {
+export async function withStudyData(signal, load, navigationKey = null) {
   const staged = new Map(), hits = new Map()
   try {
     const result = await load(async (name, options) => {
@@ -56,7 +100,7 @@ export async function withStudyData(signal, load) {
         hits.set(name, entry.data)
         return entry.data
       }
-      const data = await readData(name, {...options, signal})
+      const data = await (navigationRead(navigationKey, name, signal) ?? readData(name, {...options, signal}))
       if (!signal?.aborted) staged.set(name, data)
       return data
     })
@@ -150,7 +194,7 @@ export async function readData(name, {
 
 // 独立执行代次只允许最后一次请求更新 ready/failed，并取消上一轮及同轮失败的并发请求。
 // 回调使用传入的 scoped readData；若在 await 后更新组件状态，同时核对 signal.aborted。
-export function createDataLoad(load, {reuseStudyData = false} = {}) {
+export function createDataLoad(load, {reuseStudyData = false, navigationPage = null} = {}) {
   const ready = ref(false)
   const failed = ref(false)
   let active = null
@@ -167,7 +211,9 @@ export function createDataLoad(load, {reuseStudyData = false} = {}) {
     failed.value = false
     try {
       if (reuseStudyData) {
-        await withStudyData(attempt.signal, request => load(request, attempt.signal))
+        const key = navigationPage && typeof location !== 'undefined' && location.pathname.endsWith('/' + navigationPage)
+          ? location.pathname + location.search : null
+        await withStudyData(attempt.signal, request => load(request, attempt.signal), key)
       } else {
         await load((name, options) => readData(name, { ...options, signal:attempt.signal }), attempt.signal)
       }

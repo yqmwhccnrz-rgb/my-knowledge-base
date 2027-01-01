@@ -6,6 +6,11 @@ const chapterKey = value => typeof value === 'string' && /^\d+$/.test(value) ? v
 const isOption = (q, value) => Number.isInteger(value) && value >= 0 && value < (q.options || []).length
 const quizTypes = ['all', 'choice', 'multi', 'judge', 'fill', 'program', 'essay']
 
+// 与真实练习初始化一致：明确全科才提前下载全科索引。
+export function wantsGeneralIndex(last, requested) {
+  return requested === 'all' || (!requested && (!Array.isArray(last) || !last[0] || last[0] === 'all'))
+}
+
 export function quizFilters(saved, subjects, requested = null, target = null) {
   const validSubject = value => typeof value === 'string' && subjects.includes(value)
   const last = Array.isArray(saved) ? saved : []

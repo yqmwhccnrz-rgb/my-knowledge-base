@@ -230,3 +230,92 @@ test('全科课程注册表与轻量索引并行，加载慢的注册表不阻�
   } finally {release()}
   await expect(page.locator('.quiz-card')).toHaveCount(5)
 })
+
+// 真实站内导航仅提前下载实际目标所需的数据，组件接管同一请求。
+for(const mode of [
+  {href:'/quiz.html',entry:'quiz',selector:'.quiz-card',data:['subjects','questions-general-index']},
+  {href:'/quiz.html?subject=Math&chapter=1',entry:'quiz',selector:'.quiz-card',data:['subjects'],excluded:'questions-general-index'},
+  {href:'/cpa-practice.html',entry:'cpa-practice',selector:'.stem',data:['subjects','questions-cpa-index']},
+  {href:'/reading.html',entry:'reading',selector:'.rd-card',data:['reading-phrase']},
+  {href:'/reading.html',entry:'reading',selector:'.rd-card',data:['reading-writing'],saved:'writing'},
+  {href:'/reading.html',entry:'reading',selector:'.dict-card',data:['dictation'],saved:'dictation'},
+  {href:'/listening.html',entry:'listening',selector:'.listen .track',data:['listening-index']}
+]){
+  test('切换 '+mode.href+(mode.saved?' 恢复'+mode.saved:'')+' 时所需数据与页面入口并行，接管不重复请求',async({page})=>{
+    if(mode.saved)await page.addInitScript(saved=>localStorage.setItem('english-v1:last',JSON.stringify({mode:saved,level:'all'})),mode.saved)
+    await page.addInitScript(()=>Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
+    const paths=[]
+    page.on('request',r=>{
+      const path=new URL(r.url()).pathname
+      if(path.startsWith('/data/'))paths.push(path)
+    })
+    let release
+    const hold=new Promise(r=>release=r)
+    await page.route(new RegExp('/assets/'+mode.entry+'\\.md\\.[\\w-]+\\.js$'),async route=>{
+      await hold;await route.continue().catch(()=>{})
+    })
+    await page.goto('/')
+    await expect(page.locator('.kb-dock')).toBeAttached()
+    expect(paths).toEqual([])
+    try{
+      await page.evaluate(href=>{
+        const a=document.createElement('a');a.href=href;document.body.append(a);a.click();a.remove()
+      },mode.href)
+      await expect.poll(()=>[...paths].sort()).toEqual(mode.data.map(n=>'/data/'+n+'.json').sort())
+    }finally{release()}
+    await expect(page.locator(mode.selector).first()).toBeVisible()
+    for(const n of mode.data)expect(paths.filter(p=>p==='/data/'+n+'.json')).toHaveLength(1)
+    if(mode.excluded)expect(paths).not.toContain('/data/'+mode.excluded+'.json')
+  })
+}
+
+test('未完成的学习页导航被新导航取消，迟到数据不覆盖新页面或污染缓存',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=window.fetch.bind(window)
+    const state=window.__navRequest={count:0,aborted:0}
+    window.fetch=(input,opts)=>{
+      if(new URL(input,location.href).pathname!=='/data/questions-cpa-index.json')return original(input,opts)
+      state.count++
+      if(state.count!==1)return original(input,opts)
+      opts.signal.addEventListener('abort',()=>state.aborted++,{once:true})
+      return new Promise(resolve=>state.release=()=>resolve(new Response('[]',{headers:{'Content-Type':'application/json'}})))
+    }
+  })
+  let release
+  const hold=new Promise(r=>release=r)
+  await page.route(/\/assets\/cpa-practice\.md\.[\w-]+\.js$/,async route=>{await hold;await route.continue().catch(()=>{})})
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  const go=href=>page.evaluate(href=>{
+    const a=document.createElement('a');a.href=href;document.body.append(a);a.click();a.remove()
+  },href)
+  try{
+    await go('/cpa-practice.html')
+    await expect.poll(()=>page.evaluate(()=>window.__navRequest.count)).toBe(1)
+    await go('/reading.html')
+    await expect(page.locator('.rd-card').first()).toBeVisible()
+    await expect.poll(()=>page.evaluate(()=>window.__navRequest.aborted)).toBe(1)
+    await page.evaluate(()=>window.__navRequest.release())
+  }finally{release()}
+  await expect(page).toHaveURL(/reading\.html/)
+  await go('/cpa-practice.html')
+  await expect(page.locator('.stem')).toBeVisible()
+  expect(await page.evaluate(()=>window.__navRequest.count)).toBe(2)
+})
+
+test('真实导航提前请求503由页面显示错误，重试仅发一次新请求',async({page})=>{
+  let count=0
+  await page.route('**/data/questions-cpa-index.json',async route=>{
+    if(++count===1)await route.fulfill({status:503,body:'unavailable'})
+    else await route.continue()
+  })
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  await page.locator('.kb-dock a[href="/cpa-practice.html"]').evaluate(a=>a.click())
+  const error=page.locator('.cpa-practice').getByRole('alert')
+  await expect(error).toContainText('加载失败')
+  expect(count).toBe(1)
+  await page.locator('.cpa-practice').getByRole('button',{name:'重试'}).click()
+  await expect(page.locator('.stem')).toBeVisible()
+  expect(count).toBe(2)
+})
