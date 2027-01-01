@@ -110,6 +110,8 @@ test('预取失败不污染模块缓存，点击仍正常进入笔记', async ({
 })
 
 test('同一文档切换学习页复用公开题库，刷新重新请求', async ({ page }) => {
+  // 隔离随机预取，单独验证前台跨页共享缓存与刷新行为。
+  await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
   const requests = []
   page.on('request', r => {
     const path = new URL(r.url()).pathname

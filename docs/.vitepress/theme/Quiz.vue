@@ -3,9 +3,9 @@ import LoadingIndicator from './LoadingIndicator.vue'
 import { useData } from 'vitepress'
 import { useProgress } from './studyProgress.js'
 import { chapterOf } from './cpa-practice.js'
-import { discardStudyData, MissingStudyAsset, useDataLoad } from './useDataLoad.js'
+import { discardStudyData, MissingStudyAsset, publishStudyData, readData, useDataLoad } from './useDataLoad.js'
 import QuestionNote from './QuestionNote.vue'
-import { ref, shallowRef, computed, watch, nextTick, defineAsyncComponent } from 'vue'
+import { ref, shallowRef, computed, watch, nextTick, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { explanationParts } from './quiz-explanation.js'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
 import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject } from './question-partitions.js'
@@ -86,26 +86,88 @@ const filters = [selectedNote, chapter, size, typeFilter, mode]
 const groupKey = computed(() => 'v3:' + JSON.stringify(filters.map(item => item.value)))
 // 失败重试复用本次选择，不因为网络错误重新抽题或覆盖旧作答。
 let pendingGroup = null
-let forceNew = false
+let warmGroup = null
+let warmTimer = null
+let consumedWarm = null
+
+function cancelWarm() {
+  clearTimeout(warmTimer)
+  warmTimer = null
+  warmGroup?.controller.abort()
+  warmGroup = null
+  consumedWarm?.controller.abort()
+  consumedWarm = null
+}
+
+// 只预取一组真正按全范围随机选出的题；不改现组、筛选或存储。
+// 预取不挤占跨页面缓存，不因预取失败使当前练习报错。
+function scheduleWarm() {
+  clearTimeout(warmTimer)
+  if (!ready.value || selectedNote.value !== 'all' || !bankForNote.value.length || warmGroup || navigator.connection?.saveData) return
+  warmTimer = setTimeout(() => {
+    if (!ready.value || selectedNote.value !== 'all' || warmGroup || navigator.connection?.saveData) return
+    const plan = { key:groupKey.value, saved:null, rows:drawRows() }
+    const controller = new AbortController()
+    const warm = { plan, controller, result:null }
+    warmGroup = warm
+    warm.promise = (async () => {
+      try {
+        const rows = await hydrateWarmGroup(plan.rows, controller.signal)
+        if (!controller.signal.aborted) warm.result = rows
+        return warm.result
+      } catch { controller.abort(); return null }
+    })()
+  }, 300)
+}
+
 function start() {
-  forceNew = true
-  pendingGroup = null
+  clearTimeout(warmTimer)
+  warmTimer = null
+  const warm = warmGroup
+  warmGroup = null
+  const plan = warm?.plan.key === groupKey.value ? warm.plan : {key:groupKey.value,saved:null,rows:drawRows()}
+  if (warm?.plan !== plan) warm?.controller.abort()
+  // 已准备好的组或单科题库直接切换，不经过整页 loading 状态。
+  const immediate = selectedNote.value !== 'all' ? plan.rows :
+    (warm?.plan === plan && warm.result) || cachedGroup(plan.rows)
+  if (immediate) {
+    warm?.controller.abort()
+    applyGroup(plan, immediate, true)
+    scheduleWarm()
+    return
+  }
+  pendingGroup = plan
+  consumedWarm = warm?.plan === plan ? warm : null
   reloadData()
 }
 async function resume(requestData, signal) {
   const key = groupKey.value
   if (!pendingGroup || pendingGroup.key !== key) {
-    const saved = forceNew ? null : read(key, { repair:true })
+    const saved = read(key, { repair:true })
     pendingGroup = {key, saved, rows:quizGroupRows(saved, bankForNote.value, size.value) ?? drawRows()}
-    forceNew = false
   }
   const plan = pendingGroup
-  const rows = selectedNote.value === 'all'
-    ? await hydrateGroup(plan.rows, requestData, signal)
-    : plan.rows
+  let rows
+  if (consumedWarm?.plan === plan) {
+    const warm = consumedWarm
+    rows = await warm.promise
+    if (consumedWarm === warm) consumedWarm = null
+  }
   if (signal.aborted || key !== groupKey.value) return
+  const prefetched = Boolean(rows)
+  rows ??= selectedNote.value === 'all' ? await hydrateGroup(plan.rows, requestData, signal) : plan.rows
+  if (signal.aborted || key !== groupKey.value) return
+  applyGroup(plan, rows, prefetched)
+}
+function applyGroup(plan, rows, prefetched = false) {
+  if (prefetched && selectedNote.value === 'all' && !compatibilityBank) {
+    for (const note of new Set(rows.map(q => q.note))) {
+      const verified = cache.get(note)
+      if (verified) publishStudyData('questions-general-' + note, verified)
+    }
+  }
   const actual = new Map(rows.map(q => [q.id, q]))
-  const restored = restoreQuizGroup(plan.saved, bankForNote.value.map(q => actual.get(q.id) || q), size.value, mode.value)
+  const restored = plan.saved ? restoreQuizGroup(plan.saved, bankForNote.value.map(q => actual.get(q.id) || q), size.value, mode.value) : null
   picked.value = rows
   if (restored) {
     answers.value = restored.answers
@@ -141,10 +203,12 @@ const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, sig
   if (signal.aborted) return
   await resume(requestData, signal)
 }, {reuseStudyData:true})
+watch(ready, value => { if (value) scheduleWarm() })
+onBeforeUnmount(cancelWarm)
 watch(filters, () => {
   if (!ready.value) return
+  cancelWarm()
   pendingGroup = null
-  forceNew = false
   reloadData()
 })
 // 题目数据不可变，只监听 ID 和作答状态，避免深度遍历题干与解析。
@@ -191,6 +255,32 @@ async function loadCourse(key, requestData, signal) {
   if (!signal.aborted && key !== 'all' && cache.has('all')) checkSubject(rows, key)
   if (!signal.aborted) cache.set(key, rows)
   return rows
+}
+function cachedGroup(rows) {
+  const index = cache.get('all')
+  if (!index) return null
+  if (compatibilityBank) return rows.map(row => compatibilityBank.get(row.id))
+  const notes = [...new Set(rows.map(q => q.note))]
+  if (!notes.every(note => cache.has(note))) return null
+  // loadCourse 已校验这些缓存；直接定位每题，避免整页卸载。
+  const result = rows.map(row => cache.get(row.note).find(q => q.id === row.id))
+  return result.every(Boolean) ? result : null
+}
+async function hydrateWarmGroup(rows, signal) {
+  if (compatibilityBank) return rows.map(row => compatibilityBank.get(row.id))
+  const index = cache.get('all')
+  const notes = [...new Set(rows.map(q => q.note))]
+  const banks = await Promise.all(notes.map(async note => {
+    const loaded = cache.get(note) ?? validateGeneralRows(await readData('questions-general-' + note, {signal,priority:'low'}), [note])
+    verifyGeneralSubject(index, loaded, note)
+    return [note, loaded]
+  }))
+  if (signal.aborted || index !== cache.get('all')) return null
+  const byId = new Map(banks.flatMap(([, bank]) => bank.map(q => [q.id,q])))
+  const result = rows.map(row => byId.get(row.id))
+  if (result.some(q => !q)) throw new Error('general question missing from prefetch')
+  for (const [note, bank] of banks) cache.set(note, bank)
+  return result
 }
 async function hydrateGroup(rows, requestData, signal) {
   if (compatibilityBank) return rows.map(row => {

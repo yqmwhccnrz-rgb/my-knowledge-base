@@ -87,24 +87,28 @@ const error = computed(() => indexFailed.value ? '题库加载失败，请检查
 
 
 // 每批请求只发一次；加载完成只写入对应批次缓存，不覆盖正在切换的题目。
-async function loadBatch(key = currentBatch.value) {
-  if (!key || questionBanks.value.has(key) || requests.has(key)) return
+async function loadBatch(key = currentBatch.value, speculative = false) {
+  if (!key || questionBanks.value.has(key)) return
+  if (requests.has(key)) {
+    if (!speculative) requests.get(key).speculative = false
+    return
+  }
   const nextFailures = new Set(failures.value)
   nextFailures.delete(key)
   failures.value = nextFailures
   const controller = new AbortController()
-  const request = { controller }
+  const request = { controller, speculative }
   requests.set(key, request)
   try {
     await withStudyData(controller.signal, async requestData => {
       let rows
       const indexed = partitions.value.batches.get(key) || []
       try {
-        rows = await requestData('questions-cpa-' + key)
+        rows = await requestData('questions-cpa-' + key, request.speculative ? {priority:'low'} : undefined)
       } catch (error) {
         if (!(error instanceof MissingStudyAsset) || controller.signal.aborted || !indexed.length) throw error
         const note = indexed[0].note
-        const full = await requestData('questions-cpa-' + note)
+        const full = await requestData('questions-cpa-' + note, request.speculative ? {priority:'low'} : undefined)
         const expected = index.value.filter(q => q.note === note)
         const byId = new Map(full.map(q => [q.id, q]))
         if (full.length !== expected.length || byId.size !== expected.length ||
@@ -119,10 +123,18 @@ async function loadBatch(key = currentBatch.value) {
           indexed.some(q => !loaded.has(q.id) || loaded.get(q.id).note !== q.note || chapterOf(loaded.get(q.id)) !== q.chapter)) {
         throw new Error('CPA subject bank does not match index')
       }
-      questionBanks.value = new Map(questionBanks.value).set(key, loaded)
+      const next = new Map(questionBanks.value).set(key, loaded)
+      // 限制正文内存，保留当前题与计划中题目；共享缓存仍有自身上限。
+      const protectedKeys = new Set([currentBatch.value, ...(randomPlan?.ids.map(id => partitions.value.byId.get(id)) || [])])
+      while (next.size > 16) {
+        const oldest = [...next.keys()].find(k => !protectedKeys.has(k))
+        if (!oldest) break
+        next.delete(oldest)
+      }
+      questionBanks.value = next
     })
   } catch {
-    if (requests.get(key) === request && !controller.signal.aborted)
+    if (requests.get(key) === request && !controller.signal.aborted && (!request.speculative || key === currentBatch.value))
       failures.value = new Set(failures.value).add(key)
   } finally {
     if (requests.get(key) === request) requests.delete(key)
@@ -130,6 +142,7 @@ async function loadBatch(key = currentBatch.value) {
 }
 watch(currentBatch, key => loadBatch(key))
 onBeforeUnmount(() => {
+  clearTimeout(randomTimer)
   for (const request of requests.values()) request.controller.abort()
   requests.clear()
 })
@@ -171,8 +184,52 @@ function startOrder(restart = false) {
     index: Math.max(0, index), records: index < 0 ? {} : compatibleRecords(saved)
   } : null)
 }
+// 保持每次从完整筛选范围随机（仅排除上一题），预先选出最多三题。
+// 顺序/收藏模式不预取；切科、切章、离页均取消无关后台请求。
+let randomPlan = null
+let randomTimer = null
+function clearRandomPlan() {
+  clearTimeout(randomTimer)
+  randomPlan = null
+  for (const [key, request] of requests) {
+    if (!request.speculative || key === currentBatch.value) continue
+    request.controller.abort()
+    requests.delete(key)
+  }
+}
+function scheduleRandomWarm() {
+  clearTimeout(randomTimer)
+  if (session.value?.kind !== 'random' || !pool.value.length || navigator.connection?.saveData) {
+    clearRandomPlan()
+    return
+  }
+  if (randomPlan?.pool !== pool.value || randomPlan.after !== currentId.value) {
+    clearRandomPlan()
+    randomPlan = {pool:pool.value, after:currentId.value, ids:[]}
+  }
+  if (!question.value) return
+  randomTimer = setTimeout(() => {
+    if (!randomPlan || randomPlan.pool !== pool.value || randomPlan.after !== currentId.value || session.value?.kind !== 'random' || navigator.connection?.saveData) return
+    while (randomPlan.ids.length < 3) {
+      const previous = randomPlan.ids.at(-1) ?? randomPlan.after
+      const id = drawQuestionId(pool.value, previous)
+      if (!id) break
+      randomPlan.ids.push(id)
+    }
+    const keys = new Set(randomPlan.ids.map(id => partitions.value.byId.get(id)))
+    for (const key of keys) if (!failures.value.has(key)) loadBatch(key, true)
+  }, 300)
+}
+watch([pool, currentId, () => session.value?.kind, question], scheduleRandomWarm)
 function drawRandom() {
-  const id = drawQuestionId(pool.value, currentId.value)
+  let id
+  if (randomPlan?.pool === pool.value && randomPlan.after === currentId.value && randomPlan.ids.length) {
+    id = randomPlan.ids.shift()
+    randomPlan.after = id
+  } else {
+    clearRandomPlan()
+    id = drawQuestionId(pool.value, currentId.value)
+  }
   mode.value = 'random'
   setSession(id ? { kind: 'random', subject: subject.value, chapter: chapter.value, ids: [id], index: 0, records: {} } : null)
 }

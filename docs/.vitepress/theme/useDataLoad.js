@@ -32,6 +32,11 @@ function remember(name, data) {
   }
 }
 
+// 已验证的预取结果只在实际被选中时进入跨页面缓存。
+export function publishStudyData(name, data) {
+  if (cacheable(name)) remember(name, data)
+}
+
 // 等组件完成自己的结构/一致性校验才发布；取消或失败的数据不能污染下次加载。
 export async function withStudyData(signal, load) {
   const staged = new Map(), hits = new Map()
@@ -69,7 +74,7 @@ export class MissingStudyAsset extends Error {
 }
 
 export async function readData(name, {
-  signal, idleMs = DATA_IDLE_TIMEOUT_MS, totalMs = DATA_TOTAL_TIMEOUT_MS
+  signal, idleMs = DATA_IDLE_TIMEOUT_MS, totalMs = DATA_TOTAL_TIMEOUT_MS, priority
 } = {}) {
   if (signal?.aborted) throw canceledError(name)
   const controller = new AbortController()
@@ -92,7 +97,7 @@ export async function readData(name, {
     idleTimer = setTimeout(() => cancel('TimeoutError'), idleMs)
   }
   async function load() {
-    const response = await fetch('/data/' + name + '.json', { signal:controller.signal })
+    const response = await fetch('/data/' + name + '.json', { signal:controller.signal, ...(priority ? {priority} : {}) })
     checkCanceled()
     // 部署切换时旧版本可能尚无新分片；SPA 回退 HTML 也不是题库。
     // 登录跳转绝不是缺失文件，不能用兼容分支掩盖访问控制或其他 HTTP 错误。

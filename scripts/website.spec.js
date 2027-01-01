@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
-import { chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
+import { chapterOf, drawQuestionId } from '../docs/.vitepress/theme/cpa-practice.js'
 import { CPA_BATCH_SIZE, cpaBatches, generalIndex } from '../docs/.vitepress/theme/question-partitions.js'
 import { readBuiltNote } from './read-built-note.mjs'
 
@@ -61,6 +61,8 @@ test('题库失败重试、判分与 CPA 收藏', async ({ page }) => {
 })
 
 test('按章练习只加载当前课程，切换与重试正常', async ({ page }) => {
+  // 此处精确核对前台分片请求；省流模式关闭随机预取，预取另有专项覆盖。
+  await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
   const requested = []
   page.on('request', r => {
     const name = new URL(r.url()).pathname
@@ -1620,6 +1622,8 @@ test('搜索未载入远章的独有词，保留全文索引和原始回链', as
 })
 
 test('全科练习索引与题库逐条一致、仅下载选中科目并恢复作答', async ({page}) => {
+  // 此处精确核对前台分片请求；省流模式关闭随机预取，预取另有专项覆盖。
+  await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
   const read = name => JSON.parse(readFileSync(new URL('../docs/public/data/'+name+'.json',import.meta.url),'utf8'))
   const all = read('questions-general')
   expect(read('questions-general-index')).toEqual(generalIndex(all))
@@ -1763,4 +1767,150 @@ test('笔记章片段类型正确但缺少正文时淘汰坏缓存并原页重�
   await expect(page.locator('h3:target + .kb-section-body .katex').first()).toBeAttached()
   expect(requests).toBe(2)
   await expect(page.locator('h3:target + .kb-chapter-gap')).toHaveCount(0)
+})
+
+test('全科随机换组预取后直接呈现，不重发请求或清空当前作答', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const initial=all.filter(q=>q.note==='Math'&&q.type==='choice').slice(0,5)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    Math.random=()=>0.5
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:initial.map(q=>q.id)})
+  const requests=[]
+  let pending=0
+  await page.route(/\/data\/questions-general-(?!index)[^/]+\.json$/,async route=>{
+    requests.push(new URL(route.request().url()).pathname)
+    pending++
+    await new Promise(r=>setTimeout(r,350))
+    try { await route.continue() } finally { pending-- }
+  })
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  await expect.poll(()=>requests.length).toBeGreaterThan(1)
+  await expect.poll(()=>pending).toBe(0)
+  // 等响应正文与校验完成；等待期间旧组和答案仍在。
+  await page.waitForTimeout(150)
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).toEqual(initial.map(q=>q.id))
+  const before=requests.length
+  await page.evaluate(()=>{window.quizSawLoading=false;new MutationObserver(()=>{if(document.querySelector('.quiz .kb-loading-indicator'))window.quizSawLoading=true}).observe(document.querySelector('.quiz'),{subtree:true,childList:true})})
+  await page.getByRole('button',{name:'换一组题',exact:true}).click()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).not.toEqual(initial.map(q=>q.id))
+  expect(await page.evaluate(()=>window.quizSawLoading)).toBe(false)
+  expect(requests).toHaveLength(before)
+  await expect(page.locator('.quiz-card input:checked')).toHaveCount(0)
+})
+
+test('CPA 随机连续预取完整随机范围且换题不等待网络', async ({page}) => {
+  const requests=[]
+  let pending=0
+  await page.route(/\/data\/questions-cpa-[^/]+-b\d+\.json$/,async route=>{
+    requests.push(new URL(route.request().url()).pathname)
+    pending++
+    await new Promise(r=>setTimeout(r,350))
+    try { await route.continue() } finally { pending-- }
+  })
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.evaluate(()=>{let i=0;const nums=[.2,.8,.4,.95,.1,.6];Math.random=()=>nums[i++%nums.length]})
+  await page.getByRole('button',{name:'随机一题',exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  const stem=await page.locator('.stem').innerText()
+  await expect.poll(()=>requests.length).toBeGreaterThan(2)
+  await expect.poll(()=>pending).toBe(0)
+  await page.waitForTimeout(150)
+  const before=requests.length
+  await page.evaluate(()=>{window.cpaSawLoading=false;new MutationObserver(()=>{if(document.querySelector('.cpa-practice .kb-loading-indicator'))window.cpaSawLoading=true}).observe(document.querySelector('.cpa-practice'),{subtree:true,childList:true})})
+  await page.getByRole('button',{name:'随机一题',exact:true}).click()
+  await expect(page.locator('.stem')).not.toHaveText(stem)
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  expect(requests).toHaveLength(before)
+  expect(await page.evaluate(()=>window.cpaSawLoading)).toBe(false)
+  await page.locator('#cpa-subject').selectOption('Accounting')
+  await expect(page.locator('.question .muted').first()).toContainText('会计')
+})
+
+test('普通随机预取失败不打断当前组，换题时重新加载同一选择', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const initial=all.filter(q=>q.note==='Math'&&q.type==='choice').slice(0,5)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    Math.random=()=>0.5
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:initial.map(q=>q.id)})
+  let failedPath=null
+  const requests=[]
+  await page.route(/\/data\/questions-general-(?!index)[^/]+\.json$/,async route=>{
+    const path=new URL(route.request().url()).pathname
+    requests.push(path)
+    if (path!=='/data/questions-general-Math.json' && !failedPath) {
+      failedPath=path
+      return route.fulfill({json:[]})
+    }
+    await route.continue()
+  })
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  await expect.poll(()=>!!failedPath).toBe(true)
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  await expect(page.locator('.quiz [role=alert]')).toHaveCount(0)
+  await page.getByRole('button',{name:'换一组题',exact:true}).click()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(requests.filter(path=>path===failedPath)).toHaveLength(2)
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).not.toEqual(initial.map(q=>q.id))
+  await expect(page.locator('.quiz [role=alert]')).toHaveCount(0)
+})
+
+test('浏览器节省流量模式不请求随机预取分片', async ({page}) => {
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true})
+  })
+  let requests=0
+  page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/data/questions-'))requests++})
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card').first()).toBeVisible()
+  let before=requests
+  await page.waitForTimeout(600)
+  expect(requests).toBe(before)
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.getByRole('button',{name:'随机一题',exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  before=requests
+  await page.waitForTimeout(600)
+  expect(requests).toBe(before)
+})
+
+test('CPA 后台预取失败不隐藏当前题，真正换到该题时重新请求', async ({page})=>{
+  const rows=JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa-index.json',import.meta.url),'utf8')).map(([id,note,chapter])=>({id,note,chapter}))
+  const first=drawQuestionId(rows,rows[0].id,()=>.2)
+  const second=drawQuestionId(rows,first,()=>.8)
+  const failedPath='/data/questions-cpa-'+cpaBatches(rows).byId.get(second)+'.json'
+  let failed=false
+  const paths=[]
+  await page.route(/\/data\/questions-cpa-[^/]+-b\d+\.json$/,async route=>{
+    const path=new URL(route.request().url()).pathname
+    paths.push(path)
+    if(path===failedPath&&!failed) {
+      failed=true
+      return route.fulfill({status:503,body:'temporary failure'})
+    }
+    await route.continue()
+  })
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.evaluate(()=>{let i=0;const nums=[.2,.8,.4,.95,.1,.6];Math.random=()=>nums[i++%nums.length]})
+  await page.getByRole('button',{name:'随机一题',exact:true}).click()
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  const old=await page.locator('.stem').innerText()
+  await expect.poll(()=>failed).toBe(true)
+  await expect(page.locator('.stem')).toHaveText(old)
+  await expect(page.locator('.cpa-practice [role=alert]')).toHaveCount(0)
+  await page.waitForTimeout(150)
+  await page.getByRole('button',{name:'随机一题',exact:true}).click()
+  await expect(page.locator('.stem')).not.toHaveText(old)
+  await expect(page.locator('.question .meta')).toContainText('随机题')
+  expect(paths.filter(path=>path===failedPath)).toHaveLength(2)
 })
