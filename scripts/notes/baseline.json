@@ -250,10 +250,10 @@
   "mltheory.md": {
     "chapters": 12,
     "sections": 105,
-    "math": 1471,
+    "math": 1549,
     "code": 11,
     "tables": 59,
-    "source": "01cece4231143eedd03645fd4cb5695e088d7fd9ef01b099cd66a0bdaf9c6198",
+    "source": "b98b485cd1a12a826b3ae6a7d2346884886c04cf8d4b5dab314e9a16a670d39f",
     "questions": 195,
     "targets": "f05fba3ea497d79224dc3198a8b91dc6af8a117327723948a69602765b7ff2da"
   }
