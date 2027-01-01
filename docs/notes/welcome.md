@@ -1046,13 +1046,14 @@ p = &j;    /* OK */
 ```
 
 ::: tip 核心结论
-看 `const` 修饰谁。`const int *p` 限制通过 `p` 改写对象，`int *const p` 限制给指针本身重新赋值。下列四行是不同的声明方式，分开阅读。
+看 `const` 修饰谁。`const int *p` 限制通过 `p` 改写对象，`int *const p` 限制给指针本身重新赋值。以下四个指针都指向同一个整数。
 
 ```c
-const int *p;        /* 所指只读 */
-int const *p;        /* 同上，写法等价 */
-int * const p;       /* 指针只读 */
-const int * const p; /* 两者都只读 */
+int n = 10;
+const int *p1 = &n;        /* 不能通过 p1 改 n */
+int const *p2 = &n;        /* 与 p1 的类型相同 */
+int * const p3 = &n;       /* 指针固定，能改 *p3 */
+const int * const p4 = &n; /* 指针固定，不能通过 p4 改 n */
 ```
 :::
 
@@ -1388,6 +1389,8 @@ int getchar(void);    /* 从标准输入读一个字符 */
 常见终端中，Unix / macOS 在空行按 `Ctrl-D`，Windows 常用 `Ctrl-Z` 再回车。`EOF` 也可能表示读错，可用 `ferror(stdin)` 区分。
 
 ### 7.6 字符串函数（string.h）
+
+以下都是 `<string.h>` 提供的函数原型。实际编程时包含头文件即可，不要重复声明。
 
 **strlen —— 求字符串长度**：
 

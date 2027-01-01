@@ -183,19 +183,19 @@
     "math": 9,
     "code": 104,
     "tables": 18,
-    "source": "dc548a02ac853c6bd75545f7da1776d476c76542a3799931681c841f3f66f1ef",
+    "source": "c6b18990128264581fea651ce118516883e6f8c4d080a99dafb2c01cb99a1f68",
     "questions": 94,
     "targets": "997fe09ab000a716c797531a7936a694baba33e36de242f722d18c85eeb11369"
   },
   "java.md": {
     "chapters": 13,
     "sections": 85,
-    "math": 36,
+    "math": 30,
     "code": 71,
     "tables": 43,
-    "source": "4e64717d772016e9258fd2219abc48bf76f9439bf3bb683230b6ceffd11800f3",
+    "source": "62e17f1bec3df107ebb0fc73783b6648363b0d9d94e60d35b9176ea3ca3a7352",
     "questions": 199,
-    "targets": "75c6fc4dc81d8098322534afa6188531837336dcbbfe1864ee4a926b2d46dcb5"
+    "targets": "cd197f787bd114473b9b827834adaffe0191a1d785a3956a5a386bd754263723"
   },
   "matlab.md": {
     "chapters": 14,
