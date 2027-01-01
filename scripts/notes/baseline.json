@@ -250,11 +250,11 @@
   "mltheory.md": {
     "chapters": 12,
     "sections": 105,
-    "math": 1460,
+    "math": 1471,
     "code": 11,
     "tables": 59,
-    "source": "366eb1b4ab8d578fe1fed1a5e12719bdb96b4a2c5e25b9916a2fad6b082ab063",
+    "source": "01cece4231143eedd03645fd4cb5695e088d7fd9ef01b099cd66a0bdaf9c6198",
     "questions": 195,
-    "targets": "553beafc509d199dc45754854099a91bb6e217ccbfba6f34dfc566b419725890"
+    "targets": "f05fba3ea497d79224dc3198a8b91dc6af8a117327723948a69602765b7ff2da"
   }
 }
