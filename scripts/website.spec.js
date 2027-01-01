@@ -544,8 +544,9 @@ test('长笔记按小节延后排版，标题、公式和打印不丢失', async
   await expect(formula).toBeVisible()
   await page.emulateMedia({media:'screen'})
   await page.evaluate(() => { window.print = () => window.dispatchEvent(new Event('beforeprint')) })
-  const button = page.locator('[data-print-chapter]').nth(1)
-  const chapter = await button.getAttribute('data-print-chapter')
+  // 邻章在后台载入时可能改变按钮序号，按目标章节的固定 ID 点击而非重复求 nth。
+  const chapter = '第-10-章-重积分-★★★'
+  const button = page.locator('[data-print-chapter=' + JSON.stringify(chapter) + ']')
   await button.evaluate(el => el.click())
   await page.waitForSelector('.kb-print-omit', {state:'attached'})
   await page.emulateMedia({media:'print'})

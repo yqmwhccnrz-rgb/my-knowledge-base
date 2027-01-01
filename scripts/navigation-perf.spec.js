@@ -319,3 +319,87 @@ test('真实导航提前请求503由页面显示错误，重试仅发一次新�
   await expect(page.locator('.stem')).toBeVisible()
   expect(count).toBe(2)
 })
+
+test('相邻章节并行下载时分帧提交完整章，保留原标题与章节内容', async ({page}) => {
+  await page.addInitScript(()=>{
+    window.__chapterCommits=[]
+    let frame=0
+    const count=()=>{frame++;requestAnimationFrame(count)}
+    requestAnimationFrame(count)
+    const insert=Element.prototype.insertAdjacentHTML
+    Element.prototype.insertAdjacentHTML=function(...args){
+      if(this.matches('.kb-chapter-gap'))window.__chapterCommits.push({url:this.dataset.kbFragment,frame})
+      return insert.apply(this,args)
+    }
+  })
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-chapter-gap').first()).toBeAttached()
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  const headings=await page.locator('.vp-doc :is(h2,h3)[id]').evaluateAll(els=>els.map(el=>el.id))
+  const selected=await page.locator('.kb-chapter-gap').evaluateAll(els=>{
+    const groups=new Map()
+    for(const el of els)groups.set(el.dataset.kbFragment,(groups.get(el.dataset.kbFragment)||0)+1)
+    return [...groups].filter(([,count])=>count>1).slice(-2)
+  })
+  expect(selected).toHaveLength(2)
+  const urls=selected.map(([url])=>url)
+  let release
+  const hold=new Promise(r=>release=r), arrived=[]
+  await page.route('**/assets/note-chapters/**',async route=>{
+    const url=new URL(route.request().url()).pathname
+    if(!urls.includes(url))return route.continue()
+    arrived.push(url)
+    await hold
+    await route.continue().catch(()=>{})
+  })
+  try{
+    await page.evaluate(urls=>{
+      for(const url of urls)document.querySelector('.kb-chapter-gap[data-kb-fragment="'+url+'"] button').click()
+    },urls)
+    await expect.poll(()=>[...arrived].sort()).toEqual([...urls].sort())
+  }finally{ release() }
+  for(const url of urls)
+    await expect(page.locator('.kb-chapter-gap[data-kb-fragment="'+url+'"]')).toHaveCount(0)
+  const trace=await page.evaluate(urls=>window.__chapterCommits.filter(c=>urls.includes(c.url)),urls)
+  const frames=selected.map(([url,count])=>{
+    const renders=trace.filter(item=>item.url===url)
+    expect(renders).toHaveLength(count)
+    expect(new Set(renders.map(item=>item.frame)).size).toBe(1)
+    return renders[0].frame
+  })
+  expect(frames[0]).not.toBe(frames[1])
+  expect(await page.locator('.vp-doc :is(h2,h3)[id]').evaluateAll(els=>els.map(el=>el.id))).toEqual(headings)
+})
+
+test('打印一章时迟到邻章不改打印快照，退出后继续加载',async({page})=>{
+  await page.goto('/notes/math.html')
+  await expect(page.locator('.kb-mark').first()).toBeAttached()
+  const first=page.locator('[data-print-chapter]').first()
+  const chapter=await first.getAttribute('data-print-chapter')
+  const gap=page.locator('.kb-chapter-gap').last()
+  const url=await gap.getAttribute('data-kb-fragment')
+  const pending=page.locator('.kb-chapter-gap[data-kb-fragment='+JSON.stringify(url)+']')
+  let release, start
+  const hold=new Promise(r=>release=r), requested=new Promise(r=>start=r)
+  await page.route('**'+url,async route=>{start();await hold;await route.continue().catch(()=>{})})
+  try{
+    await pending.first().locator('button').evaluate(el=>el.click())
+    await requested
+    await page.evaluate(()=>{window.print=()=>window.dispatchEvent(new Event('beforeprint'))})
+    await page.locator('[data-print-chapter='+JSON.stringify(chapter)+']').evaluate(el=>el.click())
+    await expect(page.locator('.kb-print-omit').first()).toBeAttached()
+    await page.emulateMedia({media:'print'})
+    const response=page.waitForResponse(r=>new URL(r.url()).pathname===url)
+    release()
+    await response
+    // 等待正文下载和解析；打印快照期间不允许迟到的章节进入 DOM。
+    await page.waitForTimeout(300)
+    await expect(pending.first()).toBeAttached()
+    await expect(page.locator('.vp-doc h2:visible')).toHaveCount(1)
+    await expect(page.locator('.vp-doc h2:visible')).toHaveAttribute('id',chapter)
+    await page.emulateMedia({media:'screen'})
+    await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')))
+    await expect(pending).toHaveCount(0)
+    await expect(page.locator('.kb-print-omit')).toHaveCount(0)
+  }finally{release()}
+})

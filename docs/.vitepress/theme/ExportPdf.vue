@@ -15,6 +15,11 @@ let chapter = null
 let excluded = []
 let busy = false
 let printMQ = null
+let printLoader = null
+function resumePrintRendering() {
+  printLoader?.resumeRendering()
+  printLoader = null
+}
 
 // 只在「笔记」页显示（docs/notes/*.md），首页/习题/听力页不显示
 const isNote = computed(() => (page.value.relativePath || '').startsWith('notes/'))
@@ -24,6 +29,8 @@ function cleanTitle() {
   if (savedTitle) return
   const root = chapter?.parentElement || document.querySelector('.vp-doc')
   if (!root) return
+  printLoader = chapterLoader()
+  printLoader?.pauseRendering()
   if (chapter) {
     let include = false
     for (const node of root.children) {
@@ -60,7 +67,7 @@ function restoreTitle() {
   for (const node of excluded) node.classList.remove('kb-print-omit')
   excluded = []
   chapter = null
-  if (!savedTitle) return
+  if (!savedTitle) { resumePrintRendering(); return }
   for (const item of folded) item.open = false
   folded = []
   for (const formula of fitted) formula.style.removeProperty('--kb-print-size')
@@ -68,6 +75,7 @@ function restoreTitle() {
   document.documentElement.style.removeProperty('--kb-print-title')
   document.title = savedTitle
   savedTitle = ''
+  resumePrintRendering()
 }
 function onPrintChange(e) {
   if (e.matches) cleanTitle()
@@ -154,6 +162,7 @@ onBeforeUnmount(() => {
 })
 // 切到别的笔记时重置标题标记，VitePress 会自行更新 document.title
 watch(() => page.value.relativePath, () => {
+  resumePrintRendering()
   savedTitle = ''
   folded = []
   fitted = []

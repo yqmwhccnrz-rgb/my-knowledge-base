@@ -6,6 +6,15 @@ const controllers = new WeakMap()
 const recent = new Map()
 const nextFrame = () => new Promise(requestAnimationFrame)
 const LIMIT = 48
+// 保持每章原子插入，避免同一帧堆叠邻章 DOM 与布局。
+function afterPaint() {
+  return new Promise(resolve => {
+    let frame, timer
+    const finish = () => { cancelAnimationFrame(frame); clearTimeout(timer); resolve() }
+    frame = requestAnimationFrame(() => { clearTimeout(timer); timer = setTimeout(finish,0) })
+    timer = setTimeout(finish,60) // 后台标签页 rAF 可能暂停，仍允许显式完整读取。
+  })
+}
 
 async function chapterParts(url, slots) {
   if (!/^\/assets\/note-chapters\/[a-f0-9]{24}\.bin$/.test(url)) throw new Error('章节地址异常')
@@ -61,6 +70,58 @@ export function setupChapters(root, pathname, onChange = () => {}) {
   if (!byUrl.size) return null
   let disposed = false
   let observer
+  let renderTail = Promise.resolve()
+  let printPause = null
+  function pauseRendering() {
+    if (!printPause) {
+      let resume
+      const waiting = new Promise(resolve=>{resume=resolve})
+      printPause = {waiting,resume}
+    }
+  }
+  function resumeRendering() {
+    const paused = printPause
+    printPause = null
+    paused?.resume()
+  }
+  // 下载仍并行；DOM 提交分帧串行，避免两章同时触发重排。
+  function queueRender(fn) {
+    const result = renderTail.then(async () => {
+      // 打印快照已锁定时，迟到的邻章不得插入被排除区域。
+      while (!disposed && printPause) await printPause.waiting
+      return !disposed && root.isConnected && fn()
+    })
+    renderTail = result.then(afterPaint,()=>{})
+    return result
+  }
+  function renderChapter(group, parts) {
+    // 如果正在阅读占位区域，替换后保持在同一小节起点，避免尺寸估算误差跳到别章。
+    const line = innerWidth >= 960 ? 90 : 68
+    const visible = group.gaps.find(g => {
+      const r = g.getBoundingClientRect()
+      return r.top <= line && r.bottom > line
+    })
+    const previous = visible?.previousElementSibling
+    const box = root.getBoundingClientRect()
+    const point = document.elementFromPoint(box.left+box.width/2,line+5)
+    // 邻章在视区上方展开时，以实际可见内容为基准抵消高度差，不依赖占位误差。
+    const anchor = !visible && point && root.contains(point) && !point.closest('.kb-chapter-gap')
+      ? point.closest('p,li,h1,h2,h3,h4,tr,pre,summary,figure,.katex-display') || point : null
+    const anchorTop = anchor?.getBoundingClientRect().top
+    for (const gap of group.gaps) {
+      observer?.unobserve(gap)
+      gap.insertAdjacentHTML('beforebegin',parts[Number(gap.dataset.kbSlot)])
+      gap.remove()
+    }
+    if (previous?.isConnected) {
+      const next = previous.nextElementSibling
+      if (next) window.scrollBy({top:next.getBoundingClientRect().top-line,behavior:'instant'})
+    } else if (anchor?.isConnected && Number.isFinite(anchorTop)) {
+      const delta = anchor.getBoundingClientRect().top-anchorTop
+      if (Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'})
+    }
+    return true
+  }
   const update = () => onChange([...byUrl.values()].filter(g => g.loaded).length, byUrl.size)
   function setStatus(group, status) {
     for (const gap of group.gaps) {
@@ -80,35 +141,10 @@ export function setupChapters(root, pathname, onChange = () => {}) {
     setStatus(group,'loading')
     group.pending = (async () => {
       try {
-        const parts = await chapterParts(url, group.gaps.map(g => Number(g.dataset.kbSlot)))
-        if (disposed || !root.isConnected) return false
-        // 如果正在阅读占位区域，替换后保持在同一小节起点，避免尺寸估算误差跳到别章。
-        const line = innerWidth >= 960 ? 90 : 68
-        const visible = group.gaps.find(g => {
-          const r = g.getBoundingClientRect()
-          return r.top <= line && r.bottom > line
-        })
-        const previous = visible?.previousElementSibling
-        const box = root.getBoundingClientRect()
-        const point = document.elementFromPoint(box.left+box.width/2,line+5)
-        // 邻章在视区上方展开时，以实际可见内容为基准抵消高度差，不依赖占位误差。
-        const anchor = !visible && point && root.contains(point) && !point.closest('.kb-chapter-gap')
-          ? point.closest('p,li,h1,h2,h3,h4,tr,pre,summary,figure,.katex-display') || point : null
-        const anchorTop = anchor?.getBoundingClientRect().top
-        for (const gap of group.gaps) {
-          observer?.unobserve(gap)
-          gap.insertAdjacentHTML('beforebegin',parts[Number(gap.dataset.kbSlot)])
-          gap.remove()
-        }
+        const parts = await chapterParts(url,group.gaps.map(g=>Number(g.dataset.kbSlot)))
+        if (!await queueRender(()=>renderChapter(group,parts))) return false
         group.loaded = true
         group.gaps = []
-        if (previous?.isConnected) {
-          const next = previous.nextElementSibling
-          if (next) window.scrollBy({top:next.getBoundingClientRect().top-line,behavior:'instant'})
-        } else if (anchor?.isConnected && Number.isFinite(anchorTop)) {
-          const delta = anchor.getBoundingClientRect().top-anchorTop
-          if (Math.abs(delta)>1) window.scrollBy({top:delta,behavior:'instant'})
-        }
         update()
         return true
       } catch {
@@ -175,7 +211,7 @@ export function setupChapters(root, pathname, onChange = () => {}) {
     for (const group of byUrl.values()) for (const gap of group.gaps) observer.observe(gap)
   }
   const controller = {
-    loadId, isLoaded, loadAll,
+    loadId, isLoaded, loadAll, pauseRendering, resumeRendering,
     async restoreHistory() {
       const scroll = history.state?.scrollPosition
       const previously = recent.get(pathname)
@@ -185,6 +221,7 @@ export function setupChapters(root, pathname, onChange = () => {}) {
     },
     dispose() {
       disposed = true
+      resumeRendering()
       root.removeEventListener('click',click)
       observer?.disconnect()
       recent.set(pathname,[...byUrl].filter(([,g]) => g.loaded).map(([url]) => url))
