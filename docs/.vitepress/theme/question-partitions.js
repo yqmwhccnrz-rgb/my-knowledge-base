@@ -3,18 +3,24 @@ export const CPA_BATCH_SIZE = 24
 export function cpaBatchKey(note, ordinal) {
   return note + '-b' + Math.floor(ordinal / CPA_BATCH_SIZE)
 }
-export function cpaBatches(index) {
+function batchesFor(index, batchKey) {
   const counts = new Map(), byId = new Map(), batches = new Map()
   for (const row of index) {
     const ordinal = counts.get(row.note) || 0
     counts.set(row.note, ordinal + 1)
-    const key = cpaBatchKey(row.note, ordinal)
+    const key = batchKey(row.note, ordinal)
     byId.set(row.id, key)
     if (!batches.has(key)) batches.set(key, [])
     batches.get(key).push(row)
   }
   return {byId, batches}
 }
+export function cpaBatches(index) { return batchesFor(index, cpaBatchKey) }
+export const GENERAL_BATCH_SIZE = 24
+export function generalBatchKey(note, ordinal) {
+  return note + '-b' + Math.floor(ordinal / GENERAL_BATCH_SIZE)
+}
+export function generalBatches(index) { return batchesFor(index, generalBatchKey) }
 // 单科直达时可能根本没有加载全库索引，先验证正文自身的最小数据契约。
 const generalTypes = new Set(['choice','judge','multi','fill','program','essay'])
 const nonEmptyText = value => typeof value === 'string' && !!value.trim()
@@ -68,10 +74,12 @@ export function parseGeneralIndex(rows, subjects) {
     return {id:row[0], note:row[1], type:row[2], topic:row[3], stemKey:row[4]}
   })
 }
-export function verifyGeneralSubject(index, rows, note) {
-  const expected = index.filter(q => q.note === note)
-  if (expected.length !== rows.length || rows.some((q,i) =>
+export function verifyGeneralBatch(expected, rows, note) {
+  if (!expected?.length || expected.length !== rows.length || rows.some((q,i) =>
     q.id !== expected[i].id || q.note !== note || q.type !== expected[i].type || q.topic !== expected[i].topic)) {
-    throw new Error('general subject bank does not match index')
+    throw new Error('general question partition does not match index')
   }
+}
+export function verifyGeneralSubject(index, rows, note) {
+  verifyGeneralBatch(index.filter(q => q.note === note), rows, note)
 }

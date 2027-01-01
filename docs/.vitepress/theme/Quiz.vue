@@ -8,7 +8,7 @@ import QuestionNote from './QuestionNote.vue'
 import { ref, shallowRef, computed, watch, nextTick, onBeforeUnmount, defineAsyncComponent } from 'vue'
 import { explanationParts } from './quiz-explanation.js'
 import { fillAnswers, isProgramBlankCorrect, gradeQuestion, generalQuizOptions } from './quiz-grade.js'
-import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject } from './question-partitions.js'
+import { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, generalBatches, verifyGeneralBatch } from './question-partitions.js'
 import { quizFilters, restoreQuizGroup, quizGroupRows, hasQuizAnswer } from './quiz-progress.js'
 const QuizFormula = defineAsyncComponent(() => import('./QuizFormula.vue'))
 const bank = shallowRef([])
@@ -103,9 +103,9 @@ function cancelWarm() {
 // 预取不挤占跨页面缓存，不因预取失败使当前练习报错。
 function scheduleWarm() {
   clearTimeout(warmTimer)
-  if (!ready.value || selectedNote.value !== 'all' || !bankForNote.value.length || warmGroup || navigator.connection?.saveData) return
+  if (!ready.value || selectedNote.value !== 'all' || !bankForNote.value.length || warmGroup || (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType))) return
   warmTimer = setTimeout(() => {
-    if (!ready.value || selectedNote.value !== 'all' || warmGroup || navigator.connection?.saveData) return
+    if (!ready.value || selectedNote.value !== 'all' || warmGroup || (navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType))) return
     const plan = { key:groupKey.value, saved:null, rows:drawRows() }
     const controller = new AbortController()
     const warm = { plan, controller, result:null }
@@ -157,13 +157,20 @@ async function resume(requestData, signal) {
   const prefetched = Boolean(rows)
   rows ??= selectedNote.value === 'all' ? await hydrateGroup(plan.rows, requestData, signal) : plan.rows
   if (signal.aborted || key !== groupKey.value) return
+  if (!rows) throw new Error('general question index changed during loading')
   applyGroup(plan, rows, prefetched)
 }
 function applyGroup(plan, rows, prefetched = false) {
   if (prefetched && selectedNote.value === 'all' && !compatibilityBank) {
-    for (const note of new Set(rows.map(q => q.note))) {
-      const verified = cache.get(note)
-      if (verified) publishStudyData('questions-general-' + note, verified)
+    const {byId} = partitions()
+    const published = new Set()
+    for (const row of rows) {
+      const key = cache.has(row.note) ? row.note : byId.get(row.id)
+      const verified = cache.get(key) ?? batchCache.get(key)
+      if (verified && !published.has(key)) {
+        published.add(key)
+        publishStudyData('questions-general-' + key, verified)
+      }
     }
   }
   const actual = new Map(rows.map(q => [q.id, q]))
@@ -180,7 +187,23 @@ function applyGroup(plan, rows, prefetched = false) {
   pendingGroup = null
 }
 let initialized = false
-const cache = new Map()
+const cache = new Map() // 索引及用户明确加载/兼容回退的完整科目
+const batchCache = new Map()
+const MAX_BATCHES = 24
+let partitionIndex, partitionMap
+function partitions() {
+  const index = cache.get('all')
+  if (partitionIndex !== index) {
+    partitionIndex = index
+    partitionMap = generalBatches(index)
+  }
+  return partitionMap
+}
+function rememberBatch(key, rows) {
+  batchCache.delete(key)
+  batchCache.set(key, rows)
+  while (batchCache.size > MAX_BATCHES) batchCache.delete(batchCache.keys().next().value)
+}
 let compatibilityBank = null
 const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, signal) => {
   if (!initialized) {
@@ -244,6 +267,8 @@ function checkSubject(bank, note) {
   catch (error) {
     cache.delete(note)
     cache.delete('all')
+    batchCache.clear()
+    partitionIndex = null
     compatibilityBank = null
     discardStudyData('questions-general-' + note, bank)
     discardStudyData('questions-general-index')
@@ -275,48 +300,98 @@ function cachedGroup(rows) {
   const index = cache.get('all')
   if (!index) return null
   if (compatibilityBank) return rows.map(row => compatibilityBank.get(row.id))
-  const notes = [...new Set(rows.map(q => q.note))]
-  if (!notes.every(note => cache.has(note))) return null
-  // loadCourse 已校验这些缓存；直接定位每题，避免整页卸载。
-  const result = rows.map(row => cache.get(row.note).find(q => q.id === row.id))
-  return result.every(Boolean) ? result : null
-}
-async function hydrateWarmGroup(rows, signal) {
-  if (compatibilityBank) return rows.map(row => compatibilityBank.get(row.id))
-  const index = cache.get('all')
-  const notes = [...new Set(rows.map(q => q.note))]
-  const banks = await Promise.all(notes.map(async note => {
-    const loaded = cache.get(note) ?? validateGeneralRows(await readData('questions-general-' + note, {signal,priority:'low'}), [note])
-    verifyGeneralSubject(index, loaded, note)
-    return [note, loaded]
-  }))
-  if (signal.aborted || index !== cache.get('all')) return null
-  const byId = new Map(banks.flatMap(([, bank]) => bank.map(q => [q.id,q])))
-  const result = rows.map(row => byId.get(row.id))
-  if (result.some(q => !q)) throw new Error('general question missing from prefetch')
-  for (const [note, bank] of banks) cache.set(note, bank)
+  const {byId} = partitions()
+  // 完整科目可能在索引之前加载过，先核对再直接使用；异常走正常前台错误/重试。
+  try {
+    for (const note of new Set(rows.map(q => q.note))) if (cache.has(note)) verifyGeneralSubject(index, cache.get(note), note)
+  } catch { return null }
+  const result = rows.map(row => (cache.get(row.note) ?? batchCache.get(byId.get(row.id)))?.find(q => q.id === row.id))
+  if (!result.every(Boolean)) return null
+  for (const key of new Set(rows.map(q => byId.get(q.id)))) if (batchCache.has(key)) rememberBatch(key, batchCache.get(key))
   return result
 }
+async function hydrateWarmGroup(rows, signal) {
+  return hydrateBatchedGroup(rows, (name, options) => readData(name, {...options,signal,priority:'low'}), signal, true)
+}
 async function hydrateGroup(rows, requestData, signal) {
+  return hydrateBatchedGroup(rows, requestData, signal, false)
+}
+async function hydrateBatchedGroup(rows, requestData, signal, speculative) {
   if (compatibilityBank) return rows.map(row => {
     const actual = compatibilityBank.get(row.id)
     if (!actual) throw new Error('general question missing from fallback bank')
     return actual
   })
-  const notes = [...new Set(rows.map(q => q.note))]
-  const banks = await Promise.all(notes.map(async note => {
-    const bank = await loadCourse(note, requestData, signal)
-    // 校验缓存的科目同样与索引一致；按题号取实际正文而非索引的元数据。
-    if (signal.aborted) return []
-    checkSubject(bank, note)
-    return bank
+  const index = cache.get('all')
+  const {byId,batches} = partitions()
+  const selected = new Map()
+  for (const q of rows) {
+    const key = byId.get(q.id)
+    if (!key) throw new Error('general question missing from index')
+    if (!selected.has(q.note)) selected.set(q.note, new Set())
+    selected.get(q.note).add(key)
+  }
+  // 同科多批并行；只有确实缺失的分片才回退整科，不掩盖权限、503、超时或正文错误。
+  const loaded = await Promise.all([...selected].map(async ([note, keys]) => {
+    let full = cache.get(note)
+    let parts = []
+    if (!full) {
+      parts = await Promise.all([...keys].map(async key => {
+        let bank = batchCache.get(key)
+        try {
+          bank ??= validateGeneralRows(await requestData('questions-general-' + key), [note])
+        } catch (error) {
+          if (error instanceof MissingStudyAsset && !signal.aborted) return null
+          throw error
+        }
+        if (signal.aborted) return null
+        try { verifyGeneralBatch(batches.get(key),bank,note) }
+        catch(error) {
+          if (!speculative) {
+            batchCache.delete(key)
+            discardStudyData('questions-general-' + key,bank)
+            // 旧索引失效；重新读取索引时由已保存的合法题组恢复。
+            discardStudyData('questions-general-index')
+            cache.delete('all')
+            batchCache.clear()
+            partitionIndex = null
+            pendingGroup = null
+          }
+          throw error
+        }
+        return [key,bank]
+      }))
+      if (signal.aborted) return null
+      // 一组内同一科的多个缺失批次只回退一次，其他响应均已验证。
+      if (parts.some(part => part === null)) {
+        full = validateGeneralRows(await requestData('questions-general-' + note), [note])
+      }
+    }
+    if (signal.aborted) return null
+    if (full) {
+      if (speculative) verifyGeneralSubject(index,full,note)
+      else checkSubject(full,note)
+      return {note,full,parts:[]}
+    }
+    return {note,full:null,parts}
   }))
-  if (signal.aborted) return []
-  const byId = new Map(banks.flat().map(q => [q.id,q]))
+  if (signal.aborted || index !== cache.get('all')) return null
+  const actual = new Map()
+  for (const {note,full,parts} of loaded) {
+    if (full) {
+      cache.set(note,full)
+      for (const q of full) actual.set(q.id,q)
+    } else {
+      for (const [key,bank] of parts) {
+        rememberBatch(key,bank)
+        for (const q of bank) actual.set(q.id,q)
+      }
+    }
+  }
   return rows.map(row => {
-    const actual = byId.get(row.id)
-    if (!actual) throw new Error('general question missing from subject')
-    return actual
+    const q = actual.get(row.id)
+    if (!q) throw new Error('general question missing from batch')
+    return q
   })
 }
 

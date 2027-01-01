@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { generalQuizOptions, generalQuizBank } from '../docs/.vitepress/theme/quiz-grade.js'
 import { cpaBank, chapterOf } from '../docs/.vitepress/theme/cpa-practice.js'
-import { generalIndex, CPA_BATCH_SIZE, cpaBatchKey } from '../docs/.vitepress/theme/question-partitions.js'
+import { generalIndex, GENERAL_BATCH_SIZE, generalBatchKey, CPA_BATCH_SIZE, cpaBatchKey } from '../docs/.vitepress/theme/question-partitions.js'
 
 const file = name => new URL('../docs/public/data/' + name + '.json', import.meta.url)
 const read = name => JSON.parse(readFileSync(file(name), 'utf8'))
@@ -20,7 +20,7 @@ for (const [name, rows] of [['questions-general', general], ['questions-cpa', cp
   console.log(name, rows.length)
 }
 
-// 保留全集供兼容/校验，但“全部”练习只先读索引，再加载实际抽中的科目。
+// 保留全集及整科供兼容/单科直达；全科随机仅加载实际抽中的小批次。
 writeFileSync(file('questions-general-index'), JSON.stringify(generalIndex(general)))
 // 按课程入口只加载对应题库。
 const buckets = new Map(generalQuizOptions(subjects).map(({ key }) => [key, []]))
@@ -29,6 +29,9 @@ for (const [key, rows] of buckets) {
   assert.match(key, /^[A-Za-z0-9_-]+$/)
   assert.notEqual(key, 'all')
   writeFileSync(file('questions-general-' + key), JSON.stringify(rows))
+  for (let start=0;start<rows.length;start+=GENERAL_BATCH_SIZE) {
+    writeFileSync(file('questions-general-' + generalBatchKey(key,start)), JSON.stringify(rows.slice(start,start+GENERAL_BATCH_SIZE)))
+  }
 }
 
 // CPA 的轻量索引保留全库原顺序与章节、科目归属；实际题干、答案和解析按科目分批下载。

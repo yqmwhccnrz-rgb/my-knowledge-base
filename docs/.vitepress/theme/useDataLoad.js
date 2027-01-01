@@ -9,6 +9,9 @@ const studyCache = new Map()
 const payloadBytes = new WeakMap()
 const MAX_CACHE_BYTES = 4 * 1024 * 1024
 const MAX_CACHE_ENTRIES = 12
+// 独立给普通练习小批次留出名额，避免10题组挤掉CPA/英语/注册表等缓存。
+const MAX_GENERAL_BATCH_ENTRIES = 24
+const isGeneralBatch = name => /^questions-general-[\w-]+-b\d+$/.test(name)
 let cacheBytes = 0
 const cacheable = name => /^(?:subjects|questions-general(?:-[\w-]+)?|questions-cpa-[\w-]+|reading-(?:phrase|reading|writing|translation|phrasebook|longsentence)|listening-(?:index|\d+-\d+)|dictation)$/.test(name)
 function forget(name, expected) {
@@ -27,9 +30,11 @@ function remember(name, data) {
   forget(name)
   studyCache.set(name, {data, bytes})
   cacheBytes += bytes
-  while (studyCache.size > MAX_CACHE_ENTRIES || cacheBytes > MAX_CACHE_BYTES) {
-    forget(studyCache.keys().next().value)
-  }
+  const batch = isGeneralBatch(name)
+  const matching = [...studyCache.keys()].filter(key => isGeneralBatch(key) === batch)
+  const limit = batch ? MAX_GENERAL_BATCH_ENTRIES : MAX_CACHE_ENTRIES
+  while (matching.length > limit) forget(matching.shift())
+  while (cacheBytes > MAX_CACHE_BYTES) forget(studyCache.keys().next().value)
 }
 
 // 已验证的预取结果只在实际被选中时进入跨页面缓存。

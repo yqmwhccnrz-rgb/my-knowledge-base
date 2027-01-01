@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { deflateRawSync } from 'node:zlib'
 import { chapterOf, drawQuestionId } from '../docs/.vitepress/theme/cpa-practice.js'
-import { CPA_BATCH_SIZE, cpaBatches, generalIndex } from '../docs/.vitepress/theme/question-partitions.js'
+import { CPA_BATCH_SIZE, cpaBatches, generalIndex, generalBatches, GENERAL_BATCH_SIZE } from '../docs/.vitepress/theme/question-partitions.js'
 import { readBuiltNote } from './read-built-note.mjs'
 
 test.beforeEach(async ({ page }) => {
@@ -1621,12 +1621,19 @@ test('搜索未载入远章的独有词，保留全文索引和原始回链', as
   await expect(page.locator('h3[id="'+id+'"]')).toBeInViewport()
 })
 
-test('全科练习索引与题库逐条一致、仅下载选中科目并恢复作答', async ({page}) => {
+test('全科练习索引与题库逐条一致、仅下载选中批次并恢复作答', async ({page}) => {
   // 此处精确核对前台分片请求；省流模式关闭随机预取，预取另有专项覆盖。
   await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
   const read = name => JSON.parse(readFileSync(new URL('../docs/public/data/'+name+'.json',import.meta.url),'utf8'))
   const all = read('questions-general')
-  expect(read('questions-general-index')).toEqual(generalIndex(all))
+  const index=read('questions-general-index')
+  expect(index).toEqual(generalIndex(all))
+  const partitions=generalBatches(index.map(([id,note,type,topic,stemKey])=>({id,note,type,topic,stemKey})))
+  const allById=new Map(all.map(q=>[q.id,q]))
+  for (const [key,rows] of partitions.batches) {
+    expect(read('questions-general-'+key)).toEqual(rows.map(q=>allById.get(q.id)))
+    expect(rows.length).toBeLessThanOrEqual(GENERAL_BATCH_SIZE)
+  }
   const keys = [...new Set(all.map(q=>q.note))].slice(0,5)
   const picked = keys.map(note=>all.find(q=>q.note===note && q.type==='choice'))
   const group = 'quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
@@ -1645,7 +1652,7 @@ test('全科练习索引与题库逐条一致、仅下载选中科目并恢复�
   await expect(page.locator('.quiz-card')).toHaveCount(5)
   expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
   await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
-  expect(paths.sort()).toEqual(['/data/questions-general-index.json',...keys.map(k=>'/data/questions-general-'+k+'.json')].sort())
+  expect(paths.sort()).toEqual(['/data/questions-general-index.json',...new Set(picked.map(q=>'/data/questions-general-'+partitions.byId.get(q.id)+'.json'))].sort())
   await expect(page.locator('.quiz-tip')).toContainText(String(all.length)+' 题')
   await page.reload()
   await expect(page.locator('.quiz-card')).toHaveCount(5)
@@ -1677,14 +1684,15 @@ test('CPA 题目跨同科分批边界仍按全库顺序并复用已下载批次'
   expect(paths).toEqual(['/data/questions-cpa-index.json','/data/questions-cpa-Tax-b0.json','/data/questions-cpa-Tax-b1.json'])
 })
 
-test('全科练习科目正文异常时重试不覆盖保存好的题组或答案', async ({page}) => {
+test('全科练习批次正文异常时重试不覆盖保存好的题组或答案', async ({page}) => {
   const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
   const picked=all.filter(q=>q.note==='Math'&&q.type==='choice').slice(0,5)
   const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
   await page.addInitScript(({key,ids})=>{
     sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
   },{key,ids:picked.map(q=>q.id)})
-  await page.route('**/questions-general-Math.json',r=>r.fulfill({json:[]}),{times:1})
+  const {byId}=generalBatches(all)
+  await page.route('**/questions-general-'+byId.get(picked[0].id)+'.json',r=>r.fulfill({json:[]}),{times:1})
   await page.goto('/quiz.html')
   await expect(page.locator('.quiz [role=alert]')).toContainText('加载失败')
   expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).toEqual(picked.map(q=>q.id))
@@ -1842,10 +1850,12 @@ test('普通随机预取失败不打断当前组，换题时重新加载同一�
   },{key,ids:initial.map(q=>q.id)})
   let failedPath=null
   const requests=[]
+  const {byId}=generalBatches(all)
+  const initialPaths=new Set(initial.map(q=>'/data/questions-general-'+byId.get(q.id)+'.json'))
   await page.route(/\/data\/questions-general-(?!index)[^/]+\.json$/,async route=>{
     const path=new URL(route.request().url()).pathname
     requests.push(path)
-    if (path!=='/data/questions-general-Math.json' && !failedPath) {
+    if (!initialPaths.has(path) && !failedPath) {
       failedPath=path
       return route.fulfill({json:[]})
     }
@@ -1933,4 +1943,55 @@ test('CPA 文字题不下载公式引擎，交卷后按需渲染公式并转义�
   await expect(page.locator('.explanation')).toContainText('<img src=x onerror=alert(1)>')
   await expect(page.locator('.explanation img')).toHaveCount(0)
   expect(requests.some(url=>url.includes('/katex.'))).toBe(true)
+})
+
+test('全科10题同科跨批次只取唯一批次，保留原作答及全范围', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const {byId}=generalBatches(all)
+  const math=all.filter(q=>q.note==='Math'&&q.type==='choice')
+  const picked=[...math.filter(q=>byId.get(q.id)==='Math-b0').slice(0,5),...math.filter(q=>byId.get(q.id)==='Math-b1').slice(0,5)]
+  expect(picked).toHaveLength(10)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,10,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true})
+    sessionStorage.setItem('quiz-v1:filters',JSON.stringify(['all',null,10,'all','practice']))
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:picked.map(q=>q.id)})
+  const paths=[]
+  page.on('request',r=>{if(new URL(r.url()).pathname.startsWith('/data/questions-general'))paths.push(new URL(r.url()).pathname)})
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz-card')).toHaveCount(10)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+  expect(new Set(paths)).toEqual(new Set(['/data/questions-general-index.json','/data/questions-general-Math-b0.json','/data/questions-general-Math-b1.json']))
+  expect(paths).toHaveLength(3)
+  await expect(page.locator('.quiz-tip')).toContainText(String(all.length)+' 题')
+})
+
+test('旧部署缺少两个普通批次时同科只回退一次，503不回退且可重试', async ({page}) => {
+  const all=JSON.parse(readFileSync(new URL('../docs/public/data/questions-general.json',import.meta.url),'utf8'))
+  const {byId}=generalBatches(all)
+  const math=all.filter(q=>q.note==='Math'&&q.type==='choice')
+  const picked=[...math.filter(q=>byId.get(q.id)==='Math-b0').slice(0,3),...math.filter(q=>byId.get(q.id)==='Math-b1').slice(0,2)]
+  expect(picked).toHaveLength(5)
+  const key='quiz-v1:v3:'+JSON.stringify(['all',null,5,'all','practice'])
+  await page.addInitScript(({key,ids})=>{
+    Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true})
+    sessionStorage.setItem(key,JSON.stringify({ids,answers:{0:0},confirmed:[0],submitted:false}))
+  },{key,ids:picked.map(q=>q.id)})
+  let missing=false,fullRequests=0
+  page.on('request',r=>{if(new URL(r.url()).pathname==='/data/questions-general-Math.json')fullRequests++})
+  await page.route(/\/data\/questions-general-Math-b[01]\.json$/,r=>missing
+    ? r.fulfill({status:404,body:'not found'})
+    : r.fulfill({status:503,body:'temporary failure'}))
+  await page.goto('/quiz.html')
+  await expect(page.locator('.quiz [role=alert]')).toContainText('加载失败')
+  expect(fullRequests).toBe(0)
+  expect(await page.evaluate(key=>JSON.parse(sessionStorage.getItem(key)).ids,key)).toEqual(picked.map(q=>q.id))
+  missing=true
+  await page.getByRole('button',{name:'重试',exact:true}).click()
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(fullRequests).toBe(1)
+  expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
+  await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
 })

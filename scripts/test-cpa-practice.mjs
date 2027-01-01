@@ -231,7 +231,7 @@ assert.deepEqual(compatibleRecords({}),{})
 
 // 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
 {
-  const { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, cpaBatches, CPA_BATCH_SIZE } =
+  const { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, generalBatches, verifyGeneralBatch, GENERAL_BATCH_SIZE, cpaBatches, CPA_BATCH_SIZE } =
     await import('../docs/.vitepress/theme/question-partitions.js')
   validateGeneralRows(ordinary, ordinaryOptions.map(s=>s.key))
   const raw = generalIndex(ordinary)
@@ -250,6 +250,18 @@ assert.deepEqual(compatibleRecords({}),{})
     validateGeneralRows(subject,[key])
     verifyGeneralSubject(rows,subject,key)
     if(subject.length) assert.throws(()=>verifyGeneralSubject(rows,subject.slice(1),key))
+  }
+  const genParts=generalBatches(rows)
+  const ordinaryById=new Map(ordinary.map(q=>[q.id,q]))
+  assert.equal(genParts.byId.size,ordinary.length)
+  for(const [key,expected] of genParts.batches){
+    const bank=expected.map(q=>ordinaryById.get(q.id))
+    assert.ok(bank.length<=GENERAL_BATCH_SIZE)
+    verifyGeneralBatch(expected,bank,expected[0].note)
+    assert.throws(()=>verifyGeneralBatch(expected,bank.slice(1),expected[0].note))
+    if (bank.length>1) assert.throws(()=>verifyGeneralBatch(expected,[bank[1],bank[0],...bank.slice(2)],expected[0].note))
+    assert.ok(expected.every(q=>genParts.byId.get(q.id)===key))
+    assert.deepEqual(read('questions-general-'+key),bank)
   }
   assert.throws(()=>parseGeneralIndex([raw[0],raw[0]],ordinaryOptions.map(s=>s.key)))
   assert.throws(()=>parseGeneralIndex([],ordinaryOptions.map(s=>s.key)))

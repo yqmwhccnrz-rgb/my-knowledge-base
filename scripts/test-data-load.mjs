@@ -178,6 +178,27 @@ console.log('弱网无响应/正文停滞、持续传输、绝对超时、取消
 }
 console.log('学习数据缓存复用、校验失败、取消、公开数据限制、数量与字节上限通过')
 
+// 普通小批次享有独立的数量配额，10题组不会挤掉已访问的其他学习页。
+{
+  const { withStudyData } = await import('../docs/.vitepress/theme/useDataLoad.js')
+  const run = name => withStudyData(new AbortController().signal, request => request(name))
+  const urls = []
+  try {
+    globalThis.fetch = async url => { urls.push(url); return json(['分片数据']) }
+    await run('questions-cpa-Quota')
+    await run('reading-phrase')
+    for (let i=0;i<25;i++) await run('questions-general-Quota-b'+i)
+    const before=urls.length
+    await run('questions-cpa-Quota')
+    await run('reading-phrase')
+    await run('questions-general-Quota-b24')
+    assert.equal(urls.length,before)
+    await run('questions-general-Quota-b0')
+    assert.equal(urls.length,before+1)
+  } finally { globalThis.fetch=originalFetch }
+}
+console.log('普通小批次独立24项配额、跨学习页复用与批次LRU通过')
+
 // Only an actual missing asset or same-origin SPA HTML can opt into old-bank compatibility.
 // Sign-in redirects and general network errors must remain failures.
 {
