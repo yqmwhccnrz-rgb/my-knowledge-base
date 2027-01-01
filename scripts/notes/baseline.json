@@ -210,12 +210,12 @@
   "database.md": {
     "chapters": 17,
     "sections": 55,
-    "math": 181,
+    "math": 219,
     "code": 40,
-    "tables": 61,
-    "source": "d0a0981a4575dbe412c7a3aea0709e6f02259031fce96635d6b0a482b96aba1a",
+    "tables": 66,
+    "source": "9e63d819edaad2577cd16c2437e933c3f3fb196219b4fa8bb14076ef2e3d865b",
     "questions": 155,
-    "targets": "29b070fbbb38f8d3c509ca80bf440d26a20377912db897727ce714c3e34118c7"
+    "targets": "a97be443f09c95d7202e305c8387931c3e66c037a2df57d4bade5ad28c628276"
   },
   "python.md": {
     "chapters": 9,

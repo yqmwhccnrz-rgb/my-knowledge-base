@@ -255,8 +255,8 @@ matlab	11	MATLAB 图形用户界面设计	公开参考	[App Designer](https://ww
 matlab	12	MATLAB Simulink 系统仿真	公开参考	[ Simulink](https://www.mathworks.com/help/simulink/)
 matlab	13	MATLAB 外部程序接口技术	公开参考	本地课程 PPT 第 451–474 页和 [External Language Interfaces](https://www.mathworks.com/help/matlab/external-language-interfaces.html)
 matlab	14	MATLAB 的综合应用	公开参考	本地课程 PPT 第 476–512 页和 [fmincon](https://www.mathworks.com/help/optim/ug/fmincon.html)、[组合有效前沿](https://www.mathworks.com/help/finance/portfolio.estimatefrontier.html)
-database	1	数据库系统概述	公开参考	[MySQL 8.4 17.1 Introduction to InnoDB](https://dev.mysql.com/doc/refman/8.4/en/innodb-introduction.html)（相关背景）
-database	2	关系数据库	公开参考	[MySQL 8.4 Join Types Index](https://dev.mysql.com/doc/refman/8.4/en/dynindex-jointype.html)
+database	1	数据库系统概述	公开参考	[Database System Concepts, Ch. 1 Introduction](https://www.db-book.com/slides-dir/PDF-dir/ch1.pdf)
+database	2	关系数据库	公开参考	[Database System Concepts, Ch. 2 Introduction to the Relational Model](https://www.db-book.com/slides-dir/PDF-dir/ch2.pdf)
 database	3	SQL 的基本概念和 MySQL 简介	公开参考	[MySQL 8.4 15 SQL Statements](https://dev.mysql.com/doc/refman/8.4/en/sql-statements.html)
 database	4	数据库的创建和管理	公开参考	[MySQL 8.4 15.1.12 CREATE DATABASE Statement](https://dev.mysql.com/doc/refman/8.4/en/create-database.html)
 database	5	数据表的管理和表中数据操纵	公开参考	[MySQL 8.4 15.1.20 CREATE TABLE Statement](https://dev.mysql.com/doc/refman/8.4/en/create-table.html)
