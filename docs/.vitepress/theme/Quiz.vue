@@ -184,11 +184,26 @@ const cache = new Map()
 let compatibilityBank = null
 const { ready, failed, retry: reloadData } = useDataLoad(async (requestData, signal) => {
   if (!initialized) {
-    const subjects = await requestData('subjects')
-    if (signal.aborted) return
-    noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
     const last = read('filters' + location.search, { repair:true })
     const params = new URLSearchParams(location.search)
+    const requested = params.get('subject')
+    // 明确进入全科时，课程注册表和索引互不依赖，合并两个网络往返。
+    // 单科直达、恢复非全科筛选仍只加载实际科目；旧索引缺失走原兼容路径。
+    const all = requested === 'all' || (!requested && (!Array.isArray(last) || !last[0] || last[0] === 'all'))
+    const registry = requestData('subjects')
+    if (all) {
+      const index = requestData('questions-general-index').then(data => ({data}), error => ({error}))
+      const originalRequest = requestData
+      requestData = async (name, options) => {
+        if (name !== 'questions-general-index') return originalRequest(name, options)
+        const result = await index
+        if ('error' in result) throw result.error
+        return result.data
+      }
+    }
+    const subjects = await registry
+    if (signal.aborted) return
+    noteOptions.value = [{ key: 'all', label: '全部' }, ...generalQuizOptions(subjects)]
     const restored = quizFilters(last, noteOptions.value.map(s => s.key), params.get('subject'), params.get('chapter'))
     filters.forEach((item, i) => { item.value = restored[i] })
     initialized = true

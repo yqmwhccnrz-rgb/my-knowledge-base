@@ -190,3 +190,43 @@ test('路由已完成但题库仍加载时显示相同液态动画，完成立�
     await expect(waiting).toHaveCount(0)
   } finally {release()}
 })
+
+test('真实学习页导航并行下载目标组件，不预载未选择页面', async ({page}) => {
+  const chunks=[]
+  page.on('request', req => {
+    const path = new URL(req.url()).pathname
+    if (/\/assets\/chunks\/(Quiz|CpaPractice|Reading|Listening)\.[\w-]+\.js$/.test(path)) chunks.push(path)
+  })
+  let release
+  const hold = new Promise(r => { release = r })
+  await page.route(/\/assets\/quiz\.md\.[\w-]+\.js$/, async route => {
+    await hold
+    await route.continue().catch(()=>{})
+  })
+  await page.goto('/')
+  await expect(page.locator('.study-list a').first()).toBeVisible()
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  expect(chunks).toEqual([])
+  try {
+    // 保持入口脚本在途，只有目标组件并行开始才能满足断言。
+    await page.evaluate(()=>document.querySelector('.kb-dock a[href="/quiz.html"]').click())
+    await expect.poll(()=>chunks.some(path=>path.includes('/Quiz.'))).toBe(true)
+    expect(chunks.every(path=>path.includes('/Quiz.'))).toBe(true)
+  } finally { release() }
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+})
+
+test('全科课程注册表与轻量索引并行，加载慢的注册表不阻塞索引请求', async ({page}) => {
+  let release, indexRequested=false
+  const hold=new Promise(r=>{release=r})
+  await page.route('**/data/subjects.json',async route=>{
+    await hold
+    await route.continue().catch(()=>{})
+  })
+  page.on('request',r=>{if(new URL(r.url()).pathname==='/data/questions-general-index.json')indexRequested=true})
+  try {
+    await page.goto('/quiz.html',{waitUntil:'domcontentloaded'})
+    await expect.poll(()=>indexRequested).toBe(true)
+  } finally {release()}
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+})

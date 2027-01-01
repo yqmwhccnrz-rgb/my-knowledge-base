@@ -1,10 +1,11 @@
 import DefaultTheme from 'vitepress/theme'
 import { h, defineAsyncComponent } from 'vue'
 import { useData } from 'vitepress'
-const Quiz = defineAsyncComponent(() => import('./Quiz.vue'))
-const CpaPractice = defineAsyncComponent(() => import('./CpaPractice.vue'))
-const Listening = defineAsyncComponent(() => import('./Listening.vue'))
-const Reading = defineAsyncComponent(() => import('./Reading.vue'))
+import { loadQuiz, loadCpa, loadReading, loadListening } from './studyModules.js'
+const Quiz = defineAsyncComponent(loadQuiz)
+const CpaPractice = defineAsyncComponent(loadCpa)
+const Listening = defineAsyncComponent(loadListening)
+const Reading = defineAsyncComponent(loadReading)
 import LogoutButton from './LogoutButton.vue'
 import LayoutFix from './LayoutFix.vue'
 import RouteLoading from './RouteLoading.vue'

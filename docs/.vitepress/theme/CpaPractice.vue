@@ -7,7 +7,6 @@ import QuestionNote from './QuestionNote.vue'
 import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
-import katex from 'katex'
 import { cpaBatches } from './question-partitions.js'
 import { chapterOf, sessionIds, drawQuestionId, hasAnswer, resultFor, CPA_RECORD_REVISION, compatibleRecords } from './cpa-practice.js'
 
@@ -286,18 +285,32 @@ function correctText(q) {
   return letter(q.answer) + '. ' + q.options[q.answer]
 }
 const escape = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
-// 用户题库是纯文本 + LaTeX。仅允许 KaTeX 生成的 HTML，其余内容一律转义。
+// 纯文字题不下载 KaTeX；有实际可见公式时才加载，解析仍仅在交卷后读取。
+const formulaPattern = /\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/
+const needsMath = computed(() => {
+  const q = question.value
+  if (!q) return false
+  const visibleTexts = [q.question, ...(q.options || [])]
+  if (submitted.value) visibleTexts.push(correctText(q), q.explanation)
+  return visibleTexts.some(value => formulaPattern.test(String(value)))
+})
+const renderer = shallowRef(null)
+const mathStatus = ref('idle')
+let mathRequest
+function loadMath() {
+  if (renderer.value || mathRequest) return
+  mathStatus.value = 'loading'
+  mathRequest = import('./cpa-math.js').then(({ renderCpaMath }) => {
+    renderer.value = renderCpaMath
+    mathStatus.value = 'ready'
+  }).catch(() => {
+    mathStatus.value = 'failed'
+  }).finally(() => { mathRequest = null })
+}
+watch(needsMath, value => { if (value) loadMath() }, {immediate:true})
 function mathText(value) {
-  const s = String(value)
-  if (!s.includes('$')) return escape(s)
-  const re = /(\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$)/g
-  let result = '', last = 0
-  for (const m of s.matchAll(re)) {
-    result += escape(s.slice(last, m.index))
-    result += katex.renderToString(m[2] ?? m[3], { displayMode: m[2] !== undefined, throwOnError: false, trust: false, strict: false })
-    last = m.index + m[0].length
-  }
-  return result + escape(s.slice(last))
+  // 等待期间保留完整原文；只有公式引擎可用时才插入受限的 KaTeX HTML。
+  return formulaPattern.test(String(value)) && renderer.value ? renderer.value(value) : escape(value)
 }
 // 输入答案与收藏只更新控件，题目变化时才重新渲染公式。
 const stem = computed(() => mathText(question.value.question))
@@ -349,6 +362,8 @@ const explanation = computed(() => mathText(question.value.explanation))
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
           <CpaSource :question="question" />
           <div class="stem" v-html="stem"></div>
+          <div v-if="needsMath && mathStatus === 'loading'" class="muted" role="status">公式加载中…</div>
+          <div v-else-if="needsMath && mathStatus === 'failed'" class="muted" role="alert">公式渲染失败，已保留原文。<button @click="loadMath">重试公式</button></div>
           <div v-if="question.type === 'essay' || question.type === 'fill'">
             <textarea :value="draft" :disabled="submitted" :placeholder="question.type === 'essay' ? '写下你的解题思路（提交后自行对照参考答案）' : '输入答案'" @input="choose($event.target.value)" />
           </div>

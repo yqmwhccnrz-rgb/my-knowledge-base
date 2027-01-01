@@ -1914,3 +1914,23 @@ test('CPA 后台预取失败不隐藏当前题，真正换到该题时重新请�
   await expect(page.locator('.question .meta')).toContainText('随机题')
   expect(paths.filter(path=>path===failedPath)).toHaveLength(2)
 })
+
+test('CPA 文字题不下载公式引擎，交卷后按需渲染公式并转义外部 HTML', async ({page}) => {
+  const rows=JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa-Tax-b0.json',import.meta.url),'utf8'))
+  rows[0]={...rows[0],explanation:'验证公式 $x^2$，<img src=x onerror=alert(1)>。'}
+  await page.route('**/data/questions-cpa-Tax-b0.json',r=>r.fulfill({json:rows}))
+  const requests=[]
+  page.on('request',req=>{
+    if(/\/assets\/chunks\/(?:katex|cpa-math)\.[\w-]+\.js$/.test(new URL(req.url()).pathname))requests.push(req.url())
+  })
+  await page.goto('/cpa-practice.html')
+  await expect(page.locator('.stem')).toBeVisible()
+  expect(requests).toEqual([])
+  await expect(page.locator('.question')).not.toContainText('验证公式')
+  await page.locator('.options input').first().check()
+  await page.locator('.submit-answer').click()
+  await expect(page.locator('.explanation .katex')).toBeVisible()
+  await expect(page.locator('.explanation')).toContainText('<img src=x onerror=alert(1)>')
+  await expect(page.locator('.explanation img')).toHaveCount(0)
+  expect(requests.some(url=>url.includes('/katex.'))).toBe(true)
+})

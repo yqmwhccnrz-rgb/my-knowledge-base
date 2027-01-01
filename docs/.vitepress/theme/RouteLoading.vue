@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
-import { useRouter } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
+import { beginStudyNavigation } from './studyModules.js'
 import LoadingIndicator from './LoadingIndicator.vue'
 
 // 仅慢导航显示极轻量的反馈；不延迟快导航，不遮罩或清除原页面，也不改变路由。
@@ -28,6 +29,8 @@ onMounted(() => {
     if (pending === key) return // VitePress 的版本刷新/重试不重启提示
     clearTimeout(timer)
     pending = key
+    const pathname = new URL(href, location.href).pathname
+    if (pathname !== router.route.path) beginStudyNavigation(pathname, withBase)
     if (!visible.value) timer = setTimeout(() => {
       if (pending === key) visible.value = true
     }, 120)
