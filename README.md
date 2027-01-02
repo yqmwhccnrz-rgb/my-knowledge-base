@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-本地地址固定为 <http://localhost:5190>。提交前运行 `npm run validate` 和 `npm run build`。如需预览构建产物，先停止开发服务，再运行 `npm run preview`，两者共用同一端口。
+本地地址固定为 <http://localhost:5190>。提交前运行 `npm run test:notes`、`npm run validate` 和 `npm run build`。`validate` 会通过 `prevalidate` 自动执行 `npm run sync`，生成未入库的题库分片、阅读和听力资源后再校验；独立运行依赖这些文件的专项测试前，先执行 `npm run sync`。如需预览构建产物，先停止开发服务，再运行 `npm run preview`，两者共用同一端口。
 
 <details>
 <summary>内容维护与部署</summary>
