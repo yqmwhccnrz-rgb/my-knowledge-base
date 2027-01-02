@@ -165,6 +165,21 @@ assert.match(strategyMock(20).explanation, /利率变动属于市场风险/)
 assert.match(strategyMock(24).answer, /第139条.*关联董事不得表决/)
 assert.match(strategyMock(25).answer, /汇率波动（按CPA五类风险为市场风险）/)
 
+// Economic law round 30: current statutory conditions and version distinctions.
+const law = n => byQuestionId.get('elq'+String(n).padStart(3,'0'))
+assert.deepEqual(law(79).answer,[0,1])
+assert.match(law(79).explanation,/无法联系或拒不配合.*公示45日/)
+assert.equal(law(124).options[law(124).answer],'10 个工作日')
+assert.match(law(124).question,/第19条.*工商登记后/)
+assert.match(law(102).explanation,/普通债权清偿后有剩余/)
+assert.match(law(58).question,/普通合伙企业/)
+assert.match(law(133).explanation,/2026年2月1日.*低于5%.*低于1亿元/)
+assert.match(law(161).answer,/本人所持本公司股份总数25%/)
+assert.doesNotMatch(law(161).answer,/同一种类/)
+assert.match(law(144).explanation,/2025年1月1日起.*不予办理/)
+assert.match(byQuestionId.get('elq-mock-20261226-36').answer,/合计36万元/)
+assert.match(byQuestionId.get('elq-mock-20261226-37').answer,/追偿30万元/)
+
 // 来源和专业核验独立；拒绝把考生回忆改编、编题依据或未登记历史题误标成真题。
 for (const q of bank) {
   const info = cpaSourceInfo(q)
@@ -351,6 +366,11 @@ assert.deepEqual(compatibleRecords({revision:'20270102-r3',records:r3Records}),p
 assert.deepEqual(compatibleRecords({revision:'20261231-r2',records:r3Records}),{...preservedR2,auq129:r3Records.auq129})
 assert.deepEqual(compatibleRecords({records:r3Records}),{tax001:oldRecords.tax001,fcm27:r2Records.fcm27,auq129:r3Records.auq129})
 assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r3Records}),r3Records)
+const r4Records = {...r3Records, elq079:{answer:[0,1,2],submitted:true}, elq124:{answer:2,submitted:true}}
+assert.deepEqual(compatibleRecords({revision:'20270102-r4',records:r4Records}),r3Records)
+assert.deepEqual(compatibleRecords({revision:'20270102-r3',records:r4Records}),preservedR3)
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r4Records}),r4Records)
+
 
 
 
