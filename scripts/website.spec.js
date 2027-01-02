@@ -1359,6 +1359,25 @@ test('CPA 审计改题后仅清除旧判断并保留其他答案', async ({page}
   await expect(page.locator('.result')).toContainText('回答正确')
 })
 
+test('CPA 来源与法规口径：战略汇率风险选项与判分一致', async ({page}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('cpa-strategy-seeded')) return
+    sessionStorage.setItem('cpa-strategy-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:Strategy:8', JSON.stringify({
+      revision:'20270102-r4', id:'strq-mock-20261226-10', records:{}
+    }))
+  })
+  await page.goto('/cpa-practice.html?subject=Strategy&chapter=8')
+  await expect(page.locator('.stem')).toContainText('某出口企业收取外币货款')
+  await expect(page.locator('.options')).toContainText('汇率风险（市场风险）')
+  await page.locator('.question input[type=radio]').nth(1).check()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await expect(page.locator('.explanation')).toContainText('汇率变动属于市场风险')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
+})
+
 test('笔记本机收藏跨页面和标签保留，不读取云端账号', async ({page,context})=>{
   let apiCalls=0
   await page.route('**/api/favorites',route=>{apiCalls++;return route.fulfill({json:{scope:'B'.repeat(43),favorites:['interest']}})})
