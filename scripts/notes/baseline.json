@@ -100,10 +100,10 @@
   "finmgr.md": {
     "chapters": 20,
     "sections": 67,
-    "math": 385,
+    "math": 489,
     "code": 0,
     "tables": 43,
-    "source": "c4e8431777a973802f15757840d870fd42dfc2c701ddb935f839aa7366faecb0",
+    "source": "bbae781c661decccd5409e44485ea7cecc098e2ec04f95c6864c326c4e04c89c",
     "questions": 241,
     "targets": "3b90f6340155095744ac627e5709404ba23c2b1a63940ec4a7cccfe73318773f"
   },
