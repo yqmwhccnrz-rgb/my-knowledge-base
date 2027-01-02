@@ -50,3 +50,12 @@ CPA 总题量仍 1,994，来源标记不变，定向核验记录由 46 增至 52
 - tax241：[国家税务总局公告2015年第40号](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=49365)明确原账面净值的税务处理按原计税基础。
 - tax243、tax257：[财政部、税务总局公告2023年第12号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html)核对小型微利企业减计所得、税率及期限，复算得7.4万元和5万元；tax247按[2024年第9号公告](https://jiangsu.chinatax.gov.cn/art/2024/7/12/art_23636_936.html)明确专用设备改造的限额及期限。
 - 笔记补充[国家税务总局2026年第13号公告](https://fgk.chinatax.gov.cn/zcfgk/c100012/c5251155/content.html)的合并、分立新征管规则及[2025年第16号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5246328/content.html)的2026—2027年广告费专项扣除政策。保留历史题年份，不把新规则套入旧题，不将2027年考试范围视为已确认。核验记录独立于题源分类。
+
+### 2027-01-02 第34轮：个人所得税第5章
+
+逐题复核66题，修订46题（含税额、选项、题型或解析），区分历史年度与现行口径；原题ID、章节、顺序及题源标签不变。以下记录是考点复核依据，不是原题出处。
+
+- [个税实施条例](https://www.chinatax.gov.cn/chinatax/n810219/n810744/n3752930/n3752974/c3963364/content.html)、[专项附加扣除暂行办法](https://www.chinatax.gov.cn/chinatax/n810219/n810744/n3752930/n3752974/c3963375/content.html)、[2023年提高扣除标准](https://shanghai.chinatax.gov.cn/tax/zcfw/zcfgk/grsds/202309/t468511.html)：[总局2018年第61号公告第8条（浙江税务答复）](https://zhejiang.chinatax.gov.cn/art/2025/4/22/art_26314_636243.html)明确tax282劳务预扣适用30%档，tax284首套房贷1000元/月，tax288按2023年起新标准调整为多选，并区分大病医疗起扣门槛。
+- [营改增后个税计税依据](https://zhejiang.chinatax.gov.cn/art/2016/4/25/art_8409_9393.html)、[个人住房出租个税](https://shanghai.chinatax.gov.cn/zcfw/rdwd/201908/t446592.html)：tax290实缴合规税费扣除且不得重复扣增值税，tax304出租住房按10%复算。
+- [境外个人所得税政策2020年第3号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5207136/content.html)：tax300区分艺术品实体转让与著作权，补足原值并重算抵免；境外所得按国家地区抵免。
+- [全年一次性奖金2023年第30号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211524/content.html)、[股权激励2023年第25号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5211082/content.html)：区分月度与年度税率表，单独计税政策有效至2027年底。[明天小小科学家奖免税公告](https://www.chinatax.gov.cn/chinatax/n810341/n810765/n812151/201207/c1083117/content.html)核实tax293适用条件。2022年历史题按当年标准处理，不据此声称2027年考试大纲已发布。

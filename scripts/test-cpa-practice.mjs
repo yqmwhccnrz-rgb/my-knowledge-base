@@ -449,6 +449,27 @@ assert.deepEqual(compatibleRecords({revision:'20270102-r6',records:r6Records}),r
 assert.deepEqual(compatibleRecords({revision:'20270102-r5',records:r6Records}),r4Records)
 assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r6Records}),r6Records)
 
+// 个人所得税：独立金额计算及题型迁移。
+for(const [id,value] of [
+ ['tax279',1500],['tax280',100000*.8*.7],['tax282',30000*.8*.3-2000],
+ ['tax283',10000*.5*.2+5000*.2],['tax284',(10000-5000-2500-1000)*.03],
+ ['tax300',(10000-2000)*.2-1000],['tax304',(3500-60-800-800)*.1],
+ ['tax305',(10-8)*10000*.03],['tax308',(400000/5-60000)*.03*5],
+ ['tax309',(100000-100000*.3)*.2],['tax310',(180000-50000*3)*.03],
+ ['tax311',(900000-660000)*.2-1410],['tax312',Math.min(10000,8000*3)*.04*12],
+ ['tax313',0],['tax314',12000*.03]
+]) {
+ const q=byQuestionId.get(id)
+ assert.ok(Math.abs(Number(q.options[q.answer].match(/[0-9.]+/)[0])-value)<.011,id)
+}
+assert.deepEqual(byQuestionId.get('tax288').answer,[0,2,3])
+const r7Records={...r6Records,tax276:{answer:2,submitted:true},tax282:{answer:1,submitted:true},tax284:{answer:1,submitted:true},tax288:{answer:2,submitted:true},tax290:{answer:[1,3],submitted:true},tax300:{answer:3,submitted:true},tax304:{answer:1,submitted:true}}
+assert.deepEqual(compatibleRecords({revision:'20270102-r7',records:r7Records}),r6Records)
+assert.deepEqual(compatibleRecords({revision:'20270102-r6',records:r7Records}),r5Records)
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r7Records}),r7Records)
+assert.match(taxNotes,/按月换算的综合所得税率表/)
+assert.match(taxNotes,/国发〔2023〕13号/)
+
 // 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
 {
   const { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, generalBatches, verifyGeneralBatch, GENERAL_BATCH_SIZE, cpaBatches, CPA_BATCH_SIZE } =
