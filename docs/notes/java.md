@@ -1117,7 +1117,7 @@ class Chain {
 
 ### 9.4 实用 API（★★）
 - `List.of(a,b,c)`、`Set.of(...)`、`Map.of(k,v,...)`（Java 9 起，容器不可修改且拒绝 null，元素本身仍可能可变）；可变用 `new ArrayList<>()`。
-- 集合 ↔  数组：`list.toArray(new String[0])`、`Arrays.asList(arr)`（返回**固定大小**的 List，不能 add/remove）。
+- 集合 ↔  数组：`list.toArray(new String[0])`、`Arrays.asList(arr)`（列表大小固定）。传入 `Integer[]` 时每个整数是一个元素，传入 `new int[]{1, 2}` 时整个数组是一个元素，得到的 `List<int[]>` 长度为 1。
 
 常见 OpenJDK 实现先扰动哈希值，再按容量掩码定位桶。冲突时比较键，相同则更新，否则插入。长链在容量足够时才树化，容量不足时优先扩容。
 

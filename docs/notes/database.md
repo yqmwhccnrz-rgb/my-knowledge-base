@@ -231,7 +231,7 @@ DBMS 的主要功能：① 数据定义（DDL）；② 数据操纵（DML）；�
 | $\sigma_{F}(R)$ | `SELECT * FROM R WHERE F` |
 | $\pi_{A}(R)$ | `SELECT DISTINCT A FROM R` |
 | $R \cup S$ | `SELECT … FROM R UNION SELECT … FROM S` |
-| $R- S$ | `SELECT … FROM R EXCEPT SELECT … FROM S`（MySQL 8.0.31 起原生支持，更早版本用 `NOT EXISTS` / `LEFT JOIN ... IS NULL`） |
+| $R- S$ | `SELECT … FROM R EXCEPT SELECT … FROM S`（MySQL 8.0.31 起原生支持，更早版本模拟集合差时，外层用 `SELECT DISTINCT` 去重，相关 `NOT EXISTS` 逐列比较。可空列用 MySQL 的 `<=>`，使两个 NULL 也能匹配） |
 | $R \cap S$ | `INTERSECT`（MySQL 8.0.31 起原生支持，更早版本用 `INNER JOIN` / `IN`） |
 | $R \times S$ | `CROSS JOIN` |
 | `R ⋈ S` | 自然连接用 `NATURAL JOIN`。用 `JOIN ... ON` 时要写全同名列条件并选出不重复的列 |

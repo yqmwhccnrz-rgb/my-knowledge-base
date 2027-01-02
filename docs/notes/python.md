@@ -651,7 +651,9 @@ assert len(result) == 3
 assert result.groupby("city")["amount"].sum().to_dict() == {"杭州": 50, "南京": 40}
 ```
 
-[validate 参数](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html)检查右侧键的唯一性，不保证每笔订单都能匹配。还可设置 `indicator=True` 检查未匹配行。两侧空键在 pandas 中可能互相匹配，合并前要单独检查。
+[validate 参数](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html)在上述 `many_to_one` 模式下检查右侧键的唯一性，不保证每笔订单都能匹配。还可设置 `indicator=True` 检查未匹配行。两侧空键在 pandas 中可能互相匹配，合并前要单独检查。
+
+**合并后汇总为什么少了金额？** 左连接保留未匹配订单，但这些行的城市可能为空。`groupby("city")` 默认排除分组键缺失的行。用 `result.groupby("city", dropna=False)["amount"].sum()` 保留这一组，再核对合计金额与原订单表是否一致。
 
 ### 6.4 时间数据与分组聚合
 
