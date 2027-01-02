@@ -60,10 +60,10 @@
   "accounting.md": {
     "chapters": 30,
     "sections": 82,
-    "math": 103,
+    "math": 128,
     "code": 0,
     "tables": 128,
-    "source": "25650952476f924c0137037569343fd1fb515bdb8f1c2caa40d82edf200ec704",
+    "source": "ec0aa78500ca343f0c9ba452ff66585588084672bc924a54478eb95f48589b58",
     "questions": 453,
     "targets": "a464eca86788bb8c70ea84d5519d36650a8af2f049b8cb1e6551468e26d7833f"
   },
