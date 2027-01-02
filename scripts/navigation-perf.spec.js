@@ -403,3 +403,31 @@ test('打印一章时迟到邻章不改打印快照，退出后继续加载',asy
     await expect(page.locator('.kb-print-omit')).toHaveCount(0)
   }finally{release()}
 })
+
+test('按下主导航只准备目标页，取消后重新点击会接管新请求', async ({page, isMobile}) => {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window)
+    window.navSignals = []
+    window.fetch = (input, options) => {
+      if (new URL(input, location.href).pathname === '/data/questions-general-index.json') {
+        window.navSignals.push(options.signal)
+        if (window.navSignals.length === 1) return new Promise((_, reject) =>
+          options.signal.addEventListener('abort', () => reject(options.signal.reason), {once:true}))
+      }
+      return original(input, options)
+    }
+  })
+  await page.goto('/')
+  await expect(page.locator('.kb-dock')).toBeAttached()
+  const link = page.locator((isMobile ? '.kb-dock' : '.VPNavBarMenu') + ' a[href="/quiz.html"]').first()
+  const press = () => link.dispatchEvent('pointerdown', {isPrimary:true, button:0})
+  await press()
+  expect(await page.evaluate(() => window.navSignals.length)).toBe(1)
+  await expect(page.locator('.study-library')).toBeVisible()
+  await link.dispatchEvent('pointercancel')
+  expect(await page.evaluate(() => window.navSignals[0].aborted)).toBe(true)
+  await press()
+  await link.evaluate(a => a.click())
+  await expect(page.locator('.quiz-card')).toHaveCount(5)
+  expect(await page.evaluate(() => window.navSignals.length)).toBe(2)
+})

@@ -76,6 +76,7 @@ function drawRows() {
     const key = item.stemKey ?? String(item.question || '').trim()
     if (seen.has(key)) rest.push(item)
     else { seen.add(key); unique.push(item) }
+    if (unique.length === n) return unique
   }
   return unique.concat(rest).slice(0, n)
 }
@@ -117,7 +118,7 @@ function scheduleWarm() {
         return warm.result
       } catch { controller.abort(); return null }
     })()
-  }, 300)
+  }, 75)
 }
 
 function start() {

@@ -141,7 +141,7 @@ async function loadBatch(key = currentBatch.value, speculative = false) {
 }
 watch(currentBatch, key => loadBatch(key))
 onBeforeUnmount(() => {
-  clearTimeout(randomTimer)
+  clearTimeout(warmTimer)
   for (const request of requests.values()) request.controller.abort()
   requests.clear()
 })
@@ -160,13 +160,14 @@ function selectChapter() { showFiltered() }
 function sessionKey() {
   return [mode.value, subject.value, chapter.value].join(':')
 }
-watch(() => [session.value?.index, session.value?.records], () => {
+// 每次作答都会替换当前题的记录，翻页时不遍历此前所有答案。
+watch(() => [session.value?.index, session.value?.records[currentId.value]], () => {
   const current = session.value
   if (!current || current.kind === 'favorites') return
   save('filters' + location.search, { subject: subject.value, chapter: chapter.value, mode: mode.value })
   if (current.index || Object.keys(current.records).length) save('recent', {name:'CPA 刷题', title:(subject.value === 'all' ? '综合' : subjectName(subject.value)) + ' · 第 ' + (current.index + 1) + ' 题', time:Date.now(), search:location.search})
   save(sessionKey(), { id: current.ids[current.index], records: current.records, revision: CPA_RECORD_REVISION })
-}, { deep: true })
+})
 let focusAfterMove = null
 function setSession(next) {
   focusAfterMove = null
@@ -184,31 +185,45 @@ function startOrder(restart = false) {
   } : null)
 }
 // 保持每次从完整筛选范围随机（仅排除上一题），预先选出最多三题。
-// 顺序/收藏模式不预取；切科、切章、离页均取消无关后台请求。
+// 顺序仅看前四题和上一题，收藏只看相邻题；相同批次合并一次请求。
 let randomPlan = null
-let randomTimer = null
-function clearRandomPlan() {
-  clearTimeout(randomTimer)
+let warmTimer = null
+function clearPlan(keep) {
+  clearTimeout(warmTimer)
   randomPlan = null
   for (const [key, request] of requests) {
-    if (!request.speculative || key === currentBatch.value) continue
+    if (!request.speculative || key === currentBatch.value || keep?.has(key)) continue
     request.controller.abort()
     requests.delete(key)
   }
 }
-function scheduleRandomWarm() {
-  clearTimeout(randomTimer)
-  if (session.value?.kind !== 'random' || !pool.value.length || navigator.connection?.saveData) {
-    clearRandomPlan()
+function skipWarm() {
+  return navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)
+}
+function scheduleWarm() {
+  clearTimeout(warmTimer)
+  const current = session.value
+  if (!current || skipWarm()) return clearPlan()
+  if (current.kind !== 'random') {
+    const {ids, index, kind} = current
+    const nearby = ids.slice(Math.max(0, index - 1), index + (kind === 'order' ? 5 : 2))
+    const keys = new Set(nearby.map(id => partitions.value.byId.get(id)))
+    clearPlan(keys)
+    const missing = [...keys].filter(key => !questionBanks.value.has(key) && !requests.has(key) && !failures.value.has(key))
+    if (!question.value || !missing.length) return
+    warmTimer = setTimeout(() => {
+      if (skipWarm()) return
+      for (const key of missing) loadBatch(key, true)
+    }, 32)
     return
   }
   if (randomPlan?.pool !== pool.value || randomPlan.after !== currentId.value) {
-    clearRandomPlan()
+    clearPlan()
     randomPlan = {pool:pool.value, after:currentId.value, ids:[]}
   }
   if (!question.value) return
-  randomTimer = setTimeout(() => {
-    if (!randomPlan || randomPlan.pool !== pool.value || randomPlan.after !== currentId.value || session.value?.kind !== 'random' || navigator.connection?.saveData) return
+  warmTimer = setTimeout(() => {
+    if (!randomPlan || randomPlan.pool !== pool.value || randomPlan.after !== currentId.value || session.value?.kind !== 'random' || skipWarm()) return
     while (randomPlan.ids.length < 3) {
       const previous = randomPlan.ids.at(-1) ?? randomPlan.after
       const id = drawQuestionId(pool.value, previous)
@@ -217,16 +232,16 @@ function scheduleRandomWarm() {
     }
     const keys = new Set(randomPlan.ids.map(id => partitions.value.byId.get(id)))
     for (const key of keys) if (!failures.value.has(key)) loadBatch(key, true)
-  }, 300)
+  }, 60)
 }
-watch([pool, currentId, () => session.value?.kind, question], scheduleRandomWarm)
+watch([pool, currentId, () => session.value?.kind, question], scheduleWarm)
 function drawRandom() {
   let id
   if (randomPlan?.pool === pool.value && randomPlan.after === currentId.value && randomPlan.ids.length) {
     id = randomPlan.ids.shift()
     randomPlan.after = id
   } else {
-    clearRandomPlan()
+    clearPlan()
     id = drawQuestionId(pool.value, currentId.value)
   }
   mode.value = 'random'

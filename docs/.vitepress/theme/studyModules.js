@@ -1,3 +1,8 @@
+import { ref } from 'vue'
+
+// 底栏先响应已开始的导航，页面选中状态仍以实际路由为准。
+export const pendingPage = ref(null)
+
 // 只在真实学习页导航开始时并行加载目标组件，不等待页面入口下载后才开始。
 // 不主动执行未选择的路由，也不触发题库访问；正常异步组件仍负责加载和报错。
 export const loadQuiz = () => import('./Quiz.vue')

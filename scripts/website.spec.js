@@ -1200,7 +1200,8 @@ test('CPA 章节入口分批下载，失败可重试且切科不受旧请求干�
   ])
 })
 
-test('CPA 综合顺序、跨科收藏和随机只请求当前题所在批次', async ({ page }) => {
+test('CPA 省流模式下综合顺序、跨科收藏和随机只请求当前题所在批次', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true},configurable:true}))
   const readBank = suffix => JSON.parse(readFileSync(new URL('../docs/public/data/questions-cpa' + suffix + '.json', import.meta.url), 'utf8'))
   const index = readBank('-index')
   const all = readBank('')
@@ -1854,15 +1855,28 @@ test('CPA 题目跨同科分批边界仍按全库顺序并复用已下载批次'
     const path=new URL(r.url()).pathname
     if (path.startsWith('/data/questions-cpa')) paths.push(path)
   })
+  const warmed = page.waitForResponse('**/questions-cpa-Tax-b1.json')
   await page.goto('/cpa-practice.html?subject=Tax')
   await expect(page.locator('.question .meta')).toContainText('第 '+CPA_BATCH_SIZE+' / '+tax.length+' 题')
   const prevText=await page.locator('.stem').innerText()
+  await (await warmed).finished()
+  const option = page.locator('.question .options input').first()
+  await option.check()
+  await page.evaluate(() => {
+    window.sawBatchLoading = false
+    new MutationObserver(() => {
+      if (document.querySelector('.cpa-practice .kb-loading-indicator')) window.sawBatchLoading = true
+    }).observe(document.querySelector('.cpa-practice'), {subtree:true, childList:true})
+  })
   await page.getByRole('button',{name:'下一题',exact:true}).click()
   await expect(page.locator('.question .meta')).toContainText('第 '+(CPA_BATCH_SIZE+1)+' / '+tax.length+' 题')
   const nextText=await page.locator('.stem').innerText()
   expect(nextText).not.toBe(prevText)
+  await expect(option).not.toBeChecked()
   await page.getByRole('button',{name:'上一题',exact:true}).click()
   await expect(page.locator('.stem')).toHaveText(prevText)
+  await expect(option).toBeChecked()
+  expect(await page.evaluate(() => window.sawBatchLoading)).toBe(false)
   expect(paths).toEqual(['/data/questions-cpa-index.json','/data/questions-cpa-Tax-b0.json','/data/questions-cpa-Tax-b1.json'])
 })
 
@@ -2176,4 +2190,24 @@ test('旧部署缺少两个普通批次时同科只回退一次，503不回退�
   expect(fullRequests).toBe(1)
   expect(await page.locator('.quiz-text').allTextContents()).toEqual(picked.map(q=>q.question))
   await expect(page.locator('.quiz-card').first().locator('input[type=radio]').first()).toBeChecked()
+})
+
+test('CPA 跨科收藏预取下一题，失败后仍可前台重试且不串题', async ({page}) => {
+  const ids = ['tax001','acc001']
+  await page.addInitScript(ids => {
+    localStorage.setItem('kb_cpa_practice_v1', JSON.stringify({favorites:ids}))
+  }, ids)
+  let requests = 0
+  await page.route('**/questions-cpa-Accounting-b0.json', route => ++requests === 1
+    ? route.fulfill({status:503,body:'unavailable'}) : route.continue())
+  await page.goto('/cpa-practice.html?subject=Tax')
+  await expect(page.locator('.stem')).toBeVisible()
+  await page.locator('.saved-filter').click()
+  await expect(page.locator('.question .meta')).toContainText('第 1 / 2 题')
+  await expect.poll(() => requests).toBe(1)
+  await expect(page.locator('.question .muted').first()).toContainText('税法')
+  await expect(page.locator('.cpa-practice [role=alert]')).toHaveCount(0)
+  await page.getByRole('button',{name:'下一题',exact:true}).click()
+  await expect(page.locator('.question .muted').first()).toContainText('会计')
+  expect(requests).toBe(2)
 })

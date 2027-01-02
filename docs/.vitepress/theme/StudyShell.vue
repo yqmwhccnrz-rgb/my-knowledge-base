@@ -3,6 +3,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import InstallApp from './InstallApp.vue'
 import LogoutButton from './LogoutButton.vue'
+import { pendingPage } from './studyModules.js'
 import { trackDock } from './dock.js'
 import { createNoteWarmer } from './noteWarm.js'
 import StudyIcon from './StudyIcon.vue'
@@ -25,7 +26,14 @@ function active(key) {
   return path.value===key+'.md'
 }
 const tabs = [['首页','index'],['笔记','notes/overview'],['练习','quiz'],['CPA','cpa-practice'],['英语','reading']]
-const activeTab = computed(() => tabs.findIndex(([, key]) => active(key)))
+const activeTab = computed(() => {
+  const target = pendingPage.value
+  if (target) {
+    const index = tabs.findIndex(([, key]) => target === withBase(key === 'index' ? '/' : '/' + key + '.html'))
+    if (index >= 0) return index
+  }
+  return tabs.findIndex(([, key]) => active(key))
+})
 const capsule = ref(null)
 let ripple
 // 路由状态决定选中位置；仅在切换时轻微拉伸，不参与布局或滚动计算。

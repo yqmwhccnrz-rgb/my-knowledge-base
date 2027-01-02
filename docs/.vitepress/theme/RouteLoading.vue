@@ -1,7 +1,7 @@
 <script setup>
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { useRouter, withBase } from 'vitepress'
-import { beginStudyNavigation } from './studyModules.js'
+import { beginStudyNavigation, pendingPage } from './studyModules.js'
 import { initialNavigationData } from './navigation-data.js'
 import { startNavigationData, cancelNavigationData } from './useDataLoad.js'
 import LoadingIndicator from './LoadingIndicator.vue'
@@ -15,13 +15,48 @@ const keyOf = href => {
   const url = new URL(href, location.href)
   return url.pathname + url.search + url.hash
 }
+// 主导航按下到点击之间先下载入口和必要数据。入口只预加载，不提前执行。
+const visited = new Set()
+let pressed = false
+function press(event) {
+  if (pending || event.button !== 0 || !event.isPrimary || event.metaKey || event.ctrlKey ||
+      event.shiftKey || event.altKey || navigator.connection?.saveData || /2g/.test(navigator.connection?.effectiveType)) return
+  const link = event.target.closest('.kb-dock a, .VPNavBarMenu a, .VPNavScreen a')
+  if (!link || link.origin !== location.origin || link.target || link.hasAttribute('download') ||
+      link.pathname === router.route.path) return
+  const url = new URL(link.href)
+  const {pathname, search} = url
+  const data = initialNavigationData(url, withBase)
+  if (data.length) {
+    pressed = true
+    startNavigationData(pathname + search, data)
+  }
+  if (visited.has(pathname)) return
+  const name = pathname === '/' ? 'index.md' : pathname.slice(1).replace('/', '_').replace(/\.html$/, '.md')
+  const hash = window.__VP_HASH_MAP__?.[name]
+  if (!hash) return
+  const hint = document.createElement('link')
+  hint.rel = 'preload'
+  hint.as = 'script'
+  hint.crossOrigin = 'anonymous'
+  hint.href = withBase('/assets/' + name + '.' + hash + '.js')
+  hint.onload = hint.onerror = () => hint.remove()
+  document.head.append(hint)
+}
+function cancelPress() {
+  if (pressed) cancelNavigationData()
+  pressed = false
+}
 function stop() {
   clearTimeout(timer)
   pending = null
+  pendingPage.value = null
   visible.value = false
 }
 onMounted(() => {
   mounted.value = true
+  document.addEventListener('pointerdown', press)
+  document.addEventListener('pointercancel', cancelPress)
   oldBefore = router.onBeforePageLoad
   oldAfter = router.onAfterRouteChange
   oldLegacy = router.onAfterRouteChanged
@@ -32,6 +67,8 @@ onMounted(() => {
     clearTimeout(timer)
     pending = key
     const url = new URL(href, location.href)
+    pressed = false
+    pendingPage.value = url.pathname
     if (url.pathname !== router.route.path) {
       beginStudyNavigation(url.pathname, withBase)
       startNavigationData(url.pathname + url.search, initialNavigationData(url, withBase))
@@ -44,13 +81,18 @@ onMounted(() => {
     try { await (oldAfter ?? oldLegacy)?.call(router, href) }
     finally {
       // 较早请求迟到时不能清掉最新导航的提示；快速返回同路径也正常恢复。
-      if (pending === keyOf(href)) stop()
+      if (pending === keyOf(href)) {
+        visited.add(router.route.path)
+        stop()
+      }
     }
   }
   router.onBeforePageLoad = before
   router.onAfterRouteChange = after
 })
 onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', press)
+  document.removeEventListener('pointercancel', cancelPress)
   cancelNavigationData()
   stop()
   if (router.onBeforePageLoad === before) router.onBeforePageLoad = oldBefore
