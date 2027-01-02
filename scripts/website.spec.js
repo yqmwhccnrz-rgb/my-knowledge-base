@@ -1303,7 +1303,7 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:all:all')))
   expect(saved.id).toBe('elq004')
-  expect(saved.revision).toBe('20270102-r3')
+  expect(saved.revision).toBe('20270102-r4')
   expect(Object.keys(saved.records)).toEqual(['tax001'])
   await page.locator('.options label').filter({hasText:'以自己劳动收入为主要生活来源的人'}).click()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1327,9 +1327,32 @@ test('CPA 财管改题后保留游标与未改题，重新提交净现值正确'
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:FCM:5')))
   expect(saved.id).toBe('fcm28')
-  expect(saved.revision).toBe('20270102-r3')
+  expect(saved.revision).toBe('20270102-r4')
   expect(Object.keys(saved.records)).toEqual(['fcm27'])
   await page.locator('.question input[type=radio]').nth(1).check()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
+})
+
+test('CPA 审计改题后仅清除旧判断并保留其他答案', async ({page}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('cpa-r4-seeded')) return
+    sessionStorage.setItem('cpa-r4-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:Audit:17', JSON.stringify({
+      revision:'20270102-r3',id:'auq128',
+      records:{auq128:{answer:1,submitted:true,correct:true},auq129:{answer:0,submitted:true,correct:true},fcm28:{answer:1,submitted:true,correct:true},auq003:{answer:0,submitted:true,correct:true}}
+    }))
+  })
+  await page.goto('/cpa-practice.html?subject=Audit&chapter=17')
+  await expect(page.locator('.stem')).toContainText('对不重要的组成部分仅实施集团层面分析程序')
+  expect(await page.locator('.options input:checked').count()).toBe(0)
+  const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:Audit:17')))
+  expect(saved.id).toBe('auq128')
+  expect(saved.revision).toBe('20270102-r4')
+  expect(Object.keys(saved.records)).toEqual(['auq129','fcm28','auq003'])
+  await page.locator('.question input[type=radio]').nth(0).check()
   await page.getByRole('button',{name:'提交答案'}).click()
   await expect(page.locator('.result')).toContainText('回答正确')
   await page.reload()

@@ -128,6 +128,24 @@ assert.match(fcm(26, 45).options[1], /0\.02/)
 essayHas(26, 46, (.4*6*.75+.6*12).toFixed(0), (.4*6*.25).toFixed(1))
 essayHas(26, 47, (-100+60/1.1+60/1.1**2).toFixed(2))
 console.log('CPA财管关键条件与43道数值题复算回归通过')
+// 审计准则口径：集体重要性、回函例外、抽样与风险应对、报告。
+const au = n => byQuestionId.get('auq'+String(n).padStart(3,'0'))
+assert.equal(au(128).answer,0)
+assert.match(au(128).explanation,/不要求单独确定组成部分重要性/)
+assert.match(au(20).explanation,/连续三年.*第三年发表意见后终止/)
+assert.match(au(32).explanation,/控制有效.*同质.*不符率很低/)
+assert.match(au(38).explanation,/异常错报.*接近可容忍错报/)
+assert.match(au(45).options[2],/经评价明确/)
+assert.match(au(63).explanation,/补偿控制.*仅实质性程序不足/)
+assert.match(au(95).explanation,/不重要且重大错报风险很低/)
+assert.match(au(110).options[0],/作为特别风险/)
+assert.match(au(132).options[1],/是否构成特别风险/)
+assert.match(au(133).options[2],/截至审计报告日发生的事项/)
+assert.match(au(138).explanation,/征求意见稿.*尚不是生效准则/)
+assert.match(au(145).explanation,/无主动.*但若知悉/)
+assert.match(au(178).explanation,/业务中止日后60天.*报告日或业务中止日起至少10年/)
+assert.match(byQuestionId.get('auq-mock-20261226-46').answer,new RegExp(String(560-480)+'万元'))
+console.log('CPA审计关键准则口径和数值示例回归通过')
 // 来源和专业核验独立；拒绝把考生回忆改编、编题依据或未登记历史题误标成真题。
 for (const q of bank) {
   const info = cpaSourceInfo(q)
@@ -308,6 +326,13 @@ const preservedR2 = {...oldRecords, fcm27:r2Records.fcm27}
 assert.deepEqual(compatibleRecords({revision:'20261231-r2',records:r2Records}),preservedR2)
 assert.deepEqual(compatibleRecords({records:r2Records}),{tax001:oldRecords.tax001,fcm27:r2Records.fcm27})
 assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r2Records}),r2Records)
+const r3Records = {...r2Records, auq128:{answer:1,submitted:true}, auq129:{answer:0,submitted:true}}
+const {auq128: discarded128, ...preservedR3} = r3Records
+assert.deepEqual(compatibleRecords({revision:'20270102-r3',records:r3Records}),preservedR3)
+assert.deepEqual(compatibleRecords({revision:'20261231-r2',records:r3Records}),{...preservedR2,auq129:r3Records.auq129})
+assert.deepEqual(compatibleRecords({records:r3Records}),{tax001:oldRecords.tax001,fcm27:r2Records.fcm27,auq129:r3Records.auq129})
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r3Records}),r3Records)
+
 
 
 // 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
