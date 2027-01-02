@@ -370,6 +370,17 @@ const r4Records = {...r3Records, elq079:{answer:[0,1,2],submitted:true}, elq124:
 assert.deepEqual(compatibleRecords({revision:'20270102-r4',records:r4Records}),r3Records)
 assert.deepEqual(compatibleRecords({revision:'20270102-r3',records:r4Records}),preservedR3)
 assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r4Records}),r4Records)
+const vat = bank.find(q => q.id === 'tax039')
+assert.equal(vat.type,'multi')
+assert.deepEqual(vat.answer,[1,3])
+assert.equal(resultFor(vat,[1]),false)
+assert.equal(resultFor(vat,[1,3]),true)
+assert.match(vat.explanation,/第25号公告第9条/)
+const r5Records={...r4Records,tax039:{answer:1,submitted:true}}
+assert.deepEqual(compatibleRecords({revision:'20270102-r5',records:r5Records}),r4Records)
+assert.deepEqual(compatibleRecords({revision:'20270102-r4',records:r5Records}),r3Records)
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r5Records}),r5Records)
+
 
 
 
