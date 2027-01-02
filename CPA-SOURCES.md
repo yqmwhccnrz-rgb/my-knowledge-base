@@ -43,3 +43,10 @@ CPA 总题量仍 1,994，来源标记不变，定向核验记录由 46 增至 52
 
 ## 2027-01-02 消费税新规
 [三部门2026年第31号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254256/content.html)自2027年1月1日起施行；[征管公告2026年第25号](https://fgk.chinatax.gov.cn/zcfgk/c100012/c5254274/content.html)与[总局问答](https://www.chinatax.gov.cn/chinatax/c102414/c5254277/content.html)补充过渡及申报。tax136、138、140、151、171、173分别记录适用边界；新增 tax-mock-20270102-01 至 07 是依据第31号公告原创模拟，非官方考题。旧制题按题干年份作答，未公布2027年考试大纲前不声称其为确定考试范围。
+
+## 2027-01-02 企业所得税精校
+
+- tax240：按[财税〔2014〕109号](https://www.mof.gov.cn/gkml/caizhengwengao/wg2015/wg201501/201505/t20150515_1232434.htm)结合财税〔2009〕59号区分股权收购比例及支付比例，支付比例83.33%，不适用特殊性处理。
+- tax241：[国家税务总局公告2015年第40号](https://policy.mofcom.gov.cn/claw/clawContent.shtml?id=49365)明确原账面净值的税务处理按原计税基础。
+- tax243、tax257：[财政部、税务总局公告2023年第12号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5210453/content.html)核对小型微利企业减计所得、税率及期限，复算得7.4万元和5万元；tax247按[2024年第9号公告](https://jiangsu.chinatax.gov.cn/art/2024/7/12/art_23636_936.html)明确专用设备改造的限额及期限。
+- 笔记补充[国家税务总局2026年第13号公告](https://fgk.chinatax.gov.cn/zcfgk/c100012/c5251155/content.html)的合并、分立新征管规则及[2025年第16号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5246328/content.html)的2026—2027年广告费专项扣除政策。保留历史题年份，不把新规则套入旧题，不将2027年考试范围视为已确认。核验记录独立于题源分类。

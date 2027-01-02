@@ -80,10 +80,10 @@
   "tax.md": {
     "chapters": 14,
     "sections": 51,
-    "math": 138,
+    "math": 139,
     "code": 0,
     "tables": 75,
-    "source": "e847e8fd2b08c4fab04ac53cc7c3864ed3a127b99a7c7ea7a0887604b1842fb9",
+    "source": "da995c46abbcd5ac23e38d30df24d3e896b9fbcdaf7cf8d57d14f4c449ce562e",
     "questions": 596,
     "targets": "79386df82145bc3a0e44aafd7a0d41eb5e9b913acf63373754ba5c1b0ba63004"
   },

@@ -2,7 +2,7 @@ import { gradeQuestion } from './quiz-grade.js'
 
 // 2026-12-31 第二轮：部分经济法选项索引和审计判断题语义变更。
 // 旧进度保留当前位置及其余题的作答；仅清除受影响的旧记录，防止旧索引误判。
-export const CPA_RECORD_REVISION = '20270102-r6'
+export const CPA_RECORD_REVISION = '20270102-r7'
 const r2UpdatedQuestions = new Set(["elq004","elq030","elq112","elq105","elq115","elq053","elq055","elq114","elq-mock-20261225-01","elq032","elq085","elq041","elq026","elq-mock-20261226-28","elq063","elq043","elq120","elq052","elq061","elq151","elq140","elq036","elq-mock-20261226-29","elq082","elq137","elq130","elq088","elq135","elq047","elq108","elq-mock-20261226-08","elq144","auq003","auq036","auq043","auq051","auq056","auq060","auq112","auq163","auq192"])
 // 2027-01-02：会计及财管答案索引修订。保留 r2 之后用户重新作答的经济法和审计记录。
 const r3UpdatedQuestions = new Set(['acc050','acc087','acc134','acc179','acc222','acc281','acc291','acc298','acc372','acc376','fcm28'])
@@ -12,15 +12,18 @@ const r4UpdatedQuestions = new Set(['auq128'])
 const r5UpdatedQuestions = new Set(['elq079','elq124'])
 // 税法第39题：电信附赠终端改为分别核算，多选答案更新。
 const r6UpdatedQuestions = new Set(['tax039'])
+// 企业所得税：题意、金额或答案索引更正。
+const r7UpdatedQuestions = new Set(['tax240','tax243','tax257'])
 export function compatibleRecords(saved) {
   const records = saved?.records || {}
   if (saved?.revision === CPA_RECORD_REVISION) return records
-  const skipR5 = saved?.revision === '20270102-r5'
+  const skipR6 = saved?.revision === '20270102-r6'
+  const skipR5 = skipR6 || saved?.revision === '20270102-r5'
   const skipR4 = skipR5 || saved?.revision === '20270102-r4'
   const skipR3 = skipR4 || saved?.revision === '20270102-r3'
   const skipR2 = skipR3 || saved?.revision === '20261231-r2'
   return Object.fromEntries(Object.entries(records).filter(([id]) =>
-    !r6UpdatedQuestions.has(id) && (skipR5 || !r5UpdatedQuestions.has(id)) && (skipR4 || !r4UpdatedQuestions.has(id)) && (skipR3 || !r3UpdatedQuestions.has(id)) && (skipR2 || !r2UpdatedQuestions.has(id))))
+    !r7UpdatedQuestions.has(id) && (skipR6 || !r6UpdatedQuestions.has(id)) && (skipR5 || !r5UpdatedQuestions.has(id)) && (skipR4 || !r4UpdatedQuestions.has(id)) && (skipR3 || !r3UpdatedQuestions.has(id)) && (skipR2 || !r2UpdatedQuestions.has(id))))
 }
 
 

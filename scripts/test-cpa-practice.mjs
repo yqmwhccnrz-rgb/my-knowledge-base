@@ -422,6 +422,33 @@ assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r5Recor
 
 
 
+// 企业所得税：独立计算、限定条件、答卷版本迁移。
+for (const [id,value] of [
+ ['tax201',240],['tax202',500+5.5-5],['tax206',400*2*.04],
+ ['tax213',(1500-1000-1000*.3)*.25],['tax230',80000-10000-15000+72000/0.9*.1+8000*.09],
+ ['tax233',(6000-3000)*.06],['tax237',(8-6)*1000*.7],
+ ['tax240',(8-7)*1000*.6],['tax243',(200-50-2)*.25*.20],
+ ['tax244',(1000-100*.7)*.25],['tax248',300/.95*.05*.25],
+ ['tax251',0],['tax252',(1000-500-100)*.25],['tax253',100*.85*.25],
+ ['tax254',500*.25*.25],['tax255',(500+70-500*.12)*.25-30*.1],
+ ['tax256',(50+6.5)*.25],['tax257',(500-400)*.25*.20]
+]) {
+ const q=byQuestionId.get(id)
+ const option=q.options[q.answer]
+ assert.ok(Math.abs(Number(option.match(/[0-9.]+/)[0])-value)<0.011,id)
+}
+assert.equal(byQuestionId.get('tax257').answer,1)
+assert.match(byQuestionId.get('tax240').explanation,/低于85%/)
+assert.match(byQuestionId.get('tax241').options[2],/原计税基础/)
+assert.match(byQuestionId.get('tax273').answer,/149.32/)
+assert.match(byQuestionId.get('tax271').answer,/95万元/)
+assert.match(taxNotes,/被收购企业的亏损并不直接转到收购方/)
+assert.match(taxNotes,/2026年第13号公告/)
+const r6Records={...r5Records,tax240:{answer:2,submitted:true},tax243:{answer:0,submitted:true},tax257:{answer:0,submitted:true}}
+assert.deepEqual(compatibleRecords({revision:'20270102-r6',records:r6Records}),r5Records)
+assert.deepEqual(compatibleRecords({revision:'20270102-r5',records:r6Records}),r4Records)
+assert.deepEqual(compatibleRecords({revision:CPA_RECORD_REVISION,records:r6Records}),r6Records)
+
 // 全库索引不可改变原题顺序、题型、考点、重复题干分组或任何题目所属分批。
 {
   const { generalIndex, parseGeneralIndex, validateGeneralRows, verifyGeneralSubject, generalBatches, verifyGeneralBatch, GENERAL_BATCH_SIZE, cpaBatches, CPA_BATCH_SIZE } =

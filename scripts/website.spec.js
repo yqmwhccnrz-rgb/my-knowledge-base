@@ -1303,7 +1303,7 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:all:all')))
   expect(saved.id).toBe('elq004')
-  expect(saved.revision).toBe('20270102-r6')
+  expect(saved.revision).toBe('20270102-r7')
   expect(Object.keys(saved.records)).toEqual(['tax001'])
   await page.locator('.options label').filter({hasText:'以自己劳动收入为主要生活来源的正常辨认能力人'}).click()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1327,7 +1327,7 @@ test('CPA 财管改题后保留游标与未改题，重新提交净现值正确'
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:FCM:5')))
   expect(saved.id).toBe('fcm28')
-  expect(saved.revision).toBe('20270102-r6')
+  expect(saved.revision).toBe('20270102-r7')
   expect(Object.keys(saved.records)).toEqual(['fcm27'])
   await page.locator('.question input[type=radio]').nth(1).check()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1350,7 +1350,7 @@ test('CPA 审计改题后仅清除旧判断并保留其他答案', async ({page}
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:Audit:17')))
   expect(saved.id).toBe('auq128')
-  expect(saved.revision).toBe('20270102-r6')
+  expect(saved.revision).toBe('20270102-r7')
   expect(Object.keys(saved.records)).toEqual(['auq129','fcm28','auq003'])
   await page.locator('.question input[type=radio]').nth(0).check()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1392,7 +1392,7 @@ test('CPA 经济法改题后只清除本轮旧答案并保留其他记录', asyn
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:EconLaw:10')))
   expect(saved.id).toBe('elq124')
-  expect(saved.revision).toBe('20270102-r6')
+  expect(saved.revision).toBe('20270102-r7')
   expect(Object.keys(saved.records)).toEqual(['auq128','elq123'])
   await page.locator('.question input[type=radio]').nth(0).check()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1416,7 +1416,7 @@ test('CPA 增值税新法改题后清除单选旧记录并重新多选判分', a
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:Tax:2')))
   expect(saved.id).toBe('tax039')
-  expect(saved.revision).toBe('20270102-r6')
+  expect(saved.revision).toBe('20270102-r7')
   expect(Object.keys(saved.records)).toEqual(['tax038','elq079'])
   await page.locator('.question input[type=checkbox]').nth(1).check()
   await page.locator('.question input[type=checkbox]').nth(3).check()
@@ -1446,6 +1446,28 @@ test('CPA 消费税2027新规题在章节内可答题并保留收藏', async ({p
   await page.reload()
   await expect(page.locator('.result')).toContainText('回答正确')
   await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','true')
+})
+
+test('CPA 企业所得税修正答案后只迁移受影响记录', async ({page}) => {
+  await page.addInitScript(() => {
+    if(sessionStorage.getItem('cpa-cit-seeded')) return
+    sessionStorage.setItem('cpa-cit-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:Tax:4',JSON.stringify({
+      revision:'20270102-r6',id:'tax257',
+      records:{tax257:{answer:0,submitted:true,correct:true},tax240:{answer:2,submitted:true,correct:true},tax243:{answer:0,submitted:true,correct:true},tax039:{answer:[1,3],submitted:true,correct:true},tax256:{answer:2,submitted:true,correct:true}}
+    }))
+  })
+  await page.goto('/cpa-practice.html?subject=Tax&chapter=4')
+  await expect(page.locator('.stem')).toContainText('小型微利企业')
+  expect(await page.locator('.options input:checked').count()).toBe(0)
+  const saved=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:Tax:4')))
+  expect(saved.revision).toBe('20270102-r7')
+  expect(Object.keys(saved.records)).toEqual(['tax039','tax256'])
+  await page.locator('.options input').nth(1).check()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
 })
 
 test('笔记本机收藏跨页面和标签保留，不读取云端账号', async ({page,context})=>{
