@@ -53,6 +53,18 @@ for (const q of bank.filter(q => q.review)) {
   assert.ok(q.review.scope && q.review.authorityUrl.startsWith('https://'), q.id)
 }
 console.log('CPA 全题库解析非空、无旧占位解析、公式可渲染，关键修订题回归通过')
+// 2027-01-02 CPA 会计题库核对：防止旧答案、单位与拼接题污染重新导入。
+for (const [id, answer] of Object.entries({
+  acc050: [1, 3], acc087: [0, 2], acc134: [0, 1, 2], acc179: [0, 2, 3],
+  acc222: [1, 3], acc281: [0, 2], acc291: [0, 2, 3], acc298: [0, 1, 2],
+  acc372: 3, acc376: [0, 1, 2, 3],
+})) assert.deepEqual(byQuestionId.get(id).answer, answer, id)
+assert.equal(byQuestionId.get('acc373').options[1], '业务活动表')
+assert.match(byQuestionId.get('acc212').options[0], new RegExp((70000 - 50000 / 1.13 * .13).toFixed(2) + '元'))
+assert.match(byQuestionId.get('acc214').options[1], /220万元/)
+assert.match(byQuestionId.get('acc103').explanation, /1106.61万元/)
+assert.match(byQuestionId.get('acc298').explanation, /递延所得税资产60×25%=15万元/)
+assert.ok(byQuestionId.get('acc353').options.every(option => !option.includes('[计算问答题]')))
 // 来源和专业核验独立；拒绝把考生回忆改编、编题依据或未登记历史题误标成真题。
 for (const q of bank) {
   const info = cpaSourceInfo(q)
