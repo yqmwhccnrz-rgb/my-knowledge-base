@@ -40,3 +40,6 @@
 | elq157 | [民法典第686条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)、[公司法第84、160、214条](https://www.samr.gov.cn/xyjgs/flfg/art/2024/art_d4e84936a8a744f8928ac7aec7594345.html)，区分法定默认规则与章程特别限制。 |
 
 CPA 总题量仍 1,994，来源标记不变，定向核验记录由 46 增至 52。核验日期不等于未来考试政策口径；未登记核验的历史法规题继续显示待核。
+
+## 2027-01-02 消费税新规
+[三部门2026年第31号公告](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5254256/content.html)自2027年1月1日起施行；[征管公告2026年第25号](https://fgk.chinatax.gov.cn/zcfgk/c100012/c5254274/content.html)与[总局问答](https://www.chinatax.gov.cn/chinatax/c102414/c5254277/content.html)补充过渡及申报。tax136、138、140、151、171、173分别记录适用边界；新增 tax-mock-20270102-01 至 07 是依据第31号公告原创模拟，非官方考题。旧制题按题干年份作答，未公布2027年考试大纲前不声称其为确定考试范围。

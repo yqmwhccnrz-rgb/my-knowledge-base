@@ -1427,6 +1427,27 @@ test('CPA 增值税新法改题后清除单选旧记录并重新多选判分', a
   await expect(page.locator('.result')).toContainText('回答正确')
 })
 
+test('CPA 消费税2027新规题在章节内可答题并保留收藏', async ({page}) => {
+  await page.addInitScript(() => {
+    if(sessionStorage.getItem('cpa-consumption-seeded')) return
+    sessionStorage.setItem('cpa-consumption-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:Tax:3',JSON.stringify({
+      revision:'20270102-r6',id:'tax-mock-20270102-02',records:{}
+    }))
+  })
+  await page.goto('/cpa-practice.html?subject=Tax&chapter=3')
+  await expect(page.locator('.stem')).toContainText('2027年4月')
+  await page.locator('.options label').filter({hasText:'13.8'}).click()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await expect(page.locator('.explanation')).toContainText('92万元')
+  await page.locator('.favorite').click()
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','true')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await expect(page.locator('.favorite')).toHaveAttribute('aria-pressed','true')
+})
+
 test('笔记本机收藏跨页面和标签保留，不读取云端账号', async ({page,context})=>{
   let apiCalls=0
   await page.route('**/api/favorites',route=>{apiCalls++;return route.fulfill({json:{scope:'B'.repeat(43),favorites:['interest']}})})

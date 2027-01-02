@@ -244,6 +244,43 @@ assert.match(taxNotes, /没有综合所得.*60 000 元\/年/)
 console.log('六道现行法规题的适用期、答案索引、来源及笔记口径回归通过')
 
 
+// 2027消费税改革：校验历史题期限、新规题来源与独立数值核算。
+for (const [id, val, digits] of [
+  ['tax152', 500*.56+150*100/10000-100*.30*.70, 1],
+  ['tax153', 1003*12*.09, 2],
+  ['tax154', 113/1.13*.5*.10, 0],
+  ['tax155', 45.2/1.13*.11+1000*200*.005/10000+(45.2+22.6)/1.13*.13-6, 1],
+  ['tax156', (50000*1.1+20000*.5)/.8*.2+20000*.5, 0],
+  ['tax157', 8000*.05, 0], ['tax158',300*.05+300/1500*100*.05,0],
+  ['tax159',100*.10,0], ['tax160',(15000*1.1+1000)/.8*.2+1000,0],
+  ['tax161',150*10*(.12+.10),0], ['tax162',70*.10-20*1.14/.9*.10,2],
+  ['tax163',100000*.15,0], ['tax164',((100*1.1*1.2)*.9+5+12)/.7*.30,1],
+  ['tax165',200*.05-55/.95*.05*.6,2], ['tax166',50*(.13+.20),1],
+  ['tax167',100*220,0], ['tax168',0,0], ['tax169',60000/.85*.15,2],
+  ['tax-mock-20270102-02',92*(.05+.10),1],
+  ['tax-mock-20270102-03',200*.10+100*.15,0],
+  ['tax-mock-20270102-04',339/1.13*.15,0],
+  ['tax-mock-20270102-05',20*.05,0],
+  ['tax-mock-20270102-06',10*1.06/.95*.05,2]
+]) {
+  const q=byQuestionId.get(id)
+  assert.equal(Number(q.options[q.answer]),Number(val.toFixed(digits)),id)
+}
+for (const n of [138,140,151,171]) {
+  const q=byQuestionId.get('tax'+n)
+  assert.match(q.question,/2026年/)
+  assert.match(q.review.applicable,/历史题/)
+}
+for (const n of [1,2,3,4,5,6,7]) {
+  const q=byQuestionId.get('tax-mock-20270102-0'+n)
+  assert.equal(q.source.kind,'original-mock')
+  assert.match(q.review.applicable,/2027年1月1日/)
+}
+assert.match(taxNotes,/现行14个；旧制15个/)
+assert.match(taxNotes,/3 月 1 日起按新规征税/)
+assert.match(taxNotes,/烟花爆竹.{0,30}10%.*5%/)
+console.log('消费税旧制题、新规题及22项计税数值回归通过')
+
 // 按现有笔记标题核对过的分章修订；跨章题、未编号的导论或附录仍保留在科目入口。
 const verifiedChapterIds = {
   1: ['ml6', 'auq193'],
