@@ -4,7 +4,6 @@ import { useProgress } from './studyProgress.js'
 import { withStudyData, useDataLoad, MissingStudyAsset } from './useDataLoad.js'
 import { useLocalCpaFavorites } from './localFavorites.js'
 import QuestionNote from './QuestionNote.vue'
-import CpaSource from './CpaSource.vue'
 import { computed, watch, nextTick, onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useData } from 'vitepress'
 import { cpaBatches } from './question-partitions.js'
@@ -375,7 +374,6 @@ const explanation = computed(() => mathText(question.value.explanation))
             <button class="favorite" :title="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :class="{ chosen: favorites.includes(question.id) }" :aria-pressed="favorites.includes(question.id)" :aria-label="favorites.includes(question.id) ? '取消收藏本题' : '收藏本题'" :disabled="!favoriteReady" @click="favorite">{{ favorites.includes(question.id) ? '★' : '☆' }}</button>
           </div>
           <div class="muted">{{ subjectName(question.note) }} · {{ question.topic }}</div>
-          <CpaSource :question="question" />
           <div class="stem" v-html="stem"></div>
           <div v-if="needsMath && mathStatus === 'loading'" class="muted" role="status">公式加载中…</div>
           <div v-else-if="needsMath && mathStatus === 'failed'" class="muted" role="alert">公式渲染失败，已保留原文。<button @click="loadMath">重试公式</button></div>
@@ -402,7 +400,6 @@ const explanation = computed(() => mathText(question.value.explanation))
               <strong class="feedback-heading">解析</strong>
               <div v-html="explanation"></div>
               <QuestionNote :question="question" />
-              <CpaSource :question="question" details />
             </div>
           </template>
           <div v-if="session.kind !== 'random'" class="navigation">

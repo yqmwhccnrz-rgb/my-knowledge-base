@@ -1129,20 +1129,19 @@ test('动态图按需加载，操作后打印仍保留原图', async ({ page }) 
   await expect(figure.locator('.demo-live')).toHaveCount(0)
 })
 
-test('CPA 来源与法规口径明确区分，核验详情在答题后展示', async ({ page }) => {
+test('CPA 题目小字只显示科目和章节，提交后保留解析', async ({ page }) => {
   await page.goto('/cpa-practice.html?subject=Tax')
   const question = page.locator('.cpa-practice .question')
-  await expect(question.locator('.cpa-source-caption')).toContainText('题目来源未核实')
-  await expect(question.locator('.cpa-source-caption')).toContainText('有定向核验记录')
-  await expect(question.locator('.cpa-source-details')).toHaveCount(0)
+  const source = /题目来源|核验|法规口径|来源与适用口径/
+  await expect(question.locator(':scope > .muted')).toHaveText('税法 · 第1章 税法总论 · 税法概念')
+  await expect(question).not.toContainText(source)
   await question.locator('input[type=radio]').first().check()
   await question.getByRole('button', {name:'提交答案'}).click()
-  await expect(question.locator('.cpa-source-details')).toContainText('2018年修正')
-  await expect(question.locator('.cpa-source-details')).toContainText('核验日期：2026-12-31')
-  await expect(question.getByRole('link',{name:'查看核验依据 ↗'})).toHaveAttribute('href','https://www.court.gov.cn/zixun/xiangqing/87342.html')
+  await expect(question.locator('.explanation')).toContainText('解析')
+  await expect(question).not.toContainText(source)
   await question.getByRole('button',{name:'下一题'}).click()
-  await expect(question.locator('.cpa-source-caption')).toContainText('法规口径待核')
-  await expect(question.locator('.cpa-source-details')).toHaveCount(0)
+  await expect(question.locator('.meta')).toContainText('第 2 /')
+  await expect(question).not.toContainText(source)
 })
 
 test('CPA 章节入口分批下载，失败可重试且切科不受旧请求干扰', async ({ page }) => {
