@@ -1303,7 +1303,7 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
   expect(await page.locator('.options input:checked').count()).toBe(0)
   const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:all:all')))
   expect(saved.id).toBe('elq004')
-  expect(saved.revision).toBe('20261231-r2')
+  expect(saved.revision).toBe('20270102-r3')
   expect(Object.keys(saved.records)).toEqual(['tax001'])
   await page.locator('.options label').filter({hasText:'以自己劳动收入为主要生活来源的人'}).click()
   await page.getByRole('button',{name:'提交答案'}).click()
@@ -1312,6 +1312,29 @@ test('CPA 旧答案索引迁移保留题目游标和未改题记录', async ({pa
   await expect(page.locator('.result')).toContainText('回答正确')
 })
 
+
+test('CPA 财管改题后保留游标与未改题，重新提交净现值正确', async ({page}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('cpa-r3-seeded')) return
+    sessionStorage.setItem('cpa-r3-seeded','1')
+    sessionStorage.setItem('cpa-v1:order:FCM:5', JSON.stringify({
+      revision:'20261231-r2', id:'fcm28',
+      records:{fcm27:{answer:0,submitted:true,correct:true}, fcm28:{answer:3,submitted:true,correct:true}}
+    }))
+  })
+  await page.goto('/cpa-practice.html?subject=FCM&chapter=5')
+  await expect(page.locator('.stem')).toContainText('两个互斥项目投资额不同')
+  expect(await page.locator('.options input:checked').count()).toBe(0)
+  const saved = await page.evaluate(()=>JSON.parse(sessionStorage.getItem('cpa-v1:order:FCM:5')))
+  expect(saved.id).toBe('fcm28')
+  expect(saved.revision).toBe('20270102-r3')
+  expect(Object.keys(saved.records)).toEqual(['fcm27'])
+  await page.locator('.question input[type=radio]').nth(1).check()
+  await page.getByRole('button',{name:'提交答案'}).click()
+  await expect(page.locator('.result')).toContainText('回答正确')
+  await page.reload()
+  await expect(page.locator('.result')).toContainText('回答正确')
+})
 
 test('笔记本机收藏跨页面和标签保留，不读取云端账号', async ({page,context})=>{
   let apiCalls=0
